@@ -379,7 +379,23 @@ describe('finder hand-off', () => {
     expect(getCompoundHandoff('kN/cm2')?.title).toBe('1 kN/cm² = 10,000,000 Pa');
   });
 
+  it('shows fuel economy without a target in km/L or km/kWh, not in SI', () => {
+    // 1 km/L = 1,000 m ÷ 0.001 m³ = 10⁶ m⁻²; 1 km/gal = 1/3.785411784 km/L.
+    expect(getCompoundHandoff('1 km/gal')?.title).toBe(`1 km/gal = ${formatCompoundNumber(1 / US_GAL)} km/L`);
+    const { answer } = single('1 km/gal');
+    expect(describeWorking(answer)).toContain('1 km/L = 1,000,000 m⁻²');
+    // 1 km/kWh = 1,000 m ÷ 3,600,000 J; 1 mi/Wh = 1,609.344 km/kWh.
+    close(single('1 mi/Wh').answer.siValue / (1000 / 3.6e6), MI / 1000 / (3600 / 3.6e6));
+    expect(describeAnswer(single('1 mi/Wh').answer)).toBe(`1 mi/Wh = ${formatCompoundNumber(MI)} km/kWh`);
+    // A target is still converted to as typed; mi/gal (a notation of MPG) is read literally here.
+    close(single('30 mi/gal to km/L').answer.result as number, (30 * MI) / 1000 / US_GAL);
+  });
+
   it('stays out of the way of everything the finder reads', () => {
+    // Fuel economy the finder now reads as a whole ("miles per gallon" used to hand off as m⁻²).
+    ['1 miles per gallon', '1 mi/gal', '5 liters per 100 km to mpg', '100 calories to kj'].forEach((query) =>
+      expect(getCompoundHandoff(query), query).toBeNull(),
+    );
     ['5 kg to lb', '100 kg in g', '5 N/mm2 to psi', '5 ft 7 in', 'pressure', '20', 'xyz', ''].forEach((query) =>
       expect(getCompoundHandoff(query), query).toBeNull(),
     );

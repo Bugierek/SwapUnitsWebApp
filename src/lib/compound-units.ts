@@ -228,6 +228,11 @@ export type CompoundQuantity = {
   si: string;
   /** Categories with a converter for it; energy and torque share their dimensions. */
   categories: UnitCategory[];
+  /**
+   * The unit an amount without a target is shown in, when the SI unit means nothing to the people
+   * who use the quantity (fuel economy in m⁻²), with its size in that SI unit.
+   */
+  display?: { unit: string; size: number };
 };
 
 const QUANTITIES: CompoundQuantity[] = [
@@ -273,8 +278,9 @@ const QUANTITIES: CompoundQuantity[] = [
   { dims: [-1, 0, 0, 0], name: 'per length', si: 'm⁻¹', categories: [] },
   // Fuel economy as plain dimensions. The Fuel Economy converter does the reciprocal units
   // (L/100 km) and the EPA energy equivalence; here it's only distance per volume or energy.
-  { dims: [-2, 0, 0, 0], name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'] },
-  { dims: [-1, -1, 2, 0], name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'] },
+  // 1 km/L = 1,000 m ÷ 0.001 m³ = 10⁶ m⁻²; 1 km/kWh = 1,000 m ÷ 3,600,000 J.
+  { dims: [-2, 0, 0, 0], name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: { unit: 'km/L', size: 1e6 } },
+  { dims: [-1, -1, 2, 0], name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'], display: { unit: 'km/kWh', size: 1000 / 3.6e6 } },
 ];
 
 function findQuantity(dims: Dimensions): CompoundQuantity | null {
@@ -1225,7 +1231,19 @@ export function describeWorking(answer: CompoundAnswer): string[] {
     lines.push(factors === inSi ? `1 ${to.display} = ${factors}` : `1 ${to.display} = ${factors} = ${inSi}`);
     lines.push(`${withUnit(siValue, siUnit)} ÷ ${inSi} per ${to.display} = ${formatCompoundNumber(result)} ${to.display}`);
   }
+  const display = untargetedDisplay(answer);
+  if (display) {
+    const inSi = withUnit(display.size, siUnit);
+    lines.push(`1 ${display.unit} = ${inSi}`);
+    lines.push(`${withUnit(siValue, siUnit)} ÷ ${inSi} per ${display.unit} = ${formatCompoundNumber(siValue / display.size)} ${display.unit}`);
+  }
   return lines;
+}
+
+/** The unit an answer without a target is shown in instead of SI ("1 km/gal" in km/L), or null. */
+function untargetedDisplay(answer: CompoundAnswer): { unit: string; size: number } | null {
+  const display = answer.quantity?.display;
+  return !answer.to && display && answer.from.display !== display.unit ? display : null;
 }
 
 /** For an answer without a target: the amount in every unit of its category. */
@@ -1241,6 +1259,8 @@ export function listCategoryValues(answer: CompoundAnswer): Array<{ symbol: stri
 export function describeAnswerParts(answer: CompoundAnswer): { left: string; right: string | null } {
   const left = `${formatCompoundNumber(answer.value)} ${answer.from.display}`;
   if (answer.to && answer.result !== null) return { left, right: `${formatCompoundNumber(answer.result)} ${answer.to.display}` };
+  const display = untargetedDisplay(answer);
+  if (display) return { left, right: withUnit(answer.siValue / display.size, display.unit) };
   return { left, right: isPlainSi(answer.from, answer.siUnit) ? null : withUnit(answer.siValue, answer.siUnit) };
 }
 

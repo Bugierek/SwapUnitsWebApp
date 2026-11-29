@@ -242,7 +242,7 @@ export default function UnitNotationsPage() {
             </li>
             <li>
               Case matters where it changes the unit: Mb/s is megabits and MB/s megabytes, Cal is a kilocalorie and
-              cal a calorie, mW is a milliwatt and MW a megawatt.
+              cal the small calorie, mW is a milliwatt and MW a megawatt.
             </li>
             <li>
               Typed all in lowercase, an ambiguous symbol keeps one meaning: mb/s is megabytes, mw is milliwatts, mg is

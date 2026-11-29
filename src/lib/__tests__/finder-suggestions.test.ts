@@ -54,6 +54,14 @@ describe('finder list: first row for a complete query', () => {
     ['5 kilowatt to watt', 'Power:kW:W'],
     ['5 B to MB', 'Data Storage:B:MB'],
     ['5 Mg to kg', 'Mass:mg:kg'],
+    // "X per Y" names in their written forms, and names with "100" in them (they listed nothing).
+    ['5 liters per 100 km to mpg', 'Fuel Economy:L/100km:MPG (US)'],
+    ['5 liter per 100 km to mpg', 'Fuel Economy:L/100km:MPG (US)'],
+    ['20 kwh per 100 km to mi/kwh', 'Fuel Economy:kWh/100km:mi/kWh'],
+    ['30 miles per gallon to km/l', 'Fuel Economy:MPG (US):km/L'],
+    ['30 mi/gal to km/l', 'Fuel Economy:MPG (US):km/L'],
+    ['100 calories to kj', 'Energy:kcal:kJ'],
+    ['100 cal to kj', 'Energy:cal:kJ'],
   ])('%s', (query, expected) => {
     expect(first(query)).toBe(expected);
   });
@@ -91,6 +99,33 @@ describe('finder list: matching', () => {
     expect(suggest('5 meter').some((row) => row.kind === 'si-prefix')).toBe(false);
   });
 
+  it('keeps a number after "per" as part of the unit name', () => {
+    const rows = suggest('5 kwh per 100 km');
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((row) => row.fromSymbol === 'kWh/100km')).toBe(true);
+    expect(suggest('liter per 100').every((row) => ['L/100km', 'L/100mi'].includes(row.fromSymbol))).toBe(true);
+  });
+
+  it('lists a partly typed multi-word name after a value, in any of its written forms', () => {
+    expect(suggest('5 mile per g')[0]?.fromSymbol).toBe('MPG (US)');
+    expect(suggest('5 miles per g')[0]?.fromSymbol).toBe('MPG (US)');
+    expect(suggest('5 liters per 1')[0]?.fromSymbol).toBe('L/100km');
+    expect(suggest('5 british p')[0]?.fromSymbol).toBe('GBP');
+    expect(suggest('pounds p')[0]?.fromSymbol).toBe('psi');
+  });
+
+  it('does not match a name form that starts with an abbreviation by prefix', () => {
+    // psi is also "lb per square inch", but a bare "l" isn't the start of psi.
+    expect(first('5 L to mm')).toBe('Volume:L:mm³');
+    expect(suggest('5 l').some((row) => row.fromSymbol === 'psi')).toBe(false);
+  });
+
+  it('lists the food Calorie (kcal) for "calorie" typed partly or in full', () => {
+    expect(suggest('5 calo')[0]?.fromSymbol).toBe('kcal');
+    expect(suggest('calo')[0]?.fromSymbol).toBe('kcal');
+    expect(suggest('5 calories').every((row) => row.fromSymbol === 'kcal')).toBe(true);
+  });
+
   it('lists nothing for an exact-case milli symbol the site does not have', () => {
     expect(suggest('5 mJ to J')).toEqual([]);
     expect(suggest('mPa')).toEqual([]);
@@ -105,6 +140,14 @@ describe('finder list: hints', () => {
     expect(firstNote('250 cc to ml')).toBe('cc = cm³');
     expect(firstNote('5 kg to pounds')).toBe('pounds = lb');
     expect(firstNote('5 lbf/in2 to N/mm2')).toBe('lbf/in² = psi · N/mm² = MPa');
+    expect(firstNote('30 mi/gal to km/l')).toBe('mi/gal = MPG (US)');
+    expect(firstNote('30 miles per gallon to km/l')).toBe('miles per gallon = MPG (US)');
+  });
+
+  it('says that "calories" are food Calories and how to get the small calorie', () => {
+    expect(firstNote('100 calories to kj')).toBe('calories = kcal (food); type cal for the small calorie');
+    expect(firstNote('500 kj to calories')).toBe('calories = kcal (food); type cal for the small calorie');
+    expect(firstNote('100 cal to kj')).toBeNull();
   });
 
   it('adds nothing when a unit is typed as (the start of) its symbol or name', () => {
