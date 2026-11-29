@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { unitData, categoryDisplayOrder } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
+import { formatConversionValue, scientificBounds } from "@/lib/number-format";
 import type { FxRatesResponse, CurrencyCode } from "@/lib/fx";
 import { Copy as CopyIcon, Check as CheckIcon, RefreshCw, ChevronDown } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -117,6 +118,24 @@ const parseDimension = (input: string) => {
   if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
   return trimmed;
 };
+
+// The widget's result formatting (module level so hooks can use it without it as a dependency).
+function formatWidgetNumber(num: number | null, category: UnitCategory | "" | null | undefined): string {
+  if (num === null) return "";
+  const abs = Math.abs(num);
+  // Very small or very large results in scientific notation, as on the rest of the site
+  // (1 eV = 1.60218E-19 J; fixed decimals showed 0). Never for currency, like the pair pages.
+  if (category !== "Currency" && abs !== 0 && (abs < scientificBounds.lower || abs >= scientificBounds.upper)) {
+    return formatConversionValue(num, { scientificStyle: "e" }).formatted;
+  }
+  // Two decimals for values >= 1, and at least two significant digits below 1 (down to the
+  // scientific bound, 1e-7, which needs 9 decimals; the cap of 6 rounded 1e-7 to 0).
+  const maximumFractionDigits = abs >= 1 ? 2 : Math.min(9, Math.max(3, Math.ceil(-Math.log10(abs)) + 2));
+  return num.toLocaleString(undefined, {
+    minimumFractionDigits: 0,
+    maximumFractionDigits,
+  });
+}
 
 export default function WidgetPage() {
   const search = useSearchParams();
@@ -264,17 +283,6 @@ export default function WidgetPage() {
     }
   }, [category, allowedUnits]);
 
-  const formatNumber = (num: number | null) => {
-    if (num === null) return "";
-    const abs = Math.abs(num);
-    // Two decimals for values >= 1, but allow more precision for tiny numbers.
-    const maximumFractionDigits = abs >= 1 ? 2 : Math.min(6, Math.max(3, Math.ceil(-Math.log10(abs)) + 2));
-    return num.toLocaleString(undefined, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits,
-    });
-  };
-
   const result = React.useMemo(() => {
     const numeric = Number(value);
     if (!category || !fromUnit || !toUnit || !Number.isFinite(numeric)) return null;
@@ -311,7 +319,7 @@ export default function WidgetPage() {
   const handleCopyValue = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(`${formatNumber(result.value)} ${toUnit}`);
+      await navigator.clipboard.writeText(`${formatWidgetNumber(result.value, category)} ${toUnit}`);
       setCopyStateValue("success");
       setTimeout(() => setCopyStateValue("idle"), 1200);
     } catch {
@@ -323,7 +331,7 @@ export default function WidgetPage() {
     if (!result) return;
     try {
       await navigator.clipboard.writeText(
-        `${fromValueDisplay} ${fromUnitName} = ${formatNumber(result.value)} ${toUnitName}`,
+        `${fromValueDisplay} ${fromUnitName} = ${formatWidgetNumber(result.value, category)} ${toUnitName}`,
       );
       setCopyStateFull("success");
       setTimeout(() => setCopyStateFull("idle"), 1200);
@@ -358,8 +366,8 @@ export default function WidgetPage() {
   }, [category, allowedUnits, toUnit, unitLookup]);
   const fromValueDisplay = React.useMemo(() => {
     const n = Number(value);
-    return Number.isFinite(n) ? formatNumber(n) : "";
-  }, [value]);
+    return Number.isFinite(n) ? formatWidgetNumber(n, category) : "";
+  }, [value, category]);
 
   return (
     <div className="min-h-screen bg-background px-4 py-5 text-foreground">
@@ -480,7 +488,7 @@ export default function WidgetPage() {
             <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">To</label>
             <div className="flex overflow-hidden rounded-xl border border-border/60 bg-card pr-1">
               <Input
-                value={result ? formatNumber(result.value) : ""}
+                value={result ? formatWidgetNumber(result.value, category) : ""}
                 readOnly
                 className="h-11 flex-1 rounded-none border-0 bg-transparent px-4 text-base font-semibold text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder="Result"
@@ -516,7 +524,7 @@ export default function WidgetPage() {
         <div className="rounded-xl border border-primary/60 bg-primary/5 px-4 py-3 text-sm text-foreground">
           {result ? (
             <span className="font-semibold">
-              {fromValueDisplay} {fromUnitName} = {formatNumber(result.value)} {toUnitName}
+              {fromValueDisplay} {fromUnitName} = {formatWidgetNumber(result.value, category)} {toUnitName}
             </span>
           ) : (
             <span className="text-muted-foreground">Enter a value to see the full result.</span>

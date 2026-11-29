@@ -7,9 +7,8 @@ import {
   type ConversionRelation,
   type FxContext,
 } from '@/lib/conversion-formula';
-import { defaultFaqForPair, type FAQItem } from '@/lib/structured-data';
 
-// Copy for conversion pair pages (title, meta description, table hints, FAQ), all derived from
+// Copy for conversion pair pages (title, meta description, table hints, formula notes), all derived from
 // the shared ConversionRelation so it matches the formula PairConverter shows.
 
 type PairUnit = { symbol: string; name: string };
@@ -224,45 +223,4 @@ export const buildFormulaInsight = (input: PairCopyInput): string => {
   return formula
     ? `This conversion uses a single multiplication or division by a conversion factor: ${formula}.`
     : 'Most unit conversions use a simple multiplication or division by a conversion factor. The calculator shows the exact formula used.';
-};
-
-const formulaFaqAnswer = (input: PairCopyInput): string | null => {
-  const { relation, from, to, category } = input;
-  if (!relation) return null;
-  const formula = formatPairFormula(relation, from.symbol, to.symbol, category);
-
-  switch (relation.kind) {
-    case 'temperature': {
-      const examples = temperatureExamples(input);
-      return `${formula}. The scales have different zero points, so the conversion needs an offset as well as a multiplication${examples ? `: ${examples}` : ''}.`;
-    }
-    case 'reciprocal': {
-      const examples = examplePair(input, RECIPROCAL_EXAMPLES);
-      return `${formula}. ${from.symbol} and ${to.symbol} are inversely related, so doubling one halves the other${examples ? `: ${examples}` : ''}.`;
-    }
-    case 'currency': {
-      if (!formula) {
-        return `${to.symbol} = ${from.symbol} × the current exchange rate. SwapUnits uses the European Central Bank's daily reference rates.`;
-      }
-      return input.fxDate
-        ? `${formula}, using the ECB reference rate from ${formatFxDateLabel(input.fxDate)}. Rates update every working day.`
-        : `${formula}, using the latest ECB reference rate. Rates update every working day.`;
-    }
-    case 'proportional': {
-      const rates = buildRatePairText(input, ' and ');
-      return `${formula}${rates ? `, so ${rates}` : ''}.`;
-    }
-    default:
-      return null;
-  }
-};
-
-/** FAQ for the pair's JSON-LD: the generic questions, with an accurate formula answer. */
-export const buildPairFaq = (input: PairCopyInput): FAQItem[] => {
-  const faq = defaultFaqForPair(input.from.symbol, input.to.symbol, input.category);
-  const formulaAnswer = formulaFaqAnswer(input);
-  if (!formulaAnswer) return faq;
-  return faq.map((item) =>
-    item.question.startsWith('What is the formula') ? { ...item, answer: formulaAnswer } : item,
-  );
 };
