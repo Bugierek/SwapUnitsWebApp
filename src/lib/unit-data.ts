@@ -242,7 +242,9 @@ export const unitData: Record<UnitCategory, UnitData> = {
         units: [
             { name: 'Joule', symbol: 'J', factor: 1 },
             { name: 'Kilojoule', symbol: 'kJ', factor: 1000 },
-            { name: 'Calorie', symbol: 'cal', factor: 4.184 },
+            // "Small" because the word "calorie" on its own means the food Calorie (kcal) in the
+            // finder; this is the thermochemical calorie, 4.184 J exactly.
+            { name: 'Small Calorie', symbol: 'cal', factor: 4.184 },
             { name: 'Kilocalorie (food)', symbol: 'kcal', factor: 4184 },
             { name: 'Kilowatt Hour', symbol: 'kWh', factor: 3.6e6 },
             { name: 'British Thermal Unit', symbol: 'BTU', factor: BTU_IT_TO_JOULE },
@@ -456,6 +458,9 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
     'g/cm³': [{ text: 'g/cc', why: '1 cc is 1 cm³.' }],
     'lb/ft³': [{ text: 'pcf', why: 'Pounds per cubic foot, common in US construction.' }],
   },
+  'Fuel Economy': {
+    'MPG (US)': [{ text: 'mi/gal', why: 'Miles per US gallon written as a quotient. Gallons on SwapUnits are US gallons unless marked UK.' }],
+  },
   'Data Storage': {
     KB: [{ text: 'kB', why: 'kB (lowercase k) is the SI form and KB the common one; both are 1,000 bytes here. 1,024 bytes is a KiB.' }],
   },
@@ -516,7 +521,7 @@ export const allPresets: Preset[] = [
   { category: 'Volume', fromUnit: 'cup', toUnit: 'mL', name: 'Cups to Milliliters' },
   { category: 'Volume', fromUnit: 'fl oz', toUnit: 'mL', name: 'Fluid Ounces to Milliliters' },
   { category: 'Energy', fromUnit: 'kWh', toUnit: 'BTU', name: 'Kilowatt Hours to BTU' },
-  { category: 'Energy', fromUnit: 'J', toUnit: 'cal', name: 'Joules to Calories' },
+  { category: 'Energy', fromUnit: 'J', toUnit: 'cal', name: 'Joules to Small Calories' },
   { category: 'Speed', fromUnit: 'km/h', toUnit: 'mph', name: 'km/h to mph' },
   { category: 'Speed', fromUnit: 'm/s', toUnit: 'km/h', name: 'm/s to km/h' },
   { category: 'Power', fromUnit: 'kW', toUnit: 'hp', name: 'Kilowatts to Horsepower' },

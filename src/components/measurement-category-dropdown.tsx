@@ -7,7 +7,7 @@ import { ArrowLeftRight, ArrowUpRight, ChevronsUpDown } from 'lucide-react';
 import type { UnitCategory } from '@/types';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Input } from '@/components/ui/input';
-import { cn } from '@/lib/utils';
+import { cn, visibleViewportUnit } from '@/lib/utils';
 import { UnitIcon } from '@/components/unit-icon';
 import { useRouter } from 'next/navigation';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
@@ -225,7 +225,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
         style={{
           width: popoverWidth,
           minHeight: popoverMinHeight,
-          maxHeight: 'calc(100vh - 32px)',
+          maxHeight: `calc(100${visibleViewportUnit()} - 32px)`,
         }}
         className="z-50 w-[min(360px,90vw)] overflow-hidden rounded-2xl border border-border/60 bg-[hsl(var(--control-background))] p-0 shadow-xl"
       >

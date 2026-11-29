@@ -187,7 +187,7 @@ const SUPERSCRIPT_DIGIT_MAP: Record<string, string> = {
 
 const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   'MPG (US)': ['mpg', 'mpg us', 'mpg (us)', 'mpg-us', 'mpgus'],
-  'MPG (UK)': ['mpg uk', 'mpg(uk)', 'mpg-uk', 'imperial mpg', 'uk mpg', 'mpg'],
+  'MPG (UK)': ['mpg uk', 'mpg(uk)', 'mpg-uk', 'imperial mpg', 'uk mpg', 'mpg', 'mile per imperial gallon', 'miles per imperial gallon'],
   USD: ['usd', 'us dollar', 'us dollars', 'dollar', 'dollars'],
   EUR: ['eur', 'euro', 'euros'],
   GBP: ['gbp', 'pound', 'pounds', 'british pound', 'sterling'],
@@ -277,7 +277,7 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   inHg: ['in hg', 'inches of mercury'],
   hPa: ['hectopascals'],
   mbar: ['millibars'],
-  // Energy
+  // Energy. The plain word "calorie(s)" means kcal (see EVERYDAY_NAMES); cal is the small calorie.
   Wh: ['watt hour', 'watt hours', 'watt-hour', 'watt-hours'],
   eV: ['electron volt', 'electron volts', 'electron-volt', 'electron-volts'],
   thm: ['therm', 'therms'],
@@ -317,6 +317,105 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   'lb/in³': ['lb per in³', 'lbs/in³', 'pounds per cubic inch'],
   'lb/gal': ['lb per gal', 'lbs/gal', 'pounds per gallon'],
 };
+
+// Everyday names that aren't the start of the unit's own name. On food labels "calories" are
+// kilocalories, and that's what nearly everyone typing the word means, so it's kcal here; the
+// small calorie answers to "cal" and "small calorie". Aliases, and also names the finder list
+// matches by prefix ("5 calo").
+const EVERYDAY_NAMES: Record<string, string[]> = {
+  kcal: ['calorie', 'calories', 'food calorie', 'food calories'],
+};
+
+/** Whether `text` is one of a unit's everyday names ("calories" for kcal). */
+export function isEverydayNameOf(symbol: string, text: string): boolean {
+  return (EVERYDAY_NAMES[symbol] ?? []).includes(text.trim().toLowerCase());
+}
+
+// The ways each word of an "X per Y" unit name is written, applied word by word, so "Liter per
+// 100 km" also answers to "liters per 100 kilometres" and "l per 100 km", and "Mile per Gallon"
+// to "miles per gallon" and "mi per gal". Only exact forms of the same word (plural, British
+// spelling, symbol). No "in" for inch: it's a connector word.
+const PER_NAME_WORD_FORMS: string[][] = [
+  ['liter', 'liters', 'litre', 'litres', 'l'],
+  ['milliliter', 'milliliters', 'millilitre', 'millilitres', 'ml'],
+  ['kilometer', 'kilometers', 'kilometre', 'kilometres', 'km'],
+  ['meter', 'meters', 'metre', 'metres', 'm'],
+  ['centimeter', 'centimeters', 'centimetre', 'centimetres', 'cm'],
+  ['mile', 'miles', 'mi'],
+  ['foot', 'feet', 'ft'],
+  ['inch', 'inches'],
+  ['gallon', 'gallons', 'gal'],
+  ['hour', 'hours', 'hr', 'h'],
+  ['second', 'seconds', 'sec', 's'],
+  ['kilogram', 'kilograms', 'kg'],
+  ['gram', 'grams', 'g'],
+  ['pound', 'pounds', 'lb', 'lbs'],
+  ['kwh', 'kilowatt hour', 'kilowatt hours', 'kilowatt-hour', 'kilowatt-hours'],
+  ['watt-hour', 'watt-hours', 'watt hour', 'watt hours', 'wh'],
+];
+const PER_WORD_FORMS = new Map<string, string[]>();
+PER_NAME_WORD_FORMS.forEach((forms) => forms.forEach((form) => PER_WORD_FORMS.set(form, forms)));
+// The symbol forms above. A name form starting with one ("lb per square inch") is an alias, but
+// not a name the finder list matches by prefix: "l" would otherwise find psi.
+const PER_NAME_ABBREVIATIONS = new Set(['l', 'ml', 'km', 'm', 'cm', 'mi', 'ft', 'gal', 'hr', 'h', 'sec', 's', 'kg', 'g', 'lb', 'lbs', 'kwh', 'wh']);
+
+/**
+ * The other ways of writing an "X per Y" name, lowercase: each word in its listed forms, and the
+ * word before "per" (the thing counted) also as singular/plural when it isn't listed ("bits per
+ * second" -> "bit per second"). Empty for a name without "per".
+ */
+function perNameForms(name: string): string[] {
+  const words = name.toLowerCase().replace(/\s+/g, ' ').trim().split(' ');
+  const perIndex = words.indexOf('per');
+  if (perIndex <= 0 || perIndex === words.length - 1) return [];
+  const choices = words.map((word, index) => {
+    if (index === perIndex) return [word];
+    const listed = PER_WORD_FORMS.get(word);
+    if (listed) return listed;
+    if (index !== perIndex - 1) return [word];
+    return word.endsWith('s') ? [word, word.slice(0, -1)] : [word, `${word}s`];
+  });
+  return choices.reduce<string[]>(
+    (forms, options) => forms.flatMap((start) => options.map((option) => (start ? `${start} ${option}` : option))),
+    [''],
+  );
+}
+
+// "Mile per Gallon (UK)" is written with or without the brackets ("miles per gallon uk"). Not
+// "(us)": a standalone "us" is read as microseconds.
+function perNameSources(lowerName: string): string[] {
+  const withoutBrackets = lowerName.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  const sources = [lowerName, withoutBrackets];
+  const bracket = lowerName.match(/\(([^)]+)\)/);
+  if (bracket && bracket[1].trim() !== 'us') sources.push(`${withoutBrackets} ${bracket[1].trim()}`);
+  return sources;
+}
+
+const unitNameFormsCache = new Map<string, string[]>();
+
+/**
+ * The lowercase names the finder list matches a unit by prefix: its own name, the other forms
+ * of an "X per Y" name that start with a word ("miles per gallon", not "mi per gal") and its
+ * everyday names ("calorie" for kcal).
+ */
+export function getUnitNameForms(unit: Pick<Unit, 'name' | 'symbol'>): string[] {
+  const key = `${unit.symbol}\u0000${unit.name}`;
+  const cached = unitNameFormsCache.get(key);
+  if (cached) return cached;
+  const lowerName = unit.name.toLowerCase();
+  const ownFirstWord = lowerName.split(' ')[0];
+  const forms = new Set<string>([lowerName]);
+  perNameSources(lowerName).forEach((source) =>
+    perNameForms(source).forEach((form) => {
+      const firstWord = form.split(' ')[0];
+      if (firstWord === ownFirstWord || !PER_NAME_ABBREVIATIONS.has(firstWord)) forms.add(form);
+    }),
+  );
+  (EVERYDAY_NAMES[unit.symbol] ?? []).forEach((name) => forms.add(name));
+  const list = Array.from(forms);
+  unitNameFormsCache.set(key, list);
+  return list;
+}
 
 const UNIT_SPECIFIC_TARGETS: Record<string, string[]> = {
   'Wh/km': ['Wh/mi', 'mi/kWh'],
@@ -973,6 +1072,10 @@ function buildAliasesForUnit(unit: Unit): string[] {
   if (extra) {
     extra.forEach((syn) => aliases.add(syn.toLowerCase()));
   }
+
+  // "miles per gallon", "liters per 100 kilometres", "l per 100 km", and everyday names
+  perNameSources(baseName).forEach((source) => perNameForms(source).forEach((form) => aliases.add(form)));
+  (EVERYDAY_NAMES[unit.symbol] ?? []).forEach((name) => aliases.add(name));
 
   if (unit.symbol in TEMPERATURE_DEGREE_SYNONYMS) {
     TEMPERATURE_DEGREE_SYNONYMS[unit.symbol].forEach((syn) =>

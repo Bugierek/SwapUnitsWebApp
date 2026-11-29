@@ -36,7 +36,7 @@ import { useRouter } from 'next/navigation';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
-import { cn } from '@/lib/utils';
+import { cn, visibleViewportUnit } from '@/lib/utils';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { useImperativeHandle, forwardRef } from 'react';
 import { Button } from './ui/button';
@@ -151,6 +151,12 @@ const LONG_UNIT_NAMES = new Set([
   'Mile per kilowatt-hour',
   'Kilocalorie (food)',
 ]);
+
+// Caps a menu's height at the space Radix measured on the side the menu opens on. The height
+// alone is worked out from the larger free space, above or below the button, so a menu opening
+// below could run past the bottom of the screen.
+const capToAvailableHeight = (height: string) =>
+  `min(${height}, var(--radix-dropdown-menu-content-available-height, ${height}))`;
 
 const MAX_UNIT_LABEL_LENGTH = 24;
 const PREFER_ABBREVIATED_UNIT_LABELS = true;
@@ -975,25 +981,23 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       const lockedUnits = getUnitsForCategory(lockedCategory);
       const selectedUnitSymbol = side === 'from' ? rhfFromUnit : rhfToUnit;
       const menuMaxHeight = side === 'from' ? fromMenuMaxHeight : toMenuMaxHeight;
-      const resolvedMaxHeight =
-        menuMaxHeight !== null
-          ? `${menuMaxHeight}px`
-          : 'min(calc(100vh - 120px), 480px)';
+      const resolvedMaxHeight = capToAvailableHeight(
+        menuMaxHeight !== null ? `${menuMaxHeight}px` : `min(calc(100${visibleViewportUnit()} - 120px), 480px)`,
+      );
       return (
         <DropdownMenuContent
           side="bottom"
           align={side === 'from' ? 'start' : 'end'}
           sideOffset={8}
           collisionPadding={{ top: 12, bottom: 12, left: 16, right: 16 }}
-          className="min-w-[18rem] overflow-hidden"
+          className="flex min-w-[18rem] flex-col overflow-hidden"
           style={{ maxHeight: resolvedMaxHeight }}
         >
           <DropdownMenuLabel>{label}</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <div
-            className="overflow-y-auto px-2 py-2"
-            style={{ scrollbarWidth: 'thin', maxHeight: 'calc(100vh - 200px)' }}
-          >
+          {/* Fills what's left of the menu and scrolls. It had its own max height, taller than the
+              menu's, so it never scrolled and the menu cut the last units off. */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-2 py-2" style={{ scrollbarWidth: 'thin' }}>
             {lockedUnits.map((unit) => (
               <DropdownMenuItem
                 key={unit.symbol}
@@ -1017,14 +1021,13 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     }
 
     const menuMaxHeight = side === 'from' ? fromMenuMaxHeight : toMenuMaxHeight;
-    const computedMaxHeight =
-      menuMaxHeight !== null ? `${menuMaxHeight}px` : 'min(calc(100vh - 120px), 480px)';
-    const touchContentMaxHeight = 'min(calc(100vh - 200px), 420px)';
-    const touchListMaxHeight = 'min(calc(100vh - 240px), 360px)';
-    const listMaxHeight =
-      menuMaxHeight !== null
-        ? `${Math.max(menuMaxHeight - 120, 220)}px`
-        : 'calc(min(calc(100vh - 120px), 480px) - 120px)';
+    const viewportUnit = visibleViewportUnit();
+    const computedMaxHeight = capToAvailableHeight(
+      menuMaxHeight !== null ? `${menuMaxHeight}px` : `min(calc(100${viewportUnit} - 120px), 480px)`,
+    );
+    const touchContentMaxHeight = capToAvailableHeight(`min(calc(100${viewportUnit} - 200px), 420px)`);
+    // Desktop: the two columns under the label and the search box (about 120px together).
+    const listMaxHeight = `max(calc(${computedMaxHeight} - 120px), 120px)`;
 
     if (!isTouch) {
       return (
@@ -1180,7 +1183,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         sideOffset={4}
         avoidCollisions
         collisionPadding={{ top: 12, bottom: 12, left: 8, right: 8 }}
-        className="min-w-[14rem] w-[min(90vw,22rem)] overflow-hidden rounded-xl"
+        className="flex min-w-[14rem] w-[min(90vw,22rem)] flex-col overflow-hidden rounded-xl"
         style={{ maxHeight: isTouch ? touchContentMaxHeight : computedMaxHeight }}
       >
         <DropdownMenuLabel>{label}</DropdownMenuLabel>
@@ -1195,12 +1198,14 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             className="h-8 w-full rounded-md border border-border/60 bg-[hsl(var(--control-background))] px-2 text-xs"
           />
         </div>
-        <div className="relative">
+        {/* The list fills what's left of the menu and scrolls (its own max height used to be
+            taller than what was left, so the last categories were cut off). */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
           <div
             ref={side === 'from' ? fromMenuListRef : toMenuListRef}
             onScroll={(e) => updateMenuScrollState(side, e.currentTarget)}
-            className="overflow-y-auto hide-scrollbar pt-3 pb-6"
-            style={{ maxHeight: isTouch ? touchListMaxHeight : computedMaxHeight, scrollbarWidth: 'none' }}
+            className="min-h-0 flex-1 overflow-y-auto hide-scrollbar pt-3 pb-6"
+            style={{ scrollbarWidth: 'none' }}
           >
             {filteredCategories.map(({ option, units }) => {
               const isActiveCategory = option.value === rhfCategory;

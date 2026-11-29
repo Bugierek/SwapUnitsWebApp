@@ -2,7 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
+import { getUnitsForCategory } from '@/lib/unit-data';
+
 export type FxPoint = { date: string; value: number };
+
+const CURRENCY_CODES = new Set(getUnitsForCategory('Currency').map((unit) => unit.symbol));
 
 // Requests shared by every useFxHistory caller on the page. PairConverter renders two
 // FxHistoryCharts (mobile and desktop layouts, one hidden by CSS) and the widget can show a chart
@@ -52,7 +56,10 @@ export function useFxHistory(from: string, to: string, days: number) {
 
   useEffect(() => {
     // FxSparkline calls the hook unconditionally, with empty codes when it has no pair to show.
-    if (!from || !to) return;
+    // Codes that aren't currencies are skipped too: a converter switching to Currency renders once
+    // with the previous category's units ("lb/ft³", "nm") before they update, and that render used
+    // to fire a request /api/fx-history rejected with 400.
+    if (!from || !to || !CURRENCY_CODES.has(from) || !CURRENCY_CODES.has(to)) return;
     let cancelled = false;
     setLoading(true);
     setError(null);

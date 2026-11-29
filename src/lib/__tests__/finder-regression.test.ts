@@ -290,6 +290,38 @@ const CASES: Array<[string, Record<string, unknown>]> = [
   ["100 mbps to MB/s", { kind: "unit", value: 100, fromUnit: "Mbps", toUnit: "MB/s", category: "Data Transfer Rate" }],
   ["100 kbps to KB/s", { kind: "unit", value: 100, fromUnit: "Kbps", toUnit: "KB/s", category: "Data Transfer Rate" }],
   ["100 bps to B/s", { kind: "unit", value: 100, fromUnit: "bps", toUnit: "B/s", category: "Data Transfer Rate" }],
+  // "X per Y" names in their written forms (review step 4, stage E): "miles per gallon" used to hand
+  // off to the compound converter as m⁻², "liters per 100 km" didn't parse at all.
+  ["30 miles per gallon to l/100km", { kind: "unit", value: 30, fromUnit: "MPG (US)", toUnit: "L/100km", category: "Fuel Economy" }],
+  ["1 miles per gallon", { kind: "unit", value: 1, fromUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["5 liters per 100 km to mpg", { kind: "unit", value: 5, fromUnit: "L/100km", toUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["5 litres per 100 kilometres to mpg", { kind: "unit", value: 5, fromUnit: "L/100km", toUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["5 l per 100 km to mpg", { kind: "unit", value: 5, fromUnit: "L/100km", toUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["5 liters per 100 miles to mpg", { kind: "unit", value: 5, fromUnit: "L/100mi", toUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["30 mpg to liters per 100 km", { kind: "unit", value: 30, fromUnit: "MPG (US)", toUnit: "L/100km", category: "Fuel Economy" }],
+  ["20 km per liter to mpg", { kind: "unit", value: 20, fromUnit: "km/L", toUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["20 kilometres per litre to mpg", { kind: "unit", value: 20, fromUnit: "km/L", toUnit: "MPG (US)", category: "Fuel Economy" }],
+  ["4 miles per kwh to kwh/100km", { kind: "unit", value: 4, fromUnit: "mi/kWh", toUnit: "kWh/100km", category: "Fuel Economy" }],
+  ["20 kilowatt hours per 100 km to mi/kwh", { kind: "unit", value: 20, fromUnit: "kWh/100km", toUnit: "mi/kWh", category: "Fuel Economy" }],
+  ["250 watt hours per mile to kwh/100km", { kind: "unit", value: 250, fromUnit: "Wh/mi", toUnit: "kWh/100km", category: "Fuel Economy" }],
+  ["30 miles per gallon uk to l/100km", { kind: "unit", value: 30, fromUnit: "MPG (UK)", toUnit: "L/100km", category: "Fuel Economy" }],
+  ["30 miles per imperial gallon to l/100km", { kind: "unit", value: 30, fromUnit: "MPG (UK)", toUnit: "L/100km", category: "Fuel Economy" }],
+  ["100 meters per second to km/h", { kind: "unit", value: 100, fromUnit: "m/s", toUnit: "km/h", category: "Speed" }],
+  ["100 megabits per second to MB/s", { kind: "unit", value: 100, fromUnit: "Mbps", toUnit: "MB/s", category: "Data Transfer Rate" }],
+  ["30 pounds per square inch to bar", { kind: "unit", value: 30, fromUnit: "psi", toUnit: "bar", category: "Pressure" }],
+  ["5 kilograms per cubic metre to g/cm3", { kind: "unit", value: 5, fromUnit: "kg/m³", toUnit: "g/cm³", category: "Density" }],
+  ["5 BTUs per hour to W", { kind: "unit", value: 5, fromUnit: "BTU/h", toUnit: "W", category: "Power" }],
+  // mi/gal is a notation of MPG (US): the site's gallon is the US gallon.
+  ["30 mi/gal to km/l", { kind: "unit", value: 30, fromUnit: "MPG (US)", toUnit: "km/L", category: "Fuel Economy" }],
+  ["1 mi/gal", { kind: "unit", value: 1, fromUnit: "MPG (US)", category: "Fuel Economy" }],
+  // The word "calorie(s)" is the food Calorie (kcal); the small calorie is "cal" / "small calorie".
+  ["100 calories to kj", { kind: "unit", value: 100, fromUnit: "kcal", toUnit: "kJ", category: "Energy" }],
+  ["100 Calories to kj", { kind: "unit", value: 100, fromUnit: "kcal", toUnit: "kJ", category: "Energy" }],
+  ["100 calorie to kj", { kind: "unit", value: 100, fromUnit: "kcal", toUnit: "kJ", category: "Energy" }],
+  ["100 food calories to kj", { kind: "unit", value: 100, fromUnit: "kcal", toUnit: "kJ", category: "Energy" }],
+  ["500 kj to calories", { kind: "unit", value: 500, fromUnit: "kJ", toUnit: "kcal", category: "Energy" }],
+  ["100 small calories to j", { kind: "unit", value: 100, fromUnit: "cal", toUnit: "J", category: "Energy" }],
+  ["100 cal to kj", { kind: "unit", value: 100, fromUnit: "cal", toUnit: "kJ", category: "Energy" }],
 ];
 
 describe('finder: curated queries', () => {

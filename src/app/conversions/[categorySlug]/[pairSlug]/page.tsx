@@ -14,14 +14,13 @@ import {
   buildCurrencyRateSentence,
   buildFormulaInsight,
   buildPairDescription,
-  buildPairFaq,
   buildPairTitle,
   buildQuickTableHint,
   type PairCopyInput,
 } from '@/lib/pair-metadata';
 import type { UnitCategory } from '@/types';
 import { ConversionPairPageContent } from '@/components/conversion-pair-page-content';
-import { buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/structured-data';
+import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
 import { getFuelEconomyDefaultValue } from '@/lib/ev-models';
 
 type PageParams = {
@@ -236,8 +235,6 @@ export default async function ConversionPairPage({ params }: PageProps) {
     { name: `${resolvedFromSymbol} to ${resolvedToSymbol}`, url: canonicalPath },
   ]);
 
-  const faqJsonLd = buildFaqJsonLd(buildPairFaq(copy));
-
   // Latest rates seed the live converter, so the HTML shows the converted value. Historical links
   // (?fxMode=historical&fxDate=...) switch to their date in the browser.
   const initialFxRates = category === 'Currency' ? fxRates : null;
@@ -254,7 +251,6 @@ export default async function ConversionPairPage({ params }: PageProps) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       <ConversionPairPageContent
         categoryInfo={categoryInfo}
         fromSymbol={resolvedFromSymbol}
