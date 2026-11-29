@@ -23,7 +23,8 @@ import { categoryDisplayOrder, getUnitsForCategory, unitData } from '@/lib/unit-
 import { ALL_SI_PREFIXES } from '@/lib/si-prefixes';
 import { CATEGORY_KEYWORDS } from '@/lib/category-keywords';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import { findNotationAsTyped, squashNotation } from '@/lib/unit-notations';
+import { findNotationAsTyped } from '@/lib/unit-notations';
+import { squashNotation } from '@/lib/notation-text';
 
 // Scientific notation: 1e5, 2.5e-3, etc.
 // Negative numbers: Only valid for Temperature (parsed later with category context)

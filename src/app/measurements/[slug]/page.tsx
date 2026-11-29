@@ -21,6 +21,7 @@ import { ScrollIntoViewOnMount } from '@/components/scroll-into-view-on-mount';
 import { DataStorageExplainer } from '@/components/data-storage-explainer';
 import { categoryHasNotations, describeUnitNotes } from '@/lib/unit-notations';
 import { COMPOUND_CONVERTER_PATH, isDerivedCategory } from '@/lib/compound-units';
+import { UNITS_PATH, getUnitPagePath } from '@/lib/unit-pages';
 import dynamic from 'next/dynamic';
 
 
@@ -327,6 +328,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               categoryHasNotations(info.category) && { href: '/unit-notations', label: 'All unit notations' },
               // Units built from others (pressure is force per area): kN/cm² and the like.
               isDerivedCategory(info.category) && { href: COMPOUND_CONVERTER_PATH, label: 'Compound units' },
+              { href: UNITS_PATH, label: 'All units A–Z' },
             ]
               .filter((link): link is { href: string; label: string } => Boolean(link))
               .map((link) => (
@@ -359,7 +361,11 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               const isBase = unit.symbol === baseUnit?.symbol;
               return (
                 <TableRow key={unit.symbol}>
-                  <TableCell className="font-medium text-foreground">{unit.name}</TableCell>
+                  <TableCell className="font-medium text-foreground">
+                    <Link href={getUnitPagePath(info.category, unit.symbol)} className="transition hover:text-primary-text">
+                      {unit.name}
+                    </Link>
+                  </TableCell>
                   <TableCell className="font-mono text-sm text-muted-foreground">{unit.symbol}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {isRatioConvertible(info.category) ? (

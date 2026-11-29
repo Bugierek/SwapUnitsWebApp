@@ -21,7 +21,13 @@ const pair = (query: string) => {
 describe('finder answer card', () => {
   it.each([
     // A value and one unit: the parser's default target (Enter used to pick the first, alphabetical row)
-    ['5 kg', 'Mass:kg:g'],
+    ['5 kg', 'Mass:kg:lb'],
+    ['90 min', 'Time:min:s'],
+    ['100 km/h', 'Speed:km/h:mph'],
+    ['2 TB', 'Data Storage:TB:GB'],
+    ['5 cm', 'Length:cm:in'],
+    ['2 ha', 'Area:ha:acre'],
+    ['300 K', 'Temperature:K:°C'],
     ['30 mpg', 'Fuel Economy:MPG (US):L/100km'],
     ['1 eur', 'Currency:EUR:USD'],
     ['5 ft', 'Length:ft:m'],

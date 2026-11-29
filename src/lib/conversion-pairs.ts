@@ -37,7 +37,7 @@ const encodeUnit = (unit: string): string => normalizeUnitForSlug(unit);
 export const buildConversionPairSlug = (fromSymbol: string, toSymbol: string): string =>
   `${encodeUnit(fromSymbol)}${delimiter}${encodeUnit(toSymbol)}`;
 
-const safeDecodeURIComponent = (value: string): string | null => {
+export const safeDecodeURIComponent = (value: string): string | null => {
   try {
     return decodeURIComponent(value);
   } catch {
@@ -63,7 +63,8 @@ const splitPairSlug = (slug: string): [string, string] | null => {
 // milliwatts; URLs keep the older meaning.)
 const CASE_INSENSITIVE_SLUG_PREFERENCE: Record<string, string> = { mw: 'MW' };
 
-const matchUnitFromSlugPart = (units: Unit[], part: string): Unit | undefined => {
+/** The unit one slug part names ("kg", "degC", "MPG-(US)", or a mis-cased "kw"), if any. Shared with the unit pages. */
+export const matchUnitFromSlugPart = (units: Unit[], part: string): Unit | undefined => {
   const denormalized = denormalizeUnitFromSlug(part);
   const slugLower = part.toLowerCase();
   const normalizedLower = normalizeUnitForSlug(denormalized).toLowerCase();

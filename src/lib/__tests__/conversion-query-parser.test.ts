@@ -47,11 +47,12 @@ describe('parseConversionQuery', () => {
   });
 
   it('infers missing to-unit from category defaults when only one unit is provided', () => {
-    const result = parseConversionQuery('kPa');
+    // Pa has no target of its own, so it takes the category's default pair (Pa -> atm).
+    const result = parseConversionQuery('Pa');
     expect(result).toMatchObject({
       ok: true,
       value: 1,
-      fromUnit: 'kPa',
+      fromUnit: 'Pa',
       toUnit: 'atm',
       category: 'Pressure',
       valueStrategy: 'preserve-existing',
@@ -59,12 +60,13 @@ describe('parseConversionQuery', () => {
   });
 
   it('avoids identical from/to units when using inferred defaults', () => {
-    const result = parseConversionQuery('atm');
+    // ft is the default pair's to-unit (m -> ft), so it goes the other way.
+    const result = parseConversionQuery('ft');
     expect(result).toMatchObject({
       ok: true,
-      fromUnit: 'atm',
-      toUnit: 'Pa',
-      category: 'Pressure',
+      fromUnit: 'ft',
+      toUnit: 'm',
+      category: 'Length',
     });
   });
 

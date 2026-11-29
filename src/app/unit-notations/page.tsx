@@ -3,13 +3,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
-import type { UnitCategory } from '@/types';
 import { unitData } from '@/lib/unit-data';
 import { getCategoryPath, getCategorySlug } from '@/lib/category-info';
 import { COMPOUND_CONVERTER_PATH } from '@/lib/compound-units';
-import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { listNotationSections } from '@/lib/unit-notations';
+import { UNITS_PATH, getUnitPagePath } from '@/lib/unit-pages';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
@@ -41,16 +40,6 @@ export const metadata: Metadata = {
   },
 };
 
-
-// A pair page for the unit: to the category's usual partner unit (or from it, for that unit itself).
-const unitPairUrl = (category: UnitCategory, symbol: string): string | null => {
-  const pair = getCategoryDefaultPair(category);
-  const partner = pair ? (pair.toUnit === symbol ? pair.fromUnit : pair.toUnit) : null;
-  const other = partner && partner !== symbol
-    ? partner
-    : unitData[category].units.find((unit) => unit.symbol !== symbol)?.symbol;
-  return other ? buildConversionPairUrl(category, symbol, other) : null;
-};
 
 type LookAlike = {
   title: string;
@@ -148,7 +137,12 @@ export default function UnitNotationsPage() {
           <p className="text-base text-muted-foreground sm:text-lg">
             Many units are written more than one way. N/mm² is exactly a megapascal, cc is a cubic centimetre and
             kph is km/h. These are the same units, not conversions, and the SwapUnits finder understands every
-            notation below. Further down are units that look alike but are not the same.
+            notation below. Further down are units that look alike but are not the same. Every unit, with its
+            definition, is in{' '}
+            <Link href={UNITS_PATH} className="font-semibold text-primary-text transition hover:text-primary-text/80">
+              all units A–Z
+            </Link>
+            .
           </p>
         </section>
 
@@ -170,17 +164,12 @@ export default function UnitNotationsPage() {
               </div>
               <ul className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-card">
                 {rows.map(({ unit, notations, sameAs }) => {
-                  const pairUrl = unitPairUrl(category, unit.symbol);
                   return (
                     <li key={unit.symbol} className="space-y-2 px-4 py-3">
                       <p className="font-medium text-foreground">
-                        {pairUrl ? (
-                          <Link href={pairUrl} className="transition hover:text-primary-text">
-                            {unit.name} ({unit.symbol})
-                          </Link>
-                        ) : (
-                          `${unit.name} (${unit.symbol})`
-                        )}
+                        <Link href={getUnitPagePath(category, unit.symbol)} className="transition hover:text-primary-text">
+                          {unit.name} ({unit.symbol})
+                        </Link>
                       </p>
                       <ul className="space-y-1 text-sm text-muted-foreground">
                         {notations.map((notation) => (
@@ -191,7 +180,10 @@ export default function UnitNotationsPage() {
                         ))}
                         {sameAs.map((other) => (
                           <li key={other.symbol}>
-                            Same unit as <span className="font-mono font-semibold text-foreground">{other.symbol}</span>{' '}
+                            Same unit as{' '}
+                            <Link href={getUnitPagePath(category, other.symbol)} className="font-mono font-semibold text-foreground transition hover:text-primary-text">
+                              {other.symbol}
+                            </Link>{' '}
                             ({other.name}): 1 {unit.symbol} = 1 {other.symbol} exactly.
                           </li>
                         ))}
