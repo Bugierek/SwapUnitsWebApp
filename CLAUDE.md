@@ -58,6 +58,7 @@ Before/after-check any finder change by running `parseConversionQuery`, and the 
   - `unit-values.test.ts`: factors against exact values derived from the definitions (to 1e-9). Add a case when adding a unit.
   - `unit-data.test.ts`: every category has copy, sources, a valid default pair; presets and symbols are consistent; every notation parses to its unit, the exact-case set and the "same unit" groups are as expected.
   - `compound-units.test.ts`: compound expressions against values derived from the exact definitions; every ordered pair of listed units in the 12 physical categories and every notation must match `convertNumericValue`; case/context/notation rules, refusals and suggestions, the working lines, and the finder hand-off (never for anything the parser reads, every ordered symbol pair included).
+  - `unit-label.test.ts`: unit names in result sentences (`lib/unit-label.ts`, used by the converter and the widget): the plural for amounts other than 1 (every unit, including feet, pounds-force, miles per gallon (US), and names with none such as stone, torr, horsepower), the singular of plural names ("1 bit per second"), and mid-sentence case ("tablespoon (US)", "British thermal unit", "kWh" kept).
   - `pair-urls.test.ts`: every URL in `fixtures/pair-urls.txt` (all 2,176 pair pages as of 2026-11-21, identical to the sitemap) must still exist, and canonical/lowercase slugs must resolve. New units may add URLs; regenerate the fixture to include them.
 
 ## Branches and domains
