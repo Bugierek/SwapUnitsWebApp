@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowUpRight, Check, ArrowLeftRight, Calculator } from 'lucide-react';
+import { ArrowUpRight, Check, ArrowLeftRight, Calculator, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { UnitCategory } from '@/types';
 import { Input } from '@/components/ui/input';
@@ -28,6 +28,8 @@ import {
   type ConversionComboboxItem,
 } from '@/lib/finder-suggestions';
 import { getCompoundHandoff } from '@/lib/compound-handoff';
+import { getFinderAnswer } from '@/lib/finder-answer';
+import { getUnitsForCategory, unitData } from '@/lib/unit-data';
 
 const LEXER_NUMBER_RE = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/;
 const findLeadingNumericValue = (value: string): number => {
@@ -53,7 +55,20 @@ export interface ConversionComboboxProps {
   onAutoFocusComplete?: () => void;
   onNumericValue?: (value: number) => void;
   prefixIcon?: React.ReactNode;
+  /**
+   * The converter's result for a conversion, formatted as its result box shows it, or null when
+   * it can't give one yet (a currency before its rates have loaded). Enables the answer card.
+   */
+  previewConversion?: (
+    category: UnitCategory,
+    fromUnit: string,
+    toUnit: string,
+    value: number,
+    precisionHint: number | null,
+  ) => string | null;
 }
+
+const formatTypedValue = (value: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 10 }).format(value);
 
 const INITIAL_VISIBLE_ITEMS = 50;
 const LOAD_INCREMENT = 50;
@@ -73,6 +88,7 @@ export function ConversionCombobox({
   onAutoFocusComplete,
   onNumericValue,
   prefixIcon,
+  previewConversion,
 }: ConversionComboboxProps) {
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
@@ -259,6 +275,46 @@ export function ConversionCombobox({
     router.push(compoundHandoff.href);
   }, [closeDropdown, compoundHandoff, router]);
 
+  // The answer card: the conversion the query asks for ("5 kg = 5,000 g"), as the converter would
+  // show it. It's the first option and what Enter applies; the pair rows follow it. A currency
+  // shows once the converter has its rates.
+  const answer = React.useMemo(() => {
+    if (!previewConversion || compoundHandoff) return null;
+    const reading = getFinderAnswer(trimmedSearch);
+    if (!reading) return null;
+    const result = previewConversion(reading.category, reading.fromUnit, reading.toUnit, reading.value, reading.precisionHint);
+    if (result === null) return null;
+    const units = getUnitsForCategory(reading.category);
+    const nameOf = (symbol: string) => units.find((unit) => unit.symbol === symbol)?.name ?? symbol;
+    return {
+      ...reading,
+      result,
+      fromName: nameOf(reading.fromUnit),
+      toName: nameOf(reading.toUnit),
+      categoryLabel: unitData[reading.category]?.name ?? reading.category,
+    };
+  }, [compoundHandoff, previewConversion, trimmedSearch]);
+  const optionOffset = answer ? 1 : 0;
+  const optionCount = optionOffset + displayItems.length;
+
+  // "All units": the same amount in every other unit of the category, each one clickable.
+  const [allUnitsOpen, setAllUnitsOpen] = React.useState(false);
+  const answerUnitKey = answer ? `${answer.category}:${answer.fromUnit}` : null;
+  React.useEffect(() => {
+    setAllUnitsOpen(false);
+  }, [answerUnitKey]);
+  const allUnits = React.useMemo(() => {
+    if (!answer || !previewConversion) return [];
+    return getUnitsForCategory(answer.category)
+      .filter((unit) => unit.symbol !== answer.fromUnit)
+      .map((unit) => ({
+        symbol: unit.symbol,
+        name: unit.name,
+        result: previewConversion(answer.category, answer.fromUnit, unit.symbol, answer.value, answer.precisionHint),
+      }))
+      .filter((unit): unit is { symbol: string; name: string; result: string } => unit.result !== null);
+  }, [answer, previewConversion]);
+
   const handleSelect = React.useCallback(
     (selectedValue: string) => {
       const match = items.find((item) => item.value === selectedValue);
@@ -360,6 +416,22 @@ export function ConversionCombobox({
     [closeDropdown, items, onParsedConversion],
   );
 
+  // Applies the answer card, or the same amount converted to another unit from "All units".
+  const applyAnswer = React.useCallback(
+    (toUnit?: string) => {
+      if (!answer) return;
+      if (!toUnit || toUnit === answer.toUnit) {
+        handleParsedSelection(answer.parsed, answer.typedQuery);
+        return;
+      }
+      handleParsedSelection(
+        { ...answer.parsed, toUnit },
+        `${formatTypedValue(answer.value)} ${answer.fromUnit} to ${toUnit}`,
+      );
+    },
+    [answer, handleParsedSelection],
+  );
+
   React.useEffect(() => {
     if (!open) return;
     const handleClickOutside = (event: MouseEvent) => {
@@ -379,14 +451,14 @@ export function ConversionCombobox({
       return;
     }
 
-    if (displayItems.length === 0) {
+    if (optionCount === 0) {
       setHighlightedIndex(-1);
       return;
     }
 
-    // Always reset to first item when display items change
+    // Always reset to the first option (the answer card when there is one) when the list changes
     setHighlightedIndex(0);
-  }, [displayItems, open]);
+  }, [displayItems, open, answer, optionCount]);
 
   React.useEffect(() => {
     if (!open) {
@@ -467,20 +539,20 @@ export function ConversionCombobox({
       if (event.key === 'ArrowDown') {
         event.preventDefault();
         if (!open) setOpen(true);
-        if (!displayItems.length) return;
+        if (!optionCount) return;
         setAutoHighlightedValue(null);
         setHighlightedIndex((prev) =>
-          prev < 0 || prev + 1 >= displayItems.length ? 0 : prev + 1,
+          prev < 0 || prev + 1 >= optionCount ? 0 : prev + 1,
         );
         return;
       }
 
       if (event.key === 'ArrowUp') {
         event.preventDefault();
-        if (!displayItems.length) return;
+        if (!optionCount) return;
         setAutoHighlightedValue(null);
         setHighlightedIndex((prev) =>
-          prev <= 0 ? displayItems.length - 1 : prev - 1,
+          prev <= 0 ? optionCount - 1 : prev - 1,
         );
         return;
       }
@@ -507,8 +579,14 @@ export function ConversionCombobox({
           openCompoundHandoff();
           return;
         }
-        const hasHighlight =
-          highlightedIndex >= 0 && highlightedIndex < displayItems.length;
+        // The answer card is the first option: Enter applies the conversion it shows
+        if (answer && highlightedIndex === 0) {
+          event.preventDefault();
+          applyAnswer();
+          return;
+        }
+        const rowIndex = highlightedIndex - optionOffset;
+        const hasHighlight = rowIndex >= 0 && rowIndex < displayItems.length;
         // A compound quantity ("5 ft 7 in") must win over an auto-highlighted suggestion
         // that only matches one of its tokens by prefix (e.g. "ft to cm") - that highlight
         // was never a deliberate user choice, just the list's default first item. Checked
@@ -541,7 +619,7 @@ export function ConversionCombobox({
 
         if (displayItems.length > 0) {
           const targetItem = hasHighlight
-            ? displayItems[highlightedIndex]
+            ? displayItems[rowIndex]
             : displayItems[0];
           if (targetItem) {
             event.preventDefault();
@@ -555,6 +633,10 @@ export function ConversionCombobox({
       closeDropdown,
       committedInput,
       compoundHandoff,
+      answer,
+      applyAnswer,
+      optionOffset,
+      optionCount,
       displayItems,
       handleSelect,
       highlightedIndex,
@@ -572,10 +654,10 @@ export function ConversionCombobox({
   // points at a missing element ("No conversion found." is announced as a status instead).
   const optionId = (index: number) => `${listId}-option-${index}`;
   const isHandoffShown = open && compoundHandoff !== null;
-  const isListboxShown = open && (displayItems.length > 0 || isHandoffShown);
+  const isListboxShown = open && (optionCount > 0 || isHandoffShown);
   const activeDescendant = isHandoffShown
     ? optionId(0)
-    : isListboxShown && highlightedIndex >= 0 && highlightedIndex < displayItems.length
+    : isListboxShown && highlightedIndex >= 0 && highlightedIndex < optionCount
       ? optionId(highlightedIndex)
       : undefined;
 
@@ -648,7 +730,7 @@ export function ConversionCombobox({
                 <ArrowUpRight className="ml-auto h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
               </li>
             </ul>
-          ) : displayItems.length === 0 ? (
+          ) : optionCount === 0 ? (
             <p role="status" className="px-4 py-6 text-sm text-muted-foreground">
               {getSameUnitMessage(normalizedSearch) ?? 'No conversion found.'}
             </p>
@@ -664,8 +746,95 @@ export function ConversionCombobox({
               role="listbox"
               aria-label="Conversion results"
             >
+              {answer && (
+                // The answer card. Its "All units" controls sit outside the option, like the rows'
+                // reference links: mouse and touch shortcuts that keep focus in the input. Keyboard
+                // users get the same list in the converter's "All units" tab.
+                <li
+                  key="finder-answer"
+                  role="presentation"
+                  data-option-index={0}
+                  className={cn(
+                    'flex w-full flex-col gap-2 px-4 py-3 text-sm transition',
+                    highlightedIndex === 0 ? 'bg-primary/10' : 'hover:bg-primary/10',
+                  )}
+                  onMouseEnter={() => {
+                    setAutoHighlightedValue(null);
+                    setHighlightedIndex(0);
+                  }}
+                >
+                  <div
+                    id={optionId(0)}
+                    role="option"
+                    aria-selected={highlightedIndex === 0}
+                    className="flex min-w-0 cursor-pointer items-center gap-3"
+                    onClick={() => applyAnswer()}
+                  >
+                    <UnitIcon
+                      category={answer.category}
+                      className="h-4 w-4 flex-shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    <div className="flex min-w-0 flex-col">
+                      <span className="truncate text-base font-semibold text-foreground">
+                        {formatTypedValue(answer.value)} {answer.fromUnit} ={' '}
+                        <span className="text-primary-text">
+                          {answer.result} {answer.toUnit}
+                        </span>
+                      </span>
+                      <span className="truncate text-xs text-muted-foreground">
+                        {answer.fromName} → {answer.toName} · {answer.categoryLabel}
+                      </span>
+                    </div>
+                  </div>
+                  {allUnits.length > 0 && (
+                    <button
+                      type="button"
+                      tabIndex={-1}
+                      aria-expanded={allUnitsOpen}
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setAllUnitsOpen((current) => !current);
+                      }}
+                      className="ml-7 inline-flex w-fit items-center gap-1 rounded text-xs font-medium text-primary-text hover:underline"
+                    >
+                      <ChevronDown
+                        className={cn('h-3.5 w-3.5 transition-transform', allUnitsOpen && 'rotate-180')}
+                        aria-hidden="true"
+                      />
+                      All units ({allUnits.length})
+                    </button>
+                  )}
+                  {allUnitsOpen && (
+                    <div className="ml-7 grid grid-cols-1 gap-x-4 gap-y-0.5 sm:grid-cols-2">
+                      {allUnits.map((unit) => (
+                        <button
+                          key={unit.symbol}
+                          type="button"
+                          tabIndex={-1}
+                          title={`Convert to ${unit.name}`}
+                          onMouseDown={(event) => event.preventDefault()}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            applyAnswer(unit.symbol);
+                          }}
+                          className={cn(
+                            'flex min-w-0 items-baseline gap-1.5 rounded-md px-2 py-1 text-left hover:bg-primary/10',
+                            unit.symbol === answer.toUnit && 'font-semibold text-primary-text',
+                          )}
+                        >
+                          <span className="truncate tabular-nums text-foreground">{unit.result}</span>
+                          <span className="shrink-0 text-xs text-muted-foreground">{unit.symbol}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </li>
+              )}
               {displayItems.map((item, index) => {
-                const isHighlighted = highlightedIndex === index;
+                const optionIndex = index + optionOffset;
+                const isHighlighted = highlightedIndex === optionIndex;
                 const isSelected = value === item.value;
                 const note = getFinderItemNote(item, finderReadings);
 
@@ -678,19 +847,19 @@ export function ConversionCombobox({
                   <li
                     key={item.value}
                     role="presentation"
-                    data-option-index={index}
+                    data-option-index={optionIndex}
                     className={cn(
                       'flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-sm transition',
                       isHighlighted ? 'bg-primary/10 text-foreground' : 'hover:bg-primary/10',
                     )}
                     onMouseEnter={() => {
                       setAutoHighlightedValue(null);
-                      setHighlightedIndex(index);
+                      setHighlightedIndex(optionIndex);
                     }}
                     onClick={() => handleSelect(item.value)}
                   >
                     <div
-                      id={optionId(index)}
+                      id={optionId(optionIndex)}
                       role="option"
                       aria-selected={isHighlighted}
                       className="flex min-w-0 items-center gap-3"
