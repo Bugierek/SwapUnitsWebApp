@@ -11,7 +11,7 @@ import {
   SelectItem,
   SelectValue,
 } from '@/components/ui/select';
-import { ArrowLeftRight, Copy, Check } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 import { SiteTopbar } from '@/components/site-topbar';
 import { Footer } from '@/components/footer';
 import { useConversionHistory } from '@/hooks/use-conversion-history';

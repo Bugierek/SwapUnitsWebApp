@@ -15,7 +15,8 @@ import {
   findUnlistedExactSymbol,
   getAliasesForUnit,
   getUnitNameForms,
-  isEverydayNameOf,
+  getEverydayNameHint,
+  withoutBrackets,
   type AliasEntry,
 } from '@/lib/conversion-query-parser';
 import { categoryDisplayOrder, getUnitsForCategory, unitData } from '@/lib/unit-data';
@@ -34,11 +35,37 @@ const NUMBER_TOKEN_RE = /[-+]?[\d.,]+(?:[eE][-+]?\d+)?/g;
 const keepPer100Digits = (match: string, offset: number, whole: string) =>
   offset > 0 && (whole[offset - 1] === '/' || /\bper\s+$/i.test(whole.slice(0, offset))) ? match : '';
 
-// Prefix match on a unit's name in any of the forms the parser knows for it: "miles per g" finds
-// Mile per Gallon, "liters per 100" Liter per 100 km, "calo" the kilocalorie (food calories).
-// `text` is already lowercase.
-const nameStartsWith = (symbol: string, name: string, text: string): boolean =>
-  getUnitNameForms({ symbol, name }).some((form) => form.startsWith(text));
+// Prefix match on a unit's name in any of the forms the parser knows for it (an item's
+// fromNameForms / toNameForms): "miles per g" finds Mile per Gallon, "liters per 100" Liter per
+// 100 km, "calo" the kilocalorie (food calories). `text` is already lowercase.
+const nameStartsWith = (forms: string[], text: string): boolean => forms.some((form) => form.startsWith(text));
+
+// Whether `text` is the start of any unit's name in any of its forms (SI prefixes aside). Built
+// once: about 550 distinct forms, against 2,500 rows.
+let allUnitNameForms: string[] | null = null;
+const startsAUnitName = (text: string): boolean => {
+  allUnitNameForms ??= Array.from(
+    new Set(
+      Object.entries(unitData)
+        .filter(([category]) => category !== 'SI Prefixes')
+        .flatMap(([, data]) => data.units.flatMap((unit) => getUnitNameForms(unit))),
+    ),
+  );
+  return allUnitNameForms.some((form) => form.startsWith(text));
+};
+
+// Text compared without spaces, digits, separators and the "·" of compound symbols ("fl oz" ->
+// "floz", "N·m" -> "nm"), as the sort's search text is.
+const squash = (value: string) => value.replace(/[\d.,\s\-·]+/g, '');
+const squashedFormsCache = new WeakMap<string[], string[]>();
+const squashedForms = (forms: string[]): string[] => {
+  let squashed = squashedFormsCache.get(forms);
+  if (!squashed) {
+    squashed = forms.map(squash);
+    squashedFormsCache.set(forms, squashed);
+  }
+  return squashed;
+};
 
 // Prefix match on a unit symbol, also with the "·" of compound symbols left out, so "nm" finds
 // N·m as well as nm and "kgfm" finds kgf·m. `text` is already lowercase.
@@ -68,6 +95,9 @@ export type ConversionComboboxItem = {
   fromName: string;
   toName: string;
   label: string;
+  /** The unit names matched by prefix (getUnitNameForms), shared by every row with that unit. */
+  fromNameForms: string[];
+  toNameForms: string[];
   keywords: string[];
   keywordsLower: string[];
   pairUrl: string;
@@ -201,6 +231,8 @@ export function buildFinderItems(): ConversionComboboxItem[] {
             fromName: fromPrefix.prefix,
             toName: toPrefix.prefix,
             label: `${fromPrefix.prefix} to ${toPrefix.prefix}`,
+            fromNameForms: [fromPrefix.prefix.toLowerCase()],
+            toNameForms: [toPrefix.prefix.toLowerCase()],
             keywords: keywordList,
             keywordsLower: keywordList.map((keyword) => keyword.toLowerCase()),
             pairUrl: `/standards/nist-si-tenfold?from=${fromPrefix.symbol}&to=${toPrefix.symbol}`,
@@ -255,6 +287,8 @@ export function buildFinderItems(): ConversionComboboxItem[] {
             fromName: fromUnit.name,
             toName: toUnit.name,
             label,
+            fromNameForms: getUnitNameForms(fromUnit),
+            toNameForms: getUnitNameForms(toUnit),
             keywords,
             keywordsLower: keywords.map((keyword) => keyword.toLowerCase()),
             pairUrl,
@@ -322,7 +356,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
         // Must match from unit
         const matchesFrom =
           symbolStartsWith(item.fromSymbol, beforeConnector) ||
-          nameStartsWith(item.fromSymbol, item.fromName, beforeConnector) ||
+          nameStartsWith(item.fromNameForms, beforeConnector) ||
           fromReading(item.category, item.fromSymbol);
 
         if (!matchesFrom) return false;
@@ -333,7 +367,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
         // Must match to unit
         return (
           symbolStartsWith(item.toSymbol, afterConnector) ||
-          nameStartsWith(item.toSymbol, item.toName, afterConnector) ||
+          nameStartsWith(item.toNameForms, afterConnector) ||
           toReading(item.category, item.toSymbol)
         );
       });
@@ -359,7 +393,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
       return (
         categoryLower.startsWith(searchText) ||
         symbolStartsWith(item.fromSymbol, searchText) ||
-        nameStartsWith(item.fromSymbol, item.fromName, searchText) ||
+        nameStartsWith(item.fromNameForms, searchText) ||
         item.keywordsLower.some((keyword) => keyword.startsWith(searchText)) ||
         searchReading(item.category, item.fromSymbol)
       );
@@ -388,7 +422,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
     if (
       unitTokens.length === 1 ||
       resolveUnitCandidates(textPart).length > 0 ||
-      items.some((item) => item.kind !== 'si-prefix' && nameStartsWith(item.fromSymbol, item.fromName, textPart))
+      startsAUnitName(textPart)
     ) {
       return items.filter((item) => {
         // If negative number, only show Temperature category
@@ -399,7 +433,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
         // Match from unit only
         return (
           symbolStartsWith(item.fromSymbol, textPart) ||
-          nameStartsWith(item.fromSymbol, item.fromName, textPart) ||
+          nameStartsWith(item.fromNameForms, textPart) ||
           textReading(item.category, item.fromSymbol)
         );
       });
@@ -422,7 +456,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
         // Must match from unit
         const matchesFrom =
           symbolStartsWith(item.fromSymbol, fromUnitToken) ||
-          nameStartsWith(item.fromSymbol, item.fromName, fromUnitToken) ||
+          nameStartsWith(item.fromNameForms, fromUnitToken) ||
           fromReading(item.category, item.fromSymbol);
 
         if (!matchesFrom) return false;
@@ -430,24 +464,11 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
         // Must match to unit
         return (
           symbolStartsWith(item.toSymbol, toUnitToken) ||
-          nameStartsWith(item.toSymbol, item.toName, toUnitToken) ||
+          nameStartsWith(item.toNameForms, toUnitToken) ||
           toReading(item.category, item.toSymbol)
         );
       });
     }
-
-    // Fallback: match from unit only
-    return items.filter((item) => {
-      // If negative number, only show Temperature category
-      if (hasNegativeNumber && item.category !== 'Temperature') {
-        return false;
-      }
-
-      return (
-        symbolStartsWith(item.fromSymbol, textPart) ||
-        nameStartsWith(item.fromSymbol, item.fromName, textPart)
-      );
-    });
   }
 
   // CASE 3: HAS NUMBERS AND CONNECTOR
@@ -475,7 +496,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
       // Must match from unit
       const matchesFrom =
         symbolStartsWith(item.fromSymbol, fromUnitText) ||
-        nameStartsWith(item.fromSymbol, item.fromName, fromUnitText) ||
+        nameStartsWith(item.fromNameForms, fromUnitText) ||
         fromReading(item.category, item.fromSymbol);
 
       if (!matchesFrom) return false;
@@ -486,7 +507,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
       // Must match to unit
       return (
         symbolStartsWith(item.toSymbol, toUnitText) ||
-        nameStartsWith(item.toSymbol, item.toName, toUnitText) ||
+        nameStartsWith(item.toNameForms, toUnitText) ||
         toReading(item.category, item.toSymbol)
       );
     });
@@ -514,8 +535,6 @@ export function orderFinderCategories(items: ConversionComboboxItem[]): UnitCate
   });
   return uniqueOrdered;
 }
-
-const withoutBrackets = (name: string) => name.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').trim();
 
 export function sortFinderItems(
   baseItems: ConversionComboboxItem[],
@@ -583,15 +602,13 @@ export function sortFinderItems(
 
   // Step 2 below: whether an item's from-unit name in any of its forms starts with the search
   // ("pounds p" is the start of psi's "pounds per square inch", "calo" of kcal's "calorie").
-  // Compared without spaces or digits, like the search text; worked out once per item.
-  const otherNameMatchCache = new Map<string, boolean>();
-  const otherNameMatches = (item: ConversionComboboxItem) => {
-    let matches = otherNameMatchCache.get(item.value);
+  // Once per unit per call, keyed by the unit's shared forms array.
+  const nameMatchCache = new Map<string[], boolean>();
+  const fromNameMatches = (item: ConversionComboboxItem) => {
+    let matches = nameMatchCache.get(item.fromNameForms);
     if (matches === undefined) {
-      matches = getUnitNameForms({ symbol: item.fromSymbol, name: item.fromName }).some((form) =>
-        form.replace(/[\d.,\s\-·]+/g, '').startsWith(searchText),
-      );
-      otherNameMatchCache.set(item.value, matches);
+      matches = squashedForms(item.fromNameForms).some((form) => form.startsWith(searchText));
+      nameMatchCache.set(item.fromNameForms, matches);
     }
     return matches;
   };
@@ -629,41 +646,28 @@ export function sortFinderItems(
     if (searchText) {
       const aFromLower = a.fromSymbol.toLowerCase();
       const bFromLower = b.fromSymbol.toLowerCase();
-      const aFromNameLower = a.fromName.toLowerCase();
-      const bFromNameLower = b.fromName.toLowerCase();
-      
-      // searchText has its spaces, digits and hyphens removed, so compare against the symbol and
-      // name with the same characters removed too ("fl oz" -> "floz", "N·m" -> "nm"); without
-      // this a multi-word unit could never count as matching its own from-unit.
-      const squash = (value: string) => value.replace(/[\d.,\s\-·]+/g, '');
 
       // A from-symbol equal to the search beats one that only starts with it, so "fl oz",
-      // "pt" and "gal" list the US unit before "fl oz (UK)", "pt (UK)", "gal (UK)".
+      // "pt" and "gal" list the US unit before "fl oz (UK)", "pt (UK)", "gal (UK)". searchText has
+      // its spaces, digits and hyphens removed, so symbols are compared squashed too.
       const aExactSymbol = squash(aFromLower) === searchText;
       const bExactSymbol = squash(bFromLower) === searchText;
       if (aExactSymbol !== bExactSymbol) return aExactSymbol ? -1 : 1;
 
+      // The symbol or the name (in any of its forms, which include the name itself) starts with it
       const aFromMatches =
-        aFromLower.startsWith(searchText) ||
-        aFromNameLower.startsWith(searchText) ||
-        squash(aFromLower).startsWith(searchText) ||
-        squash(aFromNameLower).startsWith(searchText) ||
-        otherNameMatches(a);
+        aFromLower.startsWith(searchText) || squash(aFromLower).startsWith(searchText) || fromNameMatches(a);
       const bFromMatches =
-        bFromLower.startsWith(searchText) ||
-        bFromNameLower.startsWith(searchText) ||
-        squash(bFromLower).startsWith(searchText) ||
-        squash(bFromNameLower).startsWith(searchText) ||
-        otherNameMatches(b);
-      
+        bFromLower.startsWith(searchText) || squash(bFromLower).startsWith(searchText) || fromNameMatches(b);
+
       if (aFromMatches && !bFromMatches) return -1;
       if (!aFromMatches && bFromMatches) return 1;
 
       // Two units whose names differ only in a bracket ("Mile per Gallon (US)" / "(UK)"): the one
       // the bare name means first ("mile per gallon" is MPG (US), as "mpg" is), not "UK" < "US".
       if (aFromMatches && a.fromSymbol !== b.fromSymbol && a.category === b.category) {
-        const aBare = withoutBrackets(a.fromName);
-        if (aBare === withoutBrackets(b.fromName)) {
+        const aBare = withoutBrackets(a.fromName.toLowerCase());
+        if (aBare === withoutBrackets(b.fromName.toLowerCase())) {
           const preferred = resolveUnitText(aBare);
           if (preferred?.symbol === a.fromSymbol) return -1;
           if (preferred?.symbol === b.fromSymbol) return 1;
@@ -694,11 +698,6 @@ export function getFinderReadings(normalizedSearch: string): FinderReadings {
   return { from: reading(fromText), to: reading(toText) };
 }
 
-// After "calories = kcal": the word means the food Calorie here, so say how to get the other one.
-const EVERYDAY_NAME_HINTS: Record<string, string> = {
-  kcal: '(food); type cal for the small calorie',
-};
-
 // The notation as it's properly written when the typed text is one ("n/mm2" -> "N/mm²").
 function displayTyped(category: UnitCategory, symbol: string, typed: string): string {
   return findNotationAsTyped(category, symbol, typed)?.text ?? typed;
@@ -716,8 +715,9 @@ export function getFinderItemNote(item: ConversionComboboxItem, readings: Finder
     const typedLower = reading.typed.toLowerCase();
     if (symbolStartsWith(symbol, typedLower) || name.toLowerCase().startsWith(typedLower)) return;
     if (!reading.entries.some((entry) => entry.category === item.category && entry.symbol === symbol)) return;
-    const hint = `${displayTyped(item.category, symbol, reading.typed)} = ${symbol}`;
-    parts.push(isEverydayNameOf(symbol, reading.typed) && EVERYDAY_NAME_HINTS[symbol] ? `${hint} ${EVERYDAY_NAME_HINTS[symbol]}` : hint);
+    const note = `${displayTyped(item.category, symbol, reading.typed)} = ${symbol}`;
+    const everydayHint = getEverydayNameHint(symbol, reading.typed);
+    parts.push(everydayHint ? `${note} ${everydayHint}` : note);
   };
   side(readings.from, item.fromSymbol, item.fromName);
   side(readings.to, item.toSymbol, item.toName);

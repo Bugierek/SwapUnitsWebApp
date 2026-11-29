@@ -383,7 +383,8 @@ describe('finder hand-off', () => {
     // 1 km/L = 1,000 m ÷ 0.001 m³ = 10⁶ m⁻²; 1 km/gal = 1/3.785411784 km/L.
     expect(getCompoundHandoff('1 km/gal')?.title).toBe(`1 km/gal = ${formatCompoundNumber(1 / US_GAL)} km/L`);
     const { answer } = single('1 km/gal');
-    expect(describeWorking(answer)).toContain('1 km/L = 1,000,000 m⁻²');
+    // Worked out like a typed target: the display unit's size comes from the engine's own factors.
+    expect(describeWorking(answer)).toContain('1 km/L = 1,000 m ÷ 0.001 m³ = 1,000,000 m⁻²');
     // 1 km/kWh = 1,000 m ÷ 3,600,000 J; 1 mi/Wh = 1,609.344 km/kWh.
     close(single('1 mi/Wh').answer.siValue / (1000 / 3.6e6), MI / 1000 / (3600 / 3.6e6));
     expect(describeAnswer(single('1 mi/Wh').answer)).toBe(`1 mi/Wh = ${formatCompoundNumber(MI)} km/kWh`);

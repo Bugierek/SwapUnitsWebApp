@@ -270,13 +270,6 @@ function showTooltip(x, y, detected) {
   }, 300);
 }
 
-function handleOutsideClick(e) {
-  if (tooltip && !tooltip.contains(e.target)) {
-    e.preventDefault();
-    e.stopPropagation();
-    hideTooltip();
-  }
-}
 
 function hideTooltip() {
   if (tooltip) {

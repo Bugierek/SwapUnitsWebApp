@@ -36,7 +36,7 @@ import { useRouter } from 'next/navigation';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
-import { cn, visibleViewportUnit } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { useImperativeHandle, forwardRef } from 'react';
 import { Button } from './ui/button';
@@ -152,11 +152,14 @@ const LONG_UNIT_NAMES = new Set([
   'Kilocalorie (food)',
 ]);
 
-// Caps a menu's height at the space Radix measured on the side the menu opens on. The height
-// alone is worked out from the larger free space, above or below the button, so a menu opening
-// below could run past the bottom of the screen.
-const capToAvailableHeight = (height: string) =>
-  `min(${height}, var(--radix-dropdown-menu-content-available-height, ${height}))`;
+// Unit menu heights: capped, and never taller than the space Radix measured on the side the menu
+// opens on, so a menu can't run past the edge of the screen (before Radix has measured: the
+// visible viewport, --visible-vh in globals.css, less room for the button). Their lists fill
+// what's left of the menu and scroll.
+const MENU_MAX_HEIGHT =
+  'min(520px, var(--radix-dropdown-menu-content-available-height, calc(var(--visible-vh) - 120px)))';
+const TOUCH_MENU_MAX_HEIGHT =
+  'min(420px, calc(var(--visible-vh) - 200px), var(--radix-dropdown-menu-content-available-height, 420px))';
 
 const MAX_UNIT_LABEL_LENGTH = 24;
 const PREFER_ABBREVIATED_UNIT_LABELS = true;
@@ -332,8 +335,6 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
   const [toMenuCategory, setToMenuCategory] = React.useState<UnitCategory | null>(null);
   const [toFieldFocused, setToFieldFocused] = React.useState(false);
   const [toCopyHover, setToCopyHover] = React.useState(false);
-  const [fromMenuMaxHeight, setFromMenuMaxHeight] = React.useState<number | null>(null);
-  const [toMenuMaxHeight, setToMenuMaxHeight] = React.useState<number | null>(null);
   const [menuScrollState, setMenuScrollState] = React.useState({
     from: { atTop: true, atBottom: false, scrollable: false },
     to: { atTop: true, atBottom: false, scrollable: false },
@@ -410,17 +411,6 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
       `Using latest ECB rates (${formattedDate})`
     );
   }, [fxRates, rhfCategory, isHistoricalMode]);
-  const computeMenuMaxHeight = React.useCallback((triggerEl: HTMLButtonElement | null) => {
-    if (typeof window === 'undefined' || !triggerEl) return null;
-    const rect = triggerEl.getBoundingClientRect();
-    const padding = 16;
-    const availableBelow = window.innerHeight - rect.bottom - padding;
-    const availableAbove = rect.top - padding;
-    const available = Math.max(availableBelow, availableAbove);
-    const clamped = Math.max(240, Math.min(available, 520));
-    return clamped;
-  }, []);
-
   const updateMenuScrollState = React.useCallback((side: 'from' | 'to', target: HTMLElement) => {
     const atTop = target.scrollTop <= 1;
     const atBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 1;
@@ -441,25 +431,14 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
     [updateMenuScrollState],
   );
 
+  // The scroll indicators reflect a menu's list once it's open
   React.useEffect(() => {
-    if (!fromMenuOpen) {
-      setFromMenuMaxHeight(null);
-      return;
-    }
-    const maxHeight = computeMenuMaxHeight(fromTriggerRef.current);
-    setFromMenuMaxHeight(maxHeight);
-    requestAnimationFrame(() => refreshMenuScrollState('from'));
-  }, [fromMenuOpen, computeMenuMaxHeight, refreshMenuScrollState]);
+    if (fromMenuOpen) requestAnimationFrame(() => refreshMenuScrollState('from'));
+  }, [fromMenuOpen, refreshMenuScrollState]);
 
   React.useEffect(() => {
-    if (!toMenuOpen) {
-      setToMenuMaxHeight(null);
-      return;
-    }
-    const maxHeight = computeMenuMaxHeight(toTriggerRef.current);
-    setToMenuMaxHeight(maxHeight);
-    requestAnimationFrame(() => refreshMenuScrollState('to'));
-  }, [toMenuOpen, computeMenuMaxHeight, refreshMenuScrollState]);
+    if (toMenuOpen) requestAnimationFrame(() => refreshMenuScrollState('to'));
+  }, [toMenuOpen, refreshMenuScrollState]);
 
   // Notify parent when units change
   React.useEffect(() => {
@@ -980,10 +959,6 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (lockedCategory) {
       const lockedUnits = getUnitsForCategory(lockedCategory);
       const selectedUnitSymbol = side === 'from' ? rhfFromUnit : rhfToUnit;
-      const menuMaxHeight = side === 'from' ? fromMenuMaxHeight : toMenuMaxHeight;
-      const resolvedMaxHeight = capToAvailableHeight(
-        menuMaxHeight !== null ? `${menuMaxHeight}px` : `min(calc(100${visibleViewportUnit()} - 120px), 480px)`,
-      );
       return (
         <DropdownMenuContent
           side="bottom"
@@ -991,7 +966,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
           sideOffset={8}
           collisionPadding={{ top: 12, bottom: 12, left: 16, right: 16 }}
           className="flex min-w-[18rem] flex-col overflow-hidden"
-          style={{ maxHeight: resolvedMaxHeight }}
+          style={{ maxHeight: MENU_MAX_HEIGHT }}
         >
           <DropdownMenuLabel>{label}</DropdownMenuLabel>
           <DropdownMenuSeparator />
@@ -1020,15 +995,6 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       return emptyState;
     }
 
-    const menuMaxHeight = side === 'from' ? fromMenuMaxHeight : toMenuMaxHeight;
-    const viewportUnit = visibleViewportUnit();
-    const computedMaxHeight = capToAvailableHeight(
-      menuMaxHeight !== null ? `${menuMaxHeight}px` : `min(calc(100${viewportUnit} - 120px), 480px)`,
-    );
-    const touchContentMaxHeight = capToAvailableHeight(`min(calc(100${viewportUnit} - 200px), 420px)`);
-    // Desktop: the two columns under the label and the search box (about 120px together).
-    const listMaxHeight = `max(calc(${computedMaxHeight} - 120px), 120px)`;
-
     if (!isTouch) {
       return (
       <DropdownMenuContent
@@ -1036,8 +1002,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         align={side === 'from' ? 'start' : 'end'}
         sideOffset={8}
         collisionPadding={{ top: 12, bottom: 12, left: 16, right: 16 }}
-        className="min-w-[30rem] overflow-visible"
-        style={{ maxHeight: computedMaxHeight, maxWidth: 'calc(100vw - 32px)' }}
+        className="flex min-w-[30rem] flex-col overflow-visible"
+        style={{ maxHeight: MENU_MAX_HEIGHT, maxWidth: 'calc(100vw - 32px)' }}
       >
         <DropdownMenuLabel>{label}</DropdownMenuLabel>
         <DropdownMenuSeparator />
@@ -1051,13 +1017,14 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             className="h-8 w-full rounded-md border border-border/60 bg-[hsl(var(--control-background))] px-2 text-xs"
           />
         </div>
-        <div className="relative">
-          <div className="flex gap-3" style={{ maxHeight: listMaxHeight }}>
+        {/* The two columns fill what's left of the menu and scroll on their own */}
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 gap-3">
             <div
               ref={side === 'from' ? fromMenuListRef : toMenuListRef}
               onScroll={(e) => updateMenuScrollState(side, e.currentTarget)}
-              className="max-h-[60vh] w-[14rem] shrink-0 overflow-y-auto overflow-x-hidden pl-3 pr-2 pt-6 pb-6"
-              style={{ maxHeight: listMaxHeight, scrollbarWidth: 'thin', direction: 'rtl' }}
+              className="min-h-0 w-[14rem] shrink-0 overflow-y-auto overflow-x-hidden pl-3 pr-2 pt-6 pb-6"
+              style={{ scrollbarWidth: 'thin', direction: 'rtl' }}
             >
               <div style={{ direction: 'ltr' }}>
                 <div className="px-1 pb-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
@@ -1107,10 +1074,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 })}
               </div>
             </div>
-            <div
-              className="relative w-[18rem] shrink-0 overflow-hidden rounded-lg border border-border/50 bg-[hsl(var(--card))]/70"
-              style={{ maxHeight: listMaxHeight }}
-            >
+            <div className="relative min-h-0 w-[18rem] shrink-0 overflow-hidden rounded-lg border border-border/50 bg-[hsl(var(--card))]/70">
               <div
                 className="h-full overflow-y-auto overflow-x-hidden px-3 py-6"
                 style={{ scrollbarWidth: 'thin', direction: 'ltr' }}
@@ -1184,7 +1148,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         avoidCollisions
         collisionPadding={{ top: 12, bottom: 12, left: 8, right: 8 }}
         className="flex min-w-[14rem] w-[min(90vw,22rem)] flex-col overflow-hidden rounded-xl"
-        style={{ maxHeight: isTouch ? touchContentMaxHeight : computedMaxHeight }}
+        style={{ maxHeight: TOUCH_MENU_MAX_HEIGHT }}
       >
         <DropdownMenuLabel>{label}</DropdownMenuLabel>
         <DropdownMenuSeparator />

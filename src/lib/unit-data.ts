@@ -1,4 +1,5 @@
 import type { UnitCategory, UnitData, Preset, Unit, FavoriteItem, UnitNotation } from '@/types';
+import type { CurrencyCode } from '@/lib/fx';
 
 // Base units:
 // Length: Meter (m)
@@ -569,6 +570,11 @@ export const getUnitsForCategory = (category: UnitCategory | ""): Unit[] => {
   }
   return unitData[categoryKey].units ?? [];
 };
+
+const CURRENCY_CODES = new Set(getUnitsForCategory('Currency').map((unit) => unit.symbol));
+
+/** Whether `code` is one of the listed currencies (what /api/fx-history accepts). */
+export const isCurrencyCode = (code: string): code is CurrencyCode => CURRENCY_CODES.has(code);
 
 
 export const getFilteredAndSortedPresets = (

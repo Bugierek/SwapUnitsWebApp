@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { CurrencyCode } from '@/lib/fx';
-import { getUnitsForCategory } from '@/lib/unit-data';
+import { isCurrencyCode } from '@/lib/unit-data';
 
 type FrankfurterResponse = {
   base: string;
@@ -12,9 +11,8 @@ type FrankfurterResponse = {
 // Ensure each query is handled dynamically (don’t freeze the first render)
 export const dynamic = 'force-dynamic';
 
-// Derived from unit-data.ts (not hand-copied) so this allowlist can't drift out of
-// sync with the actual supported currency list, the way it previously did.
-const VALID_CODES = getUnitsForCategory('Currency').map((u) => u.symbol) as CurrencyCode[];
+// The allowlist is unit-data's currency list (isCurrencyCode), not a hand-copied one, so it
+// can't drift from the supported currencies, as it once did. The client checks the same list.
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -28,10 +26,7 @@ export async function GET(req: Request) {
       ? Math.min(rawDays, 365 * 5)
       : 7;
 
-  if (
-    !VALID_CODES.includes(from as CurrencyCode) ||
-    !VALID_CODES.includes(to as CurrencyCode)
-  ) {
+  if (!isCurrencyCode(from) || !isCurrencyCode(to)) {
     return NextResponse.json({ error: 'Unsupported currency' }, { status: 400 });
   }
 

@@ -50,9 +50,10 @@ export function CryptoTipDialog() {
 
     try {
       // Request account access
-      const accounts = await window.ethereum.request({
+      // eth_requestAccounts resolves to the list of account addresses (EIP-1102).
+      const accounts = (await window.ethereum.request({
         method: 'eth_requestAccounts',
-      });
+      })) as string[] | undefined;
 
       if (!accounts || accounts.length === 0) {
         throw new Error('No accounts found');
