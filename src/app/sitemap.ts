@@ -3,6 +3,7 @@ import { categoryDisplayOrder } from "@/lib/unit-data";
 import { getCategorySlug } from "@/lib/category-info";
 import { listAllConversionPairs } from "@/lib/conversion-pairs";
 import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
+import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://swapunits.com";
 
@@ -17,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/widget-builder` },
     { url: `${baseUrl}/unit-notations` },
     { url: `${baseUrl}${COMPOUND_CONVERTER_PATH}` },
+    { url: `${baseUrl}${UNITS_PATH}` },
   ];
 
   categoryDisplayOrder.forEach((category) => {
@@ -36,6 +38,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entries.push({
       url: `${baseUrl}/conversions/${categorySlug}/${pairSlug}`,
     });
+  });
+
+  // One page per unit (e.g. /units/mass/kg), SI prefixes aside.
+  listUnitPages().forEach(({ path }) => {
+    entries.push({ url: `${baseUrl}${path}` });
   });
 
   return entries;

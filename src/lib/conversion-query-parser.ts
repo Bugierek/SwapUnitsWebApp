@@ -496,6 +496,60 @@ const UNIT_SPECIFIC_TARGETS: Record<string, string[]> = {
   'lb/in³': ['g/cm³'],
   'lb/gal': ['kg/L'],
   'kg/L': ['lb/gal'],
+  // Without an entry a unit falls back to its category's default pair, which sent "5 min" to ms,
+  // "5 kg" to g and "5 km/h" to m/s. Each unit's usual partner instead: its popular pair where it
+  // has one (allPresets), else the other system's counterpart (cm -> in, lb -> kg) or the next
+  // unit up (min -> s). The /units pages show these as default conversions.
+  nm: ['µm'],
+  'µm': ['mm'],
+  mm: ['in'],
+  cm: ['in'],
+  in: ['cm'],
+  yd: ['m'],
+  km: ['mi'],
+  mi: ['km'],
+  g: ['oz'],
+  kg: ['lb'],
+  lb: ['kg'],
+  t: ['ton (US)'],
+  K: ['°C'],
+  fs: ['ps'],
+  ps: ['ns'],
+  ns: ['µs'],
+  'µs': ['ms'],
+  min: ['s'],
+  h: ['min'],
+  d: ['h'],
+  a: ['d'],
+  kPa: ['psi'],
+  psi: ['kPa'],
+  bar: ['psi'],
+  atm: ['psi'],
+  'mm²': ['in²'],
+  'cm²': ['in²'],
+  'in²': ['cm²'],
+  'yd²': ['m²'],
+  acre: ['m²'],
+  ha: ['acre'],
+  'km²': ['mi²'],
+  'mi²': ['km²'],
+  L: ['gal'],
+  gal: ['L'],
+  'ft³': ['m³'],
+  'm³': ['ft³'],
+  cal: ['J'],
+  kJ: ['kcal'],
+  'km/h': ['mph'],
+  MW: ['kW'],
+  GW: ['MW'],
+  'km/kWh': ['kWh/100km'],
+  'mi/kWh': ['kWh/100km'],
+  B: ['KB'],
+  TB: ['GB'],
+  bps: ['B/s'],
+  'B/s': ['bps'],
+  Kbps: ['KB/s'],
+  'KB/s': ['Kbps'],
 };
 
 const TEMPERATURE_DEGREE_SYNONYMS: Record<string, string[]> = {
@@ -1322,6 +1376,25 @@ function tryParseFuelEconomyQuery(
   };
 }
 
+/**
+ * The unit a lone unit converts to by default ("5 kg" -> g, "30 mpg" -> L/100km): its own usual
+ * target, else the category's default pair, else the first other unit. What the finder and its
+ * answer card use, and the fallback for the unit pages' default conversion.
+ */
+export function getDefaultTargetUnit(category: UnitCategory, symbol: string): string {
+  const units = ((unitData[category]?.units ?? []) as Unit[]).map((unit) => unit.symbol);
+  const defaultPair = getCategoryDefaultPair(category);
+  // UNIT_SPECIFIC_TARGETS is keyed by symbol alone. h, d and a are also SI prefixes (hecto, deci,
+  // atto), and their time-unit targets (min, h, d) are prefixes too, so prefixes skip the table.
+  const candidateTargets: string[] =
+    category === 'SI Prefixes' ? [] : [...(UNIT_SPECIFIC_TARGETS[symbol] ?? [])];
+  if (defaultPair) {
+    candidateTargets.push(defaultPair.toUnit, defaultPair.fromUnit);
+  }
+  units.filter((other) => other !== symbol).forEach((other) => candidateTargets.push(other));
+  return candidateTargets.find((target) => target && target !== symbol && units.includes(target)) ?? symbol;
+}
+
 function tryParseSingleUnitQuery(
   normalized: string,
   value: number,
@@ -1346,27 +1419,7 @@ function tryParseSingleUnitQuery(
     return null;
   }
 
-  const units = ((unitData[alias.category]?.units ?? []) as Unit[]).map((unit) => unit.symbol);
-  const defaultPair = getCategoryDefaultPair(alias.category);
-  const candidateTargets: string[] = [];
-
-  const specificTargets = UNIT_SPECIFIC_TARGETS[alias.symbol];
-  if (specificTargets) {
-    specificTargets.forEach((target) => candidateTargets.push(target));
-  }
-
-  if (defaultPair) {
-    candidateTargets.push(defaultPair.toUnit);
-    candidateTargets.push(defaultPair.fromUnit);
-  }
-
-  units
-    .filter((symbol) => symbol !== alias.symbol)
-    .forEach((symbol) => candidateTargets.push(symbol));
-
-  const toUnit =
-    candidateTargets.find((symbol) => symbol && symbol !== alias.symbol) ??
-    alias.symbol;
+  const toUnit = getDefaultTargetUnit(alias.category, alias.symbol);
 
   return {
     ok: true,

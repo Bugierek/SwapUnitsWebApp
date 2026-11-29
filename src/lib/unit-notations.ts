@@ -3,6 +3,7 @@
 // notations themselves live in unit-data.ts (UNIT_NOTATIONS), next to the units.
 import type { Unit, UnitCategory, UnitNotation } from '@/types';
 import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { squashNotation } from '@/lib/notation-text';
 
 // Categories where an equal factor doesn't mean an equal unit: currencies all carry a placeholder
 // factor of 1, temperatures use formulas, and MPGe shares MPG (US)'s factor without being it.
@@ -14,10 +15,6 @@ const findUnit = (category: UnitCategory, symbol: string): Unit | undefined =>
 export function getUnitNotations(category: UnitCategory, symbol: string): UnitNotation[] {
   return findUnit(category, symbol)?.alsoWrittenAs ?? [];
 }
-
-/** Typed text with case, joiners and the way powers are written evened out ("n/mm2" = "N/mm²"). */
-export const squashNotation = (text: string) =>
-  text.toLowerCase().replace(/[·*.\-\s^]/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/μ/g, 'µ');
 
 /** The unit's notation that `typed` is a way of writing ("n/mm2" -> "N/mm²"), if any. */
 export function findNotationAsTyped(category: UnitCategory, symbol: string, typed: string): UnitNotation | undefined {

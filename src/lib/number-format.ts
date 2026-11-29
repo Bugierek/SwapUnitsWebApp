@@ -1,3 +1,5 @@
+import type { NumberFormat } from '@/types';
+
 const SCIENTIFIC_LOWER_BOUND = 1e-7;
 const SCIENTIFIC_UPPER_BOUND = 1e9;
 
@@ -159,4 +161,67 @@ export const precisionBoostFromDecimalPlaces = (
 export const scientificBounds = {
   lower: SCIENTIFIC_LOWER_BOUND,
   upper: SCIENTIFIC_UPPER_BOUND,
+};
+
+// formatConversionValue's fixed decimals (4 rounded; 8 + up to 4 boost full) turn small values
+// into 0: 1 IDR -> EUR (0.0000543) showed "0.0001" and 1 B -> MB (0.00000095) showed "0". Below 1,
+// show at least 4 (rounded) or 8 (full) significant digits instead. Returns undefined (keep the
+// default, including its input-precision boost) whenever the default already shows enough.
+const MIN_SIGNIFICANT_DIGITS: Record<PrecisionMode, number> = { rounded: 4, full: 8 };
+export const significantFractionDigits = (
+  num: number,
+  precisionMode: PrecisionMode,
+  precisionBoost = 0,
+): number | undefined => {
+  const abs = Math.abs(num);
+  if (!Number.isFinite(num) || abs === 0 || abs >= 1) return undefined;
+  const defaultDigits =
+    precisionMode === 'full' ? 8 + Math.min(Math.max(Math.floor(precisionBoost), 0), 4) : 4;
+  const needed = MIN_SIGNIFICANT_DIGITS[precisionMode] - 1 - Math.floor(Math.log10(abs));
+  return needed > defaultDigits ? needed : undefined;
+};
+
+/**
+ * A conversion result as the converter's result box shows it: the user's format choice, scientific
+ * notation when the magnitude needs it, at least 4 (rounded) / 8 (full) significant digits below 1,
+ * and extra decimals for a value typed with decimals (precisionHint). Shared with the unit pages.
+ */
+export const formatResultNumber = (
+  num: number,
+  requestedFormat: NumberFormat = 'normal',
+  precisionHint?: number | null,
+  precisionMode: PrecisionMode = 'rounded',
+): {
+  formattedString: string;
+  actualFormatUsed: NumberFormat;
+  scientificReason: 'magnitude' | 'user_choice' | null;
+  roundedValue: number | undefined;
+} => {
+  if (!isFinite(num)) {
+    return { formattedString: '-', actualFormatUsed: requestedFormat, scientificReason: null, roundedValue: undefined };
+  }
+
+  if (requestedFormat === 'scientific') {
+    return {
+      formattedString: formatScientificValue(num, 7, 'e'),
+      actualFormatUsed: 'scientific',
+      scientificReason: 'user_choice',
+      roundedValue: num,
+    };
+  }
+
+  const precisionBoost = precisionBoostFromDecimalPlaces(precisionHint, 3);
+  const { formatted, usedScientificNotation, roundedValue } = formatConversionValue(num, {
+    precisionBoost,
+    scientificStyle: 'e',
+    precisionMode,
+    maxFractionDigits: significantFractionDigits(num, precisionMode, precisionBoost),
+  });
+
+  return {
+    formattedString: formatted,
+    actualFormatUsed: usedScientificNotation ? 'scientific' : 'normal',
+    scientificReason: usedScientificNotation ? 'magnitude' : null,
+    roundedValue: roundedValue ?? num,
+  };
 };
