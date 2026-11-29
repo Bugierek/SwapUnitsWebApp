@@ -37,6 +37,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
 import { cn } from '@/lib/utils';
+import { unitNameForCount, unitNameInSentence } from '@/lib/unit-label';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { useImperativeHandle, forwardRef } from 'react';
 import { Button } from './ui/button';
@@ -3080,8 +3081,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       if (rhfCategory === 'Currency') {
         return toTitleCase(name);
       }
-      // Keep abbreviations as-is (e.g., L, mL, °C).
-      if (name.length <= 3) return name;
+      // A symbol standing in for a unit without a name stays as it is.
+      if (name === symbol) return name;
 
       const lower = name.toLowerCase();
       const tempWords = ['celsius', 'fahrenheit', 'kelvin'];
@@ -3102,12 +3103,15 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         return hasDegreeWord ? lower.replace(/\b(celsius|fahrenheit)\b/, capitalTemp) : `${degreeWord} ${capitalTemp}`;
       }
 
-      // Default: lowercase full words (e.g., liter, milliliter)
-      return lower;
+      // Default: plural unless it's exactly 1, as it reads mid-sentence ("14,786.7648 cubic
+      // millimeters", "1 tablespoon (US)", "3 feet", "2 British thermal units")
+      return unitNameInSentence(unitNameForCount(name, count));
     };
     const numericCount = Number(rhfValue ?? 0);
     const fromUnitLabel = `(${rhfFromUnit}) ${formatUnitLabel(fromUnitDisplay || rhfFromUnit, rhfFromUnit, numericCount)}`;
-    const toUnitLabel = `(${rhfToUnit}) ${formatUnitLabel(toUnitDisplay || rhfToUnit, rhfToUnit, conversionResult?.value ?? 0)}`;
+    // The result counted as it's shown: a value displayed as "1" reads "1 meter", not "1 meters"
+    const displayedResult = Number(formattedResultString.replace(/,/g, ''));
+    const toUnitLabel = `(${rhfToUnit}) ${formatUnitLabel(toUnitDisplay || rhfToUnit, rhfToUnit, displayedResult)}`;
     const textualResultString =
       conversionResult && rhfValue !== undefined
         ? `${formatFromValue(Number(rhfValue), precisionMode)} ${fromUnitLabel} = ${formattedResultString} ${toUnitLabel}`

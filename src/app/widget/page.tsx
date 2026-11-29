@@ -8,6 +8,7 @@ import { unitData, categoryDisplayOrder } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
 import { formatConversionValue } from "@/lib/number-format";
+import { unitNameForCount } from "@/lib/unit-label";
 import type { FxRatesResponse, CurrencyCode } from "@/lib/fx";
 import { Copy as CopyIcon, Check as CheckIcon, RefreshCw, ChevronDown } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -138,6 +139,9 @@ function formatWidgetNumber(num: number | null, category: UnitCategory | "" | nu
     maximumFractionDigits,
   });
 }
+
+// The result as the widget shows it (2 decimals from 1 up), so a value shown as "1" reads singular.
+const displayedWidgetCount = (value: number) => (Math.abs(value) >= 1 ? Math.round(value * 100) / 100 : value);
 
 export default function WidgetPage() {
   const search = useSearchParams();
@@ -332,9 +336,7 @@ export default function WidgetPage() {
   const handleCopyFull = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(
-        `${fromValueDisplay} ${fromUnitName} = ${formatWidgetNumber(result.value, category)} ${toUnitName}`,
-      );
+      await navigator.clipboard.writeText(resultSentence);
       setCopyStateFull("success");
       setTimeout(() => setCopyStateFull("idle"), 1200);
     } catch {
@@ -370,6 +372,16 @@ export default function WidgetPage() {
     const n = Number(value);
     return Number.isFinite(n) ? formatWidgetNumber(n, category) : "";
   }, [value, category]);
+
+  // "1 Joule = 6.24151E+18 Electronvolts": unit names in the number form of their amount
+  // (currencies and temperatures read as they are, as in the main converter).
+  const nameForCount = (name: string, symbol: string, count: number) =>
+    category && category !== "Currency" && category !== "Temperature" && name !== symbol
+      ? unitNameForCount(name, count)
+      : name;
+  const resultSentence = result
+    ? `${fromValueDisplay} ${nameForCount(fromUnitName, fromUnit, Number(value))} = ${formatWidgetNumber(result.value, category)} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}`
+    : "";
 
   return (
     <div className="min-h-screen bg-background px-4 py-5 text-foreground">
@@ -526,7 +538,7 @@ export default function WidgetPage() {
         <div className="rounded-xl border border-primary/60 bg-primary/5 px-4 py-3 text-sm text-foreground">
           {result ? (
             <span className="font-semibold">
-              {fromValueDisplay} {fromUnitName} = {formatWidgetNumber(result.value, category)} {toUnitName}
+              {resultSentence}
             </span>
           ) : (
             <span className="text-muted-foreground">Enter a value to see the full result.</span>
