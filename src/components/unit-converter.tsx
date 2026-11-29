@@ -2863,6 +2863,77 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     </div>
   ), [numberFormat, precisionMode, isNormalFormatDisabled, handleActualFormatChange]);
 
+  // A value in another unit of the category, formatted as the result box formats results.
+  const convertForDisplay = React.useCallback(
+    (category: UnitCategory, fromUnit: string, toUnit: string, value: number, precisionHint: number | null) => {
+      if (category === 'Currency' && !fxRates) return null;
+      const fxContext =
+        category === 'Currency' && fxRates
+          ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
+          : undefined;
+      const converted = convertUnitsDetailed({ category, fromUnit, toUnit, value, fxContext });
+      if (!converted || !Number.isFinite(converted.value)) return null;
+      return formatNumber(converted.value, numberFormat, precisionHint, precisionMode).formattedString;
+    },
+    [fxRates, numberFormat, precisionMode],
+  );
+
+  // "All units": the current value in every other unit of the category; picking one makes it the
+  // target (as the To menu does). Same numbers as the finder's "All units" list.
+  const allUnitsTabContent = React.useMemo(() => {
+    if (showPlaceholder || !conversionResult || !rhfCategory || rhfCategory === 'SI Prefixes' || !rhfFromUnit) {
+      return null;
+    }
+    const value = Number(rhfValue);
+    if (!Number.isFinite(value)) return null;
+    const rows = getUnitsForCategory(rhfCategory)
+      .filter((unit) => unit.symbol !== rhfFromUnit)
+      .map((unit) => ({
+        unit,
+        text: convertForDisplay(rhfCategory, rhfFromUnit, unit.symbol, value, inputPrecisionHint),
+      }))
+      .filter((row): row is { unit: (typeof row)['unit']; text: string } => row.text !== null);
+    if (rows.length === 0) return null;
+    return (
+      <div className="space-y-3">
+        <p className="text-xs text-muted-foreground">
+          {formatFromValue(value, precisionMode)} {rhfFromUnit} in every other unit. Pick one to convert to it.
+        </p>
+        <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
+          {rows.map(({ unit, text }) => (
+            <button
+              key={unit.symbol}
+              type="button"
+              aria-pressed={unit.symbol === rhfToUnit}
+              onClick={() => handleToUnitMenuSelect(rhfCategory, unit.symbol)}
+              className={cn(
+                'flex min-w-0 items-baseline justify-between gap-3 rounded-lg border border-transparent px-3 py-2 text-left text-sm transition hover:border-border/60 hover:bg-primary/5',
+                unit.symbol === rhfToUnit && 'border-primary/40 bg-primary/10',
+              )}
+            >
+              <span className="min-w-0 truncate">
+                <span className="font-semibold tabular-nums text-foreground">{text}</span>{' '}
+                <span className="text-muted-foreground">{unit.symbol}</span>
+              </span>
+              <span className="shrink-0 truncate text-xs text-muted-foreground">{unit.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }, [
+    showPlaceholder,
+    conversionResult,
+    rhfCategory,
+    rhfFromUnit,
+    rhfToUnit,
+    rhfValue,
+    convertForDisplay,
+    inputPrecisionHint,
+    precisionMode,
+    handleToUnitMenuSelect,
+  ]);
+
   const resultTabs = React.useMemo<AccordionTabItem[]>(() => {
     const tabs: AccordionTabItem[] = [
       {
@@ -2871,6 +2942,14 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         content: formulaTabContent,
       },
     ];
+
+    if (allUnitsTabContent) {
+      tabs.push({
+        id: 'all-units',
+        label: 'All units',
+        content: allUnitsTabContent,
+      });
+    }
 
     if (sourcesTabContent) {
       tabs.push({
@@ -2887,7 +2966,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     });
 
     return tabs;
-  }, [formulaTabContent, sourcesTabContent, formattingTabContent]);
+  }, [formulaTabContent, allUnitsTabContent, sourcesTabContent, formattingTabContent]);
 
  const handleSwapClick = React.useCallback(() => {
     const currentFromUnit = getValues("fromUnit");
@@ -3445,6 +3524,7 @@ return (
                                   autoFocusOnMount={shouldAutoFocusFinder}
                                   onAutoFocusComplete={handleFinderAutoFocusComplete}
                                   onNumericValue={handleFinderNumericValue}
+                                  previewConversion={convertForDisplay}
                                   prefixIcon={<Search className="h-4 w-4 text-muted-foreground" aria-hidden="true" />}
                                 />
                               ) : (
