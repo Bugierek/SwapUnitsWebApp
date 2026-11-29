@@ -117,36 +117,20 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
     ).idx;
   }, [highlightDate, points]);
 
-  // Compute tick positions for the X axis (major/minor) based on range
-  const buildTicks = () => {
-    if (!data.length) return { major: [] as number[], minor: [] as number[] };
-    let stepMajor = 1;
-    let stepMinor = 1;
-    if (days <= 7) {
-      stepMajor = 1;
-      stepMinor = 1;
-    } else if (days <= 90) {
-      stepMajor = 5; // roughly weekly for business days
-      stepMinor = 2;
-    } else {
-      stepMajor = 20; // roughly monthly for business days
-      stepMinor = 10;
-    }
-    const major = [] as number[];
-    const minor = [] as number[];
-    for (let i = 0; i < data.length; i += stepMinor) {
-      minor.push(i);
-      if (i % stepMajor === 0) major.push(i);
-    }
-    if (!major.includes(data.length - 1)) major.push(data.length - 1);
-    if (!minor.includes(data.length - 1)) minor.push(data.length - 1);
-    return { major, minor };
+  // X-axis tick positions: every point up to a week, every 10th up to 90 days, every 20th
+  // beyond, and always the last point.
+  const buildTicks = (): number[] => {
+    if (!data.length) return [];
+    const step = days <= 7 ? 1 : days <= 90 ? 10 : 20;
+    const ticks: number[] = [];
+    for (let i = 0; i < data.length; i += step) ticks.push(i);
+    if (ticks[ticks.length - 1] !== data.length - 1) ticks.push(data.length - 1);
+    return ticks;
   };
-  const { major: majorTicks, minor: minorTicks } = buildTicks();
+  const majorTicks = buildTicks();
 
   // Enhanced tooltip with crosshair
   const [hoverIndex, setHoverIndex] = React.useState<number | null>(null);
-  const [mouseY, setMouseY] = React.useState<number | null>(null);
   const [mouseX, setMouseX] = React.useState<number | null>(null);
   const activePoint = hoverIndex !== null ? points[hoverIndex] : points[points.length - 1] ?? null;
   
@@ -189,13 +173,13 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
             description: (
               <div className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-500" />
-                <span>Copied "{fullResult}"</span>
+                <span>Copied &quot;{fullResult}&quot;</span>
               </div>
             ), 
             duration: 2500,
             className: 'border-emerald-500/50'
           });
-        } catch (err) {
+        } catch {
           toast({ 
             description: `Could not copy to clipboard`, 
             duration: 2000 
@@ -215,13 +199,13 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
           description: (
             <div className="flex items-center gap-2">
               <Check className="h-4 w-4 text-emerald-500" />
-              <span>Copied "{fullResult}" • Converting at rate from {point.date}</span>
+              <span>Copied &quot;{fullResult}&quot; • Converting at rate from {point.date}</span>
             </div>
           ), 
           duration: 2500,
           className: 'border-emerald-500/50'
         });
-      } catch (err) {
+      } catch {
         toast({ 
           description: `Converting at rate from ${point.date}`, 
           duration: 2000 
@@ -303,14 +287,11 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
               className="block w-full touch-pan-y"
               onMouseLeave={() => {
                 setHoverIndex(null);
-                setMouseY(null);
                 setMouseX(null);
               }}
               onMouseMove={(e) => {
                 const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
                 const xRel = ((e.clientX - rect.left) / rect.width) * width;
-                const yRel = ((e.clientY - rect.top) / rect.height) * height;
-                setMouseY(yRel);
                 setMouseX(xRel);
                 const closest = points.reduce(
                   (acc, p, idx) => {
@@ -343,8 +324,6 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                 if (!touch) return;
                 const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
                 const xRel = ((touch.clientX - rect.left) / rect.width) * width;
-                const yRel = ((touch.clientY - rect.top) / rect.height) * height;
-                setMouseY(yRel);
                 const closest = points.reduce(
                   (acc, p, idx) => {
                     const dist = Math.abs(p.x - xRel);
@@ -359,8 +338,6 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                 if (!touch) return;
                 const rect = (e.currentTarget as SVGSVGElement).getBoundingClientRect();
                 const xRel = ((touch.clientX - rect.left) / rect.width) * width;
-                const yRel = ((touch.clientY - rect.top) / rect.height) * height;
-                setMouseY(yRel);
                 const closest = points.reduce(
                   (acc, p, idx) => {
                     const dist = Math.abs(p.x - xRel);
@@ -374,7 +351,6 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                 if (hoverIndex !== null) {
                   handleDateClick(points[hoverIndex], hoverIndex, true);
                 }
-                setMouseY(null);
                 setMouseX(null);
               }}
             >
@@ -388,7 +364,6 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
             {/* Horizontal grid lines */}
             {Array.from({ length: 5 }).map((_, idx) => {
               const y = (height / 4) * idx;
-              const value = max - (range / 4) * idx;
               return (
                 <g key={`h-grid-${idx}`}>
                   <line 

@@ -42,7 +42,7 @@ export function BrowserExtensionDialog() {
             <ul className="space-y-1 text-xs text-muted-foreground">
               <li className="flex items-start gap-1.5">
                 <span className="mt-0.5 text-primary">•</span>
-                <span><strong>Auto-Detection:</strong> Select text with units (e.g., "30 USD", "5 km", "72°F") and see instant conversions</span>
+                <span><strong>Auto-Detection:</strong> Select text with units (e.g., &quot;30 USD&quot;, &quot;5 km&quot;, &quot;72°F&quot;) and see instant conversions</span>
               </li>
               <li className="flex items-start gap-1.5">
                 <span className="mt-0.5 text-primary">•</span>

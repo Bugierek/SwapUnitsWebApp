@@ -318,46 +318,53 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   'lb/gal': ['lb per gal', 'lbs/gal', 'pounds per gallon'],
 };
 
-// Everyday names that aren't the start of the unit's own name. On food labels "calories" are
-// kilocalories, and that's what nearly everyone typing the word means, so it's kcal here; the
-// small calorie answers to "cal" and "small calorie". Aliases, and also names the finder list
-// matches by prefix ("5 calo").
-const EVERYDAY_NAMES: Record<string, string[]> = {
-  kcal: ['calorie', 'calories', 'food calorie', 'food calories'],
+// Everyday names that aren't the start of the unit's own name, with the hint the finder shows
+// when one is typed. On food labels "calories" are kilocalories, and that's what nearly everyone
+// typing the word means, so it's kcal here; the small calorie answers to "cal" and "small
+// calorie". Aliases, and also names the finder list matches by prefix ("5 calo").
+const EVERYDAY_NAMES: Record<string, { names: string[]; hint: string }> = {
+  kcal: {
+    names: ['calorie', 'calories', 'food calorie', 'food calories'],
+    hint: '(food); type cal for the small calorie',
+  },
 };
 
-/** Whether `text` is one of a unit's everyday names ("calories" for kcal). */
-export function isEverydayNameOf(symbol: string, text: string): boolean {
-  return (EVERYDAY_NAMES[symbol] ?? []).includes(text.trim().toLowerCase());
+/** The finder hint for a unit typed as one of its everyday names ("calories" for kcal), or null. */
+export function getEverydayNameHint(symbol: string, typed: string): string | null {
+  const entry = EVERYDAY_NAMES[symbol];
+  return entry && entry.names.includes(typed.trim().toLowerCase()) ? entry.hint : null;
 }
 
 // The ways each word of an "X per Y" unit name is written, applied word by word, so "Liter per
 // 100 km" also answers to "liters per 100 kilometres" and "l per 100 km", and "Mile per Gallon"
-// to "miles per gallon" and "mi per gal". Only exact forms of the same word (plural, British
-// spelling, symbol). No "in" for inch: it's a connector word.
-const PER_NAME_WORD_FORMS: string[][] = [
-  ['liter', 'liters', 'litre', 'litres', 'l'],
-  ['milliliter', 'milliliters', 'millilitre', 'millilitres', 'ml'],
-  ['kilometer', 'kilometers', 'kilometre', 'kilometres', 'km'],
-  ['meter', 'meters', 'metre', 'metres', 'm'],
-  ['centimeter', 'centimeters', 'centimetre', 'centimetres', 'cm'],
-  ['mile', 'miles', 'mi'],
-  ['foot', 'feet', 'ft'],
-  ['inch', 'inches'],
-  ['gallon', 'gallons', 'gal'],
-  ['hour', 'hours', 'hr', 'h'],
-  ['second', 'seconds', 'sec', 's'],
-  ['kilogram', 'kilograms', 'kg'],
-  ['gram', 'grams', 'g'],
-  ['pound', 'pounds', 'lb', 'lbs'],
-  ['kwh', 'kilowatt hour', 'kilowatt hours', 'kilowatt-hour', 'kilowatt-hours'],
-  ['watt-hour', 'watt-hours', 'watt hour', 'watt hours', 'wh'],
+// to "miles per gallon" and "mi per gal". Only exact forms of the same word: plural and British
+// spelling (words), and the unit's symbol (symbols). No "in" for inch: it's a connector word.
+const PER_NAME_WORD_FORMS: Array<{ words: string[]; symbols: string[] }> = [
+  { words: ['liter', 'liters', 'litre', 'litres'], symbols: ['l'] },
+  { words: ['milliliter', 'milliliters', 'millilitre', 'millilitres'], symbols: ['ml'] },
+  { words: ['kilometer', 'kilometers', 'kilometre', 'kilometres'], symbols: ['km'] },
+  { words: ['meter', 'meters', 'metre', 'metres'], symbols: ['m'] },
+  { words: ['centimeter', 'centimeters', 'centimetre', 'centimetres'], symbols: ['cm'] },
+  { words: ['mile', 'miles'], symbols: ['mi'] },
+  { words: ['foot', 'feet'], symbols: ['ft'] },
+  { words: ['inch', 'inches'], symbols: [] },
+  { words: ['gallon', 'gallons'], symbols: ['gal'] },
+  { words: ['hour', 'hours'], symbols: ['hr', 'h'] },
+  { words: ['second', 'seconds'], symbols: ['sec', 's'] },
+  { words: ['kilogram', 'kilograms'], symbols: ['kg'] },
+  { words: ['gram', 'grams'], symbols: ['g'] },
+  { words: ['pound', 'pounds'], symbols: ['lb', 'lbs'] },
+  { words: ['kilowatt hour', 'kilowatt hours', 'kilowatt-hour', 'kilowatt-hours'], symbols: ['kwh'] },
+  { words: ['watt-hour', 'watt-hours', 'watt hour', 'watt hours'], symbols: ['wh'] },
 ];
 const PER_WORD_FORMS = new Map<string, string[]>();
-PER_NAME_WORD_FORMS.forEach((forms) => forms.forEach((form) => PER_WORD_FORMS.set(form, forms)));
-// The symbol forms above. A name form starting with one ("lb per square inch") is an alias, but
-// not a name the finder list matches by prefix: "l" would otherwise find psi.
-const PER_NAME_ABBREVIATIONS = new Set(['l', 'ml', 'km', 'm', 'cm', 'mi', 'ft', 'gal', 'hr', 'h', 'sec', 's', 'kg', 'g', 'lb', 'lbs', 'kwh', 'wh']);
+PER_NAME_WORD_FORMS.forEach(({ words, symbols }) => {
+  const forms = [...words, ...symbols];
+  forms.forEach((form) => PER_WORD_FORMS.set(form, forms));
+});
+// A name form starting with a symbol ("lb per square inch") is an alias, but not a name the
+// finder list matches by prefix: "l" would otherwise find psi.
+const PER_NAME_SYMBOLS = new Set(PER_NAME_WORD_FORMS.flatMap(({ symbols }) => symbols));
 
 /**
  * The other ways of writing an "X per Y" name, lowercase: each word in its listed forms, and the
@@ -381,14 +388,25 @@ function perNameForms(name: string): string[] {
   );
 }
 
-// "Mile per Gallon (UK)" is written with or without the brackets ("miles per gallon uk"). Not
-// "(us)": a standalone "us" is read as microseconds.
-function perNameSources(lowerName: string): string[] {
-  const withoutBrackets = lowerName.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
-  const sources = [lowerName, withoutBrackets];
+/** A unit name without its bracketed part ("mile per gallon (us)" -> "mile per gallon"). */
+export function withoutBrackets(name: string): string {
+  return name.replace(/\s*\(.*?\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Every other way of writing a unit's (lowercase) name: the forms of an "X per Y" name, with and
+ * without its bracket ("miles per gallon", "miles per gallon uk"), and its everyday names.
+ */
+function nameVariants(lowerName: string, symbol: string): string[] {
+  const bare = withoutBrackets(lowerName);
+  const sources = new Set([lowerName, bare]);
   const bracket = lowerName.match(/\(([^)]+)\)/);
-  if (bracket && bracket[1].trim() !== 'us') sources.push(`${withoutBrackets} ${bracket[1].trim()}`);
-  return sources;
+  // Not "(us)" without brackets: a standalone "us" is read as microseconds.
+  if (bracket && bracket[1].trim() !== 'us') sources.add(`${bare} ${bracket[1].trim()}`);
+  const variants = new Set<string>();
+  sources.forEach((source) => perNameForms(source).forEach((form) => variants.add(form)));
+  (EVERYDAY_NAMES[symbol]?.names ?? []).forEach((name) => variants.add(name));
+  return Array.from(variants);
 }
 
 const unitNameFormsCache = new Map<string, string[]>();
@@ -396,7 +414,7 @@ const unitNameFormsCache = new Map<string, string[]>();
 /**
  * The lowercase names the finder list matches a unit by prefix: its own name, the other forms
  * of an "X per Y" name that start with a word ("miles per gallon", not "mi per gal") and its
- * everyday names ("calorie" for kcal).
+ * everyday names ("calorie" for kcal). The same array for every call with that unit.
  */
 export function getUnitNameForms(unit: Pick<Unit, 'name' | 'symbol'>): string[] {
   const key = `${unit.symbol}\u0000${unit.name}`;
@@ -405,13 +423,10 @@ export function getUnitNameForms(unit: Pick<Unit, 'name' | 'symbol'>): string[] 
   const lowerName = unit.name.toLowerCase();
   const ownFirstWord = lowerName.split(' ')[0];
   const forms = new Set<string>([lowerName]);
-  perNameSources(lowerName).forEach((source) =>
-    perNameForms(source).forEach((form) => {
-      const firstWord = form.split(' ')[0];
-      if (firstWord === ownFirstWord || !PER_NAME_ABBREVIATIONS.has(firstWord)) forms.add(form);
-    }),
-  );
-  (EVERYDAY_NAMES[unit.symbol] ?? []).forEach((name) => forms.add(name));
+  nameVariants(lowerName, unit.symbol).forEach((form) => {
+    const firstWord = form.split(' ')[0];
+    if (firstWord === ownFirstWord || !PER_NAME_SYMBOLS.has(firstWord)) forms.add(form);
+  });
   const list = Array.from(forms);
   unitNameFormsCache.set(key, list);
   return list;
@@ -1047,7 +1062,13 @@ function getNotationAliases(): NotationAlias[] {
   return notations;
 }
 
+// Built once per unit: the finder asks for every pair's two units (about 4,350 calls) and the
+// alias index is built twice.
+const unitAliasesCache = new WeakMap<Unit, string[]>();
+
 function buildAliasesForUnit(unit: Unit): string[] {
+  const cached = unitAliasesCache.get(unit);
+  if (cached) return cached;
   const aliases = new Set<string>();
   const lowerSymbol = unit.symbol.toLowerCase();
   aliases.add(lowerSymbol);
@@ -1060,7 +1081,7 @@ function buildAliasesForUnit(unit: Unit): string[] {
     aliases.add(`${baseName}s`);
   }
 
-  const nameWithoutParentheses = baseName.replace(/\s*\(.*?\)\s*/g, '').trim();
+  const nameWithoutParentheses = withoutBrackets(baseName);
   if (nameWithoutParentheses && nameWithoutParentheses !== baseName) {
     aliases.add(nameWithoutParentheses);
     if (!nameWithoutParentheses.endsWith('s')) {
@@ -1074,8 +1095,7 @@ function buildAliasesForUnit(unit: Unit): string[] {
   }
 
   // "miles per gallon", "liters per 100 kilometres", "l per 100 km", and everyday names
-  perNameSources(baseName).forEach((source) => perNameForms(source).forEach((form) => aliases.add(form)));
-  (EVERYDAY_NAMES[unit.symbol] ?? []).forEach((name) => aliases.add(name));
+  nameVariants(baseName, unit.symbol).forEach((variant) => aliases.add(variant));
 
   if (unit.symbol in TEMPERATURE_DEGREE_SYNONYMS) {
     TEMPERATURE_DEGREE_SYNONYMS[unit.symbol].forEach((syn) =>
@@ -1105,7 +1125,9 @@ function buildAliasesForUnit(unit: Unit): string[] {
       expandAliasVariants(alias).forEach((variant) => expanded.add(variant));
     });
 
-  return Array.from(expanded.values());
+  const list = Array.from(expanded.values());
+  unitAliasesCache.set(unit, list);
+  return list;
 }
 
 function addAlias(

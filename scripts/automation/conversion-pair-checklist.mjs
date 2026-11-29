@@ -60,7 +60,7 @@ divider();
 
 console.log('4. Category Tiles & Marketing Surfaces');
 console.log('   - Check src/app/page.tsx hero copy, docs content, and preset highlights.');
-console.log('   - Update docs/blueprint.md or other marketing material if necessary.');
+console.log('   - Update marketing material if necessary.');
 divider();
 
 console.log('5. Parser / Finder Sanity');

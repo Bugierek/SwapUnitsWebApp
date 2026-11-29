@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { unitData, categoryDisplayOrder } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
-import { formatConversionValue, scientificBounds } from "@/lib/number-format";
+import { formatConversionValue } from "@/lib/number-format";
 import type { FxRatesResponse, CurrencyCode } from "@/lib/fx";
 import { Copy as CopyIcon, Check as CheckIcon, RefreshCw, ChevronDown } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -122,14 +122,16 @@ const parseDimension = (input: string) => {
 // The widget's result formatting (module level so hooks can use it without it as a dependency).
 function formatWidgetNumber(num: number | null, category: UnitCategory | "" | null | undefined): string {
   if (num === null) return "";
-  const abs = Math.abs(num);
-  // Very small or very large results in scientific notation, as on the rest of the site
-  // (1 eV = 1.60218E-19 J; fixed decimals showed 0). Never for currency, like the pair pages.
-  if (category !== "Currency" && abs !== 0 && (abs < scientificBounds.lower || abs >= scientificBounds.upper)) {
-    return formatConversionValue(num, { scientificStyle: "e" }).formatted;
+  // Very small or very large results in scientific notation, decided by the formatter the rest
+  // of the site uses (1 eV = 1.60218E-19 J; fixed decimals showed 0). Never for currency, like
+  // the pair pages.
+  if (category !== "Currency") {
+    const scientific = formatConversionValue(num, { scientificStyle: "e" });
+    if (scientific.usedScientificNotation) return scientific.formatted;
   }
+  const abs = Math.abs(num);
   // Two decimals for values >= 1, and at least two significant digits below 1 (down to the
-  // scientific bound, 1e-7, which needs 9 decimals; the cap of 6 rounded 1e-7 to 0).
+  // formatter's scientific bound, 1e-7, which needs 9 decimals; the cap of 6 rounded 1e-7 to 0).
   const maximumFractionDigits = abs >= 1 ? 2 : Math.min(9, Math.max(3, Math.ceil(-Math.log10(abs)) + 2));
   return num.toLocaleString(undefined, {
     minimumFractionDigits: 0,
