@@ -167,7 +167,7 @@ export default function UnitNotationsPage() {
                   return (
                     <li key={unit.symbol} className="space-y-2 px-4 py-3">
                       <p className="font-medium text-foreground">
-                        <Link href={getUnitPagePath(category, unit.symbol)} className="transition hover:text-primary-text">
+                        <Link href={getUnitPagePath(category, unit.symbol)} prefetch={false} className="transition hover:text-primary-text">
                           {unit.name} ({unit.symbol})
                         </Link>
                       </p>
@@ -181,7 +181,7 @@ export default function UnitNotationsPage() {
                         {sameAs.map((other) => (
                           <li key={other.symbol}>
                             Same unit as{' '}
-                            <Link href={getUnitPagePath(category, other.symbol)} className="font-mono font-semibold text-foreground transition hover:text-primary-text">
+                            <Link href={getUnitPagePath(category, other.symbol)} prefetch={false} className="font-mono font-semibold text-foreground transition hover:text-primary-text">
                               {other.symbol}
                             </Link>{' '}
                             ({other.name}): 1 {unit.symbol} = 1 {other.symbol} exactly.

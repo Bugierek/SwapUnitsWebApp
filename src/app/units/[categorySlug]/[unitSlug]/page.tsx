@@ -4,26 +4,22 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-import type { Unit, UnitCategory } from '@/types';
-import { isEvFuelEconomyUnit, unitData } from '@/lib/unit-data';
+import { getPresetsForCategory, unitData } from '@/lib/unit-data';
 import { getCategoryPath } from '@/lib/category-info';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import type { FxContext } from '@/lib/conversion-formula';
-import type { CurrencyCode } from '@/lib/fx';
 import { getServerFxRates } from '@/lib/server-fx';
 import { getFuelEconomyDefaultValue } from '@/lib/ev-models';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
-import { getSameUnits } from '@/lib/unit-notations';
-import { unitNameInSentence } from '@/lib/unit-label';
+import { describeEfficiency, getSameUnits } from '@/lib/unit-notations';
 import {
   UNITS_PATH,
+  describeUnitDefinition,
   getUnitDefaultTarget,
   getUnitDefinition,
   getUnitPagePath,
-  getUnitPresets,
   listUnitPages,
   resolveUnitPage,
-  type UnitDefinition,
+  unitNoun,
 } from '@/lib/unit-pages';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
@@ -46,44 +42,29 @@ export function generateStaticParams() {
   return listUnitPages().map(({ categorySlug, unitSlug }) => ({ categorySlug, unitSlug }));
 }
 
-const loadPage = async (categorySlug: string, unitSlug: string) => {
+// Shared by generateMetadata and the page within one render.
+const loadPage = React.cache(async (categorySlug: string, unitSlug: string) => {
   const resolved = resolveUnitPage(categorySlug, unitSlug);
   if (!resolved) return null;
   const { category, unit } = resolved;
   const fxRates = category === 'Currency' ? await getServerFxRates() : null;
-  const fxContext: FxContext | null = fxRates ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates } : null;
-  const definition = getUnitDefinition(category, unit, fxContext && fxRates ? { context: fxContext, date: fxRates.date } : null);
-  const targetSymbol = getUnitDefaultTarget(category, unit.symbol);
-  const target = unitData[category].units.find((candidate) => candidate.symbol === targetSymbol);
-  return { ...resolved, fxContext, definition, targetSymbol, targetName: target?.name ?? targetSymbol };
-};
-
-const categoryNameOf = (category: UnitCategory) => unitData[category].name;
-
-// "1 ft = 0.3048 m", "The kilogram (kg) is the unit every other mass unit is defined in".
-const describeDefinition = (category: UnitCategory, unit: Unit, definition: UnitDefinition): string => {
-  if (definition.text) return definition.text;
-  const subject = `The ${unitNameInSentence(unit.name)} (${unit.symbol}) is`;
-  if (!definition.isReference) {
-    return `${subject} ${category === 'Currency' ? 'a currency' : `a ${categoryNameOf(category).toLowerCase()} unit`}`;
-  }
-  if (category === 'Currency') return `${subject} the base currency of the ECB reference rates`;
-  if (category === 'Fuel Economy') {
-    return `${subject} the unit the other ${isEvFuelEconomyUnit(unit.symbol) ? 'electric vehicle' : 'liquid-fuel'} units are defined in`;
-  }
-  return `${subject} the unit every other ${categoryNameOf(category).toLowerCase()} unit is defined in`;
-};
+  const definition = getUnitDefinition(category, unit, fxRates);
+  return {
+    ...resolved,
+    fxRates,
+    definition,
+    lead: describeUnitDefinition(category, unit, definition),
+    target: getUnitDefaultTarget(category, unit.symbol),
+  };
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { categorySlug, unitSlug } = await params;
   const page = await loadPage(categorySlug, unitSlug);
   if (!page) return {};
-  const { category, unit, definition, targetSymbol, canonicalPath } = page;
-  const categoryName = categoryNameOf(category).toLowerCase();
+  const { category, unit, lead, target, canonicalPath } = page;
   const title = `${unit.name} (${unit.symbol}): Definition and Conversions`;
-  const description = `${describeDefinition(category, unit, definition)}. ${unit.name} in every ${
-    category === 'Currency' ? 'other currency' : `other ${categoryName} unit`
-  }, and the usual conversion, ${unit.symbol} to ${targetSymbol}.`;
+  const description = `${lead}. ${unit.name} in every other ${unitNoun(category)}, and the usual conversion, ${unit.symbol} to ${target.symbol}.`;
   return {
     title,
     description,
@@ -105,13 +86,17 @@ export default async function UnitPage({ params }: PageProps) {
     throw new Error(`Unit page rendered for non-canonical slug "${categorySlug}/${unitSlug}" (expected "${page.canonicalPath}")`);
   }
 
-  const { category, unit, definition, fxContext, targetSymbol, targetName, canonicalPath } = page;
-  const categoryName = categoryNameOf(category);
+  const { category, unit, definition, lead, fxRates, target, canonicalPath } = page;
+  const categoryName = unitData[category].name;
   const categoryPath = getCategoryPath(category);
   const notations = unit.alsoWrittenAs ?? [];
   const sameUnits = getSameUnits(category, unit.symbol);
-  const presets = getUnitPresets(category, unit.symbol).filter(
-    (preset) => !(preset.fromUnit === unit.symbol && preset.toUnit === targetSymbol),
+  const efficiency = describeEfficiency(unit);
+  // Popular pairs with the unit on either side, except the default conversion shown above them.
+  const presets = getPresetsForCategory(category).filter(
+    (preset) =>
+      (preset.fromUnit === unit.symbol || preset.toUnit === unit.symbol) &&
+      !(preset.fromUnit === unit.symbol && preset.toUnit === target.symbol),
   );
   const otherUnits = unitData[category].units
     .filter((other) => other.symbol !== unit.symbol)
@@ -130,7 +115,7 @@ export default async function UnitPage({ params }: PageProps) {
     { name: unit.name, url: canonicalPath },
   ]);
 
-  const facts: Array<{ label: string; value: React.ReactNode }> = [
+  const facts: Array<{ label: string; value: React.ReactNode } | false> = [
     { label: 'Symbol', value: <span className="font-mono">{unit.symbol}</span> },
     {
       label: 'Category',
@@ -142,25 +127,43 @@ export default async function UnitPage({ params }: PageProps) {
     },
     {
       label: 'Definition',
-      value: definition.isReference ? (
+      value: (
         <>
-          Base unit
-          {definition.note && <span className="block text-xs text-muted-foreground">{definition.note}</span>}
-        </>
-      ) : (
-        <>
-          <span className="font-mono">{definition.text ?? 'Rate unavailable right now'}</span>
+          {definition.isReference ? 'Base unit' : <span className="font-mono">{definition.text ?? 'Rate unavailable right now'}</span>}
           {definition.note && <span className="block text-xs text-muted-foreground">{definition.note}</span>}
         </>
       ),
     },
+    efficiency !== null && { label: 'Reads', value: efficiency },
+    notations.length > 0 && {
+      label: 'Also written',
+      value: (
+        <ul className="space-y-1">
+          {notations.map((notation) => (
+            <li key={notation.text} className="text-muted-foreground">
+              <span className="font-mono font-semibold text-foreground">{notation.text}</span> {notation.why}
+            </li>
+          ))}
+        </ul>
+      ),
+    },
+    sameUnits.length > 0 && {
+      label: 'Same unit as',
+      value: (
+        <span className="text-muted-foreground">
+          {sameUnits.map((other, index) => (
+            <React.Fragment key={other.symbol}>
+              {index > 0 && ', '}
+              <Link href={getUnitPagePath(category, other.symbol)} className="font-mono font-semibold text-foreground transition hover:text-primary-text">
+                {other.symbol}
+              </Link>{' '}
+              ({other.name}): 1 {unit.symbol} = 1 {other.symbol} exactly
+            </React.Fragment>
+          ))}
+        </span>
+      ),
+    },
   ];
-  if (unit.unitType === 'direct_efficiency' || unit.unitType === 'inverse_consumption') {
-    facts.push({
-      label: 'Reads',
-      value: unit.unitType === 'direct_efficiency' ? 'Higher is more efficient' : 'Lower is more efficient',
-    });
-  }
 
   return (
     <div className="min-h-screen bg-background">
@@ -194,17 +197,17 @@ export default async function UnitPage({ params }: PageProps) {
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             {unit.name} <span className="text-muted-foreground">({unit.symbol})</span>
           </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">{describeDefinition(category, unit, definition)}.</p>
+          <p className="text-base text-muted-foreground sm:text-lg">{lead}.</p>
           <div className="flex flex-wrap items-center gap-3">
             <Link
-              href={buildConversionPairUrl(category, unit.symbol, targetSymbol)}
+              href={buildConversionPairUrl(category, unit.symbol, target.symbol)}
               className="inline-flex h-10 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
             >
               {unit.symbol}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              {targetSymbol}
+              {target.symbol}
               <span className="sr-only">
-                ({unit.name} to {targetName})
+                ({unit.name} to {target.name})
               </span>
             </Link>
             <Link
@@ -222,41 +225,14 @@ export default async function UnitPage({ params }: PageProps) {
             Details
           </h2>
           <dl className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-card text-sm">
-            {facts.map((fact) => (
-              <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                <dt className="font-medium text-muted-foreground">{fact.label}</dt>
-                <dd className="text-foreground">{fact.value}</dd>
-              </div>
-            ))}
-            {notations.length > 0 && (
-              <div className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                <dt className="font-medium text-muted-foreground">Also written</dt>
-                <dd>
-                  <ul className="space-y-1">
-                    {notations.map((notation) => (
-                      <li key={notation.text} className="text-muted-foreground">
-                        <span className="font-mono font-semibold text-foreground">{notation.text}</span> {notation.why}
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )}
-            {sameUnits.length > 0 && (
-              <div className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                <dt className="font-medium text-muted-foreground">Same unit as</dt>
-                <dd className="text-muted-foreground">
-                  {sameUnits.map((other, index) => (
-                    <React.Fragment key={other.symbol}>
-                      {index > 0 && ', '}
-                      <Link href={getUnitPagePath(category, other.symbol)} className="font-mono font-semibold text-foreground transition hover:text-primary-text">
-                        {other.symbol}
-                      </Link>{' '}
-                      ({other.name}): 1 {unit.symbol} = 1 {other.symbol} exactly
-                    </React.Fragment>
-                  ))}
-                </dd>
-              </div>
+            {facts.map(
+              (fact) =>
+                fact && (
+                  <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+                    <dt className="font-medium text-muted-foreground">{fact.label}</dt>
+                    <dd className="text-foreground">{fact.value}</dd>
+                  </div>
+                ),
             )}
           </dl>
         </section>
@@ -264,7 +240,7 @@ export default async function UnitPage({ params }: PageProps) {
         <section className="space-y-4" aria-labelledby="unit-values">
           <div className="space-y-1">
             <h2 id="unit-values" className="text-xl font-semibold text-foreground">
-              {unit.symbol} in every other {category === 'Currency' ? 'currency' : `${categoryName.toLowerCase()} unit`}
+              {unit.symbol} in every other {unitNoun(category)}
             </h2>
             <p className="text-sm text-muted-foreground">
               Change the amount to recalculate. A value opens its conversion page with the amount filled in.
@@ -273,7 +249,7 @@ export default async function UnitPage({ params }: PageProps) {
               {category === 'Currency' && definition.note && ` ${definition.note}.`}
             </p>
           </div>
-          {category === 'Currency' && !fxContext ? (
+          {category === 'Currency' && !fxRates ? (
             <p className="rounded-2xl border border-border/60 bg-card px-4 py-4 text-sm text-muted-foreground">
               Today&apos;s ECB rates could not be loaded. The{' '}
               <Link href={categoryPath} className="font-semibold text-primary-text transition hover:text-primary-text/80">
@@ -285,10 +261,9 @@ export default async function UnitPage({ params }: PageProps) {
             <UnitValueTable
               category={category}
               symbol={unit.symbol}
-              unitName={unit.name}
               units={otherUnits}
               initialValue={initialValue}
-              fxContext={fxContext}
+              fxContext={fxRates}
             />
           )}
         </section>

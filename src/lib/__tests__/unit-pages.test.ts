@@ -14,6 +14,7 @@ import {
   listUnitPages,
   resolveUnitPage,
 } from '@/lib/unit-pages';
+import type { FxRatesResponse } from '@/lib/fx';
 import type { UnitCategory } from '@/types';
 
 // /units (all units A–Z) and the per-unit pages /units/<category>/<unit>.
@@ -82,14 +83,16 @@ describe('unit pages', () => {
   it('gives every unit a default conversion that has a pair page: the popular pair first, else the finder default', () => {
     const pairPages = new Set(listAllConversionPairs().map((pair) => `${pair.category}:${pair.fromSymbol}:${pair.toSymbol}`));
     const missing = pages
-      .map(({ category, unit }) => `${category}:${unit.symbol}:${getUnitDefaultTarget(category, unit.symbol)}`)
+      .map(({ category, unit }) => `${category}:${unit.symbol}:${getUnitDefaultTarget(category, unit.symbol).symbol}`)
       .filter((key) => !pairPages.has(key));
     expect(missing).toEqual([]);
-    expect(getUnitDefaultTarget('Mass', 'kg')).toBe('lb'); // preset (the finder default is g)
-    expect(getUnitDefaultTarget('Length', 'km')).toBe('mi'); // preset
-    expect(getUnitDefaultTarget('Length', 'ft')).toBe('m'); // finder default
-    expect(getUnitDefaultTarget('Fuel Economy', 'MPG (UK)')).toBe('L/100km'); // finder default
-    expect(getUnitDefaultTarget('Currency', 'EUR')).toBe('USD');
+    const target = (category: UnitCategory, symbol: string) => getUnitDefaultTarget(category, symbol).symbol;
+    // The popular pair wins where it differs from the finder ("30 mpg" -> L/100km, "5 J" -> kJ).
+    expect(target('Fuel Economy', 'MPG (US)')).toBe('km/L');
+    expect(target('Energy', 'J')).toBe('cal');
+    expect(target('Length', 'ft')).toBe('m'); // finder default
+    expect(target('Fuel Economy', 'MPG (UK)')).toBe('L/100km'); // finder default
+    expect(target('Currency', 'EUR')).toBe('USD');
   });
 
   it("keeps the finder's default target inside the unit's own category, for every unit", () => {
@@ -141,8 +144,8 @@ describe('unit pages', () => {
   });
 
   it('shows the ECB rate for a currency, and nothing without rates', () => {
-    const fx = { context: { base: 'EUR' as const, rates: { USD: 1.25 } as Record<string, number> }, date: '2026-11-27' };
-    const usd = getUnitDefinition('Currency', unitOf('Currency', 'USD'), fx as never);
+    const fx: FxRatesResponse = { base: 'EUR', date: '2026-11-27', rates: { USD: 1.25 } as FxRatesResponse['rates'] };
+    const usd = getUnitDefinition('Currency', unitOf('Currency', 'USD'), fx);
     expect(usd.text).toBe('1 USD = 0.8 EUR');
     expect(usd.note).toBe('ECB reference rate, November 27, 2026');
     expect(getUnitDefinition('Currency', unitOf('Currency', 'USD'))).toMatchObject({ text: null, note: null });
@@ -158,11 +161,12 @@ describe('unit pages', () => {
         problems.push(`${unit.symbol}: no definition`);
         continue;
       }
-      const factor = definition.text.match(/^1 .+? [=≈] (.+) (\S+)$/);
+      // "1 <unit> = <number> <reference unit>", "≈" when rounded
+      const factor = definition.text.match(/^1 .+? ([=≈]) (.+) (\S+)$/);
       if (!factor) continue; // a formula
-      const expected = convertNumericValue(category, unit.symbol, definition.referenceSymbol, 1)!;
-      const shown = parseDefinitionNumber(factor[1]);
-      const tolerance = definition.approximate ? 1e-9 : 1e-13;
+      const expected = convertNumericValue(category, unit.symbol, factor[3], 1)!;
+      const shown = parseDefinitionNumber(factor[2]);
+      const tolerance = factor[1] === '≈' ? 1e-9 : 1e-13;
       if (Math.abs(shown - expected) > tolerance * Math.abs(expected)) problems.push(`${definition.text} (expected ${expected})`);
     }
     expect(problems).toEqual([]);

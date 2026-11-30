@@ -9,7 +9,7 @@ import { convertNumericValue } from '@/lib/conversion-math';
 import type { FxContext } from '@/lib/conversion-formula';
 import { formatResultNumber, getDecimalPrecisionFromInput } from '@/lib/number-format';
 
-export type UnitValueTableUnit = {
+type UnitValueTableUnit = {
   symbol: string;
   name: string;
   /** The unit's own page. */
@@ -21,15 +21,14 @@ export type UnitValueTableUnit = {
 type UnitValueTableProps = {
   category: UnitCategory;
   symbol: string;
-  unitName: string;
   units: UnitValueTableUnit[];
   initialValue: number;
   /** ECB rates for a currency (rendered on the server; the page revalidates hourly). */
   fxContext?: FxContext | null;
 };
 
-const parseAmount = (text: string): number | null => {
-  const cleaned = text.replace(/,/g, '').trim();
+/** The typed amount without thousands separators ("1,000" -> 1000), or null if it isn't a number. */
+const parseAmount = (cleaned: string): number | null => {
   if (cleaned === '' || !/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(cleaned)) return null;
   const value = Number(cleaned);
   return Number.isFinite(value) ? value : null;
@@ -37,10 +36,12 @@ const parseAmount = (text: string): number | null => {
 
 // The amount in every other unit of the category, formatted like the converter's result box, so
 // "1 ft" reads the same here as on the homepage. Each value opens its pair page with the amount.
-export function UnitValueTable({ category, symbol, unitName, units, initialValue, fxContext }: UnitValueTableProps) {
+// Its links don't prefetch: a table of 10–30 pair pages would download them all as it scrolls.
+export function UnitValueTable({ category, symbol, units, initialValue, fxContext }: UnitValueTableProps) {
   const [amountText, setAmountText] = React.useState(String(initialValue));
-  const amount = parseAmount(amountText);
-  const precisionHint = getDecimalPrecisionFromInput(amountText.replace(/,/g, ''));
+  const cleanedAmount = amountText.replace(/,/g, '').trim();
+  const amount = parseAmount(cleanedAmount);
+  const precisionHint = getDecimalPrecisionFromInput(cleanedAmount);
   const inputId = React.useId();
 
   return (
@@ -68,7 +69,7 @@ export function UnitValueTable({ category, symbol, unitName, units, initialValue
       <div className="overflow-hidden rounded-2xl border border-border/60 bg-card">
         <table className="w-full text-sm">
           <caption className="sr-only">
-            {amount === null ? unitName : `${amountText} ${symbol}`} in every other unit
+            {amount === null ? symbol : `${amountText} ${symbol}`} in every other unit
           </caption>
           <thead>
             <tr className="border-b border-border/60 text-left text-muted-foreground">
@@ -85,7 +86,7 @@ export function UnitValueTable({ category, symbol, unitName, units, initialValue
               return (
                 <tr key={unit.symbol} className="border-b border-border/60 last:border-0">
                   <td className="px-4 py-2.5">
-                    <Link href={unit.href} className="text-foreground transition hover:text-primary-text">
+                    <Link href={unit.href} prefetch={false} className="text-foreground transition hover:text-primary-text">
                       {unit.name}
                     </Link>{' '}
                     <span className="font-mono text-muted-foreground">{unit.symbol}</span>
@@ -93,6 +94,7 @@ export function UnitValueTable({ category, symbol, unitName, units, initialValue
                   <td className="px-4 py-2.5 text-right">
                     <Link
                       href={pairHref}
+                      prefetch={false}
                       className="whitespace-nowrap font-mono font-semibold text-primary-text transition hover:text-primary-text/80"
                       title={`${symbol} to ${unit.symbol}`}
                     >

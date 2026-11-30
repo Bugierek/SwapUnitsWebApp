@@ -362,7 +362,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               return (
                 <TableRow key={unit.symbol}>
                   <TableCell className="font-medium text-foreground">
-                    <Link href={getUnitPagePath(info.category, unit.symbol)} className="transition hover:text-primary-text">
+                    <Link href={getUnitPagePath(info.category, unit.symbol)} prefetch={false} className="transition hover:text-primary-text">
                       {unit.name}
                     </Link>
                   </TableCell>

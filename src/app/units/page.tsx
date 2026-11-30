@@ -1,15 +1,18 @@
-import * as React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import type { UnitCategory } from '@/types';
-import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { unitData } from '@/lib/unit-data';
 import { getCategoryPath } from '@/lib/category-info';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import type { CurrencyCode } from '@/lib/fx';
 import { getServerFxRates } from '@/lib/server-fx';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
-import { UNITS_PATH, getUnitDefaultTarget, getUnitDefinition, listUnitPages } from '@/lib/unit-pages';
+import {
+  UNITS_PATH,
+  UNIT_PAGE_CATEGORIES,
+  getUnitDefaultTarget,
+  getUnitDefinition,
+  listUnitPages,
+} from '@/lib/unit-pages';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
@@ -41,40 +44,36 @@ export const metadata: Metadata = {
   },
 };
 
-const categoryName = (category: UnitCategory) => unitData[category].name;
+const nameCollator = new Intl.Collator('en', { sensitivity: 'base' });
 
 export default async function UnitsPage() {
   const fxRates = await getServerFxRates();
-  const fx = fxRates ? { context: { base: fxRates.base as CurrencyCode, rates: fxRates.rates }, date: fxRates.date } : null;
 
   const rows: UnitsIndexRow[] = listUnitPages()
     .map(({ category, unit, path }) => {
-      const definition = getUnitDefinition(category, unit, fx);
-      const targetSymbol = getUnitDefaultTarget(category, unit.symbol);
-      const target = unitData[category].units.find((candidate) => candidate.symbol === targetSymbol);
+      const definition = getUnitDefinition(category, unit, fxRates);
+      const target = getUnitDefaultTarget(category, unit.symbol);
       return {
         href: path,
         name: unit.name,
         symbol: unit.symbol,
         notations: (unit.alsoWrittenAs ?? []).map((notation) => notation.text),
         category,
-        categoryName: categoryName(category),
+        categoryName: unitData[category].name,
         categoryHref: getCategoryPath(category),
         definition: definition.text,
         isReference: definition.isReference,
         note: definition.note,
         target: {
-          symbol: targetSymbol,
-          name: target?.name ?? targetSymbol,
-          href: buildConversionPairUrl(category, unit.symbol, targetSymbol),
+          symbol: target.symbol,
+          name: target.name,
+          href: buildConversionPairUrl(category, unit.symbol, target.symbol),
         },
       };
     })
-    .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.categoryName.localeCompare(b.categoryName));
+    .sort((a, b) => nameCollator.compare(a.name, b.name) || nameCollator.compare(a.categoryName, b.categoryName));
 
-  const categories = categoryDisplayOrder
-    .filter((category) => category !== 'SI Prefixes')
-    .map((category) => ({ value: category, label: categoryName(category) }));
+  const categories = UNIT_PAGE_CATEGORIES.map((category) => ({ value: category, label: unitData[category].name }));
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: 'Home', url: '/' },

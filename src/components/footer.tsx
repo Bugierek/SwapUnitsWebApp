@@ -8,6 +8,9 @@ import { CryptoTipDialog } from '@/components/crypto-tip-dialog';
 import { FeatureRequestDialog } from '@/components/feature-request-dialog';
 import { BrowserExtensionDialog } from '@/components/browser-extension-dialog';
 
+const FOOTER_PILL_CLASS =
+  'inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary';
+
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const [visitCount, setVisitCount] = React.useState<number | null>(null);
@@ -59,28 +62,29 @@ export function Footer() {
               <BrowserExtensionDialog />
               <a
                 href="/widget-builder"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
+                className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 Build widget
               </a>
               <Link
                 href="/units"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
+                prefetch={false}
+                className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 All units
               </Link>
               <a
                 href="/unit-notations"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
+                className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 Unit notations
               </a>
               <a
                 href="/compound-unit-converter"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
+                className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 Compound units
@@ -89,7 +93,7 @@ export function Footer() {
                 href="https://github.com/Bugierek/SwapUnitsWebApp"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
+                className={FOOTER_PILL_CLASS}
               >
                 <Github className="h-4 w-4" aria-hidden="true" />
                 GitHub
