@@ -45,12 +45,16 @@ export function describeUnitNotes(category: UnitCategory, unit: Unit): string | 
   if (same.length > 0) {
     parts.push(`Same unit as ${joinOr(same.map((other) => other.symbol))}`);
   }
-  if (unit.unitType === 'direct_efficiency') {
-    parts.push('Higher is more efficient');
-  } else if (unit.unitType === 'inverse_consumption') {
-    parts.push('Lower is more efficient');
-  }
+  const efficiency = describeEfficiency(unit);
+  if (efficiency) parts.push(efficiency);
   return parts.length > 0 ? parts.join('. ') : null;
+}
+
+/** Which way a fuel economy unit reads ("Higher is more efficient" for km/L), else null. */
+export function describeEfficiency(unit: Unit): string | null {
+  if (unit.unitType === 'direct_efficiency') return 'Higher is more efficient';
+  if (unit.unitType === 'inverse_consumption') return 'Lower is more efficient';
+  return null;
 }
 
 /**

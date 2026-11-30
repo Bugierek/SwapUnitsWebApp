@@ -43,7 +43,8 @@ const letterId = (letter: string) => `units-${letter === '#' ? 'other' : letter}
 
 // The full list is in the server HTML; the filter only hides rows. Typed text is matched the way
 // the finder evens out notations ("m2" finds m², "nm" finds N·m), against name, symbol, notations
-// and category.
+// and category. Row links don't prefetch: 175 rows link about 370 pages, which Next would download
+// as they scroll into view.
 export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState(ALL_CATEGORIES);
@@ -66,7 +67,9 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
     const byLetter = new Map<string, UnitsIndexRow[]>();
     visibleRows.forEach((row) => {
       const letter = letterOf(row.name);
-      byLetter.set(letter, [...(byLetter.get(letter) ?? []), row]);
+      const group = byLetter.get(letter);
+      if (group) group.push(row);
+      else byLetter.set(letter, [row]);
     });
     return Array.from(byLetter, ([letter, groupRows]) => ({ letter, rows: groupRows }));
   }, [visibleRows]);
@@ -164,7 +167,7 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
                     className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1 border-b border-border/60 px-4 py-3 last:border-0 md:table-row md:px-0 md:py-0"
                   >
                     <td className="md:px-4 md:py-3 md:align-top">
-                      <Link href={row.href} className="font-medium text-foreground transition hover:text-primary-text">
+                      <Link href={row.href} prefetch={false} className="font-medium text-foreground transition hover:text-primary-text">
                         {row.name}
                       </Link>{' '}
                       <span className="font-mono text-muted-foreground">{row.symbol}</span>
@@ -175,7 +178,7 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
                       )}
                     </td>
                     <td className="text-right text-xs md:px-4 md:py-3 md:text-left md:align-top md:text-sm">
-                      <Link href={row.categoryHref} className="text-muted-foreground transition hover:text-primary-text">
+                      <Link href={row.categoryHref} prefetch={false} className="text-muted-foreground transition hover:text-primary-text">
                         {row.categoryName}
                       </Link>
                     </td>
@@ -192,6 +195,7 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
                     <td className="text-right md:px-4 md:py-3 md:text-left md:align-top">
                       <Link
                         href={row.target.href}
+                        prefetch={false}
                         className="inline-flex items-center gap-1 font-semibold text-primary-text transition hover:text-primary-text/80"
                         title={`${row.name} to ${row.target.name}`}
                       >

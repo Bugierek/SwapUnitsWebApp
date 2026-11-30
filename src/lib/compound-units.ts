@@ -23,6 +23,7 @@ import {
   resolveUnitCandidates,
   rewriteCaseExactNotations,
 } from '@/lib/conversion-query-parser';
+import { SUPERSCRIPT_DIGITS, toSuperscript } from '@/lib/notation-text';
 
 /** Exponents of length, mass, time and temperature: [L, M, T, Θ]. */
 export type Dimensions = [number, number, number, number];
@@ -287,10 +288,6 @@ function findQuantity(dims: Dimensions): CompoundQuantity | null {
 }
 
 // --- Display ----------------------------------------------------------------------------------
-
-const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-const toSuperscript = (value: number): string =>
-  String(value).replace(/-/g, '⁻').replace(/\d/g, (digit) => SUPERSCRIPT_DIGITS[Number(digit)]);
 
 type Term = { symbol: string; power: number };
 

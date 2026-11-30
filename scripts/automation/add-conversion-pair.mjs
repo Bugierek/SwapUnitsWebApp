@@ -208,25 +208,31 @@ function injectSynonyms(source) {
   return updated;
 }
 
+// UNIT_SPECIFIC_TARGETS is keyed by category, then by symbol ('Length': { 'cm': ['in'] }), because
+// symbols repeat across categories. Entries go into config.category's block, created if missing.
 function injectSpecificTargets(source) {
   if (!config.unitTargets) return source;
   let updated = source;
   Object.entries(config.unitTargets).forEach(([symbol, targets]) => {
     if (!Array.isArray(targets) || targets.length === 0) return;
-    const entryRegex = new RegExp(`'${escapeForRegExp(symbol)}': \\[(.*?)\\],`, 's');
-    const match = updated.match(entryRegex);
-    if (match) {
-      const existing = ensureArrayValues(match[1], targets);
-      const block = `  '${symbol}': ['${existing.join("', '")}'],`;
-      updated = updated.replace(match[0], block);
-    } else {
-      const insertRegex = /const UNIT_SPECIFIC_TARGETS: Record<string, string\[]> = {\n/;
-      const insertMatch = updated.match(insertRegex);
-      if (!insertMatch) return;
-      const block = `  '${symbol}': ['${targets.join("', '")}'],\n`;
-      const idx = insertMatch.index + insertMatch[0].length;
-      updated = `${updated.slice(0, idx)}${block}${updated.slice(idx)}`;
+    const tableStart = updated.search(/const UNIT_SPECIFIC_TARGETS: [^=]+= {\n/);
+    if (tableStart === -1) return;
+    const categoryRegex = new RegExp(`\\n  '${escapeForRegExp(config.category)}': {\\n([\\s\\S]*?)\\n  },`);
+    const categoryMatch = updated.slice(tableStart).match(categoryRegex);
+    if (!categoryMatch) {
+      const openEnd = updated.indexOf('{\n', tableStart) + 2;
+      const block = `  '${config.category}': {\n    '${symbol}': ['${targets.join("', '")}'],\n  },\n`;
+      updated = `${updated.slice(0, openEnd)}${block}${updated.slice(openEnd)}`;
+      return;
     }
+    const bodyStart = tableStart + categoryMatch.index + categoryMatch[0].indexOf('{\n') + 2;
+    const body = categoryMatch[1];
+    const entryRegex = new RegExp(`    '${escapeForRegExp(symbol)}': \\[(.*?)\\],`);
+    const entryMatch = body.match(entryRegex);
+    const newBody = entryMatch
+      ? body.replace(entryMatch[0], `    '${symbol}': ['${ensureArrayValues(entryMatch[1], targets).join("', '")}'],`)
+      : `${body}\n    '${symbol}': ['${targets.join("', '")}'],`;
+    updated = `${updated.slice(0, bodyStart)}${newBody}${updated.slice(bodyStart + body.length)}`;
   });
   return updated;
 }

@@ -432,124 +432,154 @@ export function getUnitNameForms(unit: Pick<Unit, 'name' | 'symbol'>): string[] 
   return list;
 }
 
-const UNIT_SPECIFIC_TARGETS: Record<string, string[]> = {
-  'Wh/km': ['Wh/mi', 'mi/kWh'],
-  'Wh/mi': ['Wh/km', 'km/kWh'],
-  'kWh/100mi': ['mi/kWh', 'kWh/100km'],
-  'kWh/100km': ['km/kWh', 'kWh/100mi'],
-  'L/100km': ['L/100mi', 'MPG (US)', 'MPG (UK)', 'km/L'],
-  'L/100mi': ['L/100km', 'MPG (US)', 'MPG (UK)', 'km/L'],
-  'MPG (US)': ['L/100km', 'km/L'],
-  'MPG (UK)': ['L/100km', 'km/L'],
-  // MPGe equals MPG (US) numerically, so default a bare "100 mpge" to EPA's companion EV metric.
-  'MPGe': ['kWh/100mi', 'kWh/100km', 'mi/kWh'],
-  // Units added in the missing-units step: a bare "3 cups" or "150 hp" goes to the unit people
-  // usually want it in.
-  st: ['kg'],
-  'ton (US)': ['t'],
-  'ton (UK)': ['t'],
-  'in³': ['cm³'],
-  'yd³': ['m³'],
-  tsp: ['mL'],
-  tbsp: ['mL'],
-  'fl oz': ['mL'],
-  cup: ['mL'],
-  pt: ['mL'],
-  qt: ['L'],
-  'fl oz (UK)': ['mL'],
-  'pt (UK)': ['mL'],
-  'gal (UK)': ['L'],
-  hPa: ['inHg'],
-  mbar: ['inHg'],
-  inHg: ['hPa'],
-  mmHg: ['kPa'],
-  Torr: ['Pa'],
-  MPa: ['psi'],
-  Wh: ['J'],
-  MJ: ['kWh'],
-  eV: ['J'],
-  thm: ['kWh'],
-  'ft/s': ['m/s'],
-  KiB: ['KB'],
-  MiB: ['MB'],
-  GiB: ['GB'],
-  TiB: ['TB'],
-  mW: ['W'],
-  hp: ['kW'],
-  PS: ['kW', 'hp'],
-  'BTU/h': ['W'],
-  N: ['lbf'],
-  kN: ['lbf'],
-  lbf: ['N'],
-  kgf: ['N'],
-  kip: ['kN'],
-  dyn: ['N'],
-  'N·m': ['lbf·ft'],
-  'N·cm': ['lbf·in'],
-  'lbf·ft': ['N·m'],
-  'lbf·in': ['N·m'],
-  'kgf·m': ['N·m'],
-  'kgf·cm': ['N·m'],
-  'ozf·in': ['N·cm'],
-  'kg/m³': ['g/cm³'],
-  'lb/ft³': ['kg/m³'],
-  'lb/in³': ['g/cm³'],
-  'lb/gal': ['kg/L'],
-  'kg/L': ['lb/gal'],
-  // Without an entry a unit falls back to its category's default pair, which sent "5 min" to ms,
-  // "5 kg" to g and "5 km/h" to m/s. Each unit's usual partner instead: its popular pair where it
-  // has one (allPresets), else the other system's counterpart (cm -> in, lb -> kg) or the next
-  // unit up (min -> s). The /units pages show these as default conversions.
-  nm: ['µm'],
-  'µm': ['mm'],
-  mm: ['in'],
-  cm: ['in'],
-  in: ['cm'],
-  yd: ['m'],
-  km: ['mi'],
-  mi: ['km'],
-  g: ['oz'],
-  kg: ['lb'],
-  lb: ['kg'],
-  t: ['ton (US)'],
-  K: ['°C'],
-  fs: ['ps'],
-  ps: ['ns'],
-  ns: ['µs'],
-  'µs': ['ms'],
-  min: ['s'],
-  h: ['min'],
-  d: ['h'],
-  a: ['d'],
-  kPa: ['psi'],
-  psi: ['kPa'],
-  bar: ['psi'],
-  atm: ['psi'],
-  'mm²': ['in²'],
-  'cm²': ['in²'],
-  'in²': ['cm²'],
-  'yd²': ['m²'],
-  acre: ['m²'],
-  ha: ['acre'],
-  'km²': ['mi²'],
-  'mi²': ['km²'],
-  L: ['gal'],
-  gal: ['L'],
-  'ft³': ['m³'],
-  'm³': ['ft³'],
-  cal: ['J'],
-  kJ: ['kcal'],
-  'km/h': ['mph'],
-  MW: ['kW'],
-  GW: ['MW'],
-  'km/kWh': ['kWh/100km'],
-  'mi/kWh': ['kWh/100km'],
-  B: ['KB'],
-  TB: ['GB'],
-  bps: ['B/s'],
-  'B/s': ['bps'],
-  Kbps: ['KB/s'],
-  'KB/s': ['Kbps'],
+// What a value with one unit converts to ("5 min" -> s), per category: the other system's counterpart
+// (cm -> in, lb -> kg), the next unit up (min -> s) or the unit's popular pair. A unit without an entry
+// takes its category's default pair. Keyed by category because symbols repeat across categories (h, d
+// and a are also SI prefixes). The /units pages show these for units without a popular pair (allPresets).
+const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[]>>> = {
+  'Length': {
+    'nm': ['µm'],
+    'µm': ['mm'],
+    'mm': ['in'],
+    'cm': ['in'],
+    'in': ['cm'],
+    'yd': ['m'],
+    'km': ['mi'],
+    'mi': ['km'],
+  },
+  'Mass': {
+    'g': ['oz'],
+    'lb': ['kg'],
+    'kg': ['lb'],
+    'st': ['kg'],
+    'ton (US)': ['t'],
+    't': ['ton (US)'],
+    'ton (UK)': ['t'],
+  },
+  'Temperature': {
+    'K': ['°C'],
+  },
+  'Time': {
+    'fs': ['ps'],
+    'ps': ['ns'],
+    'ns': ['µs'],
+    'µs': ['ms'],
+    'min': ['s'],
+    'h': ['min'],
+    'd': ['h'],
+    'a': ['d'],
+  },
+  'Pressure': {
+    'hPa': ['inHg'],
+    'mbar': ['inHg'],
+    'Torr': ['Pa'],
+    'mmHg': ['kPa'],
+    'kPa': ['psi'],
+    'inHg': ['hPa'],
+    'psi': ['kPa'],
+    'bar': ['psi'],
+    'atm': ['psi'],
+    'MPa': ['psi'],
+  },
+  'Area': {
+    'mm²': ['in²'],
+    'cm²': ['in²'],
+    'in²': ['cm²'],
+    'yd²': ['m²'],
+    'acre': ['m²'],
+    'ha': ['acre'],
+    'km²': ['mi²'],
+    'mi²': ['km²'],
+  },
+  'Volume': {
+    'tsp': ['mL'],
+    'tbsp': ['mL'],
+    'in³': ['cm³'],
+    'fl oz (UK)': ['mL'],
+    'fl oz': ['mL'],
+    'cup': ['mL'],
+    'pt': ['mL'],
+    'pt (UK)': ['mL'],
+    'qt': ['L'],
+    'L': ['gal'],
+    'gal': ['L'],
+    'gal (UK)': ['L'],
+    'ft³': ['m³'],
+    'yd³': ['m³'],
+    'm³': ['ft³'],
+  },
+  'Energy': {
+    'eV': ['J'],
+    'cal': ['J'],
+    'kJ': ['kcal'],
+    'Wh': ['J'],
+    'MJ': ['kWh'],
+    'thm': ['kWh'],
+  },
+  'Speed': {
+    'km/h': ['mph'],
+    'ft/s': ['m/s'],
+  },
+  'Power': {
+    'mW': ['W'],
+    'BTU/h': ['W'],
+    'PS': ['kW', 'hp'],
+    'hp': ['kW'],
+    'MW': ['kW'],
+    'GW': ['MW'],
+  },
+  'Force': {
+    'dyn': ['N'],
+    'N': ['lbf'],
+    'lbf': ['N'],
+    'kgf': ['N'],
+    'kN': ['lbf'],
+    'kip': ['kN'],
+  },
+  'Torque': {
+    'ozf·in': ['N·cm'],
+    'N·cm': ['lbf·in'],
+    'kgf·cm': ['N·m'],
+    'lbf·in': ['N·m'],
+    'N·m': ['lbf·ft'],
+    'lbf·ft': ['N·m'],
+    'kgf·m': ['N·m'],
+  },
+  'Density': {
+    'kg/m³': ['g/cm³'],
+    'lb/ft³': ['kg/m³'],
+    'lb/gal': ['kg/L'],
+    'kg/L': ['lb/gal'],
+    'lb/in³': ['g/cm³'],
+  },
+  'Fuel Economy': {
+    'L/100km': ['L/100mi', 'MPG (US)', 'MPG (UK)', 'km/L'],
+    'L/100mi': ['L/100km', 'MPG (US)', 'MPG (UK)', 'km/L'],
+    'MPG (US)': ['L/100km', 'km/L'],
+    'MPG (UK)': ['L/100km', 'km/L'],
+    // MPGe equals MPG (US) numerically, so a bare "100 mpge" goes to EPA's companion EV metric.
+    'MPGe': ['kWh/100mi', 'kWh/100km', 'mi/kWh'],
+    'km/kWh': ['kWh/100km'],
+    'mi/kWh': ['kWh/100km'],
+    'kWh/100km': ['km/kWh', 'kWh/100mi'],
+    'kWh/100mi': ['mi/kWh', 'kWh/100km'],
+    'Wh/km': ['Wh/mi', 'mi/kWh'],
+    'Wh/mi': ['Wh/km', 'km/kWh'],
+  },
+  'Data Storage': {
+    'B': ['KB'],
+    'KiB': ['KB'],
+    'MiB': ['MB'],
+    'GiB': ['GB'],
+    'TB': ['GB'],
+    'TiB': ['TB'],
+  },
+  'Data Transfer Rate': {
+    'bps': ['B/s'],
+    'B/s': ['bps'],
+    'Kbps': ['KB/s'],
+    'KB/s': ['Kbps'],
+  },
 };
 
 const TEMPERATURE_DEGREE_SYNONYMS: Record<string, string[]> = {
@@ -1377,22 +1407,20 @@ function tryParseFuelEconomyQuery(
 }
 
 /**
- * The unit a lone unit converts to by default ("5 kg" -> g, "30 mpg" -> L/100km): its own usual
+ * The unit a lone unit converts to by default ("5 kg" -> lb, "30 mpg" -> L/100km): its own usual
  * target, else the category's default pair, else the first other unit. What the finder and its
  * answer card use, and the fallback for the unit pages' default conversion.
  */
 export function getDefaultTargetUnit(category: UnitCategory, symbol: string): string {
   const units = ((unitData[category]?.units ?? []) as Unit[]).map((unit) => unit.symbol);
   const defaultPair = getCategoryDefaultPair(category);
-  // UNIT_SPECIFIC_TARGETS is keyed by symbol alone. h, d and a are also SI prefixes (hecto, deci,
-  // atto), and their time-unit targets (min, h, d) are prefixes too, so prefixes skip the table.
-  const candidateTargets: string[] =
-    category === 'SI Prefixes' ? [] : [...(UNIT_SPECIFIC_TARGETS[symbol] ?? [])];
-  if (defaultPair) {
-    candidateTargets.push(defaultPair.toUnit, defaultPair.fromUnit);
-  }
-  units.filter((other) => other !== symbol).forEach((other) => candidateTargets.push(other));
-  return candidateTargets.find((target) => target && target !== symbol && units.includes(target)) ?? symbol;
+  const candidates = [
+    ...(UNIT_SPECIFIC_TARGETS[category]?.[symbol] ?? []),
+    defaultPair?.toUnit,
+    defaultPair?.fromUnit,
+    ...units,
+  ];
+  return candidates.find((target): target is string => target !== undefined && target !== symbol && units.includes(target)) ?? symbol;
 }
 
 function tryParseSingleUnitQuery(
