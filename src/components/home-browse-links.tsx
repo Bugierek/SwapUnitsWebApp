@@ -5,7 +5,7 @@ import { ArrowRight } from 'lucide-react';
 import { UnitIcon } from '@/components/unit-icon';
 import { getCategorySlug } from '@/lib/category-info';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import { allPresets, categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { CATEGORY_SECTIONS, allPresets, categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 
 // Plain links with no hooks or state, so they are part of the server-rendered HTML and
@@ -44,6 +44,12 @@ const categoryLinks: CategoryLink[] = categoryDisplayOrder
       href: category === 'SI Prefixes' ? `/${slug}` : `/measurements/${slug}`,
     };
   });
+
+// Phase 1 prototype: the category tiles under the same section headings as the converter's menus.
+const categorySections = CATEGORY_SECTIONS.map((section) => ({
+  name: section.name,
+  links: section.categories.flatMap((category) => categoryLinks.filter((link) => link.category === category)),
+})).filter((section) => section.links.length > 0);
 
 const hasUnit = (category: UnitCategory, symbol: string): boolean =>
   unitData[category]?.units.some((unit) => unit.symbol === symbol) ?? false;
@@ -103,8 +109,12 @@ export function HomeBrowseLinks() {
           description="Reference tables, popular pairs and FAQs for each type of measurement."
           count={`${categoryLinks.length} categories`}
         />
-        <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          {categoryLinks.map((link) => (
+        <div className="mt-4 space-y-4">
+          {categorySections.map((section) => (
+            <div key={section.name}>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{section.name}</h3>
+        <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+          {section.links.map((link) => (
             <li key={link.category}>
               <Link href={link.href} className={tileClassName}>
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -120,6 +130,9 @@ export function HomeBrowseLinks() {
             </li>
           ))}
         </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section aria-labelledby="home-popular-conversions" className={cardClassName}>

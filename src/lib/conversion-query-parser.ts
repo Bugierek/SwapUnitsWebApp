@@ -316,6 +316,19 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   'lb/ft³': ['lb per ft³', 'lbs/ft³', 'lb/cu ft', 'pcf', 'pounds per cubic foot'],
   'lb/in³': ['lb per in³', 'lbs/in³', 'pounds per cubic inch'],
   'lb/gal': ['lb per gal', 'lbs/gal', 'pounds per gallon'],
+  // Phase 1 prototype
+  arcmin: ['arcminutes', 'arc minute', 'arc minutes', 'minute of arc', 'minutes of arc'],
+  arcsec: ['arcseconds', 'arc second', 'arc seconds', 'second of arc', 'seconds of arc'],
+  turn: ['turns', 'revolution', 'revolutions'],
+  // A bare "g" stays the gram; "5 g to m/s²" reads it as standard gravity by context.
+  'g₀': ['g0', 'gn', 'g-force', 'g force', 'gee', 'gees', 'g'],
+  // Gallons on SwapUnits are US gallons unless marked UK, so GPM and GPH are US here too.
+  'gal/min': ['gpm'],
+  'gal/h': ['gph'],
+  fc: ['footcandle', 'footcandles', 'foot candle', 'foot candles'],
+  '%': ['percentage', 'pct', 'per cent'],
+  '‰': ['permille', 'per mil'],
+  px: ['pixel', 'pixels'],
 };
 
 // Everyday names that aren't the start of the unit's own name, with the hint the finder shows
@@ -356,6 +369,11 @@ const PER_NAME_WORD_FORMS: Array<{ words: string[]; symbols: string[] }> = [
   { words: ['pound', 'pounds'], symbols: ['lb', 'lbs'] },
   { words: ['kilowatt hour', 'kilowatt hours', 'kilowatt-hour', 'kilowatt-hours'], symbols: ['kwh'] },
   { words: ['watt-hour', 'watt-hours', 'watt hour', 'watt hours'], symbols: ['wh'] },
+  // Phase 1 prototype
+  { words: ['minute', 'minutes'], symbols: ['min'] },
+  { words: ['radian', 'radians'], symbols: ['rad'] },
+  { words: ['revolution', 'revolutions'], symbols: ['rev'] },
+  { words: ['degree', 'degrees'], symbols: ['deg'] },
 ];
 const PER_WORD_FORMS = new Map<string, string[]>();
 PER_NAME_WORD_FORMS.forEach(({ words, symbols }) => {
@@ -579,6 +597,83 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'B/s': ['bps'],
     'Kbps': ['KB/s'],
     'KB/s': ['Kbps'],
+  },
+  // Phase 1 prototype
+  'Angle': {
+    '°': ['rad'],
+    'rad': ['°'],
+    'mrad': ['°'],
+    'arcmin': ['°'],
+    'arcsec': ['arcmin'],
+    'gon': ['°'],
+    'turn': ['°'],
+    'mil (NATO)': ['°'],
+  },
+  'Acceleration': {
+    'g₀': ['m/s²'],
+    'm/s²': ['g₀'],
+    'cm/s²': ['m/s²'],
+    'mm/s²': ['m/s²'],
+    'ft/s²': ['m/s²'],
+    'km/h/s': ['m/s²'],
+    'mph/s': ['m/s²'],
+  },
+  'Angular Velocity': {
+    'rpm': ['rad/s'],
+    'rad/s': ['rpm'],
+    'rad/min': ['rad/s'],
+    '°/s': ['rpm'],
+    'rev/s': ['rpm'],
+  },
+  'Frequency': {
+    'Hz': ['rpm'],
+    'kHz': ['Hz'],
+    'MHz': ['kHz'],
+    'GHz': ['MHz'],
+    'THz': ['GHz'],
+    'rpm': ['Hz'],
+  },
+  'Flow Rate': {
+    'L/min': ['gal/min'],
+    'gal/min': ['L/min'],
+    'L/s': ['L/min'],
+    'L/h': ['L/min'],
+    'mL/min': ['L/min'],
+    'm³/h': ['ft³/min'],
+    'ft³/min': ['m³/h'],
+    'm³/s': ['m³/h'],
+    'ft³/s': ['m³/s'],
+    'gal/h': ['L/h'],
+    'gal (UK)/min': ['L/min'],
+    'bbl/d': ['m³/h'],
+  },
+  'Mass Flow Rate': {
+    'kg/h': ['lb/h'],
+    'lb/h': ['kg/h'],
+    'kg/s': ['lb/s'],
+    'lb/s': ['kg/s'],
+    'kg/min': ['lb/min'],
+    'lb/min': ['kg/min'],
+    'g/s': ['kg/h'],
+    't/h': ['kg/h'],
+  },
+  'Illuminance': {
+    'lx': ['fc'],
+    'fc': ['lx'],
+    'klx': ['lx'],
+  },
+  'Ratio': {
+    '%': ['ppm'],
+    'ppm': ['%'],
+    'ppb': ['ppm'],
+    '‰': ['%'],
+    'bp': ['%'],
+  },
+  'Typography': {
+    'px': ['pt'],
+    'pt': ['px'],
+    'pc': ['pt'],
+    'Q': ['mm'],
   },
 };
 
@@ -975,8 +1070,10 @@ function getCaseExactForms(): Map<string, CaseExactForm> {
     if (category === 'SI Prefixes') return;
     ((data.units ?? []) as Unit[]).forEach((unit) => {
       new Set([unit.symbol, unit.symbol.replace(/·/g, '')]).forEach((form) => {
+        // Not a clash: the unit itself, or the very same symbol in another category (Typography's
+        // pt is Volume's pt to the letter; context picks between them, not case).
         const others = (index.get(form.toLowerCase()) ?? []).filter(
-          (entry) => entry.symbol !== unit.symbol || entry.category !== category,
+          (entry) => entry.symbol !== unit.symbol || (entry.category !== category && entry.category === 'SI Prefixes'),
         );
         if (others.length === 0 || map.has(form)) return;
         map.set(form, {

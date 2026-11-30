@@ -26,4 +26,13 @@ export const CATEGORY_KEYWORDS: Partial<Record<UnitCategory, string[]>> = {
   Bitcoin: ['crypto', 'cryptocurrency', 'blockchain'],
   Currency: ['money', 'exchange', 'forex'],
   'SI Prefixes': ['prefix', 'prefixes', 'metric'],
+  Angle: ['angles', 'angular', 'rotation', 'trigonometry'],
+  Acceleration: ['g-force', 'gravity'],
+  'Angular Velocity': ['rotational speed', 'rotation speed', 'spin'],
+  Frequency: ['cycles', 'oscillation', 'pitch'],
+  'Flow Rate': ['flow', 'volumetric flow', 'pump', 'discharge'],
+  'Mass Flow Rate': ['mass flow', 'throughput'],
+  Illuminance: ['light level', 'brightness', 'lighting'],
+  Ratio: ['percentage', 'concentration', 'parts per'],
+  Typography: ['font size', 'type size', 'css units', 'print'],
 };

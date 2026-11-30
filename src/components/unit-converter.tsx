@@ -16,7 +16,7 @@ import {
 import type { MeasurementCategoryOption } from '@/components/measurement-category-dropdown';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { unitData, getUnitsForCategory, categoryDisplayOrder } from '@/lib/unit-data';
+import { unitData, getUnitsForCategory, categoryDisplayOrder, CATEGORY_SECTIONS } from '@/lib/unit-data';
 import type { UnitCategory, ConversionResult, Preset, NumberFormat, ConversionHistoryItem, FavoriteItem, ConversionHistoryMeta } from '@/types';
 import {
   Copy,
@@ -874,6 +874,25 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const effectiveCategory = displayUnitsCategory;
     const selectedUnitSymbol = side === 'from' ? rhfFromUnit : rhfToUnit;
 
+    // Without a search: the current category first, then each section (CATEGORY_SECTIONS) under its
+    // heading. A search lists the matching categories best match first, without headings.
+    type CategoryEntry = (typeof filteredCategories)[number];
+    const categoryGroups: Array<{ heading: string | null; entries: CategoryEntry[] }> = [];
+    if (normalizedFilter) {
+      categoryGroups.push({ heading: null, entries: filteredCategories });
+    } else {
+      const byValue = new Map(filteredCategories.map((entry) => [entry.option.value, entry]));
+      const current = rhfCategory ? byValue.get(rhfCategory) : undefined;
+      if (current) categoryGroups.push({ heading: 'Current', entries: [current] });
+      CATEGORY_SECTIONS.forEach((section) => {
+        const entries = section.categories
+          .filter((category) => category !== current?.option.value)
+          .map((category) => byValue.get(category))
+          .filter((entry): entry is CategoryEntry => entry !== undefined);
+        if (entries.length > 0) categoryGroups.push({ heading: section.name, entries });
+      });
+    }
+
     const emptyState = (
       <DropdownMenuContent
         side="bottom"
@@ -970,10 +989,18 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
               style={{ scrollbarWidth: 'thin', direction: 'rtl' }}
             >
               <div style={{ direction: 'ltr' }}>
-                <div className="px-1 pb-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  Category
-                </div>
-                {filteredCategories.map(({ option }) => {
+                {categoryGroups.map((group, groupIndex) => (
+                  <React.Fragment key={group.heading ?? 'all'}>
+                  <div
+                    className={cn(
+                      'px-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground',
+                      group.heading ? 'pb-1' : 'pb-3',
+                      groupIndex > 0 && 'pt-3',
+                    )}
+                  >
+                    {group.heading ?? 'Category'}
+                  </div>
+                {group.entries.map(({ option }) => {
                   const isActiveCategory = option.value === (menuCategory ?? defaultOpenCategory);
                   const handleCategoryClick = () => {
                     if (lockedCategory) {
@@ -1015,6 +1042,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                     </DropdownMenuItem>
                   );
                 })}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
             <div className="relative min-h-0 w-[18rem] shrink-0 overflow-hidden rounded-lg border border-border/50 bg-[hsl(var(--card))]/70">
@@ -1114,7 +1143,19 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             className="min-h-0 flex-1 overflow-y-auto hide-scrollbar pt-3 pb-6"
             style={{ scrollbarWidth: 'none' }}
           >
-            {filteredCategories.map(({ option, units }) => {
+            {categoryGroups.map((group, groupIndex) => (
+              <React.Fragment key={group.heading ?? 'all'}>
+              {group.heading && (
+                <div
+                  className={cn(
+                    'px-3 pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground',
+                    groupIndex > 0 && 'pt-3',
+                  )}
+                >
+                  {group.heading}
+                </div>
+              )}
+            {group.entries.map(({ option, units }) => {
               const isActiveCategory = option.value === rhfCategory;
               const isExpanded =
                 menuCategory === option.value ||
@@ -1170,6 +1211,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 </div>
               );
             })}
+              </React.Fragment>
+            ))}
           </div>
           {(!menuScrollState[side].atTop || !menuScrollState[side].atBottom) && (
             <>

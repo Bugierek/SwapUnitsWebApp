@@ -10,7 +10,7 @@ import {
   orderFinderCategories,
   sortFinderItems,
 } from '@/lib/finder-suggestions';
-import { unitData } from '@/lib/unit-data';
+import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 
 // The finder's suggestion list (the dropdown under the search box), run the way the combobox runs
@@ -75,7 +75,13 @@ describe('finder list: first row for a complete query', () => {
         for (const to of units) {
           if (from.symbol === to.symbol) continue;
           const query = `5 ${from.symbol} to ${to.symbol}`;
-          if (first(query) !== `${category}:${from.symbol}:${to.symbol}`) mismatches.push(query);
+          // A pair that also exists in an earlier category (Typography's mm, cm, in are Length's)
+          // lists that category's row first.
+          const owner = categoryDisplayOrder.find((candidate) => {
+            const symbols = unitData[candidate].units.map((unit) => unit.symbol);
+            return symbols.includes(from.symbol) && symbols.includes(to.symbol);
+          });
+          if (first(query) !== `${owner}:${from.symbol}:${to.symbol}`) mismatches.push(query);
         }
       }
     }

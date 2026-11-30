@@ -14,6 +14,10 @@ export const normalizeUnitForSlug = (unit: string): string =>
     .replace(/µ/g, 'u')
     .replace(/°/g, 'deg')
     .replace(/\+/g, 'plus')
+    // Phase 1 prototype symbols that would otherwise be percent-encoded: g₀, %, ‰.
+    .replace(/₀/g, '0')
+    .replace(/‰/g, 'permille')
+    .replace(/%/g, 'percent')
     .replace(/\//g, '-per-')
     // "N·m" -> "N-m", "lbf·ft" -> "lbf-ft" (a raw "·" would be percent-encoded in the URL).
     .replace(/·/g, '-')

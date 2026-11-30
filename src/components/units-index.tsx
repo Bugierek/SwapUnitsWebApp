@@ -31,6 +31,8 @@ export type UnitsIndexRow = {
 
 export type UnitsIndexCategory = {
   value: string;
+  /** The section it's listed under (CATEGORY_SECTIONS). */
+  section: string;
   label: string;
   /** The category's converter page. */
   href: string;
@@ -41,7 +43,7 @@ export type UnitsIndexCategory = {
 type UnitsIndexProps = {
   /** Sorted by name. */
   rows: UnitsIndexRow[];
-  /** In display order. */
+  /** In section order. */
   categories: UnitsIndexCategory[];
 };
 
@@ -95,6 +97,16 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
 
   const isFiltered = visibleRows.length !== rows.length;
 
+  const categorySections = React.useMemo(() => {
+    const grouped: Array<{ name: string; options: UnitsIndexCategory[] }> = [];
+    categories.forEach((option) => {
+      const last = grouped[grouped.length - 1];
+      if (last && last.name === option.section) last.options.push(option);
+      else grouped.push({ name: option.section, options: [option] });
+    });
+    return grouped;
+  }, [categories]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 md:flex-row md:items-center">
@@ -121,10 +133,14 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
             className="h-10 w-full rounded-md border border-input bg-[hsl(var(--control-background))] px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm"
           >
             <option value={ALL_CATEGORIES}>All categories</option>
-            {categories.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
+            {categorySections.map((section) => (
+              <optgroup key={section.name} label={section.name}>
+                {section.options.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
         </label>
@@ -175,8 +191,10 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
   );
 }
 
-// The map: SwapUnits as the root, one branch per category with its units as links to their pages,
-// in the category's own order. The base unit (the one the others are defined in) is filled.
+// The map: SwapUnits as the root, then the sections (the converter menus' CATEGORY_SECTIONS), then one
+// branch per category with its units as links to their pages, in the category's own order. The base
+// unit (the one the others are defined in) is filled. Each line is drawn per item (::before) with a
+// stub to it (::after), so the last visible item of a level ends that level's line at its stub.
 function UnitsMap({
   rows,
   categories,
@@ -188,18 +206,26 @@ function UnitsMap({
   unitTotals: Map<string, number>;
   isFiltered: boolean;
 }) {
-  const branches = React.useMemo(() => {
+  const sections = React.useMemo(() => {
     const byCategory = new Map<string, UnitsIndexRow[]>();
     rows.forEach((row) => {
       const units = byCategory.get(row.category);
       if (units) units.push(row);
       else byCategory.set(row.category, [row]);
     });
-    return categories.flatMap((option) => {
+    const grouped: Array<{ name: string; branches: Array<{ option: UnitsIndexCategory; units: UnitsIndexRow[] }> }> = [];
+    categories.forEach((option) => {
       const units = byCategory.get(option.value);
-      return units ? [{ option, units: [...units].sort((a, b) => a.order - b.order) }] : [];
+      if (!units) return;
+      const branch = { option, units: [...units].sort((a, b) => a.order - b.order) };
+      const last = grouped[grouped.length - 1];
+      if (last && last.name === option.section) last.branches.push(branch);
+      else grouped.push({ name: option.section, branches: [branch] });
     });
+    return grouped;
   }, [rows, categories]);
+
+  const categoryCount = sections.reduce((sum, section) => sum + section.branches.length, 0);
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card px-4 py-5 sm:px-6">
@@ -207,7 +233,7 @@ function UnitsMap({
         <div className="inline-flex flex-col rounded-xl bg-primary px-4 py-2 text-primary-foreground shadow-sm">
           <span className="text-base font-semibold leading-tight">SwapUnits</span>
           <span className="text-xs text-primary-foreground/80">
-            {branches.length} {branches.length === 1 ? 'category' : 'categories'} · {rows.length} {rows.length === 1 ? 'unit' : 'units'}
+            {categoryCount} {categoryCount === 1 ? 'category' : 'categories'} · {rows.length} {rows.length === 1 ? 'unit' : 'units'}
           </span>
         </div>
         {/* Hidden on phones, where it would wrap between the root and the trunk; the intro says it too. */}
@@ -217,74 +243,99 @@ function UnitsMap({
         </p>
       </div>
 
-      {/* The trunk is drawn per branch (::before), with a stub (::after) to each category, so the
-          last visible branch can end the line at its stub. */}
-      <ol className="relative ml-5 pt-3 before:absolute before:left-0 before:top-0 before:h-3 before:border-l-2 before:border-primary/60 before:content-['']">
-        {branches.map(({ option, units }) => {
-          const total = unitTotals.get(option.value) ?? units.length;
-          return (
-            <li
-              key={option.value}
-              className="relative pl-6 before:absolute before:inset-y-0 before:left-0 before:border-l-2 before:border-primary/60 before:content-[''] after:absolute after:left-0 after:top-7 after:w-5 after:border-t-2 after:border-primary/60 after:content-[''] last:before:bottom-auto last:before:h-[calc(1.75rem+2px)] sm:pl-8 sm:after:w-7 [&:last-child>div]:border-b-0"
-            >
-              <div className="grid gap-x-6 gap-y-3 border-b border-border/60 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <UnitIcon category={option.value} className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0">
-                    <Link
-                      href={option.href}
-                      prefetch={false}
-                      className="font-semibold leading-8 text-foreground transition hover:text-primary-text"
-                    >
-                      {option.label}
-                    </Link>
-                    <p className="text-xs text-muted-foreground">
-                      {isFiltered && units.length !== total ? `${units.length} of ${countLabel(option.value, total)}` : countLabel(option.value, total)}
-                    </p>
-                    {option.defaultPair && (
-                      <Link
-                        href={option.defaultPair.href}
-                        prefetch={false}
-                        className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary-text transition hover:text-primary-text/80"
-                      >
-                        <span className="font-normal text-muted-foreground">Default</span>
-                        {option.defaultPair.from}
-                        <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                        {option.defaultPair.to}
-                      </Link>
-                    )}
-                  </div>
-                </div>
-                <ul className="flex flex-wrap content-start gap-1.5" aria-label={`${option.label} units`}>
-                  {units.map((row) => (
-                    <li key={row.href}>
-                      <Link
-                        href={row.href}
-                        prefetch={false}
-                        title={row.notations.length > 0 ? `Also written ${row.notations.join(', ')}` : undefined}
-                        className={cn(
-                          'inline-flex items-baseline gap-1.5 rounded-lg border px-2.5 py-1 text-sm transition',
-                          row.isReference
-                            ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
-                            : 'border-border/60 bg-background/80 text-foreground hover:border-primary/60 hover:text-primary-text',
-                        )}
-                      >
-                        <span className="font-semibold">{row.symbol}</span>
-                        <span className={cn('text-xs', row.isReference ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
-                          {row.name}
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          );
-        })}
+      <ol className="relative ml-5 pt-1 before:absolute before:left-0 before:top-0 before:h-1 before:border-l-2 before:border-primary/60 before:content-['']">
+        {sections.map((section) => (
+          <li
+            key={section.name}
+            className="relative pb-2 pl-6 before:absolute before:inset-y-0 before:left-0 before:border-l-2 before:border-primary/60 before:content-[''] after:absolute after:left-0 after:top-[1.625rem] after:w-5 after:border-t-2 after:border-primary/60 after:content-[''] last:before:bottom-auto last:before:h-[calc(1.625rem+2px)] sm:pl-8 sm:after:w-7"
+          >
+            <div className="flex flex-wrap items-baseline gap-x-2 pt-3">
+              <span className="rounded-lg bg-foreground px-3 py-1 text-sm font-semibold leading-5 text-background">{section.name}</span>
+              <span className="text-xs text-muted-foreground">
+                {section.branches.length} {section.branches.length === 1 ? 'category' : 'categories'}
+              </span>
+            </div>
+            <ol className="relative ml-4 pt-1 before:absolute before:left-0 before:top-0 before:h-1 before:border-l-2 before:border-border before:content-[''] sm:ml-5">
+              {section.branches.map(({ option, units }) => (
+                <CategoryBranch
+                  key={option.value}
+                  option={option}
+                  units={units}
+                  total={unitTotals.get(option.value) ?? units.length}
+                  isFiltered={isFiltered}
+                />
+              ))}
+            </ol>
+          </li>
+        ))}
       </ol>
     </div>
+  );
+}
+
+function CategoryBranch({
+  option,
+  units,
+  total,
+  isFiltered,
+}: {
+  option: UnitsIndexCategory;
+  units: UnitsIndexRow[];
+  total: number;
+  isFiltered: boolean;
+}) {
+  return (
+    <li className="relative pl-6 before:absolute before:inset-y-0 before:left-0 before:border-l-2 before:border-border before:content-[''] after:absolute after:left-0 after:top-7 after:w-5 after:border-t-2 after:border-border after:content-[''] last:before:bottom-auto last:before:h-[calc(1.75rem+2px)] [&:last-child>div]:border-b-0">
+      <div className="grid gap-x-6 gap-y-3 border-b border-border/60 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
+        <div className="flex items-start gap-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <UnitIcon category={option.value} className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <Link href={option.href} prefetch={false} className="font-semibold leading-8 text-foreground transition hover:text-primary-text">
+              {option.label}
+            </Link>
+            <p className="text-xs text-muted-foreground">
+              {isFiltered && units.length !== total ? `${units.length} of ${countLabel(option.value, total)}` : countLabel(option.value, total)}
+            </p>
+            {option.defaultPair && (
+              <Link
+                href={option.defaultPair.href}
+                prefetch={false}
+                className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary-text transition hover:text-primary-text/80"
+              >
+                <span className="font-normal text-muted-foreground">Default</span>
+                {option.defaultPair.from}
+                <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                {option.defaultPair.to}
+              </Link>
+            )}
+          </div>
+        </div>
+        <ul className="flex flex-wrap content-start gap-1.5" aria-label={`${option.label} units`}>
+          {units.map((row) => (
+            <li key={row.href}>
+              <Link
+                href={row.href}
+                prefetch={false}
+                title={row.notations.length > 0 ? `Also written ${row.notations.join(', ')}` : undefined}
+                className={cn(
+                  'inline-flex items-baseline gap-1.5 rounded-lg border px-2.5 py-1 text-sm transition',
+                  row.isReference
+                    ? 'border-primary bg-primary text-primary-foreground hover:bg-primary/90'
+                    : 'border-border/60 bg-background/80 text-foreground hover:border-primary/60 hover:text-primary-text',
+                )}
+              >
+                <span className="font-semibold">{row.symbol}</span>
+                <span className={cn('text-xs', row.isReference ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
+                  {row.name}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
   );
 }
 

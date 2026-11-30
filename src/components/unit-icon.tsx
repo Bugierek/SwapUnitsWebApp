@@ -20,6 +20,15 @@ import {
   ArrowBigRightDash,
   Wrench,
   FlaskConical,
+  TriangleRight,
+  Rocket,
+  RotateCw,
+  AudioWaveform,
+  Droplets,
+  Scale,
+  Sun,
+  Percent,
+  Type,
   // Signal, // For EM Frequency - Removed
   // Volume2, // For Sound Frequency - Removed
 } from 'lucide-react';
@@ -71,6 +80,24 @@ export const UnitIcon = React.memo(function UnitIconComponent({ category, ...pro
         return <DollarSign {...props} />;
     case 'SI Prefixes':
         return <ArrowLeftRight {...props} />;
+    case 'Angle':
+        return <TriangleRight {...props} />;
+    case 'Acceleration':
+        return <Rocket {...props} />;
+    case 'Angular Velocity':
+        return <RotateCw {...props} />;
+    case 'Frequency':
+        return <AudioWaveform {...props} />;
+    case 'Flow Rate':
+        return <Droplets {...props} />;
+    case 'Mass Flow Rate':
+        return <Scale {...props} />;
+    case 'Illuminance':
+        return <Sun {...props} />;
+    case 'Ratio':
+        return <Percent {...props} />;
+    case 'Typography':
+        return <Type {...props} />;
     // Removed cases for 'Ethereum', 'EM Frequency', 'Sound Frequency'
     default:
       return <HelpCircle {...props} />;

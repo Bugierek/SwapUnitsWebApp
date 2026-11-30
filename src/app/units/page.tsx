@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { unitData } from '@/lib/unit-data';
+import { CATEGORY_SECTIONS, unitData } from '@/lib/unit-data';
+import type { UnitCategory } from '@/types';
 import { getCategoryPath } from '@/lib/category-info';
 import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { buildConversionPairUrl, listAllConversionPairs } from '@/lib/conversion-pairs';
@@ -76,10 +77,14 @@ export default async function UnitsPage() {
     })
     .sort((a, b) => nameCollator.compare(a.name, b.name) || nameCollator.compare(a.categoryName, b.categoryName));
 
-  const categories: UnitsIndexCategory[] = UNIT_PAGE_CATEGORIES.map((category) => {
+  // In section order (CATEGORY_SECTIONS, as the converter's menus), each with its section.
+  const unitPageCategories = new Set<UnitCategory>(UNIT_PAGE_CATEGORIES);
+  const categories: UnitsIndexCategory[] = CATEGORY_SECTIONS.flatMap((section) =>
+    section.categories.filter((category) => unitPageCategories.has(category)).map((category) => {
     const pair = getCategoryDefaultPair(category);
     return {
       value: category,
+      section: section.name,
       label: unitData[category].name,
       href: getCategoryPath(category),
       defaultPair: pair && {
@@ -88,7 +93,7 @@ export default async function UnitsPage() {
         href: buildConversionPairUrl(category, pair.fromUnit, pair.toUnit),
       },
     };
-  });
+  }));
 
   const figures = [
     { value: categories.length, label: 'categories' },
@@ -127,9 +132,9 @@ export default async function UnitsPage() {
             </Badge>
             <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">All units</h1>
             <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-              Every unit SwapUnits converts, mapped by category. The highlighted unit in each category is its base
-              unit, the one the others are defined in (1 ft = 0.3048 m exactly). Switch to A–Z for each unit&apos;s
-              definition and default conversion.
+              Every unit SwapUnits converts, mapped by section and category. The highlighted unit in each category is
+              its base unit, the one the others are defined in (1 ft = 0.3048 m exactly). Switch to A–Z for each
+              unit&apos;s definition and default conversion.
             </p>
             <p className="text-sm text-muted-foreground">
               Same unit, different notation (N/mm² and MPa, cc and cm³)? See{' '}

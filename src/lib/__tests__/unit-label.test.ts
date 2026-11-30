@@ -52,7 +52,10 @@ describe('unit names for a count', () => {
   });
 
   it('gives every unit a plural (or keeps a name with none) and leaves 1 as written', () => {
-    const unchanged = new Set(['Stone', 'Torr', 'Horsepower (mechanical)', 'Metric Horsepower (PS)', 'kWh per 100 km', 'kWh per 100 miles']);
+    const unchanged = new Set([
+      'Stone', 'Torr', 'Horsepower (mechanical)', 'Metric Horsepower (PS)', 'kWh per 100 km', 'kWh per 100 miles',
+      'Hertz', 'Kilohertz', 'Megahertz', 'Gigahertz', 'Terahertz', 'Lux', 'Kilolux', 'Percent', 'Per mille',
+    ]);
     (Object.keys(unitData) as UnitCategory[])
       .filter((category) => !['Currency', 'Temperature', 'SI Prefixes'].includes(category))
       .forEach((category) =>

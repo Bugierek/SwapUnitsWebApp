@@ -3,7 +3,9 @@
 
 // Words with no separate plural ("11 stone", "760 torr", "100 horsepower") and symbols used as a
 // name's first word ("kWh per 100 km").
-const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh']);
+const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille']);
+// With any prefix: "50 kilohertz", "300 lux".
+const NO_PLURAL_ENDING = /(hertz|lux)$/i;
 const IRREGULAR_PLURALS: Record<string, string> = { foot: 'feet', inch: 'inches' };
 // Proper adjectives keep their capital in a sentence.
 const PROPER_WORDS = new Set(['british']);
@@ -16,7 +18,7 @@ const isPluralForm = (word: string) => /(bits|bytes)$/i.test(word);
 
 function pluralWord(word: string): string {
   const lower = word.toLowerCase();
-  if (NO_PLURAL.has(lower) || isPluralForm(word)) return word;
+  if (NO_PLURAL.has(lower) || NO_PLURAL_ENDING.test(lower) || isPluralForm(word)) return word;
   if (IRREGULAR_PLURALS[lower]) return matchCase(word, IRREGULAR_PLURALS[lower]);
   if (/^[A-Z]{2,}$/.test(word)) return `${word}s`; // BTU -> BTUs
   if (/[^aeiou]y$/i.test(word)) return `${word.slice(0, -1)}ies`;

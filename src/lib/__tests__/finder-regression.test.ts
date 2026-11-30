@@ -383,8 +383,11 @@ describe('finder: every unit and every pair', () => {
     for (const category of categories) {
       for (const unit of unitData[category].units) {
         if (unit.symbol === 'in') continue;
+        // A symbol shared with an earlier category (Typography's mm, cm and pt, Frequency's rpm)
+        // reads as the earlier category's unit on its own, as the alias order says.
+        const owner = categories.find((candidate) => unitData[candidate].units.some((other) => other.symbol === unit.symbol));
         const result = parseConversionQuery(`5 ${unit.symbol}`);
-        if (!result.ok || result.kind !== 'unit' || result.fromUnit !== unit.symbol || result.category !== category) {
+        if (!result.ok || result.kind !== 'unit' || result.fromUnit !== unit.symbol || result.category !== owner) {
           mismatches.push(`${category}: ${unit.symbol}`);
         }
       }
