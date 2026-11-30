@@ -3,7 +3,8 @@ import Link from 'next/link';
 
 import { unitData } from '@/lib/unit-data';
 import { getCategoryPath } from '@/lib/category-info';
-import { buildConversionPairUrl } from '@/lib/conversion-pairs';
+import { getCategoryDefaultPair } from '@/lib/category-defaults';
+import { buildConversionPairUrl, listAllConversionPairs } from '@/lib/conversion-pairs';
 import { getServerFxRates } from '@/lib/server-fx';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
 import {
@@ -16,15 +17,16 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
-import { UnitsIndex, type UnitsIndexRow } from '@/components/units-index';
+import { UnitsIndex, type UnitsIndexCategory, type UnitsIndexRow } from '@/components/units-index';
 
-// Every unit on the site, A–Z: what it is in its category's reference unit and the conversion it's
-// usually wanted for. Pre-built; the currency rows show the ECB rate, so like the currency pair
-// pages this page revalidates hourly (fetchFxRates uses next.revalidate = 3600).
+// Every unit on the site, as a map by category (the default view) and A–Z: what it is in its
+// category's reference unit and the conversion it's usually wanted for. Pre-built; the currency rows
+// show the ECB rate, so like the currency pair pages this page revalidates hourly (fetchFxRates uses
+// next.revalidate = 3600).
 
-const title = 'All Units A–Z: Definitions and Default Conversions';
+const title = 'All Units by Category and A–Z';
 const description =
-  'Every unit SwapUnits converts, A to Z: its symbol, its definition in the base unit of its category (1 ft = 0.3048 m) and the conversion people usually want it for.';
+  'Every unit SwapUnits converts, by category and A to Z: its symbol, its definition in the base unit of its category (1 ft = 0.3048 m) and the conversion people usually want it for.';
 
 export const metadata: Metadata = {
   title,
@@ -50,11 +52,12 @@ export default async function UnitsPage() {
   const fxRates = await getServerFxRates();
 
   const rows: UnitsIndexRow[] = listUnitPages()
-    .map(({ category, unit, path }) => {
+    .map(({ category, unit, path }, order) => {
       const definition = getUnitDefinition(category, unit, fxRates);
       const target = getUnitDefaultTarget(category, unit.symbol);
       return {
         href: path,
+        order,
         name: unit.name,
         symbol: unit.symbol,
         notations: (unit.alsoWrittenAs ?? []).map((notation) => notation.text),
@@ -73,7 +76,25 @@ export default async function UnitsPage() {
     })
     .sort((a, b) => nameCollator.compare(a.name, b.name) || nameCollator.compare(a.categoryName, b.categoryName));
 
-  const categories = UNIT_PAGE_CATEGORIES.map((category) => ({ value: category, label: unitData[category].name }));
+  const categories: UnitsIndexCategory[] = UNIT_PAGE_CATEGORIES.map((category) => {
+    const pair = getCategoryDefaultPair(category);
+    return {
+      value: category,
+      label: unitData[category].name,
+      href: getCategoryPath(category),
+      defaultPair: pair && {
+        from: pair.fromUnit,
+        to: pair.toUnit,
+        href: buildConversionPairUrl(category, pair.fromUnit, pair.toUnit),
+      },
+    };
+  });
+
+  const figures = [
+    { value: categories.length, label: 'categories' },
+    { value: rows.length, label: 'units' },
+    { value: listAllConversionPairs().length, label: 'conversions' },
+  ];
 
   const breadcrumbJsonLd = buildBreadcrumbJsonLd([
     { name: 'Home', url: '/' },
@@ -84,7 +105,7 @@ export default async function UnitsPage() {
     <div className="min-h-screen bg-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <CategoryTopbarBridge />
-      <div className="mx-auto flex w-full max-w-6xl flex-col gap-10 px-4 pb-16 pt-12 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-8 px-4 pb-16 pt-12 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex items-center gap-2">
             <li>
@@ -99,23 +120,35 @@ export default async function UnitsPage() {
           </ol>
         </nav>
 
-        <section className="space-y-3 rounded-3xl border border-border/60 bg-card px-6 py-8 shadow-lg">
-          <Badge variant="outline" className="rounded-full border-border/60 bg-primary/5 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.25em] text-primary-text">
-            Reference
-          </Badge>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">All units A–Z</h1>
-          <p className="text-base text-muted-foreground sm:text-lg">
-            All {rows.length} units SwapUnits converts, across {categories.length} categories. Each one is
-            defined in its category&apos;s base unit (1 ft = 0.3048 m exactly), and its default conversion opens the
-            pair people usually want. Open a unit for its value in every other unit of the category.
-          </p>
-          <p className="text-sm text-muted-foreground">
-            Same unit, different notation (N/mm² and MPa, cc and cm³)? See{' '}
-            <Link href="/unit-notations" className="font-semibold text-primary-text transition hover:text-primary-text/80">
-              unit notations
-            </Link>
-            .
-          </p>
+        <section className="grid gap-6 rounded-3xl border border-border/60 bg-card px-6 py-8 shadow-lg md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
+          <div className="space-y-3">
+            <Badge variant="outline" className="rounded-full border-border/60 bg-primary/5 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.25em] text-primary-text">
+              Reference
+            </Badge>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">All units</h1>
+            <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
+              Every unit SwapUnits converts, mapped by category. The highlighted unit in each category is its base
+              unit, the one the others are defined in (1 ft = 0.3048 m exactly). Switch to A–Z for each unit&apos;s
+              definition and default conversion.
+            </p>
+            <p className="text-sm text-muted-foreground">
+              Same unit, different notation (N/mm² and MPa, cc and cm³)? See{' '}
+              <Link href="/unit-notations" className="font-semibold text-primary-text transition hover:text-primary-text/80">
+                unit notations
+              </Link>
+              .
+            </p>
+          </div>
+          <dl className="grid grid-cols-3 gap-4 md:w-80">
+            {figures.map((figure) => (
+              <div key={figure.label} className="flex flex-col-reverse border-t border-border/60 pt-2">
+                <dt className="text-xs text-muted-foreground">{figure.label}</dt>
+                <dd className="text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">
+                  {figure.value.toLocaleString('en-US')}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </section>
 
         <UnitsIndex rows={rows} categories={categories} />
