@@ -344,6 +344,56 @@ describe('finder: all-lowercase input keeps its old meaning where case would cha
   });
 });
 
+// Shared symbols and words: where a newer unit shares a symbol or word with an older one, the older
+// reading stays the default and the new one comes from context, a unique spelling or its name.
+describe('symbols shared with older units', () => {
+  const read = (query: string) => {
+    const result = parseConversionQuery(query);
+    return result.ok && result.kind === 'unit' ? `${result.category}|${result.fromUnit}|${result.toUnit}` : null;
+  };
+
+  it.each([
+    // pt is the pint; typographic points by context
+    ['12 pt', 'Volume|pt|mL'],
+    ['2 pt to L', 'Volume|pt|L'],
+    ['12 pt to px', 'Typography|pt|px'],
+    ['12 pt to mm', 'Typography|pt|mm'],
+    // Typography's mm, cm and in are Length's on their own
+    ['5 mm to cm', 'Length|mm|cm'],
+    ['1 in to px', 'Typography|in|px'],
+    // bps stays bandwidth; the basis point is bp
+    ['50 bps', 'Data Transfer Rate|bps|B/s'],
+    ['25 bp to %', 'Ratio|bp|%'],
+    // a capitalized "Gal" is still the gallon
+    ['Gal', 'Volume|gal|L'],
+    ['5 Mile per Gal', 'Fuel Economy|MPG (US)|L/100km'],
+    // g is the gram; standard gravity by context or its own spellings
+    ['3 g', 'Mass|g|oz'],
+    ['1 g to m/s2', 'Acceleration|g₀|m/s²'],
+    ['2 g-force to m/s2', 'Acceleration|g₀|m/s²'],
+    // rpm on its own is a rotation rate; with Hz a frequency
+    ['1500 rpm', 'Angular Velocity|rpm|rad/s'],
+    ['3000 rpm to hz', 'Frequency|rpm|Hz'],
+    // degrees with a scale stay temperature; a bare degree is an angle
+    ['30 degrees celsius', 'Temperature|°C|°F'],
+    ['100 degrees f to c', 'Temperature|°F|°C'],
+    ['90 deg', 'Angle|°|rad'],
+    // GPM follows the site's US gallon
+    ['5 gpm to lpm', 'Flow Rate|gal/min|L/min'],
+  ])('%s -> %s', (query, expected) => {
+    expect(read(query)).toBe(expected);
+  });
+
+  it.each([
+    // free for the thousandth of an inch (the angular mil is "mil (NATO)")
+    '5 mil',
+    // pH, not the phot
+    '5 ph',
+  ])('%s reads as nothing', (query) => {
+    expect(read(query)).toBeNull();
+  });
+});
+
 const categories = (Object.keys(unitData) as UnitCategory[]).filter((category) => category !== 'SI Prefixes');
 
 describe('finder: every unit and every pair', () => {
@@ -383,8 +433,11 @@ describe('finder: every unit and every pair', () => {
     for (const category of categories) {
       for (const unit of unitData[category].units) {
         if (unit.symbol === 'in') continue;
+        // A symbol shared with an earlier category (Typography's mm, cm and pt, Frequency's rpm)
+        // reads as the earlier category's unit on its own, as the alias order says.
+        const owner = categories.find((candidate) => unitData[candidate].units.some((other) => other.symbol === unit.symbol));
         const result = parseConversionQuery(`5 ${unit.symbol}`);
-        if (!result.ok || result.kind !== 'unit' || result.fromUnit !== unit.symbol || result.category !== category) {
+        if (!result.ok || result.kind !== 'unit' || result.fromUnit !== unit.symbol || result.category !== owner) {
           mismatches.push(`${category}: ${unit.symbol}`);
         }
       }

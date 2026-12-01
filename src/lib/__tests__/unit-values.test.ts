@@ -26,6 +26,22 @@ const CASES: [string, number, string, string, number][] = [
   ['Energy', 1, 'kWh', 'Wh', 1000], ['Energy', 1, 'Wh', 'J', 3600], ['Energy', 1, 'MJ', 'kWh', 0.2777777778], ['Energy', 1, 'eV', 'J', 1.602176634e-19], ['Energy', 1, 'thm', 'BTU', 100000], ['Energy', 1, 'thm', 'kWh', 29.30710701722],
   ['Speed', 1, 'ft/s', 'm/s', 0.3048], ['Speed', 88, 'ft/s', 'mph', 60],
   ['Data Storage', 1, 'GB', 'MB', 1000], ['Data Storage', 1, 'TB', 'GiB', 931.3225746154785], ['Data Storage', 1, 'GiB', 'MiB', 1024], ['Data Storage', 1, 'KiB', 'B', 1024], ['Data Storage', 1, 'KB', 'B', 1000], ['Data Storage', 1, 'GiB', 'GB', 1.073741824], ['Data Storage', 1, 'TiB', 'TB', 1.099511627776],
+  // Angle to typography: exact values from the definitions (π for angles, 0.3048 m ft, 0.45359237 kg lb,
+  // 231 in³ US gallon, 4.54609 L imperial gallon, 42-gallon barrel, CSS 1 in = 96 px = 72 pt).
+  ['Angle', 180, '°', 'rad', Math.PI], ['Angle', 1, '°', 'arcmin', 60], ['Angle', 1, '°', 'arcsec', 3600], ['Angle', 1, 'turn', 'gon', 400],
+  ['Angle', 1, 'turn', 'mil (NATO)', 6400], ['Angle', 1, 'turn', '°', 360], ['Angle', 1, 'mil (NATO)', '°', 0.05625], ['Angle', 1, 'gon', '°', 0.9], ['Angle', 1, 'rad', 'mrad', 1000],
+  ['Acceleration', 1, 'g₀', 'm/s²', 9.80665], ['Acceleration', 1, 'g₀', 'ft/s²', 32.17404855643045], ['Acceleration', 1, 'cm/s²', 'mm/s²', 10],
+  ['Acceleration', 20, 'km/h/s', 'm/s²', 50 / 9], ['Acceleration', 15, 'mph/s', 'm/s²', 6.7056],
+  ['Angular Velocity', 60, 'rpm', 'rev/s', 1], ['Angular Velocity', 1, 'rpm', '°/s', 6], ['Angular Velocity', 30, 'rpm', 'rad/s', Math.PI], ['Angular Velocity', 1, 'rad/s', 'rad/min', 60],
+  ['Frequency', 3000, 'rpm', 'Hz', 50], ['Frequency', 1, 'GHz', 'kHz', 1e6], ['Frequency', 1, 'THz', 'MHz', 1e6],
+  ['Flow Rate', 1, 'gal/min', 'L/min', 3.785411784], ['Flow Rate', 1, 'gal (UK)/min', 'L/min', 4.54609], ['Flow Rate', 1, 'ft³/min', 'L/min', 28.316846592],
+  ['Flow Rate', 1, 'm³/h', 'L/min', 50 / 3], ['Flow Rate', 1, 'bbl/d', 'L/h', 158.987294928 / 24], ['Flow Rate', 1, 'gal/h', 'gal/min', 1 / 60], ['Flow Rate', 1, 'ft³/s', 'ft³/min', 60],
+  ['Flow Rate', 1, 'L/s', 'mL/min', 60000],
+  ['Mass Flow Rate', 1, 'lb/h', 'kg/h', 0.45359237], ['Mass Flow Rate', 1, 't/h', 'kg/s', 5 / 18], ['Mass Flow Rate', 20, 'g/s', 'kg/h', 72], ['Mass Flow Rate', 1, 'lb/s', 'lb/h', 3600],
+  ['Illuminance', 1, 'fc', 'lx', 10.763910416709722], ['Illuminance', 1, 'klx', 'lx', 1000],
+  ['Ratio', 1, '%', 'ppm', 1e4], ['Ratio', 1, '%', 'bp', 100], ['Ratio', 1, '%', '‰', 10], ['Ratio', 1, 'ppm', 'ppb', 1000],
+  ['Typography', 12, 'pt', 'px', 16], ['Typography', 1, 'pc', 'pt', 12], ['Typography', 1, 'in', 'px', 96], ['Typography', 1, 'pt', 'mm', 0.35277777777777775],
+  ['Typography', 4, 'Q', 'mm', 1], ['Typography', 72, 'pt', 'cm', 2.54],
   // unchanged existing units, for regression
   ['Length', 1, 'mi', 'km', 1.609344], ['Mass', 1, 'kg', 'lb', 2.2046226218], ['Volume', 1, 'gal', 'L', 3.785411784], ['Energy', 1, 'kWh', 'BTU', 3412.1416331], ['Pressure', 1, 'psi', 'kPa', 6.894757293168],
 ];

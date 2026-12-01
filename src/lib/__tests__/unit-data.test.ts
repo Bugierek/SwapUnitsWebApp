@@ -5,7 +5,7 @@ import { parseConversionQuery, rewriteCaseExactNotations } from '@/lib/conversio
 import { describePairNotations, describeUnitNotes, getSameUnits } from '@/lib/unit-notations';
 import { getCategoryInfo } from '@/lib/category-info';
 import { getConversionSources } from '@/lib/conversion-sources';
-import { allPresets, categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { CATEGORY_SECTIONS, allPresets, categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 
 // Consistency checks across the files a new unit or category has to be added to.
@@ -17,6 +17,12 @@ const hasUnit = (category: UnitCategory, symbol: string) =>
 describe('unit data', () => {
   it('lists every category exactly once in categoryDisplayOrder', () => {
     expect([...categoryDisplayOrder].sort()).toEqual([...allCategories].sort());
+  });
+
+  it('puts every category in exactly one menu section', () => {
+    const inSections = CATEGORY_SECTIONS.flatMap((section) => section.categories);
+    expect([...inSections].sort()).toEqual([...allCategories].sort());
+    expect(CATEGORY_SECTIONS.every((section) => section.categories.length > 0)).toBe(true);
   });
 
   it.each(allCategories)('%s: unique symbols, names, and positive finite factors', (category) => {
@@ -35,6 +41,29 @@ describe('unit data', () => {
     expect(info?.seo.description).toBeTruthy();
     expect(info?.faq.length).toBeGreaterThan(0);
     expect(getConversionSources(category).length).toBeGreaterThan(0);
+  });
+
+  it.each(allCategories)('%s: page copy has no TODO left from scripts/automation/add-category.mjs', (category) => {
+    const text = JSON.stringify(getCategoryInfo(category));
+    expect(text.includes('TODO')).toBe(false);
+  });
+
+  it.each(allCategories)('%s: every pair shows a source, and sources name only listed units', (category) => {
+    const symbols = unitData[category].units.map((unit) => unit.symbol);
+    // The imperial-units source is shared by Mass and Volume, so a named unit may be another category's.
+    const allSymbols = new Set(allCategories.flatMap((other) => unitData[other].units.map((unit) => unit.symbol)));
+    const unknown = getConversionSources(category)
+      .flatMap((source) => source.appliesToUnits ?? [])
+      .filter((symbol) => !allSymbols.has(symbol));
+    expect(unknown).toEqual([]);
+    if (category === 'SI Prefixes') return;
+    const bare: string[] = [];
+    symbols.forEach((from) =>
+      symbols.forEach((to) => {
+        if (from !== to && getConversionSources(category, from, to).length === 0) bare.push(`${from} to ${to}`);
+      }),
+    );
+    expect(bare).toEqual([]);
   });
 
   it.each(allCategories)('%s: default pair, if any, uses two different existing units', (category) => {

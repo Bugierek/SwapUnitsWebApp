@@ -2,7 +2,14 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { listAllConversionPairs, resolveConversionPairPage } from '@/lib/conversion-pairs';
+import {
+  buildConversionPairUrl,
+  getPairOwnerCategory,
+  listAllConversionPairs,
+  resolveConversionPairPage,
+} from '@/lib/conversion-pairs';
+import { unitData } from '@/lib/unit-data';
+import type { UnitCategory } from '@/types';
 
 // Every pair URL that existed when this fixture was written (all of them are in the sitemap and
 // indexed). Pair URLs are built from unit symbols, so renaming a symbol or changing the slug rules
@@ -71,5 +78,36 @@ describe('pair page URLs', () => {
   it('has no pair pages for same-unit pairs or SI prefixes', () => {
     expect(currentPairs.filter((pair) => pair.fromSymbol === pair.toSymbol)).toEqual([]);
     expect(resolveConversionPairPage('standards/nist-si-tenfold', 'k-to-M')).toBeNull();
+  });
+});
+
+describe('pairs a later category repeats', () => {
+  it('are exactly Typography\'s mm, cm and in pairs, which are Length\'s', () => {
+    const repeated: string[] = [];
+    (Object.keys(unitData) as UnitCategory[]).forEach((category) => {
+      const symbols = unitData[category].units.map((unit) => unit.symbol);
+      symbols.forEach((from) =>
+        symbols.forEach((to) => {
+          const owner = getPairOwnerCategory(category, from, to);
+          if (from !== to && owner !== category) repeated.push(`${category} ${from}-to-${to} -> ${owner}`);
+        }),
+      );
+    });
+    expect(repeated.sort()).toEqual(
+      ['mm-to-cm', 'mm-to-in', 'cm-to-mm', 'cm-to-in', 'in-to-mm', 'in-to-cm'].map((pair) => `Typography ${pair} -> Length`).sort(),
+    );
+  });
+
+  it('get no page of their own, redirect to the earlier category and are linked there', () => {
+    expect(currentPairs.some((pair) => pair.categorySlug === 'typography-conversion' && pair.pairSlug === 'cm-to-in')).toBe(false);
+    expect(resolveConversionPairPage('typography-conversion', 'cm-to-in')).toMatchObject({
+      category: 'Length',
+      isCanonical: false,
+      canonicalPath: '/conversions/length-conversion/cm-to-in',
+    });
+    expect(buildConversionPairUrl('Typography', 'cm', 'in')).toBe('/conversions/length-conversion/cm-to-in');
+    // Typography's own pairs stay Typography pages.
+    expect(buildConversionPairUrl('Typography', 'px', 'pt')).toBe('/conversions/typography-conversion/px-to-pt');
+    expect(resolveConversionPairPage('typography-conversion', 'pt-to-mm')).toMatchObject({ category: 'Typography', isCanonical: true });
   });
 });

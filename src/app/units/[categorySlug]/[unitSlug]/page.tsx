@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { getPresetsForCategory, unitData } from '@/lib/unit-data';
-import { getCategoryPath } from '@/lib/category-info';
+import { getCategoryPath } from '@/lib/category-slugs';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { getServerFxRates } from '@/lib/server-fx';
 import { getFuelEconomyDefaultValue } from '@/lib/ev-models';

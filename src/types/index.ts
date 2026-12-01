@@ -41,7 +41,16 @@ export type UnitCategory =
   | 'Data Transfer Rate'
   | 'Bitcoin'
   | 'SI Prefixes'
-  | 'Currency';
+  | 'Currency'
+  | 'Angle'
+  | 'Acceleration'
+  | 'Angular Velocity'
+  | 'Frequency'
+  | 'Flow Rate'
+  | 'Mass Flow Rate'
+  | 'Illuminance'
+  | 'Ratio'
+  | 'Typography';
   // Removed: | 'Ethereum' | 'EM Frequency' | 'Sound Frequency'
 
 export type UnitData = {

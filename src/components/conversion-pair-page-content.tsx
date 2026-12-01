@@ -44,7 +44,8 @@ type SimpleUnit = {
 };
 
 type ConversionPairPageContentProps = {
-  categoryInfo: CategoryInfo;
+  /** Only what the page shows: the full CategoryInfo (FAQ, copy) would be serialized into every pair page. */
+  categoryInfo: Pick<CategoryInfo, 'category' | 'slug' | 'title'>;
   fromSymbol: string;
   toSymbol: string;
   fromUnit: SimpleUnit;

@@ -7,6 +7,7 @@ import {
   type ResolvedConversionPairPage,
 } from '@/lib/conversion-pairs';
 import { getUnitsForCategory, getPresetsForCategory } from '@/lib/unit-data';
+import { getCategoryInfo } from '@/lib/category-info';
 import { convertNumericValue } from '@/lib/conversion-math';
 import { type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
 import { getServerFxRates } from '@/lib/server-fx';
@@ -69,8 +70,7 @@ const buildPairCopyInput = async (resolved: ResolvedConversionPairPage): Promise
   copy: PairCopyInput;
   fxRates: FxRatesResponse | null;
 }> => {
-  const { categoryInfo, fromUnit, toUnit } = resolved;
-  const category = categoryInfo.category;
+  const { category, fromUnit, toUnit } = resolved;
   const fxRates = category === 'Currency' ? await getServerFxRates() : null;
   const fxContext: FxContext | null = fxRates
     ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
@@ -170,8 +170,8 @@ export default async function ConversionPairPage({ params }: PageProps) {
     throw new Error(`Pair page rendered for non-canonical slug "${pairSlug}" (expected "${resolved.canonicalSlug}")`);
   }
 
-  const { categoryInfo, fromUnit: fromUnitDetails, toUnit: toUnitDetails, canonicalPath } = resolved;
-  const category = categoryInfo.category;
+  const { category, fromUnit: fromUnitDetails, toUnit: toUnitDetails, canonicalPath } = resolved;
+  const categoryInfo = getCategoryInfo(category);
   const { copy, fxRates } = await buildPairCopyInput(resolved);
 
   // Use the canonical symbols from our data so calculations resolve (e.g., µ-prefixed units).
@@ -224,7 +224,7 @@ export default async function ConversionPairPage({ params }: PageProps) {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <ConversionPairPageContent
-        categoryInfo={categoryInfo}
+        categoryInfo={{ category, slug: categoryInfo.slug, title: categoryInfo.title }}
         fromSymbol={resolvedFromSymbol}
         toSymbol={resolvedToSymbol}
         fromUnit={{ symbol: resolvedFromSymbol, name: fromUnitDetails.name }}

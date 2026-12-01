@@ -24,6 +24,15 @@ const CATEGORY_DEFAULT_PAIRS: Partial<Record<UnitCategory, CategoryDefaultPair>>
   'Data Transfer Rate': { fromUnit: 'Mbps', toUnit: 'MB/s' },
   Bitcoin: { fromUnit: 'BTC', toUnit: 'sat' },
   Currency: { fromUnit: 'EUR', toUnit: 'USD' },
+  Angle: { fromUnit: '°', toUnit: 'rad' },
+  Acceleration: { fromUnit: 'g₀', toUnit: 'm/s²' },
+  'Angular Velocity': { fromUnit: 'rpm', toUnit: 'rad/s' },
+  Frequency: { fromUnit: 'Hz', toUnit: 'rpm' },
+  'Flow Rate': { fromUnit: 'L/min', toUnit: 'gal/min' },
+  'Mass Flow Rate': { fromUnit: 'kg/h', toUnit: 'lb/h' },
+  Illuminance: { fromUnit: 'lx', toUnit: 'fc' },
+  Ratio: { fromUnit: '%', toUnit: 'ppm' },
+  Typography: { fromUnit: 'px', toUnit: 'pt' },
 };
 
 export function getCategoryDefaultPair(category: UnitCategory): CategoryDefaultPair | null {

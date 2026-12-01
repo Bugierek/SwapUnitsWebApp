@@ -316,6 +316,19 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   'lb/ft³': ['lb per ft³', 'lbs/ft³', 'lb/cu ft', 'pcf', 'pounds per cubic foot'],
   'lb/in³': ['lb per in³', 'lbs/in³', 'pounds per cubic inch'],
   'lb/gal': ['lb per gal', 'lbs/gal', 'pounds per gallon'],
+  // Angle, acceleration, flow, ratio, typography
+  arcmin: ['arcminutes', 'arc minute', 'arc minutes', 'minute of arc', 'minutes of arc'],
+  arcsec: ['arcseconds', 'arc second', 'arc seconds', 'second of arc', 'seconds of arc'],
+  turn: ['turns', 'revolution', 'revolutions'],
+  // A bare "g" stays the gram; "5 g to m/s²" reads it as standard gravity by context.
+  'g₀': ['g0', 'gn', 'g-force', 'g force', 'gee', 'gees', 'g'],
+  // Gallons on SwapUnits are US gallons unless marked UK, so GPM and GPH are US here too.
+  'gal/min': ['gpm'],
+  'gal/h': ['gph'],
+  fc: ['footcandle', 'footcandles', 'foot candle', 'foot candles'],
+  '%': ['percentage', 'pct', 'per cent'],
+  '‰': ['permille', 'per mil'],
+  px: ['pixel', 'pixels'],
 };
 
 // Everyday names that aren't the start of the unit's own name, with the hint the finder shows
@@ -356,6 +369,10 @@ const PER_NAME_WORD_FORMS: Array<{ words: string[]; symbols: string[] }> = [
   { words: ['pound', 'pounds'], symbols: ['lb', 'lbs'] },
   { words: ['kilowatt hour', 'kilowatt hours', 'kilowatt-hour', 'kilowatt-hours'], symbols: ['kwh'] },
   { words: ['watt-hour', 'watt-hours', 'watt hour', 'watt hours'], symbols: ['wh'] },
+  { words: ['minute', 'minutes'], symbols: ['min'] },
+  { words: ['radian', 'radians'], symbols: ['rad'] },
+  { words: ['revolution', 'revolutions'], symbols: ['rev'] },
+  { words: ['degree', 'degrees'], symbols: ['deg'] },
 ];
 const PER_WORD_FORMS = new Map<string, string[]>();
 PER_NAME_WORD_FORMS.forEach(({ words, symbols }) => {
@@ -579,6 +596,54 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'B/s': ['bps'],
     'Kbps': ['KB/s'],
     'KB/s': ['Kbps'],
+  },
+  'Angle': {
+    'mrad': ['°'],
+    'arcmin': ['°'],
+    'arcsec': ['arcmin'],
+    'gon': ['°'],
+    'turn': ['°'],
+    'mil (NATO)': ['°'],
+  },
+  'Angular Velocity': {
+    '°/s': ['rpm'],
+    'rev/s': ['rpm'],
+  },
+  'Frequency': {
+    'kHz': ['Hz'],
+    'MHz': ['kHz'],
+    'GHz': ['MHz'],
+    'THz': ['GHz'],
+  },
+  'Flow Rate': {
+    'L/s': ['L/min'],
+    'L/h': ['L/min'],
+    'mL/min': ['L/min'],
+    'm³/h': ['ft³/min'],
+    'ft³/min': ['m³/h'],
+    'm³/s': ['m³/h'],
+    'ft³/s': ['m³/s'],
+    'gal/h': ['L/h'],
+    'gal (UK)/min': ['L/min'],
+    'bbl/d': ['m³/h'],
+  },
+  'Mass Flow Rate': {
+    'kg/s': ['lb/s'],
+    'lb/s': ['kg/s'],
+    'kg/min': ['lb/min'],
+    'lb/min': ['kg/min'],
+    'g/s': ['kg/h'],
+    't/h': ['kg/h'],
+  },
+  'Illuminance': {
+    'klx': ['lx'],
+  },
+  'Ratio': {
+    '‰': ['%'],
+    'bp': ['%'],
+  },
+  'Typography': {
+    'Q': ['mm'],
   },
 };
 
@@ -975,9 +1040,9 @@ function getCaseExactForms(): Map<string, CaseExactForm> {
     if (category === 'SI Prefixes') return;
     ((data.units ?? []) as Unit[]).forEach((unit) => {
       new Set([unit.symbol, unit.symbol.replace(/·/g, '')]).forEach((form) => {
-        const others = (index.get(form.toLowerCase()) ?? []).filter(
-          (entry) => entry.symbol !== unit.symbol || entry.category !== category,
-        );
+        // Only a different symbol is a case clash: case can't tell identical symbols apart (Typography's
+        // pt is Volume's pt to the letter; context picks between them, not case).
+        const others = (index.get(form.toLowerCase()) ?? []).filter((entry) => entry.symbol !== unit.symbol);
         if (others.length === 0 || map.has(form)) return;
         map.set(form, {
           symbol: unit.symbol,

@@ -16,6 +16,7 @@ import {
 } from '@/lib/conversion-query-parser';
 import {
   LETTER_REGEX,
+  buildFinderItems,
   filterFinderItems,
   getFinderItemNote,
   getFinderReadings,
@@ -40,8 +41,12 @@ const findLeadingNumericValue = (value: string): number => {
 
 export type { ConversionComboboxItem } from '@/lib/finder-suggestions';
 
+// Every suggestion, built once when this lazy chunk first renders rather than while the converter
+// hydrates (about 3,000 items, tens of milliseconds).
+let finderItems: ConversionComboboxItem[] | null = null;
+const getFinderItems = () => (finderItems ??= buildFinderItems());
+
 export interface ConversionComboboxProps {
-  items: ConversionComboboxItem[];
   value?: string;
   onChange: (value: string) => void;
   placeholder?: string;
@@ -74,7 +79,6 @@ const INITIAL_VISIBLE_ITEMS = 50;
 const LOAD_INCREMENT = 50;
 
 export function ConversionCombobox({
-  items,
   value,
   onChange,
   placeholder = 'Type a phrase like "100 kg in g" to get a conversion',
@@ -90,6 +94,7 @@ export function ConversionCombobox({
   prefixIcon,
   previewConversion,
 }: ConversionComboboxProps) {
+  const items = getFinderItems();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');

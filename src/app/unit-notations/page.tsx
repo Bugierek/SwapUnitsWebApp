@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
 import { unitData } from '@/lib/unit-data';
-import { getCategoryPath, getCategorySlug } from '@/lib/category-info';
+import { getCategoryPath, getCategorySlug } from '@/lib/category-slugs';
 import { COMPOUND_CONVERTER_PATH } from '@/lib/compound-units';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { listNotationSections } from '@/lib/unit-notations';

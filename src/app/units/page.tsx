@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { unitData } from '@/lib/unit-data';
-import { getCategoryPath } from '@/lib/category-info';
+import { CATEGORY_SECTIONS, unitData } from '@/lib/unit-data';
+import type { UnitCategory } from '@/types';
+import { getCategoryPath } from '@/lib/category-slugs';
 import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { buildConversionPairUrl, listAllConversionPairs } from '@/lib/conversion-pairs';
 import { getServerFxRates } from '@/lib/server-fx';
@@ -17,7 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
-import { UnitsIndex, type UnitsIndexCategory, type UnitsIndexRow } from '@/components/units-index';
+import { UnitsIndex, type UnitsIndexCategory, type UnitsIndexRow, type UnitsIndexSection } from '@/components/units-index';
 
 // Every unit on the site, as a map by category (the default view) and A–Z: what it is in its
 // category's reference unit and the conversion it's usually wanted for. Pre-built; the currency rows
@@ -76,7 +77,7 @@ export default async function UnitsPage() {
     })
     .sort((a, b) => nameCollator.compare(a.name, b.name) || nameCollator.compare(a.categoryName, b.categoryName));
 
-  const categories: UnitsIndexCategory[] = UNIT_PAGE_CATEGORIES.map((category) => {
+  const toIndexCategory = (category: UnitCategory): UnitsIndexCategory => {
     const pair = getCategoryDefaultPair(category);
     return {
       value: category,
@@ -88,10 +89,16 @@ export default async function UnitsPage() {
         href: buildConversionPairUrl(category, pair.fromUnit, pair.toUnit),
       },
     };
-  });
+  };
+  // The converter menus' sections (CATEGORY_SECTIONS), with the categories that have unit pages.
+  const unitPageCategories = new Set<UnitCategory>(UNIT_PAGE_CATEGORIES);
+  const sections: UnitsIndexSection[] = CATEGORY_SECTIONS.map((section) => ({
+    name: section.name,
+    categories: section.categories.filter((category) => unitPageCategories.has(category)).map(toIndexCategory),
+  })).filter((section) => section.categories.length > 0);
 
   const figures = [
-    { value: categories.length, label: 'categories' },
+    { value: unitPageCategories.size, label: 'categories' },
     { value: rows.length, label: 'units' },
     { value: listAllConversionPairs().length, label: 'conversions' },
   ];
@@ -127,9 +134,9 @@ export default async function UnitsPage() {
             </Badge>
             <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">All units</h1>
             <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-              Every unit SwapUnits converts, mapped by category. The highlighted unit in each category is its base
-              unit, the one the others are defined in (1 ft = 0.3048 m exactly). Switch to A–Z for each unit&apos;s
-              definition and default conversion.
+              Every unit SwapUnits converts, mapped by section and category. The highlighted unit in each category is
+              its base unit, the one the others are defined in (1 ft = 0.3048 m exactly). Switch to A–Z for each
+              unit&apos;s definition and default conversion.
             </p>
             <p className="text-sm text-muted-foreground">
               Same unit, different notation (N/mm² and MPa, cc and cm³)? See{' '}
@@ -151,7 +158,7 @@ export default async function UnitsPage() {
           </dl>
         </section>
 
-        <UnitsIndex rows={rows} categories={categories} />
+        <UnitsIndex rows={rows} sections={sections} />
       </div>
       <Footer />
     </div>

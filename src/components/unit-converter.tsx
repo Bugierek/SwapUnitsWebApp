@@ -16,7 +16,7 @@ import {
 import type { MeasurementCategoryOption } from '@/components/measurement-category-dropdown';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { unitData, getUnitsForCategory, categoryDisplayOrder } from '@/lib/unit-data';
+import { unitData, getUnitsForCategory, categoryDisplayOrder, CATEGORY_SECTIONS } from '@/lib/unit-data';
 import type { UnitCategory, ConversionResult, Preset, NumberFormat, ConversionHistoryItem, FavoriteItem, ConversionHistoryMeta } from '@/types';
 import {
   Copy,
@@ -42,8 +42,7 @@ import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { useImperativeHandle, forwardRef } from 'react';
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
-import type { ConversionComboboxProps, ConversionComboboxItem } from './combobox';
-import { buildFinderItems } from '@/lib/finder-suggestions';
+import type { ConversionComboboxProps } from './combobox';
 import {
   Dialog,
   DialogContent,
@@ -51,7 +50,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import SimpleCalculator from '@/components/simple-calculator';
-import { getCategorySlug } from '@/lib/category-info';
+import { getCategoryPath, getCategorySlug } from '@/lib/category-slugs';
 import { convertNumericValue, convertUnitsDetailed } from '@/lib/conversion-math';
 import {
   buildConversionFormula,
@@ -588,10 +587,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             keywords.add(prefix.symbol.toLowerCase());
           });
         }
-        const href =
-          category === 'SI Prefixes'
-            ? '/standards/nist-si-tenfold'
-            : `/measurements/${slug}`;
+        const href = getCategoryPath(category);
         const kind = category === 'SI Prefixes' ? 'si-prefix' : 'default';
         const title =
           category === 'SI Prefixes'
@@ -874,6 +870,25 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const effectiveCategory = displayUnitsCategory;
     const selectedUnitSymbol = side === 'from' ? rhfFromUnit : rhfToUnit;
 
+    // Without a search: the current category first, then each section (CATEGORY_SECTIONS) under its
+    // heading. A search lists the matching categories best match first, without headings.
+    type CategoryEntry = (typeof filteredCategories)[number];
+    const categoryGroups: Array<{ heading: string | null; entries: CategoryEntry[] }> = [];
+    if (normalizedFilter) {
+      categoryGroups.push({ heading: null, entries: filteredCategories });
+    } else {
+      const byValue = new Map(filteredCategories.map((entry) => [entry.option.value, entry]));
+      const current = rhfCategory ? byValue.get(rhfCategory) : undefined;
+      if (current) categoryGroups.push({ heading: 'Current', entries: [current] });
+      CATEGORY_SECTIONS.forEach((section) => {
+        const entries = section.categories.flatMap((category) => {
+          const entry = category === current?.option.value ? undefined : byValue.get(category);
+          return entry ? [entry] : [];
+        });
+        if (entries.length > 0) categoryGroups.push({ heading: section.name, entries });
+      });
+    }
+
     const emptyState = (
       <DropdownMenuContent
         side="bottom"
@@ -970,10 +985,18 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
               style={{ scrollbarWidth: 'thin', direction: 'rtl' }}
             >
               <div style={{ direction: 'ltr' }}>
-                <div className="px-1 pb-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                  Category
-                </div>
-                {filteredCategories.map(({ option }) => {
+                {categoryGroups.map((group, groupIndex) => (
+                  <React.Fragment key={group.heading ?? 'all'}>
+                  <div
+                    className={cn(
+                      'px-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground',
+                      group.heading ? 'pb-1' : 'pb-3',
+                      groupIndex > 0 && 'pt-3',
+                    )}
+                  >
+                    {group.heading ?? 'Category'}
+                  </div>
+                {group.entries.map(({ option }) => {
                   const isActiveCategory = option.value === (menuCategory ?? defaultOpenCategory);
                   const handleCategoryClick = () => {
                     if (lockedCategory) {
@@ -1015,6 +1038,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                     </DropdownMenuItem>
                   );
                 })}
+                  </React.Fragment>
+                ))}
               </div>
             </div>
             <div className="relative min-h-0 w-[18rem] shrink-0 overflow-hidden rounded-lg border border-border/50 bg-[hsl(var(--card))]/70">
@@ -1114,7 +1139,19 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             className="min-h-0 flex-1 overflow-y-auto hide-scrollbar pt-3 pb-6"
             style={{ scrollbarWidth: 'none' }}
           >
-            {filteredCategories.map(({ option, units }) => {
+            {categoryGroups.map((group, groupIndex) => (
+              <React.Fragment key={group.heading ?? 'all'}>
+              {group.heading && (
+                <div
+                  className={cn(
+                    'px-3 pb-1 text-[0.68rem] font-semibold uppercase tracking-[0.08em] text-muted-foreground',
+                    groupIndex > 0 && 'pt-3',
+                  )}
+                >
+                  {group.heading}
+                </div>
+              )}
+            {group.entries.map(({ option, units }) => {
               const isActiveCategory = option.value === rhfCategory;
               const isExpanded =
                 menuCategory === option.value ||
@@ -1170,6 +1207,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 </div>
               );
             })}
+              </React.Fragment>
+            ))}
           </div>
           {(!menuScrollState[side].atTop || !menuScrollState[side].atBottom) && (
             <>
@@ -1280,9 +1319,6 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     return () => window.removeEventListener('resize', handleResize);
   }, [evaluateLabelWidths]);
 
-  const unitConversionPairs = React.useMemo<ConversionComboboxItem[]>(() => buildFinderItems(), []);
-
-  const conversionPairs = unitConversionPairs;
 
   const conversionSources = React.useMemo(() => {
     if (!rhfCategory) {
@@ -3453,7 +3489,6 @@ return (
                               {ComboboxComponent ? (
                                 <ComboboxComponent
                                   key={finderVersion}
-                                  items={conversionPairs}
                                   value={selectedConversionPairValue}
                                   onChange={() => {
                                     // Selection is handled via onParsedConversion; no-op here.

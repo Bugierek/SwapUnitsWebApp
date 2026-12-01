@@ -47,3 +47,26 @@ After the script runs:
 4. Manually exercise the new pair in the app (finder, dropdowns, category page, pair subpage).
 
 This workflow is forward-compatible with a future admin interface: the admin tool can collect the same JSON payload the script expects and call it server-side or translate the automation logic into back-end code.
+
+## Adding a whole category
+
+`scripts/automation/add-category.mjs` adds a new category in one pass. Units for an existing category still go through `add-conversion-pair.mjs`.
+
+```
+node scripts/automation/add-category.mjs path/to/config.json [--yes]
+```
+
+Use `scripts/automation/examples/add-category-luminance.json` as the template. Fields:
+
+- `category`: the new `UnitCategory` name ("Luminance", "Mass Flow Rate"); its slug becomes `luminance-conversion`.
+- `name`: display name, if different from `category`.
+- `section`: the menu section (`CATEGORY_SECTIONS` in `unit-data.ts`). An existing name appends the category; a new one adds a section before Money.
+- `icon`: a `lucide-react` icon name (no emoji icons).
+- `units`: `{ name, symbol, factorExpression, unitType? }`, where `factorExpression` is a TS expression for the factor to the base unit. Exactly one unit has `"1"`: the base unit the others are defined in. Use exact definitions (`1 / (0.3048 * 0.3048)`, `Math.PI / 180`), not rounded table values.
+- `defaultPair`, `presets`: the pair the converter opens with and the popular pairs.
+- `keywords`: finder words for the category.
+- `unitTargets`: optional default targets for "5 <unit>" queries, only where the default pair isn't the right answer (a unit falls back to the default pair's other side).
+- `sources`: required. Each `{ id, title, organization, url, summary, appliesToUnits? }` must have been read on the cited page, and its summary says only what that page states. `appliesToUnits` limits a source to pairs that use those units. The script prints the sources and asks for YES before changing anything (`--yes` skips the prompt).
+- `copy`: optional `CategoryInfo` fields (title, heroTagline, description, intro, quickTips, useCases, seo, faq). Missing fields are written as `TODO:` placeholders, which `unit-data.test.ts` rejects until they are replaced.
+
+The script edits `src/types/index.ts`, `src/lib/unit-data.ts` (units, `categoryDisplayOrder`, `CATEGORY_SECTIONS`, `allPresets`), `src/lib/category-defaults.ts`, `src/lib/category-keywords.ts`, `src/lib/conversion-query-parser.ts` (`UNIT_SPECIFIC_TARGETS`), `src/components/unit-icon.tsx`, `src/lib/category-info.ts` and `src/lib/conversion-sources.ts`, runs lint and prints the follow-up checklist: exact-value tests in `unit-values.test.ts`, the base unit in the reference list of `unit-pages.test.ts`, names without a plural in `unit-label.ts`, finder rules for symbols that clash with existing ones, the finder snapshot against the previous code, and a browser check. New categories go after every existing one, so a shared symbol keeps its current meaning and the new unit is picked by context.

@@ -1,4 +1,6 @@
 import type { UnitCategory } from '@/types';
+// Slugs and paths are in category-slugs.ts, without this file's copy: import them from there.
+import { getCategoryBySlug, getCategorySlug } from '@/lib/category-slugs';
 
 export type CategoryInfo = {
   category: UnitCategory;
@@ -16,9 +18,6 @@ export type CategoryInfo = {
   };
   faq: Array<{ question: string; answer: string }>;
 };
-
-const defaultSlug = (category: UnitCategory): string =>
-  `${category.toLowerCase().replace(/\s+/g, '-')}-conversion`;
 
 const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'slug'>> = {
   Length: {
@@ -968,6 +967,334 @@ const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'sl
       },
     ],
   },
+  Angle: {
+    title: 'Angle Converter & Reference',
+    heroTagline: 'Convert degrees, radians, gradians, arcminutes and mils for maths, maps and machining.',
+    description:
+      'An angle measures rotation between two directions. This page relates the degree, the radian (the SI unit) and the other angle units used in surveying, astronomy and optics.',
+    intro:
+      'Calculators and code work in radians, drawings and maps in degrees, minutes and seconds, surveyors in gradians and military optics in mils. All units below convert through the radian (rad); a full turn is 2π rad = 360° = 400 gon = 6,400 mils.',
+    quickTips: [
+      '1 rad = 180/π ≈ 57.2958°, and 1° ≈ 0.0174533 rad.',
+      '1° = 60 arcminutes = 3,600 arcseconds, so 0.5° is 30 arcminutes.',
+      'A NATO mil is 1/6,400 of a turn (0.05625°); one mil spans about 1 m at 1,000 m.',
+    ],
+    useCases: [
+      'Programmers converting degrees to radians for trigonometric functions.',
+      'Surveyors and engineers working with gradians or degrees, minutes and seconds.',
+      'Shooters and spotters reading scopes marked in milliradians or mils.',
+    ],
+    seo: {
+      title: 'Angle Converter (Degrees, Radians, Gradians, Mils)',
+      description:
+        'Convert angles between degrees, radians, gradians, arcminutes, arcseconds, turns and mils, with exact factors.',
+      keywords: ['angle converter', 'degrees to radians', 'radians to degrees', 'gradians to degrees', 'arcseconds to degrees', 'mil to degrees'],
+    },
+    faq: [
+      {
+        question: 'Why do calculators use radians?',
+        answer:
+          'A radian is the angle whose arc is as long as the radius, which keeps calculus simple: the derivative of sin x is cos x only when x is in radians. Most programming languages expect radians in their trigonometric functions.',
+      },
+      {
+        question: 'What is the difference between a mil and a milliradian?',
+        answer:
+          'A milliradian is exactly 0.001 rad, about 6,283 per turn. The NATO mil rounds that to 6,400 per turn, so 1 mil = 2π/6,400 rad ≈ 0.98175 mrad. Rifle scopes marked MIL or MRAD use milliradians.',
+      },
+    ],
+  },
+  Acceleration: {
+    title: 'Acceleration Converter & Reference',
+    heroTagline: 'Convert m/s², g, ft/s² and the per-second speed gains used for cars.',
+    description:
+      'Acceleration is the rate at which speed changes. This page relates the SI unit, standard gravity and the US customary and vehicle units.',
+    intro:
+      'Physics and engineering use meters per second squared (m/s²), crash tests and aircraft quote g, US references use ft/s², and car performance is easiest in km/h or mph gained per second. All units below convert through m/s²; standard gravity g₀ is exactly 9.80665 m/s².',
+    quickTips: [
+      '1 g₀ = 9.80665 m/s² ≈ 32.174 ft/s², a fixed value rather than the local gravity.',
+      '0 to 100 km/h in 5 s averages 20 km/h/s, about 5.56 m/s² or 0.57 g₀.',
+      '1 cm/s² (the gal of geophysics) = 0.01 m/s².',
+    ],
+    useCases: [
+      'Car enthusiasts turning 0–100 km/h or 0–60 mph times into g.',
+      'Engineers converting vibration and shock specifications between m/s² and g.',
+      'Students checking physics answers in SI and US units.',
+    ],
+    seo: {
+      title: 'Acceleration Converter (m/s², g, ft/s², km/h/s)',
+      description:
+        'Convert acceleration between m/s², standard gravity (g), ft/s², cm/s² and km/h or mph per second, with exact factors.',
+      keywords: ['acceleration converter', 'g to m/s2', 'm/s2 to g', 'ft/s2 to m/s2', 'g force converter', '0-60 acceleration'],
+    },
+    faq: [
+      {
+        question: 'Is g₀ the same as the gravity where I am?',
+        answer:
+          'No. Standard gravity is a fixed value, 9.80665 m/s², adopted in 1901 to define units such as the kilogram-force. Actual gravity varies from about 9.78 m/s² at the equator to about 9.83 m/s² at the poles.',
+      },
+      {
+        question: 'How do I turn a 0–60 mph time into g?',
+        answer:
+          'Divide 60 mph by the time to get mph per second, then convert: 60 mph in 4 s is 15 mph/s, which is 6.7056 m/s² or about 0.68 g₀.',
+      },
+    ],
+  },
+  'Angular Velocity': {
+    title: 'Angular Velocity Converter & Reference',
+    heroTagline: 'Convert rpm, rad/s, degrees per second and revolutions per second.',
+    description:
+      'Angular velocity is how fast something turns. This page relates revolutions per minute to the radian per second, the SI unit, and to degrees per second.',
+    intro:
+      'Motors, engines and drives are rated in rpm, physics and control software use rad/s, and gyroscopes and motion sensors report degrees per second. All units below convert through the radian per second (rad/s); one revolution is 2π rad.',
+    quickTips: [
+      '1 rpm = 2π/60 ≈ 0.10472 rad/s, and 1 rad/s ≈ 9.5493 rpm.',
+      '1 rpm = 6 °/s, so a 33⅓ rpm record turns 200° every second.',
+      '1 rev/s = 60 rpm.',
+    ],
+    useCases: [
+      'Engineers converting motor rpm to rad/s for torque and power formulas (P = T × ω).',
+      'Drone and robotics builders reading gyroscope rates in degrees per second.',
+      'Students moving between rpm and rad/s in rotational dynamics.',
+    ],
+    seo: {
+      title: 'Angular Velocity Converter (rpm, rad/s, °/s)',
+      description:
+        'Convert angular velocity between rpm, radians per second, degrees per second and revolutions per second, with exact factors.',
+      keywords: ['rpm to rad/s', 'rad/s to rpm', 'angular velocity converter', 'degrees per second to rpm', 'rpm converter', 'rotational speed converter'],
+    },
+    faq: [
+      {
+        question: 'How do I get power from torque and rpm?',
+        answer:
+          'Power is torque times angular velocity in rad/s: P (W) = T (N·m) × rpm × 2π/60. 200 N·m at 3,000 rpm is 200 × 314.16 rad/s ≈ 62.8 kW.',
+      },
+      {
+        question: 'Is rpm the same as hertz?',
+        answer:
+          'As a rate of turning, 60 rpm is one revolution per second, which is 1 Hz as a frequency. In rad/s the same rotation is 2π rad/s, so hertz and rad/s are not interchangeable; the Frequency category converts rpm to Hz.',
+      },
+    ],
+  },
+  Frequency: {
+    title: 'Frequency Converter & Reference',
+    heroTagline: 'Convert hertz, kilohertz, megahertz, gigahertz and rpm.',
+    description:
+      'Frequency is the number of cycles per second. This page relates the hertz, its decimal multiples and revolutions per minute.',
+    intro:
+      'Audio is quoted in Hz and kHz, radio in kHz and MHz, processors and Wi-Fi in GHz, and rotating machines in rpm. All units below convert through the hertz (Hz), one cycle per second.',
+    quickTips: [
+      '1 kHz = 1,000 Hz, 1 MHz = 1,000 kHz, 1 GHz = 1,000 MHz.',
+      'Divide rpm by 60 for Hz: 3,000 rpm is 50 Hz.',
+      'FM radio broadcasts at about 88–108 MHz; Wi-Fi uses bands near 2.4 GHz and 5 GHz.',
+    ],
+    useCases: [
+      'Musicians and audio engineers converting between Hz and kHz.',
+      'Radio hobbyists reading frequencies in kHz, MHz or GHz.',
+      'Technicians matching motor rpm to mains frequency (50 or 60 Hz).',
+    ],
+    seo: {
+      title: 'Frequency Converter (Hz, kHz, MHz, GHz, rpm)',
+      description:
+        'Convert frequency between hertz, kilohertz, megahertz, gigahertz, terahertz and rpm, with exact factors.',
+      keywords: ['frequency converter', 'hz to rpm', 'rpm to hz', 'mhz to khz', 'ghz to mhz', 'hertz converter'],
+    },
+    faq: [
+      {
+        question: 'How do I convert rpm to Hz?',
+        answer:
+          'Divide by 60: one revolution per minute is 1/60 of a cycle per second. 1,500 rpm is 25 Hz, and 50 Hz is 3,000 rpm.',
+      },
+      {
+        question: 'What is the difference between frequency and angular velocity?',
+        answer:
+          'Frequency counts cycles per second (Hz). Angular velocity measures the angle turned per second (rad/s); one cycle is 2π rad, so 1 Hz corresponds to 2π rad/s.',
+      },
+    ],
+  },
+  'Flow Rate': {
+    title: 'Flow Rate Converter & Reference',
+    heroTagline: 'Convert L/min, m³/h, gallons per minute, CFM and barrels per day.',
+    description:
+      'Volumetric flow rate is the volume of fluid that passes per unit of time. This page relates the metric, US and imperial flow units used for pumps, fans, pipes and oil.',
+    intro:
+      'Pumps and taps are rated in L/min or gallons per minute, ventilation in m³/h or CFM, rivers in m³/s or cubic feet per second, and oil output in barrels per day. All units below convert through the cubic meter per second (m³/s). Gallons are US gallons unless marked imperial.',
+    quickTips: [
+      '1 US gal/min = 3.785411784 L/min; 1 imperial gal/min = 4.54609 L/min.',
+      '1 CFM (ft³/min) = 28.316846592 L/min ≈ 1.699 m³/h.',
+      '1 m³/h ≈ 16.667 L/min, and a barrel of oil is 42 US gallons (158.987 L).',
+    ],
+    useCases: [
+      'Plumbers and irrigation installers sizing pumps in L/min or GPM.',
+      'HVAC technicians converting fan ratings between CFM and m³/h.',
+      'Engineers and analysts working with river flow or oil production rates.',
+    ],
+    seo: {
+      title: 'Flow Rate Converter (L/min, m³/h, GPM, CFM)',
+      description:
+        'Convert volumetric flow between liters per minute, cubic meters per hour, US and imperial gallons per minute, CFM and barrels per day, with exact factors.',
+      keywords: ['flow rate converter', 'lpm to gpm', 'gpm to lpm', 'cfm to m3/h', 'm3/h to cfm', 'gallons per minute converter'],
+    },
+    faq: [
+      {
+        question: 'Is GPM US or imperial?',
+        answer:
+          'In the US, GPM means US gallons per minute (3.785 L/min). Older UK and some Commonwealth equipment uses imperial gallons (4.546 L/min), about 20% larger. This converter lists both; gallons are US unless marked imperial.',
+      },
+      {
+        question: 'What is CFM?',
+        answer:
+          'Cubic feet per minute, the usual US unit for air flow from fans, blowers and HVAC systems. 100 CFM is about 169.9 m³/h or 47.2 L/s.',
+      },
+    ],
+  },
+  'Mass Flow Rate': {
+    title: 'Mass Flow Rate Converter & Reference',
+    heroTagline: 'Convert kg/h, kg/s, lb/h, tonnes per hour and grams per second.',
+    description:
+      'Mass flow rate is the mass of material that passes per unit of time. This page relates the metric and pound-based units used for steam, fuel, air and bulk materials.',
+    intro:
+      'Process plants rate steam and fuel in kg/h or lb/h, conveyors and crushers in tonnes per hour, and engine air flow sensors in grams per second. All units below convert through the kilogram per second (kg/s); 1 lb is exactly 0.45359237 kg.',
+    quickTips: [
+      '1 kg/h ≈ 2.20462 lb/h, and 1 lb/h = 0.45359237 kg/h.',
+      '1 t/h = 1,000 kg/h ≈ 0.2778 kg/s.',
+      'A car’s mass air flow sensor reads in g/s: 20 g/s is 72 kg/h.',
+    ],
+    useCases: [
+      'Process engineers converting boiler steam ratings between kg/h and lb/h.',
+      'Plant operators reading conveyor throughput in tonnes per hour.',
+      'Mechanics interpreting mass air flow readings in grams per second.',
+    ],
+    seo: {
+      title: 'Mass Flow Rate Converter (kg/h, lb/h, t/h, g/s)',
+      description:
+        'Convert mass flow between kilograms per hour, kilograms per second, pounds per hour, tonnes per hour and grams per second, with exact factors.',
+      keywords: ['mass flow rate converter', 'kg/h to lb/h', 'lb/h to kg/h', 'kg/s to kg/h', 'tonnes per hour converter', 'g/s to kg/h'],
+    },
+    faq: [
+      {
+        question: 'How is mass flow different from volume flow?',
+        answer:
+          'Mass flow counts kilograms per unit of time; volume flow counts cubic meters or liters. Turning one into the other needs the fluid’s density, which changes with temperature and pressure, so this page converts mass flow units only.',
+      },
+      {
+        question: 'What is a tonne per hour?',
+        answer:
+          'One metric ton (1,000 kg) per hour, about 0.2778 kg/s or 2,204.6 lb/h. It is the usual unit for conveyors, crushers and bulk handling.',
+      },
+    ],
+  },
+  Illuminance: {
+    title: 'Illuminance Converter & Reference',
+    heroTagline: 'Convert lux, kilolux and foot-candles for lighting design.',
+    description:
+      'Illuminance is how much light falls on a surface. This page relates the lux, the SI unit, to the foot-candle used in US lighting.',
+    intro:
+      'International lighting standards use lux (lumens per square meter), and US lighting and photography often use foot-candles (lumens per square foot). All units below convert through the lux (lx).',
+    quickTips: [
+      '1 fc ≈ 10.7639 lx, and 1 lx ≈ 0.0929 fc.',
+      'Offices are typically lit to about 300–500 lx, roughly 30–50 fc.',
+      'Direct sunlight is on the order of 100,000 lx, or 100 klx.',
+    ],
+    useCases: [
+      'Lighting designers converting standards between lux and foot-candles.',
+      'Photographers and growers reading light meters in either unit.',
+      'Facility managers checking workplace lighting levels.',
+    ],
+    seo: {
+      title: 'Illuminance Converter (Lux, Foot-candles)',
+      description:
+        'Convert illuminance between lux, kilolux and foot-candles, with exact factors from the lumen per square meter and per square foot.',
+      keywords: ['lux to foot candles', 'foot candles to lux', 'illuminance converter', 'lux converter', 'fc to lux', 'light level converter'],
+    },
+    faq: [
+      {
+        question: 'What is the difference between lux and lumens?',
+        answer:
+          'Lumens measure the total light a source emits; lux measures how much of it lands on each square meter. 1,000 lumens spread evenly over 10 m² gives 100 lx.',
+      },
+      {
+        question: 'Why is a foot-candle about 10.76 lux?',
+        answer:
+          'A foot-candle is one lumen per square foot, and a square meter is about 10.7639 square feet, so a lumen on a square foot is 10.7639 times denser than on a square meter.',
+      },
+    ],
+  },
+  Ratio: {
+    title: 'Percent and ppm Converter',
+    heroTagline: 'Convert percent, per mille, basis points, ppm and ppb.',
+    description:
+      'These units express a ratio of two quantities of the same kind. This page converts between percent, per mille, basis points and parts per million or billion.',
+    intro:
+      'Finance quotes rate changes in basis points, chemistry and environmental limits use ppm and ppb, and everyday shares use percent. All are pure ratios: 1% is one part in 100, 1 ppm one part in a million. All units below convert through the percent (%).',
+    quickTips: [
+      '1% = 10 ‰ = 100 basis points = 10,000 ppm.',
+      '1 ppm = 1,000 ppb = 0.0001%.',
+      'A rate rise of 0.25 percentage points is 25 basis points.',
+    ],
+    useCases: [
+      'Investors and analysts converting rate moves between percentage points and basis points.',
+      'Chemists and environmental engineers converting between ppm, ppb and percent.',
+      'Anyone checking a concentration or share written in a different form.',
+    ],
+    seo: {
+      title: 'Percent, ppm and Basis Point Converter',
+      description:
+        'Convert ratios between percent, per mille, basis points, parts per million and parts per billion, with exact factors.',
+      keywords: ['percent to ppm', 'ppm to percent', 'basis points to percent', 'ppm to ppb', 'per mille to percent', 'ratio converter'],
+    },
+    faq: [
+      {
+        question: 'Is ppm the same as mg/L?',
+        answer:
+          'Only approximately, and only for dilute solutions in water, where a liter weighs about one kilogram. ppm is a pure ratio (for example mg per kg); mg/L is a mass per volume. This page converts the ratios only.',
+      },
+      {
+        question: 'What is a basis point?',
+        answer:
+          'One hundredth of a percentage point, 0.01%. Interest rates and bond yields move in basis points: a change from 4.00% to 4.25% is 25 basis points. SwapUnits writes it bp, because bps reads as bits per second.',
+      },
+    ],
+  },
+  Typography: {
+    title: 'Typography Converter (px, pt, pc, mm)',
+    heroTagline: 'Convert CSS pixels, points, picas, millimeters and inches for print and screen.',
+    description:
+      'Typography uses its own length units for type sizes and layouts. This page converts CSS pixels, points and picas to millimeters and inches using the fixed ratios of the CSS standard.',
+    intro:
+      'Designers set type in points, web stylesheets use CSS pixels, print layouts use picas, millimeters or inches, and Japanese typesetting uses the Q (quarter millimeter). CSS fixes 1 in = 96 px = 72 pt = 6 pc = 25.4 mm, and all units below convert through the millimeter (mm).',
+    quickTips: [
+      '12 pt = 16 px = 1 pc ≈ 4.233 mm.',
+      '1 px = 0.75 pt ≈ 0.2646 mm; 1 pt ≈ 0.3528 mm.',
+      'A CSS pixel is a reference length, not a screen pixel: on a 2× display it covers four device pixels.',
+    ],
+    useCases: [
+      'Web designers turning print specs in points into CSS pixels.',
+      'Print designers converting type and margins between points, picas and millimeters.',
+      'Developers checking what a font size in px measures when printed.',
+    ],
+    seo: {
+      title: 'Typography Converter (px to pt, pt to mm, picas)',
+      description:
+        'Convert CSS pixels, points, picas, Q, millimeters, centimeters and inches using the CSS standard: 1 in = 96 px = 72 pt.',
+      keywords: ['px to pt', 'pt to px', 'pt to mm', 'px to mm', 'points to picas', 'css units converter'],
+    },
+    faq: [
+      {
+        question: 'How many pixels is 12 pt?',
+        answer: '16 px. CSS defines 1 pt as 1/72 in and 1 px as 1/96 in, so 1 pt = 4/3 px.',
+      },
+      {
+        question: 'Is a CSS pixel the same as a screen pixel?',
+        answer:
+          'No. A CSS pixel is 1/96 inch at a reference viewing distance; phones and high-density screens map one CSS pixel to two or three device pixels each way. In print, 96 CSS pixels are one inch.',
+      },
+      {
+        question: 'Is this the traditional printer’s point?',
+        answer:
+          'No. This is the desktop publishing point used by CSS and most software, exactly 1/72 in. The traditional American printer’s point was slightly smaller, about 0.3515 mm.',
+      },
+    ],
+  },
 };
 
 const categoryInfoMap: Record<UnitCategory, CategoryInfo> = Object.fromEntries(
@@ -976,45 +1303,22 @@ const categoryInfoMap: Record<UnitCategory, CategoryInfo> = Object.fromEntries(
       category,
       {
         category,
-        slug: defaultSlug(category),
+        slug: getCategorySlug(category),
         ...info,
       },
     ],
   ),
 ) as Record<UnitCategory, CategoryInfo>;
 
-if (categoryInfoMap['SI Prefixes']) {
-  categoryInfoMap['SI Prefixes'] = {
-    ...categoryInfoMap['SI Prefixes'],
-    slug: 'standards/nist-si-tenfold',
-  };
-}
-
 
 export const categoryInfoList: CategoryInfo[] = Object.values(categoryInfoMap);
-
-export const slugToCategoryInfo = new Map<string, CategoryInfo>(
-  categoryInfoList.map((info) => [info.slug, info]),
-);
-
-export const categorySlugMap = new Map<UnitCategory, string>(
-  categoryInfoList.map((info) => [info.category, info.slug]),
-);
 
 export function getCategoryInfo(category: UnitCategory): CategoryInfo {
   return categoryInfoMap[category];
 }
 
 export function getCategoryInfoBySlug(slug: string): CategoryInfo | undefined {
-  return slugToCategoryInfo.get(slug);
+  const category = getCategoryBySlug(slug);
+  return category && categoryInfoMap[category];
 }
 
-export function getCategorySlug(category: UnitCategory): string {
-  return categorySlugMap.get(category) ?? defaultSlug(category);
-}
-
-/** A category's page: /measurements/<slug>, or the slug itself when it's a full path (SI prefixes). */
-export function getCategoryPath(category: UnitCategory): string {
-  const slug = getCategorySlug(category);
-  return slug.includes('/') ? `/${slug}` : `/measurements/${slug}`;
-}

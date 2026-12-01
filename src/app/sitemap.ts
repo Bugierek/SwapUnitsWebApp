@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { categoryDisplayOrder } from "@/lib/unit-data";
-import { getCategorySlug } from "@/lib/category-info";
+import { getCategorySlug } from "@/lib/category-slugs";
 import { listAllConversionPairs } from "@/lib/conversion-pairs";
 import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
 import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";

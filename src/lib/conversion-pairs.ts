@@ -1,10 +1,6 @@
-import {
-  getCategorySlug,
-  getCategoryInfoBySlug,
-  categoryInfoList,
-  type CategoryInfo,
-} from '@/lib/category-info';
-import { unitData } from '@/lib/unit-data';
+// Slugs only (category-slugs), not the category copy: this module is part of the converter's client JS.
+import { getCategoryBySlug, getCategorySlug } from '@/lib/category-slugs';
+import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { Unit, UnitCategory } from '@/types';
 
 const delimiter = '-to-';
@@ -14,6 +10,10 @@ export const normalizeUnitForSlug = (unit: string): string =>
     .replace(/µ/g, 'u')
     .replace(/°/g, 'deg')
     .replace(/\+/g, 'plus')
+    // Symbols that would otherwise be percent-encoded: g₀, %, ‰.
+    .replace(/₀/g, '0')
+    .replace(/‰/g, 'permille')
+    .replace(/%/g, 'percent')
     .replace(/\//g, '-per-')
     // "N·m" -> "N-m", "lbf·ft" -> "lbf-ft" (a raw "·" would be percent-encoded in the URL).
     .replace(/·/g, '-')
@@ -32,7 +32,12 @@ const denormalizeUnitFromSlug = (slugUnit: string): string => {
   return val;
 };
 
-const encodeUnit = (unit: string): string => normalizeUnitForSlug(unit);
+// Every listed symbol's slug, computed once: pair URLs are built thousands of times (the sitemap,
+// static params, finder rows). Other strings (request slugs) are normalized as they come.
+const unitSlugs = new Map<string, string>(
+  Object.values(unitData).flatMap(({ units }) => units.map((unit) => [unit.symbol, normalizeUnitForSlug(unit.symbol)] as const)),
+);
+const encodeUnit = (unit: string): string => unitSlugs.get(unit) ?? normalizeUnitForSlug(unit);
 
 export const buildConversionPairSlug = (fromSymbol: string, toSymbol: string): string =>
   `${encodeUnit(fromSymbol)}${delimiter}${encodeUnit(toSymbol)}`;
@@ -126,7 +131,7 @@ export const resolveConversionPairSlug = (
 };
 
 export type ResolvedConversionPairPage = ResolvedConversionPair & {
-  categoryInfo: CategoryInfo;
+  category: UnitCategory;
   /** e.g. "/conversions/temperature-conversion/degC-to-degF" */
   canonicalPath: string;
 };
@@ -135,22 +140,58 @@ export type ResolvedConversionPairPage = ResolvedConversionPair & {
  * Resolves the two dynamic segments of a pair page URL. Returns null for unknown categories,
  * SI Prefixes (no pair pages) and slugs that don't match two units of the category.
  */
+const sameRatio = (a: number, b: number) => Math.abs(a - b) <= 1e-12 * Math.max(Math.abs(a), Math.abs(b));
+
+// Pairs a later category repeats from an earlier one in the finder's order (the same two units: same
+// symbols, names and ratio). Typography lists Length's mm, cm and in, so its mm/cm/in pairs are
+// Length's pages: not pre-built under Typography, 308-redirected there, and linked there directly.
+// Keyed "category|from|to"; computed once.
+const repeatedPairOwners = (() => {
+  const owners = new Map<string, UnitCategory>();
+  const earlierCategories: UnitCategory[] = [];
+  for (const category of categoryDisplayOrder) {
+    const units = unitData[category]?.units ?? [];
+    for (const earlier of earlierCategories) {
+      const earlierUnits = unitData[earlier].units;
+      const twin = (unit: Unit) => earlierUnits.find((other) => other.symbol === unit.symbol && other.name === unit.name);
+      const shared = units.filter((unit) => twin(unit));
+      for (const from of shared) {
+        for (const to of shared) {
+          const key = `${category}|${from.symbol}|${to.symbol}`;
+          if (from === to || owners.has(key)) continue;
+          const [earlierFrom, earlierTo] = [twin(from) as Unit, twin(to) as Unit];
+          if (sameRatio(earlierFrom.factor / earlierTo.factor, from.factor / to.factor)) owners.set(key, earlier);
+        }
+      }
+    }
+    earlierCategories.push(category);
+  }
+  return owners;
+})();
+
+/** The category whose page a pair is: the earlier category for a repeated pair, else its own. */
+export const getPairOwnerCategory = (category: UnitCategory, fromSymbol: string, toSymbol: string): UnitCategory =>
+  repeatedPairOwners.get(`${category}|${fromSymbol}|${toSymbol}`) ?? category;
+
 export const resolveConversionPairPage = (
   categorySlug: string,
   pairSlug: string,
 ): ResolvedConversionPairPage | null => {
-  const categoryInfo = getCategoryInfoBySlug(categorySlug);
-  if (!categoryInfo || categoryInfo.category === 'SI Prefixes') {
+  const category = getCategoryBySlug(categorySlug);
+  if (!category || category === 'SI Prefixes') {
     return null;
   }
-  const pair = resolveConversionPairSlug(categoryInfo.category, pairSlug);
+  const pair = resolveConversionPairSlug(category, pairSlug);
   if (!pair) {
     return null;
   }
+  // A repeated pair (Typography's cm-to-in) is the earlier category's page.
+  const owner = getPairOwnerCategory(category, pair.fromUnit.symbol, pair.toUnit.symbol);
   return {
     ...pair,
-    categoryInfo,
-    canonicalPath: `/conversions/${categoryInfo.slug}/${pair.canonicalSlug}`,
+    category: owner,
+    isCanonical: pair.isCanonical && owner === category,
+    canonicalPath: `/conversions/${getCategorySlug(owner)}/${pair.canonicalSlug}`,
   };
 };
 
@@ -159,7 +200,7 @@ export const buildConversionPairUrl = (
   fromSymbol: string,
   toSymbol: string,
 ): string => {
-  const categorySlug = getCategorySlug(category);
+  const categorySlug = getCategorySlug(getPairOwnerCategory(category, fromSymbol, toSymbol));
   const pairSlug = buildConversionPairSlug(fromSymbol, toSymbol);
   return `/conversions/${categorySlug}/${pairSlug}`;
 };
@@ -179,17 +220,19 @@ export const listAllConversionPairs = (): Array<{
     pairSlug: string;
   }> = [];
 
-  for (const info of categoryInfoList) {
-    if (info.category === 'SI Prefixes') {
+  for (const category of categoryDisplayOrder) {
+    if (category === 'SI Prefixes') {
       continue;
     }
-    const units = unitData[info.category]?.units ?? [];
+    const categorySlug = getCategorySlug(category);
+    const units = unitData[category]?.units ?? [];
     for (const fromUnit of units) {
       for (const toUnit of units) {
         if (fromUnit.symbol === toUnit.symbol) continue;
+        if (getPairOwnerCategory(category, fromUnit.symbol, toUnit.symbol) !== category) continue;
         pairs.push({
-          category: info.category,
-          categorySlug: info.slug,
+          category,
+          categorySlug,
           fromSymbol: fromUnit.symbol,
           toSymbol: toUnit.symbol,
           pairSlug: buildConversionPairSlug(fromUnit.symbol, toUnit.symbol),

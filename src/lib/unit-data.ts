@@ -1,3 +1,5 @@
+// next.config.ts loads this file (through category-slugs.ts) and its loader doesn't resolve '@/':
+// keep any runtime import here relative. Type-only imports are erased, so '@/' is fine for those.
 import type { UnitCategory, UnitData, Preset, Unit, FavoriteItem, UnitNotation } from '@/types';
 import type { CurrencyCode } from '@/lib/fx';
 
@@ -21,6 +23,15 @@ import type { CurrencyCode } from '@/lib/fx';
 // Data Transfer Rate: Bits per second (bps)
 // Bitcoin: Bitcoin (BTC)
 // Currency: Currency (dynamic rates)
+// Angle: Radian (rad)
+// Acceleration: Meter per second squared (m/s²)
+// Angular Velocity: Radian per second (rad/s)
+// Frequency: Hertz (Hz)
+// Flow Rate: Cubic meter per second (m³/s)
+// Mass Flow Rate: Kilogram per second (kg/s)
+// Illuminance: Lux (lx)
+// Ratio: Percent (%)
+// Typography: Millimeter (mm); CSS fixes 1 in = 96 px = 72 pt = 6 pc = 25.4 mm.
 //
 // Factors for the US customary, imperial and gravitational units follow NIST SP 811 Appendix B
 // and are computed from the exact definitions below rather than from its rounded table values.
@@ -36,6 +47,7 @@ const MMHG_TO_PASCAL = 133.322387415; // conventional mmHg: 13.5951 g/cm³ × 1 
 const LITER_GASOLINE_KWH_EQUIVALENCE = (EPA_MPGE_WH_PER_GALLON / 1000) / US_GALLON_TO_LITER; // ≈ 8.9039 kWh/L
 const WH_PER_KM_FACTOR = LITER_GASOLINE_KWH_EQUIVALENCE * 1000; // converts Wh/km to km/L via inverse relationship
 const MILES_TO_KILOMETERS = 1.609344;
+const CUBIC_FOOT_TO_M3 = 0.028316846592; // 0.3048³, exact
 // km/L per mile per US gallon (1.609344 km ÷ 3.785411784 L).
 const MPG_US_FACTOR = 0.425143707430272;
 
@@ -385,9 +397,122 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Gram per milliliter', symbol: 'g/mL', factor: 1000 },
       { name: 'Kilogram per liter', symbol: 'kg/L', factor: 1000 },
       { name: 'Gram per liter', symbol: 'g/L', factor: 1 },
-      { name: 'Pound per cubic foot', symbol: 'lb/ft³', factor: POUND_TO_KG / 0.028316846592 },
+      { name: 'Pound per cubic foot', symbol: 'lb/ft³', factor: POUND_TO_KG / CUBIC_FOOT_TO_M3 },
       { name: 'Pound per cubic inch', symbol: 'lb/in³', factor: POUND_TO_KG / 0.000016387064 },
       { name: 'Pound per gallon (US)', symbol: 'lb/gal', factor: POUND_TO_KG / (US_GALLON_TO_LITER / 1000) },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  // Newer categories come after every older one, so where a symbol or alias is shared (pt is the
+  // pint, mm/cm/in are Length's), the older unit stays the default and context picks the newer one
+  // ("12 pt to px"). Add new categories at the end.
+  Angle: {
+    name: 'Angle',
+    units: [
+      { name: 'Radian', symbol: 'rad', factor: 1 },
+      { name: 'Milliradian', symbol: 'mrad', factor: 1e-3 },
+      { name: 'Degree', symbol: '°', factor: Math.PI / 180 },
+      { name: 'Arcminute', symbol: 'arcmin', factor: Math.PI / 10800 }, // 1/60 degree
+      { name: 'Arcsecond', symbol: 'arcsec', factor: Math.PI / 648000 }, // 1/3600 degree
+      { name: 'Gradian', symbol: 'gon', factor: Math.PI / 200 }, // 400 per turn
+      { name: 'Turn', symbol: 'turn', factor: 2 * Math.PI },
+      // Not a bare "mil": in the US that's a thousandth of an inch ("6 mil plastic").
+      { name: 'NATO mil', symbol: 'mil (NATO)', factor: Math.PI / 3200 }, // 6,400 per turn
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  Acceleration: {
+    name: 'Acceleration',
+    units: [
+      { name: 'Meter per second squared', symbol: 'm/s²', factor: 1 },
+      { name: 'Centimeter per second squared', symbol: 'cm/s²', factor: 0.01 },
+      { name: 'Millimeter per second squared', symbol: 'mm/s²', factor: 0.001 },
+      { name: 'Foot per second squared', symbol: 'ft/s²', factor: 0.3048 },
+      { name: 'Standard gravity', symbol: 'g₀', factor: STANDARD_GRAVITY },
+      { name: 'Kilometer per hour per second', symbol: 'km/h/s', factor: 1000 / 3600 },
+      { name: 'Mile per hour per second', symbol: 'mph/s', factor: (MILES_TO_KILOMETERS * 1000) / 3600 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Angular Velocity': {
+    name: 'Angular Velocity',
+    units: [
+      { name: 'Radian per second', symbol: 'rad/s', factor: 1 },
+      { name: 'Radian per minute', symbol: 'rad/min', factor: 1 / 60 },
+      { name: 'Degree per second', symbol: '°/s', factor: Math.PI / 180 },
+      { name: 'Revolution per minute', symbol: 'rpm', factor: (2 * Math.PI) / 60 },
+      { name: 'Revolution per second', symbol: 'rev/s', factor: 2 * Math.PI },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  Frequency: {
+    name: 'Frequency',
+    units: [
+      { name: 'Hertz', symbol: 'Hz', factor: 1 },
+      { name: 'Kilohertz', symbol: 'kHz', factor: 1e3 },
+      { name: 'Megahertz', symbol: 'MHz', factor: 1e6 },
+      { name: 'Gigahertz', symbol: 'GHz', factor: 1e9 },
+      { name: 'Terahertz', symbol: 'THz', factor: 1e12 },
+      // Also in Angular Velocity: as a frequency, one revolution per minute is 1/60 Hz.
+      { name: 'Revolution per minute', symbol: 'rpm', factor: 1 / 60 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Flow Rate': {
+    name: 'Flow Rate',
+    units: [
+      { name: 'Cubic meter per second', symbol: 'm³/s', factor: 1 },
+      { name: 'Cubic meter per hour', symbol: 'm³/h', factor: 1 / 3600 },
+      { name: 'Liter per second', symbol: 'L/s', factor: 1e-3 },
+      { name: 'Liter per minute', symbol: 'L/min', factor: 1e-3 / 60 },
+      { name: 'Liter per hour', symbol: 'L/h', factor: 1e-3 / 3600 },
+      { name: 'Milliliter per minute', symbol: 'mL/min', factor: 1e-6 / 60 },
+      { name: 'Gallon per minute (US)', symbol: 'gal/min', factor: US_GALLON_TO_LITER / 1000 / 60 },
+      { name: 'Gallon per hour (US)', symbol: 'gal/h', factor: US_GALLON_TO_LITER / 1000 / 3600 },
+      { name: 'Imperial gallon per minute', symbol: 'gal (UK)/min', factor: IMPERIAL_GALLON_TO_LITER / 1000 / 60 },
+      { name: 'Cubic foot per minute', symbol: 'ft³/min', factor: CUBIC_FOOT_TO_M3 / 60 },
+      { name: 'Cubic foot per second', symbol: 'ft³/s', factor: CUBIC_FOOT_TO_M3 },
+      // The petroleum barrel: 42 US gallons.
+      { name: 'Barrel per day (oil)', symbol: 'bbl/d', factor: (42 * US_GALLON_TO_LITER) / 1000 / 86400 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Mass Flow Rate': {
+    name: 'Mass Flow Rate',
+    units: [
+      { name: 'Kilogram per second', symbol: 'kg/s', factor: 1 },
+      { name: 'Kilogram per minute', symbol: 'kg/min', factor: 1 / 60 },
+      { name: 'Kilogram per hour', symbol: 'kg/h', factor: 1 / 3600 },
+      { name: 'Gram per second', symbol: 'g/s', factor: 1e-3 },
+      { name: 'Metric ton per hour', symbol: 't/h', factor: 1000 / 3600 },
+      { name: 'Pound per second', symbol: 'lb/s', factor: POUND_TO_KG },
+      { name: 'Pound per minute', symbol: 'lb/min', factor: POUND_TO_KG / 60 },
+      { name: 'Pound per hour', symbol: 'lb/h', factor: POUND_TO_KG / 3600 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  Illuminance: {
+    name: 'Illuminance',
+    units: [
+      { name: 'Lux', symbol: 'lx', factor: 1 },
+      { name: 'Kilolux', symbol: 'klx', factor: 1e3 },
+      // One lumen per square foot: 1 ÷ 0.3048² lx.
+      { name: 'Foot-candle', symbol: 'fc', factor: 1 / (0.3048 * 0.3048) },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  Ratio: {
+    name: 'Percent and ppm',
+    units: [
+      { name: 'Percent', symbol: '%', factor: 1 },
+      { name: 'Per mille', symbol: '‰', factor: 0.1 },
+      { name: 'Basis point', symbol: 'bp', factor: 0.01 },
+      { name: 'Part per million', symbol: 'ppm', factor: 1e-4 },
+      { name: 'Part per billion', symbol: 'ppb', factor: 1e-7 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  Typography: {
+    name: 'Typography',
+    units: [
+      { name: 'Millimeter', symbol: 'mm', factor: 1 },
+      { name: 'Centimeter', symbol: 'cm', factor: 10 },
+      { name: 'Inch', symbol: 'in', factor: 25.4 },
+      { name: 'Pixel (CSS)', symbol: 'px', factor: 25.4 / 96 },
+      { name: 'Point', symbol: 'pt', factor: 25.4 / 72 },
+      { name: 'Pica', symbol: 'pc', factor: 25.4 / 6 },
+      { name: 'Quarter-millimeter', symbol: 'Q', factor: 0.25 },
     ].sort((a, b) => a.factor - b.factor),
   },
 };
@@ -488,6 +613,29 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
     ],
     'MB/s': [{ text: 'MBps', why: 'Megabytes per second with a capital B (Mbps is megabits per second).' }],
   },
+  Angle: {
+    '°': [{ text: 'deg', why: 'The usual abbreviation of degree where the ° sign is hard to type.' }],
+    gon: [{ text: 'grad', why: 'Another name for the gradian (gon): 1/400 of a turn.' }],
+    turn: [{ text: 'rev', why: 'One revolution is one full turn.' }],
+  },
+  'Angular Velocity': {
+    rpm: [
+      { text: 'r/min', why: 'Revolutions per minute written as a quotient, as on motor nameplates.' },
+      { text: 'rev/min', why: 'Revolutions per minute written as a quotient.' },
+    ],
+    'rev/s': [{ text: 'rps', why: 'Revolutions per second.' }],
+    '°/s': [{ text: 'deg/s', why: 'Degrees per second with deg for the degree sign.' }],
+  },
+  'Flow Rate': {
+    'L/min': [{ text: 'LPM', why: 'Liters per minute, as written on pumps and flow meters.' }],
+    'ft³/min': [{ text: 'CFM', why: 'Cubic feet per minute, the usual unit for fans and air flow in the US.' }],
+    'ft³/s': [{ text: 'cfs', why: 'Cubic feet per second, used for river and stream flow.' }],
+    'bbl/d': [{ text: 'bpd', why: 'Barrels per day, the usual unit for oil production.' }],
+  },
+  Illuminance: {
+    lx: [{ text: 'lm/m²', why: 'The lux is defined as one lumen per square metre.' }],
+    fc: [{ text: 'lm/ft²', why: 'A foot-candle is one lumen per square foot.' }],
+  },
 };
 
 (Object.entries(UNIT_NOTATIONS) as [UnitCategory, Record<string, UnitNotation[]>][]).forEach(([category, bySymbol]) => {
@@ -549,6 +697,24 @@ export const allPresets: Preset[] = [
   { category: 'Bitcoin', fromUnit: 'BTC', toUnit: 'sat', name: 'Bitcoin to Satoshi' },
   { category: 'Bitcoin', fromUnit: 'sat', toUnit: 'BTC', name: 'Satoshi to Bitcoin' },
   { category: 'SI Prefixes', fromUnit: 'p', toUnit: 'µ', name: 'Pico to micro' },
+  { category: 'Angle', fromUnit: '°', toUnit: 'rad', name: 'Degrees to Radians' },
+  { category: 'Angle', fromUnit: 'rad', toUnit: '°', name: 'Radians to Degrees' },
+  { category: 'Acceleration', fromUnit: 'g₀', toUnit: 'm/s²', name: 'Standard gravity to m/s²' },
+  { category: 'Acceleration', fromUnit: 'm/s²', toUnit: 'ft/s²', name: 'm/s² to ft/s²' },
+  { category: 'Angular Velocity', fromUnit: 'rpm', toUnit: 'rad/s', name: 'RPM to rad/s' },
+  { category: 'Angular Velocity', fromUnit: 'rad/s', toUnit: 'rpm', name: 'rad/s to RPM' },
+  { category: 'Frequency', fromUnit: 'Hz', toUnit: 'rpm', name: 'Hertz to RPM' },
+  { category: 'Frequency', fromUnit: 'MHz', toUnit: 'kHz', name: 'Megahertz to Kilohertz' },
+  { category: 'Flow Rate', fromUnit: 'L/min', toUnit: 'gal/min', name: 'L/min to Gallons per Minute' },
+  { category: 'Flow Rate', fromUnit: 'm³/h', toUnit: 'ft³/min', name: 'm³/h to CFM' },
+  { category: 'Mass Flow Rate', fromUnit: 'kg/h', toUnit: 'lb/h', name: 'kg/h to lb/h' },
+  { category: 'Mass Flow Rate', fromUnit: 'lb/h', toUnit: 'kg/h', name: 'lb/h to kg/h' },
+  { category: 'Illuminance', fromUnit: 'lx', toUnit: 'fc', name: 'Lux to Foot-candles' },
+  { category: 'Illuminance', fromUnit: 'fc', toUnit: 'lx', name: 'Foot-candles to Lux' },
+  { category: 'Ratio', fromUnit: '%', toUnit: 'ppm', name: 'Percent to ppm' },
+  { category: 'Ratio', fromUnit: 'ppm', toUnit: '%', name: 'ppm to Percent' },
+  { category: 'Typography', fromUnit: 'px', toUnit: 'pt', name: 'Pixels to Points' },
+  { category: 'Typography', fromUnit: 'pt', toUnit: 'mm', name: 'Points to Millimeters' },
 
   // Additional high-precision presets surfaced for power users
   { category: 'Time', fromUnit: 's', toUnit: 'ns', name: 'Seconds to Nanoseconds (Adv)' },
@@ -556,12 +722,37 @@ export const allPresets: Preset[] = [
 ];
 
 
+/**
+ * The finder's category order: which category's rows come first when a query matches several. The
+ * original 19 categories keep their order and newer ones are appended, so a new category never
+ * reorders existing finder rows. Visible lists (menus, homepage, /units, notations) use
+ * CATEGORY_ORDER, the sections' order.
+ */
 export const categoryDisplayOrder: UnitCategory[] = [
   'Length', 'Mass', 'Temperature', 'Time', 'Pressure',
   'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density', 'Fuel Economy',
   'Data Storage', 'Data Transfer Rate', 'Bitcoin', 'Currency', 'SI Prefixes',
-  // Removed: 'Ethereum', 'EM Frequency', 'Sound Frequency',
+  'Angle', 'Acceleration', 'Angular Velocity', 'Frequency', 'Flow Rate', 'Mass Flow Rate',
+  'Illuminance', 'Ratio', 'Typography',
 ];
+
+/**
+ * The sections of the converter's category menus and the homepage category list, in order. Every
+ * category is in exactly one (checked by unit-data.test.ts).
+ */
+export const CATEGORY_SECTIONS: Array<{ name: string; categories: UnitCategory[] }> = [
+  { name: 'Everyday', categories: ['Length', 'Mass', 'Temperature', 'Time', 'Area', 'Volume', 'Speed', 'Fuel Economy', 'Angle'] },
+  { name: 'Mechanics', categories: ['Pressure', 'Energy', 'Power', 'Force', 'Torque', 'Density', 'Acceleration', 'Angular Velocity', 'Frequency'] },
+  { name: 'Fluids', categories: ['Flow Rate', 'Mass Flow Rate'] },
+  { name: 'Light', categories: ['Illuminance'] },
+  { name: 'Chemistry', categories: ['Ratio'] },
+  { name: 'Digital and design', categories: ['Data Storage', 'Data Transfer Rate', 'Typography'] },
+  { name: 'Money', categories: ['Currency', 'Bitcoin'] },
+  { name: 'Reference', categories: ['SI Prefixes'] },
+];
+
+/** Every category in section order: the order of visible category lists. */
+export const CATEGORY_ORDER: UnitCategory[] = CATEGORY_SECTIONS.flatMap((section) => section.categories);
 
 export const getUnitsForCategory = (category: UnitCategory | ""): Unit[] => {
   const categoryKey = category as UnitCategory;

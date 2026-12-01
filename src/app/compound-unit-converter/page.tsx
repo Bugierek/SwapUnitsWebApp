@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
-import { getCategoryPath } from '@/lib/category-info';
+import { getCategoryPath } from '@/lib/category-slugs';
 import {
   COMPOUND_CATEGORIES,
   COMPOUND_CONVERTER_PATH,
