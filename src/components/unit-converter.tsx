@@ -42,8 +42,7 @@ import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { useImperativeHandle, forwardRef } from 'react';
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
-import type { ConversionComboboxProps, ConversionComboboxItem } from './combobox';
-import { buildFinderItems } from '@/lib/finder-suggestions';
+import type { ConversionComboboxProps } from './combobox';
 import {
   Dialog,
   DialogContent,
@@ -51,7 +50,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import SimpleCalculator from '@/components/simple-calculator';
-import { getCategorySlug } from '@/lib/category-info';
+import { getCategoryPath, getCategorySlug } from '@/lib/category-slugs';
 import { convertNumericValue, convertUnitsDetailed } from '@/lib/conversion-math';
 import {
   buildConversionFormula,
@@ -588,10 +587,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             keywords.add(prefix.symbol.toLowerCase());
           });
         }
-        const href =
-          category === 'SI Prefixes'
-            ? '/standards/nist-si-tenfold'
-            : `/measurements/${slug}`;
+        const href = getCategoryPath(category);
         const kind = category === 'SI Prefixes' ? 'si-prefix' : 'default';
         const title =
           category === 'SI Prefixes'
@@ -885,10 +881,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       const current = rhfCategory ? byValue.get(rhfCategory) : undefined;
       if (current) categoryGroups.push({ heading: 'Current', entries: [current] });
       CATEGORY_SECTIONS.forEach((section) => {
-        const entries = section.categories
-          .filter((category) => category !== current?.option.value)
-          .map((category) => byValue.get(category))
-          .filter((entry): entry is CategoryEntry => entry !== undefined);
+        const entries = section.categories.flatMap((category) => {
+          const entry = category === current?.option.value ? undefined : byValue.get(category);
+          return entry ? [entry] : [];
+        });
         if (entries.length > 0) categoryGroups.push({ heading: section.name, entries });
       });
     }
@@ -1323,9 +1319,6 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     return () => window.removeEventListener('resize', handleResize);
   }, [evaluateLabelWidths]);
 
-  const unitConversionPairs = React.useMemo<ConversionComboboxItem[]>(() => buildFinderItems(), []);
-
-  const conversionPairs = unitConversionPairs;
 
   const conversionSources = React.useMemo(() => {
     if (!rhfCategory) {
@@ -3496,7 +3489,6 @@ return (
                               {ComboboxComponent ? (
                                 <ComboboxComponent
                                   key={finderVersion}
-                                  items={conversionPairs}
                                   value={selectedConversionPairValue}
                                   onChange={() => {
                                     // Selection is handled via onParsedConversion; no-op here.

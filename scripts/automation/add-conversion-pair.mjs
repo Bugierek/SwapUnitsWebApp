@@ -10,8 +10,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import readline from 'node:readline';
+import { confirmYes, escapeForRegExp, runLint } from './lib.mjs';
 
 const CONFIG_PATH = process.argv[2];
 const SKIP_CONFIRM = process.argv.includes('--yes');
@@ -57,7 +56,6 @@ const ensureArrayValues = (text, values) => {
   return Array.from(existing);
 };
 
-const escapeForRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function findCategoryToken(source, category) {
   const candidates = [`'${category}': {`, `"${category}": {`, `${category}: {`];
@@ -285,15 +283,7 @@ async function confirmReferences() {
     console.log('Skipping interactive confirmation (--yes detected).');
     return;
   }
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
-  });
-  const answer = await new Promise((resolve) =>
-    rl.question('Type YES to confirm these references are vetted (anything else aborts): ', resolve),
-  );
-  rl.close();
-  if ((answer || '').trim().toUpperCase() !== 'YES') {
+  if (!(await confirmYes('Type YES to confirm these references are vetted (anything else aborts): '))) {
     console.log('Aborting per user input. No files were modified.');
     process.exit(0);
   }
@@ -310,10 +300,10 @@ updateFile('src/components/unit-converter.tsx', (source) => updateFinderExamples
 console.log('Structured updates complete.');
 addLog.forEach((line) => console.log(`• ${line}`));
 
-const lintRun = spawnSync('npm', ['run', 'lint'], { cwd: repoRoot, stdio: 'inherit' });
-if (lintRun.status !== 0) {
+const lintStatus = runLint(repoRoot);
+if (lintStatus !== 0) {
   console.error('npm run lint failed; please fix the issues above before proceeding.');
-  process.exit(lintRun.status ?? 1);
+  process.exit(lintStatus);
 }
 
 console.log('\nLint passed. Review checklist below to finish manual steps.\n');

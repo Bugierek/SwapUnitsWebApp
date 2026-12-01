@@ -4,7 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { unitData, categoryDisplayOrder } from "@/lib/unit-data";
+import { unitData, CATEGORY_ORDER } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
 import { formatConversionValue } from "@/lib/number-format";
@@ -37,7 +37,7 @@ const parseParams = (search: URLSearchParams) => {
   const width = search.get("width") ?? "";
   const height = search.get("height") ?? "";
 
-  const categories = (catParam ? catParam.split(",") : categoryDisplayOrder)
+  const categories = (catParam ? catParam.split(",") : CATEGORY_ORDER)
     .map((c) => c.trim())
     .filter((c): c is UnitCategory => c in unitData);
 

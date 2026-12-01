@@ -5,7 +5,7 @@
 // name's first word ("kWh per 100 km").
 const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille']);
 // With any prefix: "50 kilohertz", "300 lux".
-const NO_PLURAL_ENDING = /(hertz|lux)$/i;
+const NO_PLURAL_ENDING = /(hertz|lux)$/;
 const IRREGULAR_PLURALS: Record<string, string> = { foot: 'feet', inch: 'inches' };
 // Proper adjectives keep their capital in a sentence.
 const PROPER_WORDS = new Set(['british']);

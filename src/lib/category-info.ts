@@ -1,4 +1,6 @@
 import type { UnitCategory } from '@/types';
+// Slugs and paths are in category-slugs.ts, without this file's copy: import them from there.
+import { getCategoryBySlug, getCategorySlug } from '@/lib/category-slugs';
 
 export type CategoryInfo = {
   category: UnitCategory;
@@ -16,9 +18,6 @@ export type CategoryInfo = {
   };
   faq: Array<{ question: string; answer: string }>;
 };
-
-const defaultSlug = (category: UnitCategory): string =>
-  `${category.toLowerCase().replace(/\s+/g, '-')}-conversion`;
 
 const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'slug'>> = {
   Length: {
@@ -968,7 +967,6 @@ const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'sl
       },
     ],
   },
-  // Phase 1 prototype categories.
   Angle: {
     title: 'Angle Converter & Reference',
     heroTagline: 'Convert degrees, radians, gradians, arcminutes and mils for maths, maps and machining.',
@@ -1305,45 +1303,22 @@ const categoryInfoMap: Record<UnitCategory, CategoryInfo> = Object.fromEntries(
       category,
       {
         category,
-        slug: defaultSlug(category),
+        slug: getCategorySlug(category),
         ...info,
       },
     ],
   ),
 ) as Record<UnitCategory, CategoryInfo>;
 
-if (categoryInfoMap['SI Prefixes']) {
-  categoryInfoMap['SI Prefixes'] = {
-    ...categoryInfoMap['SI Prefixes'],
-    slug: 'standards/nist-si-tenfold',
-  };
-}
-
 
 export const categoryInfoList: CategoryInfo[] = Object.values(categoryInfoMap);
-
-export const slugToCategoryInfo = new Map<string, CategoryInfo>(
-  categoryInfoList.map((info) => [info.slug, info]),
-);
-
-export const categorySlugMap = new Map<UnitCategory, string>(
-  categoryInfoList.map((info) => [info.category, info.slug]),
-);
 
 export function getCategoryInfo(category: UnitCategory): CategoryInfo {
   return categoryInfoMap[category];
 }
 
 export function getCategoryInfoBySlug(slug: string): CategoryInfo | undefined {
-  return slugToCategoryInfo.get(slug);
+  const category = getCategoryBySlug(slug);
+  return category && categoryInfoMap[category];
 }
 
-export function getCategorySlug(category: UnitCategory): string {
-  return categorySlugMap.get(category) ?? defaultSlug(category);
-}
-
-/** A category's page: /measurements/<slug>, or the slug itself when it's a full path (SI prefixes). */
-export function getCategoryPath(category: UnitCategory): string {
-  const slug = getCategorySlug(category);
-  return slug.includes('/') ? `/${slug}` : `/measurements/${slug}`;
-}

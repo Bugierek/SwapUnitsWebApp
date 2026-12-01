@@ -42,7 +42,6 @@ export type UnitCategory =
   | 'Bitcoin'
   | 'SI Prefixes'
   | 'Currency'
-  // Phase 1 prototype categories.
   | 'Angle'
   | 'Acceleration'
   | 'Angular Velocity'

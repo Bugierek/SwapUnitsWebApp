@@ -1,5 +1,6 @@
 import type {NextConfig} from 'next';
-import { categoryInfoList } from './src/lib/category-info';
+import { categoryDisplayOrder } from './src/lib/unit-data';
+import { getCategorySlug } from './src/lib/category-slugs';
 
 // Category subdomains are shortcuts, not separate sites:
 //   length.swapunits.com/      -> 308 swapunits.com/measurements/length-conversion
@@ -29,7 +30,7 @@ function hostConditions(hostRegex: string) {
 
 function subdomainRedirects() {
   const rules: { source: string; destination: string; permanent: boolean; has: ReturnType<typeof hostConditions>[number] }[] = [];
-  const categorySlugs = categoryInfoList.map((info) => info.slug).filter((slug) => slug.endsWith(CONVERSION_SUFFIX));
+  const categorySlugs = categoryDisplayOrder.map(getCategorySlug).filter((slug) => slug.endsWith(CONVERSION_SUFFIX));
 
   // Specific rules first: a category subdomain's root goes to its category page.
   for (const base of BASE_DOMAINS) {

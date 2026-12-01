@@ -31,8 +31,6 @@ export type UnitsIndexRow = {
 
 export type UnitsIndexCategory = {
   value: string;
-  /** The section it's listed under (CATEGORY_SECTIONS). */
-  section: string;
   label: string;
   /** The category's converter page. */
   href: string;
@@ -40,11 +38,13 @@ export type UnitsIndexCategory = {
   defaultPair: { from: string; to: string; href: string } | null;
 };
 
+export type UnitsIndexSection = { name: string; categories: UnitsIndexCategory[] };
+
 type UnitsIndexProps = {
   /** Sorted by name. */
   rows: UnitsIndexRow[];
-  /** In section order. */
-  categories: UnitsIndexCategory[];
+  /** The converter menus' sections (CATEGORY_SECTIONS), in order, each with its categories. */
+  sections: UnitsIndexSection[];
 };
 
 type View = 'map' | 'az';
@@ -70,7 +70,7 @@ const countLabel = (category: string, count: number): string =>
 // Typed text is matched the way the finder evens out notations ("m2" finds m², "nm" finds N·m),
 // against name, symbol, notations and category, so a category's name lists all of its units. Links
 // don't prefetch: the page links about 400 pages, which Next would download as they scroll into view.
-export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
+export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState(ALL_CATEGORIES);
   const [view, setView] = React.useState<View>('map');
@@ -97,15 +97,6 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
 
   const isFiltered = visibleRows.length !== rows.length;
 
-  const categorySections = React.useMemo(() => {
-    const grouped: Array<{ name: string; options: UnitsIndexCategory[] }> = [];
-    categories.forEach((option) => {
-      const last = grouped[grouped.length - 1];
-      if (last && last.name === option.section) last.options.push(option);
-      else grouped.push({ name: option.section, options: [option] });
-    });
-    return grouped;
-  }, [categories]);
 
   return (
     <div className="space-y-6">
@@ -133,9 +124,9 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
             className="h-10 w-full rounded-md border border-input bg-[hsl(var(--control-background))] px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm"
           >
             <option value={ALL_CATEGORIES}>All categories</option>
-            {categorySections.map((section) => (
+            {sections.map((section) => (
               <optgroup key={section.name} label={section.name}>
-                {section.options.map((option) => (
+                {section.categories.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -180,7 +171,7 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
       ) : (
         <>
           <div hidden={view !== 'map'}>
-            <UnitsMap rows={visibleRows} categories={categories} unitTotals={unitTotals} isFiltered={isFiltered} />
+            <UnitsMap rows={visibleRows} sections={sections} unitTotals={unitTotals} isFiltered={isFiltered} />
           </div>
           <div hidden={view !== 'az'}>
             <UnitsTable rows={visibleRows} />
@@ -191,41 +182,47 @@ export function UnitsIndex({ rows, categories }: UnitsIndexProps) {
   );
 }
 
+// Tree lines: each list draws a short top segment from its parent, and each item its own trunk
+// (::before) with a stub (::after), so the last visible item of a level ends that level's line at
+// its stub. Levels add their colour, stub offset and last-item height.
+const TREE_LIST = "relative pt-1 before:absolute before:left-0 before:top-0 before:h-1 before:border-l-2 before:content-['']";
+const TREE_ITEM =
+  "relative pl-6 before:absolute before:inset-y-0 before:left-0 before:border-l-2 before:content-[''] after:absolute after:left-0 after:w-5 after:border-t-2 after:content-[''] last:before:bottom-auto";
+
 // The map: SwapUnits as the root, then the sections (the converter menus' CATEGORY_SECTIONS), then one
 // branch per category with its units as links to their pages, in the category's own order. The base
-// unit (the one the others are defined in) is filled. Each line is drawn per item (::before) with a
-// stub to it (::after), so the last visible item of a level ends that level's line at its stub.
+// unit (the one the others are defined in) is filled.
 function UnitsMap({
   rows,
-  categories,
+  sections,
   unitTotals,
   isFiltered,
 }: {
   rows: UnitsIndexRow[];
-  categories: UnitsIndexCategory[];
+  sections: UnitsIndexSection[];
   unitTotals: Map<string, number>;
   isFiltered: boolean;
 }) {
-  const sections = React.useMemo(() => {
+  // The sections and categories with a visible unit, each category's units in its own order.
+  const visibleSections = React.useMemo(() => {
     const byCategory = new Map<string, UnitsIndexRow[]>();
     rows.forEach((row) => {
       const units = byCategory.get(row.category);
       if (units) units.push(row);
       else byCategory.set(row.category, [row]);
     });
-    const grouped: Array<{ name: string; branches: Array<{ option: UnitsIndexCategory; units: UnitsIndexRow[] }> }> = [];
-    categories.forEach((option) => {
-      const units = byCategory.get(option.value);
-      if (!units) return;
-      const branch = { option, units: [...units].sort((a, b) => a.order - b.order) };
-      const last = grouped[grouped.length - 1];
-      if (last && last.name === option.section) last.branches.push(branch);
-      else grouped.push({ name: option.section, branches: [branch] });
-    });
-    return grouped;
-  }, [rows, categories]);
+    return sections
+      .map((section) => ({
+        name: section.name,
+        branches: section.categories.flatMap((option) => {
+          const units = byCategory.get(option.value);
+          return units ? [{ option, units: [...units].sort((a, b) => a.order - b.order) }] : [];
+        }),
+      }))
+      .filter((section) => section.branches.length > 0);
+  }, [rows, sections]);
 
-  const categoryCount = sections.reduce((sum, section) => sum + section.branches.length, 0);
+  const categoryCount = visibleSections.reduce((sum, section) => sum + section.branches.length, 0);
 
   return (
     <div className="rounded-2xl border border-border/60 bg-card px-4 py-5 sm:px-6">
@@ -243,11 +240,11 @@ function UnitsMap({
         </p>
       </div>
 
-      <ol className="relative ml-5 pt-1 before:absolute before:left-0 before:top-0 before:h-1 before:border-l-2 before:border-primary/60 before:content-['']">
-        {sections.map((section) => (
+      <ol className={cn(TREE_LIST, 'ml-5 before:border-primary/60')}>
+        {visibleSections.map((section) => (
           <li
             key={section.name}
-            className="relative pb-2 pl-6 before:absolute before:inset-y-0 before:left-0 before:border-l-2 before:border-primary/60 before:content-[''] after:absolute after:left-0 after:top-[1.625rem] after:w-5 after:border-t-2 after:border-primary/60 after:content-[''] last:before:bottom-auto last:before:h-[calc(1.625rem+2px)] sm:pl-8 sm:after:w-7"
+            className={cn(TREE_ITEM, 'pb-2 before:border-primary/60 after:top-[1.625rem] after:border-primary/60 last:before:h-[calc(1.625rem+2px)] sm:pl-8 sm:after:w-7')}
           >
             <div className="flex flex-wrap items-baseline gap-x-2 pt-3">
               <span className="rounded-lg bg-foreground px-3 py-1 text-sm font-semibold leading-5 text-background">{section.name}</span>
@@ -255,7 +252,7 @@ function UnitsMap({
                 {section.branches.length} {section.branches.length === 1 ? 'category' : 'categories'}
               </span>
             </div>
-            <ol className="relative ml-4 pt-1 before:absolute before:left-0 before:top-0 before:h-1 before:border-l-2 before:border-border before:content-[''] sm:ml-5">
+            <ol className={cn(TREE_LIST, 'ml-4 before:border-border sm:ml-5')}>
               {section.branches.map(({ option, units }) => (
                 <CategoryBranch
                   key={option.value}
@@ -285,7 +282,7 @@ function CategoryBranch({
   isFiltered: boolean;
 }) {
   return (
-    <li className="relative pl-6 before:absolute before:inset-y-0 before:left-0 before:border-l-2 before:border-border before:content-[''] after:absolute after:left-0 after:top-7 after:w-5 after:border-t-2 after:border-border after:content-[''] last:before:bottom-auto last:before:h-[calc(1.75rem+2px)] [&:last-child>div]:border-b-0">
+    <li className={cn(TREE_ITEM, 'before:border-border after:top-7 after:border-border last:before:h-[calc(1.75rem+2px)] [&:last-child>div]:border-b-0')}>
       <div className="grid gap-x-6 gap-y-3 border-b border-border/60 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
         <div className="flex items-start gap-3">
           <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">

@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { CATEGORY_SECTIONS, unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
-import { getCategoryPath } from '@/lib/category-info';
+import { getCategoryPath } from '@/lib/category-slugs';
 import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { buildConversionPairUrl, listAllConversionPairs } from '@/lib/conversion-pairs';
 import { getServerFxRates } from '@/lib/server-fx';
@@ -18,7 +18,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
-import { UnitsIndex, type UnitsIndexCategory, type UnitsIndexRow } from '@/components/units-index';
+import { UnitsIndex, type UnitsIndexCategory, type UnitsIndexRow, type UnitsIndexSection } from '@/components/units-index';
 
 // Every unit on the site, as a map by category (the default view) and A–Z: what it is in its
 // category's reference unit and the conversion it's usually wanted for. Pre-built; the currency rows
@@ -77,14 +77,10 @@ export default async function UnitsPage() {
     })
     .sort((a, b) => nameCollator.compare(a.name, b.name) || nameCollator.compare(a.categoryName, b.categoryName));
 
-  // In section order (CATEGORY_SECTIONS, as the converter's menus), each with its section.
-  const unitPageCategories = new Set<UnitCategory>(UNIT_PAGE_CATEGORIES);
-  const categories: UnitsIndexCategory[] = CATEGORY_SECTIONS.flatMap((section) =>
-    section.categories.filter((category) => unitPageCategories.has(category)).map((category) => {
+  const toIndexCategory = (category: UnitCategory): UnitsIndexCategory => {
     const pair = getCategoryDefaultPair(category);
     return {
       value: category,
-      section: section.name,
       label: unitData[category].name,
       href: getCategoryPath(category),
       defaultPair: pair && {
@@ -93,10 +89,16 @@ export default async function UnitsPage() {
         href: buildConversionPairUrl(category, pair.fromUnit, pair.toUnit),
       },
     };
-  }));
+  };
+  // The converter menus' sections (CATEGORY_SECTIONS), with the categories that have unit pages.
+  const unitPageCategories = new Set<UnitCategory>(UNIT_PAGE_CATEGORIES);
+  const sections: UnitsIndexSection[] = CATEGORY_SECTIONS.map((section) => ({
+    name: section.name,
+    categories: section.categories.filter((category) => unitPageCategories.has(category)).map(toIndexCategory),
+  })).filter((section) => section.categories.length > 0);
 
   const figures = [
-    { value: categories.length, label: 'categories' },
+    { value: unitPageCategories.size, label: 'categories' },
     { value: rows.length, label: 'units' },
     { value: listAllConversionPairs().length, label: 'conversions' },
   ];
@@ -156,7 +158,7 @@ export default async function UnitsPage() {
           </dl>
         </section>
 
-        <UnitsIndex rows={rows} categories={categories} />
+        <UnitsIndex rows={rows} sections={sections} />
       </div>
       <Footer />
     </div>

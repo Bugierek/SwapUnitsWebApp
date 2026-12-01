@@ -110,7 +110,7 @@ export type ConversionComboboxItem = {
 };
 
 // Characters that make a query about units rather than a bare number: letters, °, µ, and the
-// percent and per mille signs (Phase 1 prototype: "5 ‰ to %" has no letters once "to" is removed).
+// percent and per mille signs ("5 ‰ to %" has no letters once "to" is removed).
 export const LETTER_REGEX = /[a-zA-Z°µμ%‰]/;
 
 export function normalizeFinderInput(value: string): string {

@@ -7,7 +7,7 @@ import { ArrowRight, ArrowUpRight, Check, Copy, Info, Lightbulb, TriangleAlert }
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { getCategoryPath } from '@/lib/category-info';
+import { getCategoryPath } from '@/lib/category-slugs';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { unitData } from '@/lib/unit-data';
 import {

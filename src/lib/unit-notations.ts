@@ -2,7 +2,7 @@
 // two names (mL and cm³), for the category tables, the pair pages and /unit-notations. The
 // notations themselves live in unit-data.ts (UNIT_NOTATIONS), next to the units.
 import type { Unit, UnitCategory, UnitNotation } from '@/types';
-import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { CATEGORY_ORDER, unitData } from '@/lib/unit-data';
 import { squashNotation } from '@/lib/notation-text';
 
 // Categories where an equal factor doesn't mean an equal unit: currencies all carry a placeholder
@@ -94,9 +94,9 @@ export type NotationSection = {
   rows: NotationRow[];
 };
 
-/** Every unit with another notation or name, by category in display order (for /unit-notations). */
+/** Every unit with another notation or name, by category in section order (for /unit-notations). */
 export function listNotationSections(): NotationSection[] {
-  return categoryDisplayOrder
+  return CATEGORY_ORDER
     .map((category) => ({
       category,
       rows: (unitData[category]?.units ?? [])

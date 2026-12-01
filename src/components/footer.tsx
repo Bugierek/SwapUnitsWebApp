@@ -7,6 +7,7 @@ import { Github, ArrowUpRight } from 'lucide-react';
 import { CryptoTipDialog } from '@/components/crypto-tip-dialog';
 import { FeatureRequestDialog } from '@/components/feature-request-dialog';
 import { BrowserExtensionDialog } from '@/components/browser-extension-dialog';
+import { categoryDisplayOrder } from '@/lib/unit-data';
 
 const FOOTER_PILL_CLASS =
   'inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary';
@@ -104,7 +105,9 @@ export function Footer() {
             </p>
             <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
               <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">No sign-up</span>
-              <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">14+ categories</span>
+              <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">
+                {categoryDisplayOrder.length} categories
+              </span>
               <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">Offline ready</span>
             </div>
           </div>

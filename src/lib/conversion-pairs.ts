@@ -1,10 +1,6 @@
-import {
-  getCategorySlug,
-  getCategoryInfoBySlug,
-  categoryInfoList,
-  type CategoryInfo,
-} from '@/lib/category-info';
-import { unitData } from '@/lib/unit-data';
+// Slugs only (category-slugs), not the category copy: this module is part of the converter's client JS.
+import { getCategoryBySlug, getCategorySlug } from '@/lib/category-slugs';
+import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { Unit, UnitCategory } from '@/types';
 
 const delimiter = '-to-';
@@ -14,7 +10,7 @@ export const normalizeUnitForSlug = (unit: string): string =>
     .replace(/µ/g, 'u')
     .replace(/°/g, 'deg')
     .replace(/\+/g, 'plus')
-    // Phase 1 prototype symbols that would otherwise be percent-encoded: g₀, %, ‰.
+    // Symbols that would otherwise be percent-encoded: g₀, %, ‰.
     .replace(/₀/g, '0')
     .replace(/‰/g, 'permille')
     .replace(/%/g, 'percent')
@@ -36,7 +32,12 @@ const denormalizeUnitFromSlug = (slugUnit: string): string => {
   return val;
 };
 
-const encodeUnit = (unit: string): string => normalizeUnitForSlug(unit);
+// Every listed symbol's slug, computed once: pair URLs are built thousands of times (the sitemap,
+// static params, finder rows). Other strings (request slugs) are normalized as they come.
+const unitSlugs = new Map<string, string>(
+  Object.values(unitData).flatMap(({ units }) => units.map((unit) => [unit.symbol, normalizeUnitForSlug(unit.symbol)] as const)),
+);
+const encodeUnit = (unit: string): string => unitSlugs.get(unit) ?? normalizeUnitForSlug(unit);
 
 export const buildConversionPairSlug = (fromSymbol: string, toSymbol: string): string =>
   `${encodeUnit(fromSymbol)}${delimiter}${encodeUnit(toSymbol)}`;
@@ -130,7 +131,7 @@ export const resolveConversionPairSlug = (
 };
 
 export type ResolvedConversionPairPage = ResolvedConversionPair & {
-  categoryInfo: CategoryInfo;
+  category: UnitCategory;
   /** e.g. "/conversions/temperature-conversion/degC-to-degF" */
   canonicalPath: string;
 };
@@ -143,18 +144,18 @@ export const resolveConversionPairPage = (
   categorySlug: string,
   pairSlug: string,
 ): ResolvedConversionPairPage | null => {
-  const categoryInfo = getCategoryInfoBySlug(categorySlug);
-  if (!categoryInfo || categoryInfo.category === 'SI Prefixes') {
+  const category = getCategoryBySlug(categorySlug);
+  if (!category || category === 'SI Prefixes') {
     return null;
   }
-  const pair = resolveConversionPairSlug(categoryInfo.category, pairSlug);
+  const pair = resolveConversionPairSlug(category, pairSlug);
   if (!pair) {
     return null;
   }
   return {
     ...pair,
-    categoryInfo,
-    canonicalPath: `/conversions/${categoryInfo.slug}/${pair.canonicalSlug}`,
+    category,
+    canonicalPath: `/conversions/${categorySlug}/${pair.canonicalSlug}`,
   };
 };
 
@@ -183,17 +184,18 @@ export const listAllConversionPairs = (): Array<{
     pairSlug: string;
   }> = [];
 
-  for (const info of categoryInfoList) {
-    if (info.category === 'SI Prefixes') {
+  for (const category of categoryDisplayOrder) {
+    if (category === 'SI Prefixes') {
       continue;
     }
-    const units = unitData[info.category]?.units ?? [];
+    const categorySlug = getCategorySlug(category);
+    const units = unitData[category]?.units ?? [];
     for (const fromUnit of units) {
       for (const toUnit of units) {
         if (fromUnit.symbol === toUnit.symbol) continue;
         pairs.push({
-          category: info.category,
-          categorySlug: info.slug,
+          category,
+          categorySlug,
           fromSymbol: fromUnit.symbol,
           toSymbol: toUnit.symbol,
           pairSlug: buildConversionPairSlug(fromUnit.symbol, toUnit.symbol),

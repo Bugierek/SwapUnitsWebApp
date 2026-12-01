@@ -3,7 +3,7 @@
 // shown for each unit live here so the index, the unit pages, the sitemap and the tests agree.
 import type { Unit, UnitCategory } from '@/types';
 import { categoryDisplayOrder, getPresetsForCategory, isEvFuelEconomyUnit, unitData } from '@/lib/unit-data';
-import { getCategorySlug } from '@/lib/category-info';
+import { getCategorySlug } from '@/lib/category-slugs';
 import {
   matchUnitFromSlugPart,
   normalizeUnitForSlug,

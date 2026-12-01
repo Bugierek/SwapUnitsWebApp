@@ -4,7 +4,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { unitData, categoryDisplayOrder, getFilteredAndSortedPresets } from "@/lib/unit-data";
+import { unitData, CATEGORY_ORDER, getFilteredAndSortedPresets } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { SiteTopbar } from "@/components/site-topbar";
 import { Footer } from "@/components/footer";
@@ -84,7 +84,7 @@ export default function WidgetBuilderPage() {
     [navigateToPair],
   );
 
-  const builderCategories = React.useMemo(() => categoryDisplayOrder, []);
+  const builderCategories = CATEGORY_ORDER;
 
   const [selectedCategories, setSelectedCategories] = React.useState<Record<UnitCategory, boolean>>(() => {
     const initial = {} as Record<UnitCategory, boolean>;
@@ -277,7 +277,7 @@ export default function WidgetBuilderPage() {
                 Leave all unchecked to include every unit in the selected categories. Checkboxes narrow the list.
               </p>
               <div className="space-y-3 overflow-y-auto rounded-lg border border-border/50 p-3" style={{ maxHeight: '29em' }}>
-                {categoryDisplayOrder
+                {CATEGORY_ORDER
                   .filter((cat) => selectedCategories[cat])
                   .map((cat) => (
                   <div key={`units-${cat}`} className="space-y-1">

@@ -26,7 +26,7 @@ const CASES: [string, number, string, string, number][] = [
   ['Energy', 1, 'kWh', 'Wh', 1000], ['Energy', 1, 'Wh', 'J', 3600], ['Energy', 1, 'MJ', 'kWh', 0.2777777778], ['Energy', 1, 'eV', 'J', 1.602176634e-19], ['Energy', 1, 'thm', 'BTU', 100000], ['Energy', 1, 'thm', 'kWh', 29.30710701722],
   ['Speed', 1, 'ft/s', 'm/s', 0.3048], ['Speed', 88, 'ft/s', 'mph', 60],
   ['Data Storage', 1, 'GB', 'MB', 1000], ['Data Storage', 1, 'TB', 'GiB', 931.3225746154785], ['Data Storage', 1, 'GiB', 'MiB', 1024], ['Data Storage', 1, 'KiB', 'B', 1024], ['Data Storage', 1, 'KB', 'B', 1000], ['Data Storage', 1, 'GiB', 'GB', 1.073741824], ['Data Storage', 1, 'TiB', 'TB', 1.099511627776],
-  // Phase 1 prototype: exact values from the definitions (π for angles, 0.3048 m ft, 0.45359237 kg lb,
+  // Angle to typography: exact values from the definitions (π for angles, 0.3048 m ft, 0.45359237 kg lb,
   // 231 in³ US gallon, 4.54609 L imperial gallon, 42-gallon barrel, CSS 1 in = 96 px = 72 pt).
   ['Angle', 180, '°', 'rad', Math.PI], ['Angle', 1, '°', 'arcmin', 60], ['Angle', 1, '°', 'arcsec', 3600], ['Angle', 1, 'turn', 'gon', 400],
   ['Angle', 1, 'turn', 'mil (NATO)', 6400], ['Angle', 1, 'turn', '°', 360], ['Angle', 1, 'mil (NATO)', '°', 0.05625], ['Angle', 1, 'gon', '°', 0.9], ['Angle', 1, 'rad', 'mrad', 1000],

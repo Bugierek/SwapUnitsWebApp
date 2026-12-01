@@ -1,3 +1,5 @@
+// next.config.ts loads this file (through category-slugs.ts) and its loader doesn't resolve '@/':
+// keep any runtime import here relative. Type-only imports are erased, so '@/' is fine for those.
 import type { UnitCategory, UnitData, Preset, Unit, FavoriteItem, UnitNotation } from '@/types';
 import type { CurrencyCode } from '@/lib/fx';
 
@@ -395,14 +397,14 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Gram per milliliter', symbol: 'g/mL', factor: 1000 },
       { name: 'Kilogram per liter', symbol: 'kg/L', factor: 1000 },
       { name: 'Gram per liter', symbol: 'g/L', factor: 1 },
-      { name: 'Pound per cubic foot', symbol: 'lb/ft³', factor: POUND_TO_KG / 0.028316846592 },
+      { name: 'Pound per cubic foot', symbol: 'lb/ft³', factor: POUND_TO_KG / CUBIC_FOOT_TO_M3 },
       { name: 'Pound per cubic inch', symbol: 'lb/in³', factor: POUND_TO_KG / 0.000016387064 },
       { name: 'Pound per gallon (US)', symbol: 'lb/gal', factor: POUND_TO_KG / (US_GALLON_TO_LITER / 1000) },
     ].sort((a, b) => a.factor - b.factor),
   },
-  // Phase 1 prototype categories. They come after every existing category, so where a symbol or
-  // alias is shared (pt is the pint, mm/cm/in are Length's), the existing unit stays the default
-  // and the new one is picked by context ("12 pt to px").
+  // Newer categories come after every older one, so where a symbol or alias is shared (pt is the
+  // pint, mm/cm/in are Length's), the older unit stays the default and context picks the newer one
+  // ("12 pt to px"). Add new categories at the end.
   Angle: {
     name: 'Angle',
     units: [
@@ -720,24 +722,25 @@ export const allPresets: Preset[] = [
 ];
 
 
+/**
+ * The finder's category order: which category's rows come first when a query matches several. The
+ * original 19 categories keep their order and newer ones are appended, so a new category never
+ * reorders existing finder rows. Visible lists (menus, homepage, /units, notations) use
+ * CATEGORY_ORDER, the sections' order.
+ */
 export const categoryDisplayOrder: UnitCategory[] = [
   'Length', 'Mass', 'Temperature', 'Time', 'Pressure',
   'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density', 'Fuel Economy',
   'Data Storage', 'Data Transfer Rate', 'Bitcoin', 'Currency', 'SI Prefixes',
-  // Phase 1 prototype: appended, so the finder orders the existing categories as before. The menus
-  // and the homepage list use CATEGORY_SECTIONS instead.
   'Angle', 'Acceleration', 'Angular Velocity', 'Frequency', 'Flow Rate', 'Mass Flow Rate',
   'Illuminance', 'Ratio', 'Typography',
-  // Removed: 'Ethereum', 'EM Frequency', 'Sound Frequency',
 ];
-
-export type CategorySection = { name: string; categories: UnitCategory[] };
 
 /**
  * The sections of the converter's category menus and the homepage category list, in order. Every
  * category is in exactly one (checked by unit-data.test.ts).
  */
-export const CATEGORY_SECTIONS: CategorySection[] = [
+export const CATEGORY_SECTIONS: Array<{ name: string; categories: UnitCategory[] }> = [
   { name: 'Everyday', categories: ['Length', 'Mass', 'Temperature', 'Time', 'Area', 'Volume', 'Speed', 'Fuel Economy', 'Angle'] },
   { name: 'Mechanics', categories: ['Pressure', 'Energy', 'Power', 'Force', 'Torque', 'Density', 'Acceleration', 'Angular Velocity', 'Frequency'] },
   { name: 'Fluids', categories: ['Flow Rate', 'Mass Flow Rate'] },
@@ -747,6 +750,9 @@ export const CATEGORY_SECTIONS: CategorySection[] = [
   { name: 'Money', categories: ['Currency', 'Bitcoin'] },
   { name: 'Reference', categories: ['SI Prefixes'] },
 ];
+
+/** Every category in section order: the order of visible category lists. */
+export const CATEGORY_ORDER: UnitCategory[] = CATEGORY_SECTIONS.flatMap((section) => section.categories);
 
 export const getUnitsForCategory = (category: UnitCategory | ""): Unit[] => {
   const categoryKey = category as UnitCategory;

@@ -316,7 +316,7 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   'lb/ft³': ['lb per ft³', 'lbs/ft³', 'lb/cu ft', 'pcf', 'pounds per cubic foot'],
   'lb/in³': ['lb per in³', 'lbs/in³', 'pounds per cubic inch'],
   'lb/gal': ['lb per gal', 'lbs/gal', 'pounds per gallon'],
-  // Phase 1 prototype
+  // Angle, acceleration, flow, ratio, typography
   arcmin: ['arcminutes', 'arc minute', 'arc minutes', 'minute of arc', 'minutes of arc'],
   arcsec: ['arcseconds', 'arc second', 'arc seconds', 'second of arc', 'seconds of arc'],
   turn: ['turns', 'revolution', 'revolutions'],
@@ -369,7 +369,6 @@ const PER_NAME_WORD_FORMS: Array<{ words: string[]; symbols: string[] }> = [
   { words: ['pound', 'pounds'], symbols: ['lb', 'lbs'] },
   { words: ['kilowatt hour', 'kilowatt hours', 'kilowatt-hour', 'kilowatt-hours'], symbols: ['kwh'] },
   { words: ['watt-hour', 'watt-hours', 'watt hour', 'watt hours'], symbols: ['wh'] },
-  // Phase 1 prototype
   { words: ['minute', 'minutes'], symbols: ['min'] },
   { words: ['radian', 'radians'], symbols: ['rad'] },
   { words: ['revolution', 'revolutions'], symbols: ['rev'] },
@@ -598,10 +597,7 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'Kbps': ['KB/s'],
     'KB/s': ['Kbps'],
   },
-  // Phase 1 prototype
   'Angle': {
-    '°': ['rad'],
-    'rad': ['°'],
     'mrad': ['°'],
     'arcmin': ['°'],
     'arcsec': ['arcmin'],
@@ -609,33 +605,17 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'turn': ['°'],
     'mil (NATO)': ['°'],
   },
-  'Acceleration': {
-    'g₀': ['m/s²'],
-    'm/s²': ['g₀'],
-    'cm/s²': ['m/s²'],
-    'mm/s²': ['m/s²'],
-    'ft/s²': ['m/s²'],
-    'km/h/s': ['m/s²'],
-    'mph/s': ['m/s²'],
-  },
   'Angular Velocity': {
-    'rpm': ['rad/s'],
-    'rad/s': ['rpm'],
-    'rad/min': ['rad/s'],
     '°/s': ['rpm'],
     'rev/s': ['rpm'],
   },
   'Frequency': {
-    'Hz': ['rpm'],
     'kHz': ['Hz'],
     'MHz': ['kHz'],
     'GHz': ['MHz'],
     'THz': ['GHz'],
-    'rpm': ['Hz'],
   },
   'Flow Rate': {
-    'L/min': ['gal/min'],
-    'gal/min': ['L/min'],
     'L/s': ['L/min'],
     'L/h': ['L/min'],
     'mL/min': ['L/min'],
@@ -648,8 +628,6 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'bbl/d': ['m³/h'],
   },
   'Mass Flow Rate': {
-    'kg/h': ['lb/h'],
-    'lb/h': ['kg/h'],
     'kg/s': ['lb/s'],
     'lb/s': ['kg/s'],
     'kg/min': ['lb/min'],
@@ -658,21 +636,13 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     't/h': ['kg/h'],
   },
   'Illuminance': {
-    'lx': ['fc'],
-    'fc': ['lx'],
     'klx': ['lx'],
   },
   'Ratio': {
-    '%': ['ppm'],
-    'ppm': ['%'],
-    'ppb': ['ppm'],
     '‰': ['%'],
     'bp': ['%'],
   },
   'Typography': {
-    'px': ['pt'],
-    'pt': ['px'],
-    'pc': ['pt'],
     'Q': ['mm'],
   },
 };
@@ -1070,11 +1040,9 @@ function getCaseExactForms(): Map<string, CaseExactForm> {
     if (category === 'SI Prefixes') return;
     ((data.units ?? []) as Unit[]).forEach((unit) => {
       new Set([unit.symbol, unit.symbol.replace(/·/g, '')]).forEach((form) => {
-        // Not a clash: the unit itself, or the very same symbol in another category (Typography's
+        // Only a different symbol is a case clash: case can't tell identical symbols apart (Typography's
         // pt is Volume's pt to the letter; context picks between them, not case).
-        const others = (index.get(form.toLowerCase()) ?? []).filter(
-          (entry) => entry.symbol !== unit.symbol || (entry.category !== category && entry.category === 'SI Prefixes'),
-        );
+        const others = (index.get(form.toLowerCase()) ?? []).filter((entry) => entry.symbol !== unit.symbol);
         if (others.length === 0 || map.has(form)) return;
         map.set(form, {
           symbol: unit.symbol,

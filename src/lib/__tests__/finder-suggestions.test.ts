@@ -66,6 +66,11 @@ describe('finder list: first row for a complete query', () => {
     expect(first(query)).toBe(expected);
   });
 
+  it('keeps the pint first for "pt (UK)" now that Typography also has a pt', () => {
+    // An identical symbol in another category is not a case clash, so it doesn't pin pt's rows.
+    expect(first('pt (UK)')).toBe('Volume:pt (UK):cm³');
+  });
+
   it('every ordered pair of unit symbols lists that pair first', () => {
     const mismatches: string[] = [];
     for (const category of Object.keys(unitData) as UnitCategory[]) {

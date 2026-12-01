@@ -43,6 +43,11 @@ describe('unit data', () => {
     expect(getConversionSources(category).length).toBeGreaterThan(0);
   });
 
+  it.each(allCategories)('%s: page copy has no TODO left from scripts/automation/add-category.mjs', (category) => {
+    const text = JSON.stringify(getCategoryInfo(category));
+    expect(text.includes('TODO')).toBe(false);
+  });
+
   it.each(allCategories)('%s: every pair shows a source, and sources name only listed units', (category) => {
     const symbols = unitData[category].units.map((unit) => unit.symbol);
     // The imperial-units source is shared by Mass and Volume, so a named unit may be another category's.
