@@ -39,15 +39,16 @@ const fail = (message) => {
 const { category, section, sectionAfter, icon, units = [], defaultPair, presets = [], keywords = [], unitTargets = {}, sources = [], copy } = config;
 const name = config.name ?? category;
 
-// Source builders in conversion-sources.ts: a source may name one instead of spelling out its
-// title, organization and URL ({ "builder": "sp811B9", "quantity": "Viscosity, Dynamic", ... }).
-const B9_URL = 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9';
-const SOURCE_BUILDERS = {
-  sp811B8: { quantity: false, describe: () => 'NIST SP 811, Appendix B.8 (https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8)' },
-  sp811B9: { quantity: true, describe: (quantity) => `NIST SP 811, Appendix B.9 (${quantity}) (${B9_URL})` },
-  sp330Table4: { quantity: false, describe: () => 'NIST SP 330, Table 4 (https://www.nist.gov/pml/special-publication-330/sp-330-section-2)' },
-  sp330Table8: { quantity: false, describe: () => 'NIST SP 330, Table 8 (https://www.nist.gov/pml/special-publication-330/sp-330-section-4)' },
-};
+// Source builders, read from conversion-sources.ts (sp811B9 and the rest): a source may name one
+// instead of spelling out its title, organization and URL ({ "builder": "sp811B9", "quantity":
+// "Viscosity, Dynamic", ... }). `quantity`: the builder takes the quantity first, as sp811B9 does.
+const sourcesPath = 'src/lib/conversion-sources.ts';
+const SOURCE_BUILDERS = Object.fromEntries(
+  Array.from(fs.readFileSync(path.resolve(repoRoot, sourcesPath), 'utf8').matchAll(/^const (sp\w+) = \((quantity: string, )?details/gm), (match) => [
+    match[1],
+    { quantity: Boolean(match[2]) },
+  ]),
+);
 
 if (!category || !/^[A-Z][A-Za-z ]+$/.test(category)) fail('category must be a name like "Luminance" or "Mass Flow Rate".');
 if (!section) fail('section is required (an existing CATEGORY_SECTIONS name, or a new one).');
@@ -77,6 +78,10 @@ presets.forEach((preset) => {
 Object.entries(unitTargets).forEach(([symbol, targets]) => {
   if (!hasSymbol(symbol) || !targets.every(hasSymbol)) fail(`unitTargets.${symbol} must name units of the category.`);
 });
+// A target the default pair already gives is left out: getDefaultTargetUnit falls back to the pair's
+// toUnit (its fromUnit for the toUnit itself).
+const fallbackTarget = (symbol) => (symbol === defaultPair.toUnit ? defaultPair.fromUnit : defaultPair.toUnit);
+const ownTargets = Object.entries(unitTargets).filter(([symbol, targets]) => targets[0] !== fallbackTarget(symbol));
 if (sources.length === 0) fail('at least one source is required: the page that defines these units.');
 sources.forEach((source) => {
   const builder = source.builder ? SOURCE_BUILDERS[source.builder] : null;
@@ -189,9 +194,12 @@ function applyEdits() {
   updateFile('src/lib/category-keywords.ts', (text) => insertBefore(text, '\n};', `\n  ${q(category)}: ${list(keywords)},`, 'export const CATEGORY_KEYWORDS'));
 
   // 5. Default targets for single-unit finder queries.
-  if (Object.keys(unitTargets).length > 0) {
+  if (ownTargets.length < Object.keys(unitTargets).length) {
+    log.push(`Left out unitTargets the default pair already gives: ${Object.keys(unitTargets).filter((symbol) => !ownTargets.some(([own]) => own === symbol)).join(', ')}`);
+  }
+  if (ownTargets.length > 0) {
     updateFile('src/lib/conversion-query-parser.ts', (text) => {
-      const lines = Object.entries(unitTargets).map(([symbol, targets]) => `    ${q(symbol)}: ${list(targets)},`).join('\n');
+      const lines = ownTargets.map(([symbol, targets]) => `    ${q(symbol)}: ${list(targets)},`).join('\n');
       return insertBefore(text, '\n};\n', `\n  ${q(category)}: {\n${lines}\n  },`, 'const UNIT_SPECIFIC_TARGETS');
     });
   }
@@ -232,7 +240,7 @@ function applyEdits() {
   });
 
   // 8. Sources, as given: each must have been read on the cited page.
-  updateFile('src/lib/conversion-sources.ts', (text) => {
+  updateFile(sourcesPath, (text) => {
     const entries = sources
       .map((source) => {
         const applies = source.appliesToUnits?.length ? `\n      appliesToUnits: ${list(source.appliesToUnits)},` : '';
@@ -253,7 +261,9 @@ function applyEdits() {
 
 console.log(`\nSources for ${category} (each must have been read on the page and say what it states):`);
 sources.forEach((source) => {
-  const where = source.builder ? SOURCE_BUILDERS[source.builder].describe(source.quantity) : `${source.title} — ${source.url}`;
+  const where = source.builder
+    ? `${source.builder}(${SOURCE_BUILDERS[source.builder].quantity ? q(source.quantity) : ''}) from ${sourcesPath}`
+    : `${source.title} — ${source.url}`;
   console.log(`  • ${where}\n    ${source.summary}`);
 });
 if (!SKIP_CONFIRM && !(await confirmYes('\nType YES to confirm the sources and apply the edits: '))) {
@@ -276,7 +286,7 @@ Follow-up checklist for ${category}:
   • ${copy ? 'Review the page copy' : 'Write the page copy in src/lib/category-info.ts (the TODO fields fail unit-data.test.ts until replaced)'}.
   • Add exact-value cases for every unit to src/lib/__tests__/unit-values.test.ts.
   • Add the base unit to the reference-units list in src/lib/__tests__/unit-pages.test.ts.
-  • Names without a plural (like "hertz", "lux")? Add them to unit-label.ts and unit-label.test.ts.
+  • Names without a plural that don't end in s, x or z (like "stone", "torr")? Add them to unit-label.ts and unit-label.test.ts.
   • Symbols that clash with existing units or words: add finder rules and cases to finder-regression.test.ts.
   • Run npx tsc --noEmit, npm run lint, npm test, and the finder snapshot against the previous code.
   • Check the converter menus, the category page, a pair page and /units in the browser.

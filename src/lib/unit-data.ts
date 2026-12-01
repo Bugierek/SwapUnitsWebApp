@@ -51,8 +51,8 @@ const CUBIC_FOOT_TO_M3 = 0.028316846592; // 0.3048³, exact
 const FOOT_TO_M = 0.3048; // exact (international foot)
 const INCH_TO_M = 0.0254; // exact
 const YARD_TO_M = 0.9144; // exact
-const OUNCE_TO_KG = 0.028349523125; // exact, 1/16 lb; matches the Mass category's 'oz'
-const KCAL_TO_JOULE = 4184; // thermochemical kilocalorie; matches the Energy category's 'kcal'
+const OUNCE_TO_KG = 0.028349523125; // exact, 1/16 lb
+const KCAL_TO_JOULE = 4184; // thermochemical kilocalorie, exact
 const FAHRENHEIT_DEGREE_TO_KELVIN = 5 / 9; // size of a °F (or °R) step in kelvin, exact
 // km/L per mile per US gallon (1.609344 km ÷ 3.785411784 L).
 const MPG_US_FACTOR = 0.425143707430272;
@@ -155,9 +155,9 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Micrometer', symbol: 'µm', factor: 1e-6 },
       { name: 'Nanometer', symbol: 'nm', factor: 1e-9 },
       { name: 'Mile', symbol: 'mi', factor: 1609.344 },
-      { name: 'Foot', symbol: 'ft', factor: 0.3048 },
-      { name: 'Yard', symbol: 'yd', factor: 0.9144 },
-      { name: 'Inch', symbol: 'in', factor: 0.0254 },
+      { name: 'Foot', symbol: 'ft', factor: FOOT_TO_M },
+      { name: 'Yard', symbol: 'yd', factor: YARD_TO_M },
+      { name: 'Inch', symbol: 'in', factor: INCH_TO_M },
     ].sort((a,b) => a.factor - b.factor),
   },
   Mass: {
@@ -167,8 +167,8 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Gram', symbol: 'g', factor: 0.001 },
       { name: 'Milligram', symbol: 'mg', factor: 0.000001 },
       { name: 'Metric Ton', symbol: 't', factor: 1000 },
-      { name: 'Pound', symbol: 'lb', factor: 0.45359237 },
-      { name: 'Ounce', symbol: 'oz', factor: 0.028349523125 },
+      { name: 'Pound', symbol: 'lb', factor: POUND_TO_KG },
+      { name: 'Ounce', symbol: 'oz', factor: OUNCE_TO_KG },
       { name: 'Stone', symbol: 'st', factor: 6.35029318 }, // 14 lb
       { name: 'Short Ton (US)', symbol: 'ton (US)', factor: 907.18474 }, // 2000 lb
       { name: 'Long Ton (UK)', symbol: 'ton (UK)', factor: 1016.0469088 }, // 2240 lb
@@ -264,7 +264,7 @@ export const unitData: Record<UnitCategory, UnitData> = {
             // "Small" because the word "calorie" on its own means the food Calorie (kcal) in the
             // finder; this is the thermochemical calorie, 4.184 J exactly.
             { name: 'Small Calorie', symbol: 'cal', factor: 4.184 },
-            { name: 'Kilocalorie (food)', symbol: 'kcal', factor: 4184 },
+            { name: 'Kilocalorie (food)', symbol: 'kcal', factor: KCAL_TO_JOULE },
             { name: 'Kilowatt Hour', symbol: 'kWh', factor: 3.6e6 },
             { name: 'British Thermal Unit', symbol: 'BTU', factor: BTU_IT_TO_JOULE },
             { name: 'Watt Hour', symbol: 'Wh', factor: 3600 },
@@ -770,60 +770,46 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
     lx: [{ text: 'lm/m²', why: 'The lux is defined as one lumen per square metre.' }],
     fc: [{ text: 'lm/ft²', why: 'A foot-candle is one lumen per square foot.' }],
   },
-  // Units written without brackets ("W/m·K") follow the usual rule that the product after the
-  // slash is the whole denominator. °C and °F inside these units are temperature differences.
+  // °C and °F inside these units are temperature differences. Every bracketed symbol is also
+  // written without its brackets ("W/m·K"); that notation is derived (withoutBrackets below).
   'Dynamic Viscosity': {
     'Pa·s': [
       { text: 'N·s/m²', why: 'The pascal is one newton per square metre, so 1 Pa·s = 1 N·s/m².' },
       { text: 'kg/(m·s)', why: 'The pascal second in SI base units.' },
     ],
-    'lb/(ft·s)': [{ text: 'lb/ft·s', why: 'Written without brackets: ft·s is the whole denominator.' }],
     reyn: [{ text: 'lbf·s/in²', why: 'The reyn is one pound-force second per square inch.' }],
   },
   'Heat Flux': {
     'BTU/(h·ft²)': [
-      { text: 'BTU/h·ft²', why: 'Written without brackets: h·ft² is the whole denominator.' },
       { text: 'BTU/(hr·ft²)', why: 'With hr for the hour, as US heating and cooling tables write it.' },
     ],
-    'kcal/(h·m²)': [{ text: 'kcal/h·m²', why: 'Written without brackets: h·m² is the whole denominator.' }],
-    'cal/(s·cm²)': [{ text: 'cal/s·cm²', why: 'Written without brackets: s·cm² is the whole denominator.' }],
   },
   'Thermal Conductivity': {
     'W/(m·K)': [
-      { text: 'W/m·K', why: 'Written without brackets: m·K is the whole denominator.' },
       { text: 'W/mK', why: 'How insulation data sheets print it: watts per metre kelvin, not per millikelvin.' },
       { text: 'W/(m·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
     ],
     'mW/(m·K)': [
-      { text: 'mW/m·K', why: 'Written without brackets: m·K is the whole denominator.' },
       { text: 'mW/mK', why: 'How insulation data sheets print it: milliwatts per metre kelvin.' },
     ],
     'BTU/(h·ft·°F)': [
-      { text: 'BTU/h·ft·°F', why: 'Written without brackets: h·ft·°F is the whole denominator.' },
       { text: 'BTU/(hr·ft·°F)', why: 'With hr for the hour, as US tables write it.' },
     ],
     'BTU·in/(h·ft²·°F)': [
-      { text: 'BTU·in/h·ft²·°F', why: 'Written without brackets: h·ft²·°F is the whole denominator.' },
       { text: 'BTU·in/(hr·ft²·°F)', why: 'With hr for the hour, as US insulation data sheets write it.' },
     ],
     'kcal/(h·m·°C)': [
-      { text: 'kcal/h·m·°C', why: 'Written without brackets: h·m·°C is the whole denominator.' },
       { text: 'kcal/(h·m·K)', why: 'A temperature difference of 1 °C is 1 K.' },
     ],
-    'cal/(s·cm·°C)': [{ text: 'cal/s·cm·°C', why: 'Written without brackets: s·cm·°C is the whole denominator.' }],
   },
   'Heat Transfer Coefficient': {
     'W/(m²·K)': [
-      { text: 'W/m²·K', why: 'Written without brackets: m²·K is the whole denominator.' },
       { text: 'W/m²K', why: 'How building codes and window data print U-values.' },
       { text: 'W/(m²·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
     ],
     'BTU/(h·ft²·°F)': [
-      { text: 'BTU/h·ft²·°F', why: 'Written without brackets: h·ft²·°F is the whole denominator.' },
       { text: 'BTU/(hr·ft²·°F)', why: 'With hr for the hour, as US window and HVAC data write it.' },
     ],
-    'kcal/(h·m²·°C)': [{ text: 'kcal/h·m²·°C', why: 'Written without brackets: h·m²·°C is the whole denominator.' }],
-    'cal/(s·cm²·°C)': [{ text: 'cal/s·cm²·°C', why: 'Written without brackets: s·cm²·°C is the whole denominator.' }],
   },
   'Thermal Insulance': {
     'm²·K/W': [
@@ -837,22 +823,18 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
   },
   'Specific Heat Capacity': {
     'J/(kg·K)': [
-      { text: 'J/kg·K', why: 'Written without brackets: kg·K is the whole denominator.' },
       { text: 'J/(kg·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
     ],
     'kJ/(kg·K)': [
-      { text: 'kJ/kg·K', why: 'Written without brackets: kg·K is the whole denominator.' },
       { text: 'kJ/(kg·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
       { text: 'J/(g·K)', why: '1 J/(g·K) = 1,000 J per 1,000 g per kelvin = 1 kJ/(kg·K).' },
       { text: 'J/(g·°C)', why: 'How chemistry writes it: 1 J/(g·°C) = 1 kJ/(kg·K).' },
     ],
     'cal/(g·°C)': [
-      { text: 'cal/g·°C', why: 'Written without brackets: g·°C is the whole denominator.' },
       { text: 'cal/(g·K)', why: 'A temperature difference of 1 °C is 1 K.' },
       { text: 'kcal/(kg·°C)', why: '1 kcal/(kg·°C) = 1,000 cal per 1,000 g per degree = 1 cal/(g·°C).' },
     ],
     'BTU/(lb·°F)': [
-      { text: 'BTU/lb·°F', why: 'Written without brackets: lb·°F is the whole denominator.' },
       { text: 'BTU/(lb·°R)', why: 'A Rankine degree is the same size as a Fahrenheit degree.' },
     ],
   },
@@ -879,13 +861,23 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
   },
 };
 
-(Object.entries(UNIT_NOTATIONS) as [UnitCategory, Record<string, UnitNotation[]>][]).forEach(([category, bySymbol]) => {
-  Object.entries(bySymbol).forEach(([symbol, notations]) => {
-    const unit = unitData[category].units.find((candidate) => candidate.symbol === symbol);
-    if (!unit) {
+// "W/m·K" for W/(m·K): the usual rule that the product after the slash is the whole denominator.
+const withoutBrackets = (symbol: string): UnitNotation | null => {
+  const match = symbol.match(/^(.+)\/\((.+)\)$/);
+  return match ? { text: `${match[1]}/${match[2]}`, why: `Written without brackets: ${match[2]} is the whole denominator.` } : null;
+};
+
+(Object.keys(unitData) as UnitCategory[]).forEach((category) => {
+  const bySymbol = UNIT_NOTATIONS[category] ?? {};
+  Object.keys(bySymbol).forEach((symbol) => {
+    if (!unitData[category].units.some((unit) => unit.symbol === symbol)) {
       throw new Error(`UNIT_NOTATIONS: no unit ${symbol} in ${category}`);
     }
-    unit.alsoWrittenAs = notations;
+  });
+  unitData[category].units.forEach((unit) => {
+    const derived = withoutBrackets(unit.symbol);
+    const notations = [...(derived ? [derived] : []), ...(bySymbol[unit.symbol] ?? [])];
+    if (notations.length > 0) unit.alsoWrittenAs = notations;
   });
 });
 

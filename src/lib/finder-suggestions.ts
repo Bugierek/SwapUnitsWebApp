@@ -24,16 +24,15 @@ import { ALL_SI_PREFIXES } from '@/lib/si-prefixes';
 import { CATEGORY_KEYWORDS } from '@/lib/category-keywords';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { findNotationAsTyped } from '@/lib/unit-notations';
-import { squashNotation } from '@/lib/notation-text';
+import { foldTypedCharacters, squashNotation } from '@/lib/notation-text';
 
-// Scientific notation: 1e5, 2.5e-3, etc.
-// Negative numbers: only valid for temperatures and temperature differences (parsed later with
-// category context)
-// Number tokens to strip when extracting unit text from a query. Digits that directly follow "/"
-// belong to a unit (L/100km, kWh/100mi), so the replacer keeps those. A callback is used instead of
-// a regex lookbehind, which older Safari (< 16.4) can't parse.
-// A temperature below zero, or a drop in temperature.
+// Negative numbers are only valid for a temperature below zero or a drop in temperature.
 const allowsNegative = (category: UnitCategory) => category === 'Temperature' || category === 'Temperature Difference';
+
+// Number tokens to strip when extracting unit text from a query, scientific notation included (1e5,
+// 2.5e-3). Digits that directly follow "/" belong to a unit (L/100km, kWh/100mi), so the replacer
+// keeps those. A callback is used instead of a regex lookbehind, which older Safari (< 16.4) can't
+// parse.
 const NUMBER_TOKEN_RE = /[-+]?[\d.,]+(?:[eE][-+]?\d+)?/g;
 // Also a number after "per": it's part of a unit name ("liter per 100 km"), not the value.
 const keepPer100Digits = (match: string, offset: number, whole: string) =>
@@ -118,7 +117,7 @@ export const LETTER_REGEX = /[a-zA-Z°µμ%‰]/;
 
 export function normalizeFinderInput(value: string): string {
   // "Mb/s" -> "Mbps", "Mg" -> "t" etc. (case-sensitive notations, shared with the parser)
-  const withArrowsNormalized = rewriteCaseExactNotations(value.replace(/(->|=>|→)/gi, ' to ').replace(/∆/g, 'Δ'));
+  const withArrowsNormalized = rewriteCaseExactNotations(foldTypedCharacters(value).replace(/(->|=>|→)/gi, ' to '));
   
   // Convert ASCII "u" prefix to proper micro symbol "µ" for micro- units
   // Only convert known micro units: um, us, ug, ul, ua, etc. (not just "u" alone)
@@ -329,8 +328,8 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
     return items;
   }
 
-  // "mJ", "mPa": milli units the site doesn't list. Nothing matches; Enter shows the parser's
-  // explanation instead of suggesting megajoules / megapascals.
+  // A unit typed with the other m/M prefix ("mHz", "ML"): not listed. Nothing matches; Enter shows
+  // the parser's explanation instead of suggesting the unit 10⁹ off.
   if (findUnlistedExactSymbol(normalizedSearch)) {
     return [];
   }
@@ -345,7 +344,7 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
   const connectorSplit = splitAtConnector(lowerSearch);
   const hasConnector = connectorSplit !== null;
 
-  // Check if negative number - only valid for Temperature category
+  // A negative number: only temperatures and temperature differences (allowsNegative)
   const hasNegativeNumber = /^-\d/.test(lowerSearch.trim());
 
   // CASE 1: NO NUMBERS

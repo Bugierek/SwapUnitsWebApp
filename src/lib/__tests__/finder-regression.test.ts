@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   findConnectorMatches,
   getCaseExactUnitMatch,
+  keepsEverydayReading,
   parseConversionQuery,
   resolveUnitText,
   rewriteCaseExactNotations,
@@ -34,13 +35,10 @@ const CASES: Array<[string, Record<string, unknown>]> = [
   ["100 mb/s to mbps", { kind: "unit", value: 100, fromUnit: "MB/s", toUnit: "Mbps", category: "Data Transfer Rate" }],
   ["100Mb/s to MB/s", { kind: "unit", value: 100, fromUnit: "Mbps", toUnit: "MB/s", category: "Data Transfer Rate" }],
   ["Mb/s", { kind: "unit", value: 1, fromUnit: "Mbps", toUnit: "MB/s", category: "Data Transfer Rate" }],
-  // "Mg" (megagram) was read as a tonne in stage 1; reverted in stage B: on a general converter a
-  // capital-M "Mg" is a milligram typed with a capital (phone keyboards, labels printed "MG").
-  ["1 t to Mg", { kind: "unit", value: 1, fromUnit: "t", toUnit: "mg", category: "Mass" }],
-  ["5 Mg to kg", { kind: "unit", value: 5, fromUnit: "mg", toUnit: "kg", category: "Mass" }],
+  // "Mg" is a megagram (a capital M is mega), which isn't listed: refused, see 'm is milli, M is
+  // mega'. In capitals or lowercase there's no case to go by, so it stays the milligram.
   ["5 MG to g", { kind: "unit", value: 5, fromUnit: "mg", toUnit: "g", category: "Mass" }],
   ["5 mg to g", { kind: "unit", value: 5, fromUnit: "mg", toUnit: "g", category: "Mass" }],
-  ["Mg", { kind: "unit", value: 1, fromUnit: "mg", toUnit: "g", category: "Mass" }],
   // Stage B: other notations for the same unit (unit-data.ts UNIT_NOTATIONS).
   ["5 N/mm2 to psi", { kind: "unit", value: 5, fromUnit: "MPa", toUnit: "psi", category: "Pressure" }],
   ["5 n/mm^2 to psi", { kind: "unit", value: 5, fromUnit: "MPa", toUnit: "psi", category: "Pressure" }],
@@ -461,13 +459,13 @@ describe('finder: every unit and every pair', () => {
   });
 
   it('every unit symbol on its own parses to that unit', () => {
-    // Two exceptions: a bare "in" (inch) reads as the connector word, and "St" (stokes) is the
-    // stone typed with a capital ("10 St"); the stokes comes by context, see 'symbols shared with
-    // older units'.
+    // Two exceptions: a bare "in" (inch) reads as the connector word, and a symbol that keeps its
+    // everyday reading ("St", the stokes, is the stone typed with a capital: "10 St") comes by
+    // context, see 'symbols shared with older units'.
     const mismatches: string[] = [];
     for (const category of categories) {
       for (const unit of unitData[category].units) {
-        if (unit.symbol === 'in' || unit.symbol === 'St') continue;
+        if (unit.symbol === 'in' || keepsEverydayReading(unit.symbol)) continue;
         // A symbol shared with an earlier category (Typography's mm, cm and pt, Frequency's rpm)
         // reads as the earlier category's unit on its own, as the alias order says.
         const owner = categories.find((candidate) => unitData[candidate].units.some((other) => other.symbol === unit.symbol));
@@ -512,12 +510,54 @@ describe('shared normalization helpers (used by both the parser and the combobox
   });
 });
 
-describe('milli symbols the site does not list', () => {
-  // "mJ" and "mPa" in exactly this case are milli units; read as MJ / MPa they'd be 10^9 too large.
-  it.each(['5 mJ to J', 'mJ', '5 mPa to Pa', '20 mPa'])('%s is refused with an explanation', (query) => {
+describe('m is milli, M is mega', () => {
+  // SI prefixes are case-sensitive. A listed unit typed with the other prefix is a unit SwapUnits
+  // doesn't list, not the listed one 10⁹ times off.
+  it.each([
+    ['5 mJ to J', 'mJ means millijoule'],
+    ['mJ', 'mJ means millijoule'],
+    ['5 mPa to Pa', 'mPa means millipascal'],
+    ['20 mPa', 'mPa means millipascal'],
+    ['5 mHz to Hz', 'mHz means millihertz'],
+    ['5 mJ/kg', 'mJ/kg means millijoule per kilogram'],
+    ['5 mJ/m3 to J/m3', 'mJ/m³ means millijoule per cubic meter'],
+    ['5 mJ/L', 'mJ/L means millijoule per liter'],
+    ['5 mB to kB', 'mB means millibyte'],
+    ['5 Mg to kg', 'Mg means megagram'],
+    ['1 t to Mg', 'Mg means megagram'],
+    ['500ML to oz', 'ML means megaliter'],
+    ['5 Ms', 'Ms means megasecond'],
+    ['5 Mm', 'Mm means megameter'],
+    ['5 Mbar', 'Mbar means megabar'],
+    ['5 Mm2', 'Mm² means square megameter'],
+    ['5 ML/min', 'ML/min means megaliter per minute'],
+    ['5 MPa s to cP', 'MPa·s means megapascal second'],
+    ['5 MW/mK', 'MW/(m·K) means megawatt per meter kelvin'],
+  ])('%s is refused: %s', (query, message) => {
     const result = parseConversionQuery(query);
-    expect(result.ok).toBe(false);
-    expect(result.ok ? '' : result.error).toMatch(/^m(J|Pa) means milli/);
+    expect(result.ok ? '' : result.error).toContain(`${message}, which SwapUnits doesn't list`);
+  });
+
+  it.each([
+    // No case to go by: all lowercase or all capitals.
+    ['5 mhz', 'Frequency|MHz'],
+    ['5 mj', 'Energy|MJ'],
+    ['5 mbps', 'Data Transfer Rate|Mbps'],
+    ['500ml', 'Volume|mL'],
+    ['5 MG', 'Mass|mg'],
+    // Units that only start with an m or M.
+    ['5 Min', 'Time|min'],
+    ['5 Mi', 'Length|mi'],
+    ['5 Mph', 'Speed|mph'],
+    ['5 MmHg', 'Pressure|mmHg'],
+    ['5 miB', 'Data Storage|MiB'],
+    // Both listed: exact case decides.
+    ['5 mW', 'Power|mW'],
+    ['5 MW', 'Power|MW'],
+    ['5 mPa s', 'Dynamic Viscosity|mPa·s'],
+  ])('%s reads as %s', (query, expected) => {
+    const result = parseConversionQuery(query);
+    expect(result.ok && result.kind === 'unit' ? `${result.category}|${result.fromUnit}` : result).toBe(expected);
   });
 });
 

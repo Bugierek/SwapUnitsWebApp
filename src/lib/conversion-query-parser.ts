@@ -1,8 +1,10 @@
 import { unitData } from '@/lib/unit-data';
 import type { UnitCategory, Unit, UnitData } from '@/types';
-import { matchSiPrefixToken } from '@/lib/si-prefixes';
+import { ALL_SI_PREFIXES, matchSiPrefixToken } from '@/lib/si-prefixes';
 import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { CATEGORY_KEYWORDS } from '@/lib/category-keywords';
+import { foldTypedCharacters } from '@/lib/notation-text';
+import { unitNameInSentence } from '@/lib/unit-label';
 
 export type AliasEntry = {
   symbol: string;
@@ -105,24 +107,64 @@ export function rewriteCaseExactNotations(text: string): string {
   return getCaseExactNotationRules().reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), text);
 }
 
-// Milli symbols typed in exactly this case, whose lowercase form is a mega unit the site lists
-// ("mJ" -> "mj" -> MJ). There's no millijoule or millipascal unit, so rather than read them as
-// megajoules / megapascals (10^9 too large) the finder says so. All-lowercase "mj" / "mpa" keep
-// meaning MJ / MPa. (Milliwatts are a unit; "mW" vs "MW" is resolved by exact case.)
-const UNLISTED_EXACT_SYMBOLS: Array<[string, string]> = [
-  ['mJ', 'mJ means millijoules, which SwapUnits doesn\'t list yet (MJ is megajoules).'],
-  ['mPa', 'mPa means millipascals, which SwapUnits doesn\'t list yet (MPa is megapascals).'],
-];
+// SI prefixes are case-sensitive: m is milli (10⁻³), M is mega (10⁶). A listed unit typed with the
+// other prefix and otherwise exactly ("mHz", "mJ/kg", "mB", "ML", "Ms", "MPa·s") is a unit
+// SwapUnits doesn't list, not the listed one 10⁹ times off, so the finder says so (the compound
+// converter has these units). Derived from the data: every symbol whose name starts a word with
+// mega/milli and whose rest is a unit of the same category (itself or with another prefix: "kJ/L"
+// for MJ/L), with its notations, keyboard forms and powers typed as digits. Unchanged: text with no
+// capital to go by ("mhz", "mbps", "500ml"), units that only start with an m (min, mi, mph, mmHg,
+// MiB), and pairs both listed (mW and MW, resolved by exact case).
+type PrefixCaseForm = { pattern: RegExp; message: string };
+let cachedPrefixCaseForms: PrefixCaseForm[] | null = null;
 
-/** The message for an unlisted milli symbol in `text` ("5 mJ to J"), or null. */
+const OTHER_PREFIX: Record<string, { letter: string; word: string; rule: string }> = {
+  m: { letter: 'M', word: 'mega', rule: 'a capital M is mega, 10⁶' },
+  M: { letter: 'm', word: 'milli', rule: 'a lowercase m is milli, 10⁻³' },
+};
+
+function getPrefixCaseForms(): PrefixCaseForm[] {
+  if (cachedPrefixCaseForms) return cachedPrefixCaseForms;
+  const texts = (units: Unit[]) => units.flatMap((unit) => [unit.symbol, ...(unit.alsoWrittenAs ?? []).map((notation) => notation.text)]);
+  const listed = new Set(texts(Object.values(unitData).flatMap(({ units }) => units as Unit[])));
+  const otherPrefixes = ALL_SI_PREFIXES.map((prefix) => prefix.symbol).filter((symbol) => symbol !== 'm' && symbol !== 'M');
+  const forms: PrefixCaseForm[] = [];
+  (Object.entries(unitData) as Array<[UnitCategory, UnitData]>).forEach(([category, { units }]) => {
+    if (category === 'SI Prefixes') return;
+    const own = texts(units as Unit[]);
+    (units as Unit[]).forEach((unit) => {
+      const prefix = unit.symbol[0];
+      const other = OTHER_PREFIX[prefix];
+      const rest = unit.symbol.slice(1);
+      if (!other || !rest || !/\b(mega|milli)/i.test(unit.name)) return;
+      if (!own.some((text) => text === rest || otherPrefixes.some((symbol) => text === `${symbol}${rest}`))) return;
+      const typed = [unit.symbol, ...(unit.alsoWrittenAs ?? []).map((notation) => notation.text).filter((text) => text.startsWith(prefix))]
+        .map((text) => `${other.letter}${text.slice(1)}`)
+        .filter((text) => !listed.has(text) && text !== text.toLowerCase());
+      if (typed.length === 0) return;
+      const variants = new Set(
+        typed.flatMap(notationKeyboardForms).flatMap((text) => [
+          text,
+          text.replace(/²/g, '2').replace(/³/g, '3'),
+          text.replace(/²/g, '^2').replace(/³/g, '^3'),
+        ]),
+      );
+      const alternatives = Array.from(variants).sort((a, b) => b.length - a.length).map(escapeRegex).join('|');
+      const typedName = unitNameInSentence(unit.name.replace(/\b(mega|milli)/i, (word) => (word[0] === word[0].toUpperCase() ? other.word[0].toUpperCase() + other.word.slice(1) : other.word)));
+      forms.push({
+        // "mPa s" is the millipascal second (a listed unit), not a millipascal.
+        pattern: new RegExp(`(^|[\\s\\d.,(])(?:${alternatives})(?=$|[\\s,;)])(?!\\ss(?![A-Za-z]))`),
+        message: `${typed[0]} means ${typedName}, which SwapUnits doesn't list (${other.rule}). ${unit.symbol} is ${unitNameInSentence(unit.name)}.`,
+      });
+    });
+  });
+  cachedPrefixCaseForms = forms;
+  return forms;
+}
+
+/** The message for a unit typed with the other m/M prefix in `text` ("5 mHz to Hz", "5 ML"), or null. */
 export function findUnlistedExactSymbol(text: string): string | null {
-  for (const [symbol, message] of UNLISTED_EXACT_SYMBOLS) {
-    // "mPa s" / "mPa.s" is the millipascal second (a listed unit), not a millipascal.
-    if (new RegExp(`(^|[\\s\\d.,(])${escapeRegex(symbol)}(?=$|[\\s,;)])(?![\\s.]s(?![A-Za-z]))`).test(text)) {
-      return message;
-    }
-  }
-  return null;
+  return getPrefixCaseForms().find((form) => form.pattern.test(text))?.message ?? null;
 }
 
 // "m2" -> "m²", "ft^3" -> "ft³", but not the "e2" / "e3" of scientific notation ("1e3 g", "2.5e2"),
@@ -330,11 +372,11 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   '%': ['percentage', 'pct', 'per cent'],
   '‰': ['permille', 'per mil'],
   px: ['pixel', 'pixels'],
+  // Pascal seconds without the middle dot, the way they're typed ("mpa" alone stays MPa).
+  'Pa·s': notationKeyboardForms('pa·s'),
+  'mPa·s': notationKeyboardForms('mpa·s'),
   // Temperature differences ("delta C"), and R-values by name. A bare "R-value" means US units in
   // the US but m²·K/W in Australia, so only the marked names are aliases.
-  // Pascal seconds without the middle dot, the way they're typed ("mpa" alone stays MPa).
-  'Pa·s': ['pa s', 'pa-s', 'pa.s', 'pas'],
-  'mPa·s': ['mpa s', 'mpa-s', 'mpa.s', 'mpas'],
   'ΔK': ['delta k', 'delta kelvin'],
   'Δ°C': ['delta °c', 'delta c', 'delta celsius', 'Δc'],
   'Δ°F': ['delta °f', 'delta f', 'delta fahrenheit', 'Δf'],
@@ -658,22 +700,18 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'Q': ['mm'],
   },
   'Dynamic Viscosity': {
-    'P': ['cP'],
     'mPa·s': ['Pa·s'],
   },
   'Kinematic Viscosity': {
     'St': ['cSt'],
     'mm²/s': ['cSt'],
     'cm²/s': ['cSt'],
-    'ft²/s': ['m²/s'],
     'in²/s': ['cSt'],
   },
   'Temperature Difference': {
     'Δ°R': ['ΔK'],
-    'ΔK': ['Δ°F'],
   },
   'Heat Flux': {
-    'kW/m²': ['BTU/(h·ft²)'],
     'kcal/(h·m²)': ['W/m²'],
     'W/cm²': ['W/m²'],
   },
@@ -687,14 +725,12 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'cal/(s·cm²·°C)': ['W/(m²·K)'],
   },
   'Thermal Insulance': {
-    'm²·K/W': ['ft²·°F·h/BTU'],
     'clo': ['tog'],
     'tog': ['clo'],
   },
   'Specific Heat Capacity': {
     'J/(kg·K)': ['kJ/(kg·K)'],
     'cal/(g·°C)': ['kJ/(kg·K)'],
-    'BTU/(lb·°F)': ['kJ/(kg·K)'],
   },
   'Specific Energy': {
     'kWh/kg': ['MJ/kg'],
@@ -992,9 +1028,8 @@ export function parseConversionQuery(rawQuery: string): ParseResult {
 
 function normalizeQuery(query: string): string {
   let result = rewriteCaseExactNotations(
-    query
+    foldTypedCharacters(query)
       .replace(/[,]/g, '') // remove thousand separators
-      .replace(/∆/g, 'Δ') // the increment sign a Mac keyboard types (Option-J) for a delta
       .replace(/[\u2192\u2794]/g, ' to ') // arrows
       .replace(/=>|->|=/g, ' to '),
   );
@@ -1101,10 +1136,6 @@ type CaseExactForm = AliasEntry & {
 
 let cachedCaseExactForms: Map<string, CaseExactForm> | null = null;
 
-// The alias index is lowercase, so a few symbols collide with another unit's alias: kN vs knot
-// (kn), PS vs picosecond (ps), Nm (N·m without the dot) vs nanometer (nm), N vs the nano prefix
-// (n). Typed with exactly the symbol's case, each of these means its own unit. Built from the
-// data, so a future clash is covered without editing this list.
 // Symbols whose capitalized form stays with the everyday unit: "St" is the stokes, but a stone
 // typed with a phone keyboard's capital ("10 St") is far more common, so it stays the stone and the
 // stokes comes by context ("1 St to cSt") or by name.
@@ -1113,6 +1144,10 @@ const NOT_CASE_EXACT = new Set(['St']);
 /** Whether `symbol` typed in exactly this case still means the everyday unit ("St" is the stone). */
 export const keepsEverydayReading = (symbol: string): boolean => NOT_CASE_EXACT.has(symbol);
 
+// The alias index is lowercase, so a few symbols collide with another unit's alias: kN vs knot
+// (kn), PS vs picosecond (ps), Nm (N·m without the dot) vs nanometer (nm), N vs the nano prefix
+// (n). Typed with exactly the symbol's case, each of these means its own unit. Built from the
+// data, so a future clash is covered without editing this list.
 function getCaseExactForms(): Map<string, CaseExactForm> {
   if (cachedCaseExactForms) {
     return cachedCaseExactForms;
@@ -1380,6 +1415,17 @@ export function escapeRegex(value: string): string {
   return value.replace(/[.*+\-?^${}()|[\]\\]/g, '\\$&');
 }
 
+// "square meter per second" is "meter squared per second", not "meter per second squared" (an
+// acceleration): in an "X per Y" name only X takes the power.
+const withPower = (rest: string, power: string) => {
+  const per = rest.indexOf(' per ');
+  return per < 0 ? `${rest}${power}` : `${rest.slice(0, per)}${power}${rest.slice(per)}`;
+};
+const POWER_PREFIXES: Array<[RegExp, string[]]> = [
+  [/^(?:square|sq\.?)\s+(.+)/, [' squared', '^2', ' 2']],
+  [/^(?:cubic|cu\.?)\s+(.+)/, [' cubed', '^3', ' 3']],
+];
+
 function expandAliasVariants(alias: string): string[] {
   const variants = new Set<string>();
   const queue: string[] = [alias];
@@ -1415,27 +1461,10 @@ function expandAliasVariants(alias: string): string[] {
       queue.push(`${base} ${suffix}`);
     }
 
-    // "square meter" -> "meter squared"; in an "X per Y" name only X takes the power ("square
-    // meter per second" is "meter squared per second", not "meter per second squared", which is
-    // an acceleration).
-    const withPower = (rest: string, power: string) => {
-      const per = rest.indexOf(' per ');
-      return per < 0 ? `${rest}${power}` : `${rest.slice(0, per)}${power}${rest.slice(per)}`;
-    };
-    const squarePrefix = normalized.match(/^(?:square|sq\.?)\s+(.+)/);
-    if (squarePrefix) {
-      const rest = squarePrefix[1];
-      queue.push(withPower(rest, ' squared'));
-      queue.push(withPower(rest, '^2'));
-      queue.push(withPower(rest, ' 2'));
-    }
-
-    const cubicPrefix = normalized.match(/^(?:cubic|cu\.?)\s+(.+)/);
-    if (cubicPrefix) {
-      const rest = cubicPrefix[1];
-      queue.push(withPower(rest, ' cubed'));
-      queue.push(withPower(rest, '^3'));
-      queue.push(withPower(rest, ' 3'));
+    // "square meter" -> "meter squared"; in an "X per Y" name only X takes the power.
+    for (const [pattern, powers] of POWER_PREFIXES) {
+      const prefixed = normalized.match(pattern);
+      if (prefixed) powers.forEach((power) => queue.push(withPower(prefixed[1], power)));
     }
 
     const squaredWord = normalized.match(/^(.+)\s+squared$/);

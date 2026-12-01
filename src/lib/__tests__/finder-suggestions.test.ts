@@ -53,7 +53,6 @@ describe('finder list: first row for a complete query', () => {
     ['5 W to kW', 'Power:W:kW'],
     ['5 kilowatt to watt', 'Power:kW:W'],
     ['5 B to MB', 'Data Storage:B:MB'],
-    ['5 Mg to kg', 'Mass:mg:kg'],
     // "X per Y" names in their written forms, and names with "100" in them (they listed nothing).
     ['5 liters per 100 km to mpg', 'Fuel Economy:L/100km:MPG (US)'],
     ['5 liter per 100 km to mpg', 'Fuel Economy:L/100km:MPG (US)'],
@@ -146,14 +145,19 @@ describe('finder list: matching', () => {
     // Never the small calorie on its own; longer names that start with "calorie per" ("calorie per
     // gram °C") are listed after the kcal rows.
     const rows = suggest('5 calories');
-    expect(rows[0]?.fromSymbol).toBe('kcal');
-    expect(rows.every((row) => row.fromSymbol === 'kcal' || row.fromSymbol.startsWith('cal/'))).toBe(true);
-    expect(rows.findIndex((row) => row.fromSymbol !== 'kcal')).toBeGreaterThan(rows.filter((row) => row.fromSymbol === 'kcal').length - 1);
+    const kcalRows = rows.filter((row) => row.fromSymbol === 'kcal').length;
+    expect(kcalRows).toBeGreaterThan(0);
+    expect(rows.slice(0, kcalRows).every((row) => row.fromSymbol === 'kcal')).toBe(true);
+    expect(rows.slice(kcalRows).every((row) => row.fromSymbol.startsWith('cal/'))).toBe(true);
   });
 
-  it('lists nothing for an exact-case milli symbol the site does not have', () => {
+  it('lists nothing for a unit typed with the other m/M prefix', () => {
     expect(suggest('5 mJ to J')).toEqual([]);
     expect(suggest('mPa')).toEqual([]);
+    expect(suggest('5 mHz to Hz')).toEqual([]);
+    expect(suggest('5 Mg to kg')).toEqual([]);
+    expect(suggest('5 ML')).toEqual([]);
+    expect(suggest('5 Mm2')).toEqual([]);
     expect(first('5 mj to j')).toBe('Energy:MJ:J');
   });
 });

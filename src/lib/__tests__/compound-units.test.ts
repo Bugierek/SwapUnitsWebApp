@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  COMPOUND_CATEGORIES,
   convertCompoundQuery,
   describeAnswer,
   describeWorking,
@@ -134,18 +135,9 @@ describe('compound unit values', () => {
   });
 });
 
-// The categories the engine covered before the viscosity, heat and materials categories.
-const COMPOUND_BEFORE_PHASE_2: string[] = ['Length', 'Mass', 'Time', 'Pressure', 'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density'];
-
 describe('every listed unit and notation reads as itself', () => {
-  const categories = (Object.keys(unitData) as UnitCategory[]).filter((category) =>
-    [
-      ...COMPOUND_BEFORE_PHASE_2,
-      'Dynamic Viscosity', 'Kinematic Viscosity', 'Temperature Difference', 'Heat Flux', 'Thermal Conductivity',
-      'Heat Transfer Coefficient', 'Thermal Insulance', 'Specific Heat Capacity', 'Specific Energy', 'Energy Density',
-      'Linear Density', 'Surface Density',
-    ].includes(category),
-  );
+  // Every category the engine covers (Temperature only in kelvin, so not it).
+  const categories = COMPOUND_CATEGORIES;
 
   // Agrees with the category converters for every ordered pair of listed units.
   const pairs = categories.flatMap((category) =>
@@ -173,11 +165,9 @@ describe('every listed unit and notation reads as itself', () => {
   // around the slash, is worked out from its parts (BTU, hour, foot, pound...) and must come to the
   // same size. (A listed unit of another size would be a separate, one-part answer, and win.) °C and
   // °F inside these units are Δ°C and Δ°F.
-  const quotients = categories
-    .filter((category) => !COMPOUND_BEFORE_PHASE_2.includes(category))
-    .flatMap((category) =>
-      unitData[category].units.filter((unit) => unit.symbol.includes('/')).map((unit) => [category, unit.symbol, unit.factor] as const),
-    );
+  const quotients = categories.flatMap((category) =>
+    unitData[category].units.filter((unit) => unit.symbol.includes('/')).map((unit) => [category, unit.symbol, unit.factor] as const),
+  );
 
   it.each(quotients)('%s: %s from its parts', (_category, symbol, factor) => {
     const spaced = symbol.replace(/°([CF])/g, 'Δ°$1').replace('/', ' / ');
@@ -191,9 +181,11 @@ describe('every listed unit and notation reads as itself', () => {
     ['mN', 'MN', 'GPa', 'daN', 'mJ', 'mPa', 'µg', 'µPa', 'MWh', 'keV', 'mK', 'dL', 'ozf', 'Gm'].forEach((symbol) =>
       expect(symbols.has(symbol), symbol).toBe(true),
     );
-    // Read by the finder as another listed unit (Mg = mg, Ms = ms, Mm = mm, ML = mL, Mbar = mbar,
-    // Ps = ps), so not a separate unit here; the femtolitre would turn "fl" (fl oz) into a unit.
-    ['Mg', 'Ms', 'Mm', 'ML', 'Mbar', 'Ps', 'fL', 'fl', 'kkg'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(false));
+    // Mega, as the finder reads a capital M (it refuses these: not listed).
+    ['Mg', 'Ms', 'Mm', 'ML', 'Mbar'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(true));
+    // Read by the finder as another listed unit (Ps = ps), so not a separate unit here; the
+    // femtolitre would turn "fl" (fl oz) into a unit.
+    ['Ps', 'fL', 'fl', 'kkg'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(false));
   });
 
   it('never changes the size of a listed unit', () => {
@@ -232,16 +224,17 @@ describe('reading case and context', () => {
     expect(single('kn to mph').answer.from.display).toBe('kn');
   });
 
-  it('reads a capital M the way the finder does, where the finder reads it', () => {
-    const { answer } = single('1 Mg/L to mg/L');
-    expect(answer.result).toBe(1);
-    expect(answer.notes).toContain('Mg is read as mg (milligram).');
-    close(single('5 Ms to s').answer.result as number, 0.005);
-    close(single('5 Mm to km').answer.result as number, 5e-6);
-    close(single('5 ML to L').answer.result as number, 0.005);
-    close(single('5 Mbar to bar').answer.result as number, 0.005);
-    // The finder refuses mJ and mPa rather than reading them as MJ and MPa, so they're SI here.
+  it('reads m as milli and M as mega, in every form the finder refuses', () => {
+    close(single('1 Mg/L to mg/L').answer.result as number, 1e9);
+    close(single('5 Ms to s').answer.result as number, 5e6);
+    close(single('5 Mm to km').answer.result as number, 5000);
+    close(single('5 ML to L').answer.result as number, 5e6);
+    close(single('5 Mbar to bar').answer.result as number, 5e6);
     close(single('5 mJ to J').answer.result as number, 0.005);
+    // Not the listed unit of the other prefix, however it's typed (mm², mPa·s, MJ/m³).
+    close(single('1 Mm2 to km2').answer.result as number, 1e6);
+    close(single('1 MPa s to Pa s').answer.result as number, 1e6);
+    close(single('1 mJ/m3 to J/m3').answer.result as number, 1e-3);
   });
 
   it('reads the litre with a lowercase l as the listed unit', () => {

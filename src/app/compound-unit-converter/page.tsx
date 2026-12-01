@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
 
 import { getCategoryPath } from '@/lib/category-slugs';
+import { unitData } from '@/lib/unit-data';
+import { unitNameInSentence } from '@/lib/unit-label';
 import {
   COMPOUND_CATEGORIES,
   COMPOUND_CONVERTER_PATH,
@@ -171,7 +173,7 @@ export default function CompoundUnitConverterPage() {
                 <React.Fragment key={category}>
                   {index > 0 && (index === COMPOUND_CATEGORIES.length - 1 ? ' and ' : ', ')}
                   <Link href={getCategoryPath(category)} className="font-semibold text-primary-text transition hover:text-primary-text/80">
-                    {category.toLowerCase()}
+                    {unitNameInSentence(unitData[category].name)}
                   </Link>
                 </React.Fragment>
               ))}{' '}

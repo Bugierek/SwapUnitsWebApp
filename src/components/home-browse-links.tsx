@@ -5,11 +5,12 @@ import { ArrowRight } from 'lucide-react';
 import { UnitIcon } from '@/components/unit-icon';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import { CATEGORY_ORDER, CATEGORY_SECTIONS, allPresets, categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
+import { CATEGORY_SECTIONS, categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 
 // Plain links with no hooks or state, so they are part of the server-rendered HTML and
-// crawlers can reach every category page and the most-used pair pages from the homepage.
+// crawlers can reach every category page and the most-searched pair pages from the homepage.
 
 type CategoryLink = {
   category: UnitCategory;
@@ -44,30 +45,13 @@ const categorySections = CATEGORY_SECTIONS.map((section) => ({
   links: section.categories.map(toCategoryLink),
 }));
 
-const hasUnit = (category: UnitCategory, symbol: string): boolean =>
-  unitData[category]?.units.some((unit) => unit.symbol === symbol) ?? false;
-
-const pairLinks: PairLink[] = (() => {
-  const seen = new Set<string>();
-  const links: PairLink[] = [];
-  for (const preset of allPresets) {
-    // SI Prefixes has no pair pages (see listAllConversionPairs).
-    if (preset.category === 'SI Prefixes') continue;
-    if (!hasUnit(preset.category, preset.fromUnit) || !hasUnit(preset.category, preset.toUnit)) continue;
-    const href = buildConversionPairUrl(preset.category, preset.fromUnit, preset.toUnit);
-    if (seen.has(href)) continue;
-    seen.add(href);
-    const name = preset.name.replace(/\s*\(Adv\)\s*$/, '').trim();
-    links.push({
-      category: preset.category,
-      label: name || `${preset.fromUnit} to ${preset.toUnit}`,
-      symbols: `${preset.fromUnit} → ${preset.toUnit}`,
-      href,
-    });
-  }
-  // Group by category in section order; the sort is stable, so presets keep their order within a category.
-  return links.sort((a, b) => CATEGORY_ORDER.indexOf(a.category) - CATEGORY_ORDER.indexOf(b.category));
-})();
+// The most-searched pairs (lib/popular-pairs), in section order.
+const pairLinks: PairLink[] = HOME_POPULAR_PAIRS.map(({ category, from, to, label }) => ({
+  category,
+  label,
+  symbols: `${from} → ${to}`,
+  href: buildConversionPairUrl(category, from, to),
+}));
 
 const cardClassName =
   'rounded-2xl border border-border/60 bg-card/90 px-4 py-5 shadow-md backdrop-blur-sm sm:px-6 sm:py-6';
@@ -133,7 +117,7 @@ export function HomeBrowseLinks() {
           description="Jump straight to a dedicated page with a calculator, reference table and worked examples."
           count={`${pairLinks.length} pairs`}
         />
-        <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
           {pairLinks.map((link) => (
             <li key={link.href}>
               <Link href={link.href} className={tileClassName}>

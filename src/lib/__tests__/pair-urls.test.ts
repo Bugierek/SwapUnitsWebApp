@@ -8,6 +8,7 @@ import {
   listAllConversionPairs,
   resolveConversionPairPage,
 } from '@/lib/conversion-pairs';
+import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
 import { unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 
@@ -109,5 +110,14 @@ describe('pairs a later category repeats', () => {
     // Typography's own pairs stay Typography pages.
     expect(buildConversionPairUrl('Typography', 'px', 'pt')).toBe('/conversions/typography-conversion/px-to-pt');
     expect(resolveConversionPairPage('typography-conversion', 'pt-to-mm')).toMatchObject({ category: 'Typography', isCanonical: true });
+  });
+});
+
+describe('homepage popular conversions', () => {
+  it('link pre-built pair pages in their own category, each once', () => {
+    const urls = HOME_POPULAR_PAIRS.map(({ category, from, to }) => buildConversionPairUrl(category, from, to));
+    expect(urls.filter((url) => !currentUrls.has(url))).toEqual([]);
+    expect(HOME_POPULAR_PAIRS.filter(({ category, from, to }) => getPairOwnerCategory(category, from, to) !== category)).toEqual([]);
+    expect(new Set(urls).size).toBe(urls.length);
   });
 });

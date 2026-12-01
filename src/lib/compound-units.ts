@@ -25,7 +25,8 @@ import {
   resolveUnitCandidates,
   rewriteCaseExactNotations,
 } from '@/lib/conversion-query-parser';
-import { SUPERSCRIPT_DIGITS, toSuperscript } from '@/lib/notation-text';
+import { SUPERSCRIPT_DIGITS, foldTypedCharacters, toSuperscript } from '@/lib/notation-text';
+import { unitNameInSentence } from '@/lib/unit-label';
 
 /** Exponents of length, mass, time and temperature: [L, M, T, Θ]. */
 export type Dimensions = [number, number, number, number];
@@ -54,37 +55,38 @@ const SPECIFIC_ENERGY: Dimensions = [2, 0, -2, 0];
 const LINEAR_DENSITY: Dimensions = [-1, 1, 0, 0];
 const SURFACE_DENSITY: Dimensions = [-2, 1, 0, 0];
 
-// The categories whose units can appear in an expression, with their dimensions and the size of
-// the category's base unit in SI (every base unit is coherent SI except the litre).
-const CATEGORY_DIMENSIONS: Partial<Record<UnitCategory, { dims: Dimensions; scale: number }>> = {
-  Length: { dims: LENGTH, scale: 1 },
-  Mass: { dims: MASS, scale: 1 },
-  Time: { dims: TIME, scale: 1 },
+// The categories whose units can appear in an expression, with their dimensions (every base unit
+// is coherent SI except Volume's litre). Categories with the same dimensions (energy and torque)
+// are linked in this order, unless a side points at the later one (SHARED_DIMENSIONS).
+const CATEGORY_DIMENSIONS: Partial<Record<UnitCategory, Dimensions>> = {
+  Length: LENGTH,
+  Mass: MASS,
+  Time: TIME,
   // Kelvin only: °C and °F have an offset, so they can't be multiplied or divided.
-  Temperature: { dims: TEMPERATURE, scale: 1 },
-  Area: { dims: AREA, scale: 1 },
-  Volume: { dims: VOLUME, scale: 1e-3 },
-  Speed: { dims: SPEED, scale: 1 },
-  Pressure: { dims: PRESSURE, scale: 1 },
-  Energy: { dims: ENERGY, scale: 1 },
-  Power: { dims: POWER, scale: 1 },
-  Force: { dims: FORCE, scale: 1 },
-  Torque: { dims: ENERGY, scale: 1 },
-  Density: { dims: DENSITY, scale: 1 },
-  'Dynamic Viscosity': { dims: DYNAMIC_VISCOSITY, scale: 1 },
-  'Kinematic Viscosity': { dims: KINEMATIC_VISCOSITY, scale: 1 },
+  Temperature: TEMPERATURE,
+  Area: AREA,
+  Volume: VOLUME,
+  Speed: SPEED,
+  Pressure: PRESSURE,
+  Energy: ENERGY,
+  Power: POWER,
+  Force: FORCE,
+  Torque: ENERGY,
+  Density: DENSITY,
+  'Dynamic Viscosity': DYNAMIC_VISCOSITY,
+  'Kinematic Viscosity': KINEMATIC_VISCOSITY,
   // Every unit here is a degree size (Δ°F = 5/9 K), so all of them work in an expression.
-  'Temperature Difference': { dims: TEMPERATURE, scale: 1 },
-  'Heat Flux': { dims: HEAT_FLUX, scale: 1 },
-  'Thermal Conductivity': { dims: THERMAL_CONDUCTIVITY, scale: 1 },
-  'Heat Transfer Coefficient': { dims: HEAT_TRANSFER_COEFFICIENT, scale: 1 },
-  'Thermal Insulance': { dims: THERMAL_INSULANCE, scale: 1 },
-  'Specific Heat Capacity': { dims: SPECIFIC_HEAT, scale: 1 },
-  'Specific Energy': { dims: SPECIFIC_ENERGY, scale: 1 },
-  // Energy per volume has the dimensions of pressure (1 J/m³ = 1 Pa); see categoriesFor.
-  'Energy Density': { dims: PRESSURE, scale: 1 },
-  'Linear Density': { dims: LINEAR_DENSITY, scale: 1 },
-  'Surface Density': { dims: SURFACE_DENSITY, scale: 1 },
+  'Temperature Difference': TEMPERATURE,
+  'Heat Flux': HEAT_FLUX,
+  'Thermal Conductivity': THERMAL_CONDUCTIVITY,
+  'Heat Transfer Coefficient': HEAT_TRANSFER_COEFFICIENT,
+  'Thermal Insulance': THERMAL_INSULANCE,
+  'Specific Heat Capacity': SPECIFIC_HEAT,
+  'Specific Energy': SPECIFIC_ENERGY,
+  // Energy per volume has the dimensions of pressure (1 J/m³ = 1 Pa); see SHARED_DIMENSIONS.
+  'Energy Density': PRESSURE,
+  'Linear Density': LINEAR_DENSITY,
+  'Surface Density': SURFACE_DENSITY,
 };
 
 /** Categories whose every unit works in an expression (Temperature only in kelvin, so not it). */
@@ -94,7 +96,7 @@ export const COMPOUND_CATEGORIES = (Object.keys(CATEGORY_DIMENSIONS) as UnitCate
 
 /** Whether a category's units are built from others (pressure, energy ...), not a base unit. */
 export function isDerivedCategory(category: UnitCategory): boolean {
-  const dims = CATEGORY_DIMENSIONS[category]?.dims;
+  const dims = CATEGORY_DIMENSIONS[category];
   return Boolean(dims) && dims!.reduce((total, power) => total + Math.abs(power), 0) > 1;
 }
 
@@ -110,7 +112,7 @@ export type CompoundAtom = {
 
 // Units that take SI prefixes here. The gram, not the kilogram, takes them (SI Brochure 3.2).
 // "fl" would be a femtolitre, so the litre stops at nano. A prefixed symbol the finder reads as a
-// different listed unit is skipped (see getTables): "Mg", "Ms", "Mm" are milli to the finder.
+// different listed unit is skipped (see getTables): "Ps" is the picosecond to the finder.
 const ALL_PREFIXES = ALL_SI_PREFIXES.map((prefix) => prefix.symbol);
 const PREFIXABLE: Array<{ category: UnitCategory; unit: string; name: string; prefixes: string[] }> = [
   { category: 'Length', unit: 'm', name: 'meter', prefixes: ALL_PREFIXES },
@@ -172,7 +174,8 @@ function getTables(): Tables {
   const folded = new Map<string, CompoundAtom[]>();
 
   (Object.keys(CATEGORY_DIMENSIONS) as UnitCategory[]).forEach((category) => {
-    const { dims, scale } = CATEGORY_DIMENSIONS[category]!;
+    const dims = CATEGORY_DIMENSIONS[category]!;
+    const scale = category === 'Volume' ? 1e-3 : 1; // the litre is 10⁻³ m³
     unitData[category].units.forEach((unit) => {
       if (category === 'Temperature' && unit.symbol !== 'K') return;
       const atom: CompoundAtom = { symbol: unit.symbol, name: unit.name, factor: unit.factor * scale, dims, category };
@@ -189,9 +192,9 @@ function getTables(): Tables {
     folded.set(key, [...(folded.get(key) ?? []), atom]);
   };
 
-  // A prefixed symbol the finder already reads as a listed unit of another size ("Ms" is ms, "Mm"
-  // is mm, "Mbar" is mbar, "Ps" is ps: a capital from a phone keyboard) is left out, so this page
-  // and the finder agree. mJ and mPa stay: the finder refuses them instead of misreading them.
+  // A prefixed symbol the finder reads as a listed unit of another size ("Ps" is ps) is left out,
+  // so this page and the finder agree. One the finder refuses for its m/M case (mJ, mPa, Mg, Ms,
+  // ML: SI prefixes are case-sensitive) stays: here it's that unit.
   const readAsOtherUnit = (symbol: string, factor: number) =>
     !findUnlistedExactSymbol(symbol) &&
     resolveUnitCandidates(symbol).some((entry) => {
@@ -253,8 +256,11 @@ export type CompoundQuantity = {
   name: string;
   /** The coherent SI unit, as SwapUnits writes it. */
   si: string;
-  /** Categories with a converter for it; energy and torque share their dimensions. */
-  categories: UnitCategory[];
+  /**
+   * Categories with a converter for it, for a quantity no CATEGORY_DIMENSIONS entry has (fuel
+   * economy); otherwise they come from there (categoriesFor).
+   */
+  categories?: UnitCategory[];
   /**
    * The unit an amount without a target is shown in, when the SI unit means nothing to the people
    * who use the quantity (fuel economy in m⁻²). Read by the engine like a typed target.
@@ -263,46 +269,46 @@ export type CompoundQuantity = {
 };
 
 const QUANTITIES: CompoundQuantity[] = [
-  { dims: [0, 0, 0, 0], name: 'a ratio (no unit)', si: '', categories: [] },
-  { dims: LENGTH, name: 'length', si: 'm', categories: ['Length'] },
-  { dims: MASS, name: 'mass', si: 'kg', categories: ['Mass'] },
-  { dims: TIME, name: 'time', si: 's', categories: ['Time'] },
-  { dims: TEMPERATURE, name: 'temperature (kelvin)', si: 'K', categories: ['Temperature', 'Temperature Difference'] },
-  { dims: AREA, name: 'area (also volume per distance)', si: 'm²', categories: ['Area'] },
-  { dims: VOLUME, name: 'volume', si: 'm³', categories: ['Volume'] },
-  { dims: SPEED, name: 'speed', si: 'm/s', categories: ['Speed'] },
-  { dims: ACCELERATION, name: 'acceleration', si: 'm/s²', categories: [] },
-  { dims: [0, 0, -1, 0], name: 'frequency (per unit time)', si: 's⁻¹', categories: [] },
-  { dims: FORCE, name: 'force (also energy per distance)', si: 'N', categories: ['Force'] },
-  { dims: PRESSURE, name: 'pressure or stress', si: 'Pa', categories: ['Pressure', 'Energy Density'] },
-  { dims: ENERGY, name: 'energy or torque', si: 'J', categories: ['Energy', 'Torque'] },
-  { dims: POWER, name: 'power', si: 'W', categories: ['Power'] },
-  { dims: DENSITY, name: 'density', si: 'kg/m³', categories: ['Density'] },
-  { dims: [3, 0, -1, 0], name: 'volume flow rate', si: 'm³/s', categories: [] },
-  { dims: [0, 1, -1, 0], name: 'mass flow rate', si: 'kg/s', categories: [] },
-  { dims: SURFACE_DENSITY, name: 'area density (mass per area)', si: 'kg/m²', categories: ['Surface Density'] },
-  { dims: LINEAR_DENSITY, name: 'linear density (mass per length)', si: 'kg/m', categories: ['Linear Density'] },
-  { dims: [1, 1, -1, 0], name: 'momentum or impulse', si: 'N·s', categories: [] },
-  { dims: [0, 1, -2, 0], name: 'force per length (stiffness, surface tension)', si: 'N/m', categories: [] },
-  { dims: [-2, 1, -2, 0], name: 'force per volume (specific weight)', si: 'N/m³', categories: [] },
-  { dims: DYNAMIC_VISCOSITY, name: 'dynamic viscosity', si: 'Pa·s', categories: ['Dynamic Viscosity'] },
-  { dims: KINEMATIC_VISCOSITY, name: 'kinematic viscosity or diffusivity', si: 'm²/s', categories: ['Kinematic Viscosity'] },
-  { dims: HEAT_FLUX, name: 'power per area (heat flux, irradiance)', si: 'W/m²', categories: ['Heat Flux'] },
-  { dims: [-1, 1, -3, 0], name: 'power per volume', si: 'W/m³', categories: [] },
-  { dims: SPECIFIC_ENERGY, name: 'energy per mass (specific energy)', si: 'J/kg', categories: ['Specific Energy'] },
-  { dims: [2, 0, -3, 0], name: 'power per mass', si: 'W/kg', categories: [] },
-  { dims: [3, -1, 0, 0], name: 'specific volume', si: 'm³/kg', categories: [] },
-  { dims: [2, 1, 0, 0], name: 'moment of inertia', si: 'kg·m²', categories: [] },
-  { dims: [2, 1, -1, 0], name: 'angular momentum or action', si: 'J·s', categories: [] },
-  { dims: THERMAL_CONDUCTIVITY, name: 'thermal conductivity', si: 'W/(m·K)', categories: ['Thermal Conductivity'] },
-  { dims: HEAT_TRANSFER_COEFFICIENT, name: 'heat transfer coefficient', si: 'W/(m²·K)', categories: ['Heat Transfer Coefficient'] },
-  { dims: SPECIFIC_HEAT, name: 'specific heat capacity', si: 'J/(kg·K)', categories: ['Specific Heat Capacity'] },
-  { dims: [2, 1, -2, -1], name: 'heat capacity or entropy', si: 'J/K', categories: [] },
-  { dims: THERMAL_INSULANCE, name: 'thermal insulance (R-value)', si: 'm²·K/W', categories: ['Thermal Insulance'] },
-  { dims: [-2, -1, 3, 1], name: 'thermal resistance', si: 'K/W', categories: [] },
-  { dims: [0, 0, 0, -1], name: 'per kelvin (expansion coefficient)', si: 'K⁻¹', categories: [] },
-  { dims: [-1, 0, 0, 1], name: 'temperature gradient', si: 'K/m', categories: [] },
-  { dims: [-1, 0, 0, 0], name: 'per length', si: 'm⁻¹', categories: [] },
+  { dims: [0, 0, 0, 0], name: 'a ratio (no unit)', si: '' },
+  { dims: LENGTH, name: 'length', si: 'm' },
+  { dims: MASS, name: 'mass', si: 'kg' },
+  { dims: TIME, name: 'time', si: 's' },
+  { dims: TEMPERATURE, name: 'temperature (kelvin)', si: 'K' },
+  { dims: AREA, name: 'area (also volume per distance)', si: 'm²' },
+  { dims: VOLUME, name: 'volume', si: 'm³' },
+  { dims: SPEED, name: 'speed', si: 'm/s' },
+  { dims: ACCELERATION, name: 'acceleration', si: 'm/s²' },
+  { dims: [0, 0, -1, 0], name: 'frequency (per unit time)', si: 's⁻¹' },
+  { dims: FORCE, name: 'force (also energy per distance)', si: 'N' },
+  { dims: PRESSURE, name: 'pressure or stress', si: 'Pa' },
+  { dims: ENERGY, name: 'energy or torque', si: 'J' },
+  { dims: POWER, name: 'power', si: 'W' },
+  { dims: DENSITY, name: 'density', si: 'kg/m³' },
+  { dims: [3, 0, -1, 0], name: 'volume flow rate', si: 'm³/s' },
+  { dims: [0, 1, -1, 0], name: 'mass flow rate', si: 'kg/s' },
+  { dims: SURFACE_DENSITY, name: 'area density (mass per area)', si: 'kg/m²' },
+  { dims: LINEAR_DENSITY, name: 'linear density (mass per length)', si: 'kg/m' },
+  { dims: [1, 1, -1, 0], name: 'momentum or impulse', si: 'N·s' },
+  { dims: [0, 1, -2, 0], name: 'force per length (stiffness, surface tension)', si: 'N/m' },
+  { dims: [-2, 1, -2, 0], name: 'force per volume (specific weight)', si: 'N/m³' },
+  { dims: DYNAMIC_VISCOSITY, name: 'dynamic viscosity', si: 'Pa·s' },
+  { dims: KINEMATIC_VISCOSITY, name: 'kinematic viscosity or diffusivity', si: 'm²/s' },
+  { dims: HEAT_FLUX, name: 'power per area (heat flux, irradiance)', si: 'W/m²' },
+  { dims: [-1, 1, -3, 0], name: 'power per volume', si: 'W/m³' },
+  { dims: SPECIFIC_ENERGY, name: 'energy per mass (specific energy)', si: 'J/kg' },
+  { dims: [2, 0, -3, 0], name: 'power per mass', si: 'W/kg' },
+  { dims: [3, -1, 0, 0], name: 'specific volume', si: 'm³/kg' },
+  { dims: [2, 1, 0, 0], name: 'moment of inertia', si: 'kg·m²' },
+  { dims: [2, 1, -1, 0], name: 'angular momentum or action', si: 'J·s' },
+  { dims: THERMAL_CONDUCTIVITY, name: 'thermal conductivity', si: 'W/(m·K)' },
+  { dims: HEAT_TRANSFER_COEFFICIENT, name: 'heat transfer coefficient', si: 'W/(m²·K)' },
+  { dims: SPECIFIC_HEAT, name: 'specific heat capacity', si: 'J/(kg·K)' },
+  { dims: [2, 1, -2, -1], name: 'heat capacity or entropy', si: 'J/K' },
+  { dims: THERMAL_INSULANCE, name: 'thermal insulance (R-value)', si: 'm²·K/W' },
+  { dims: [-2, -1, 3, 1], name: 'thermal resistance', si: 'K/W' },
+  { dims: [0, 0, 0, -1], name: 'per kelvin (expansion coefficient)', si: 'K⁻¹' },
+  { dims: [-1, 0, 0, 1], name: 'temperature gradient', si: 'K/m' },
+  { dims: [-1, 0, 0, 0], name: 'per length', si: 'm⁻¹' },
   // Fuel economy as plain dimensions. The Fuel Economy converter does the reciprocal units
   // (L/100 km) and the EPA energy equivalence; here it's only distance per volume or energy.
   { dims: [-2, 0, 0, 0], name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
@@ -429,7 +435,10 @@ function resolveText(typed: string, asToken: boolean): TextResolution {
   if (caseExact) add(tables.byUnit.get(unitKey(caseExact.category, caseExact.symbol)), 0);
 
   const excluded: TextResolution['excluded'] = [];
-  resolveUnitCandidates(rewritten).forEach((entry) => {
+  // Text the finder refuses for its prefix's case ("Mm2", "MPa s", "mJ/m3"): readings that ignore
+  // case are the other prefix (mm², mPa·s, MJ/m³), 10⁹ off, so only the literal reading counts.
+  const otherPrefix = Boolean(findUnlistedExactSymbol(typed));
+  if (!otherPrefix) resolveUnitCandidates(rewritten).forEach((entry) => {
     if (entry.category === 'SI Prefixes') return;
     const atom = tables.byUnit.get(unitKey(entry.category, entry.symbol));
     if (!atom) {
@@ -439,9 +448,11 @@ function resolveText(typed: string, asToken: boolean): TextResolution {
     add(atom, isCaseFold(typed, entry.symbol) && !everyday ? 1 : 0);
   });
 
-  (tables.folded.get(typed.toLowerCase()) ?? []).forEach((atom) => {
-    if (atom.symbol !== typed) add(atom, 2);
-  });
+  if (!otherPrefix) {
+    (tables.folded.get(typed.toLowerCase()) ?? []).forEach((atom) => {
+      if (atom.symbol !== typed) add(atom, 2);
+    });
+  }
 
   if (!asToken) {
     return { readings: readings.sort((a, b) => a.rank - b.rank), excluded, unsupported: null };
@@ -490,8 +501,10 @@ export type CompoundError = {
   /** A category page that does convert it (Temperature, Currency, Fuel Economy ...). */
   category?: UnitCategory;
   /** A corrected query ("kgf/cm²" for "kg/cm²"), why, and its answer ("1 kgf/cm² = 0.980665 bar"). */
-  suggestion?: { query: string; reason: string; preview: string };
+  suggestion?: CompoundSuggestion;
 };
+
+export type CompoundSuggestion = { query: string; reason: string; preview: string; answer: CompoundAnswer };
 
 type Token =
   | { kind: 'word'; text: string; start: number; end: number }
@@ -871,8 +884,10 @@ function combineReadings(parsed: ParsedSide): CompoundSide[] {
 
 const sideKey = (side: CompoundSide) => `${side.dims.join(',')}:${side.factor.toPrecision(9)}`;
 
+const hasCategory = (side: CompoundSide, category: UnitCategory) => side.terms.some(({ atom }) => atom.category === category);
+
 const isTorqueLike = (side: CompoundSide) =>
-  side.terms.some(({ atom }) => atom.category === 'Torque') ||
+  hasCategory(side, 'Torque') ||
   (side.terms.length === 2 &&
     side.terms.every(({ power }) => power === 1) &&
     side.terms.some(({ atom }) => sameDims(atom.dims, FORCE)) &&
@@ -881,24 +896,43 @@ const isTorqueLike = (side: CompoundSide) =>
 // Energy per volume: an Energy Density unit, or (in a side the size of a pressure) an energy unit
 // over the rest ("MJ/L", "J/m³").
 const isEnergyDensityLike = (side: CompoundSide) =>
-  side.terms.some(({ atom, power }) => atom.category === 'Energy Density' || (power === 1 && sameDims(atom.dims, ENERGY)));
-const hasCategory = (side: CompoundSide, category: UnitCategory) => side.terms.some(({ atom }) => atom.category === category);
+  hasCategory(side, 'Energy Density') || side.terms.some(({ atom, power }) => power === 1 && sameDims(atom.dims, ENERGY));
+
+// Categories with the same dimensions as an earlier one in CATEGORY_DIMENSIONS. One is linked
+// first when either side points at it (N·m, MJ/L, Δ°F); otherwise after the earlier category, or
+// not at all with `onlyWhenPointedAt`. Its note goes with every answer that links it. A category
+// missing here is linked after the earlier one.
+const SHARED_DIMENSIONS: Partial<
+  Record<UnitCategory, { pointsAt: (side: CompoundSide) => boolean; onlyWhenPointedAt?: boolean; note?: string }>
+> = {
+  Torque: {
+    pointsAt: isTorqueLike,
+    note: 'Energy and torque have the same dimensions (kg·m²/s²), so the numbers convert either way, but they are different quantities: SwapUnits writes torque in N·m and energy in J.',
+  },
+  'Energy Density': {
+    pointsAt: isEnergyDensityLike,
+    onlyWhenPointedAt: true,
+    note: 'Energy per volume and pressure have the same dimensions (1 J/m³ = 1 Pa), so the numbers convert either way, but they are different quantities.',
+  },
+  'Temperature Difference': { pointsAt: (side) => hasCategory(side, 'Temperature Difference'), onlyWhenPointedAt: true },
+};
 
 /** The categories to link for a side's quantity, the likelier one first (torque for N·m). */
 function categoriesFor(side: CompoundSide, other?: CompoundSide | null): UnitCategory[] {
   const quantity = findQuantity(side.dims);
   if (!quantity) return [];
+  if (quantity.categories) return quantity.categories;
+  const [first, ...shared] = (Object.keys(CATEGORY_DIMENSIONS) as UnitCategory[]).filter((category) =>
+    sameDims(CATEGORY_DIMENSIONS[category]!, side.dims),
+  );
+  if (!first) return [];
   const sides = other ? [side, other] : [side];
-  if (sameDims(side.dims, ENERGY) && sides.some(isTorqueLike)) {
-    return ['Torque', 'Energy'];
-  }
-  if (sameDims(side.dims, PRESSURE)) {
-    return sides.some(isEnergyDensityLike) ? ['Energy Density', 'Pressure'] : ['Pressure'];
-  }
-  if (sameDims(side.dims, TEMPERATURE)) {
-    return sides.some((each) => hasCategory(each, 'Temperature Difference')) ? ['Temperature Difference', 'Temperature'] : ['Temperature'];
-  }
-  return quantity.categories;
+  const pointedAt = shared.filter((category) => {
+    const rule = SHARED_DIMENSIONS[category];
+    return rule ? sides.some(rule.pointsAt) : false;
+  });
+  const after = shared.filter((category) => !pointedAt.includes(category) && !SHARED_DIMENSIONS[category]?.onlyWhenPointedAt);
+  return [...pointedAt, first, ...after];
 }
 
 /** Listed units exactly this size (N/mm² -> MPa), in the likelier category only (N·m isn't J). */
@@ -977,9 +1011,8 @@ export type CompoundResult =
   | { ok: false; error: CompoundError };
 
 function normalizeQuery(raw: string): string {
-  let text = raw
+  let text = foldTypedCharacters(raw)
     .replace(/μ/g, 'µ')
-    .replace(/∆/g, 'Δ')
     .replace(/[−–]/g, '-')
     .replace(/℃/g, '°C')
     .replace(/℉/g, '°F')
@@ -1038,7 +1071,7 @@ function siUnitFor(dims: Dimensions, torque: boolean): string {
 }
 
 function describeName(atoms: CompoundAtom[]): string {
-  return atoms.length === 1 ? `${atoms[0].symbol} (${atoms[0].name.toLowerCase()})` : atoms.map((atom) => atom.symbol).join('·');
+  return atoms.length === 1 ? `${atoms[0].symbol} (${unitNameInSentence(atoms[0].name)})` : atoms.map((atom) => atom.symbol).join('·');
 }
 
 function readingNotes(side: CompoundSide, hasOtherSide: boolean): string[] {
@@ -1055,12 +1088,10 @@ function readingNotes(side: CompoundSide, hasOtherSide: boolean): string[] {
 function buildAnswer(value: number, from: CompoundSide, to: CompoundSide | null): CompoundAnswer {
   const categories = categoriesFor(from, to);
   const notes: string[] = [...readingNotes(from, Boolean(to)), ...(to ? readingNotes(to, true) : [])];
-  if (sameDims(from.dims, ENERGY)) {
-    notes.push('Energy and torque have the same dimensions (kg·m²/s²), so the numbers convert either way, but they are different quantities: SwapUnits writes torque in N·m and energy in J.');
-  }
-  if (categories[0] === 'Energy Density') {
-    notes.push('Energy per volume and pressure have the same dimensions (1 J/m³ = 1 Pa), so the numbers convert either way, but they are different quantities.');
-  }
+  categories.forEach((category) => {
+    const note = SHARED_DIMENSIONS[category]?.note;
+    if (note) notes.push(note);
+  });
   [from, to].forEach((side) => {
     const sameAs = side ? findSameAs(side) : [];
     if (side && sameAs.length > 0) notes.push(`${side.display} is the same unit as ${sameAs.join(', ')}.`);
@@ -1135,7 +1166,7 @@ function suggestForce(value: number, valueTyped: boolean, split: Split, from: Co
     if (!pattern.test(sideText)) return null;
     return {
       text: sideText.replace(pattern, `$1${force.symbol}`),
-      reason: `${massReading.typed} is a mass. For the force of that mass under standard gravity, use ${force.symbol} (${force.name.toLowerCase()}): 1 ${force.symbol} = ${formatCompoundNumber(force.factor)} N.`,
+      reason: `${massReading.typed} is a mass. For the force of that mass under standard gravity, use ${force.symbol} (${unitNameInSentence(force.name)}): 1 ${force.symbol} = ${formatCompoundNumber(force.factor)} N.`,
     };
   };
   const prefix = valueTyped ? `${formatCompoundPlain(value)} ` : '';
@@ -1154,14 +1185,16 @@ function mismatchError(value: number, valueTyped: boolean, split: Split, fromSid
   if (timeApart && [from.dims, to.dims].some((dims) => sameDims(dims, ENERGY)) && [from.dims, to.dims].some((dims) => sameDims(dims, POWER))) {
     message += ' Energy is power × time: 1 kW for 1 hour is 1 kWh.';
   }
-  const suggestion = suggestForce(value, valueTyped, split, from, to);
-  if (suggestion) {
-    const check = convertCompoundQuery(suggestion.query);
-    if (check.ok && check.answers.length === 1) {
-      return { kind: 'mismatch', message, suggestion: { ...suggestion, preview: describeAnswer(check.answers[0]) } };
-    }
-  }
-  return { kind: 'mismatch', message };
+  const fix = suggestForce(value, valueTyped, split, from, to);
+  const suggestion = fix && checkedSuggestion(fix.query, fix.reason);
+  return suggestion ? { kind: 'mismatch', message, suggestion } : { kind: 'mismatch', message };
+}
+
+/** A suggestion is offered only when its query converts, to exactly one answer. */
+function checkedSuggestion(query: string, reason: string): CompoundSuggestion | undefined {
+  const check = convertCompoundQuery(query);
+  if (!check.ok || check.answers.length !== 1) return undefined;
+  return { query, reason, preview: describeAnswer(check.answers[0]), answer: check.answers[0] };
 }
 
 /**
@@ -1172,22 +1205,14 @@ function withDifferenceSuggestion(error: CompoundError, text: string): CompoundE
   if (error.kind !== 'temperature' || error.suggestion || !/[/·*]/.test(text)) return error;
   const query = text.replace(/(Δ?)°([CF])/g, (match, delta: string, letter: string) => (delta ? match : `Δ°${letter}`));
   if (query === text) return error;
-  const check = convertCompoundQuery(query);
-  if (!check.ok || check.answers.length !== 1) return error;
-  return {
-    ...error,
-    suggestion: {
-      query,
-      reason: 'Inside a unit like this, °C and °F are temperature differences: Δ°C (1 K) and Δ°F (5/9 K).',
-      preview: describeAnswer(check.answers[0]),
-    },
-  };
+  const suggestion = checkedSuggestion(query, 'Inside a unit like this, °C and °F are temperature differences: Δ°C (1 K) and Δ°F (5/9 K).');
+  return suggestion ? { ...error, suggestion } : error;
 }
 
 export function convertCompoundQuery(rawQuery: string): CompoundResult {
   const text = normalizeQuery(rawQuery ?? '');
   const { value, valueTyped, rest } = takeValue(text);
-  const fail = (error: CompoundError): CompoundResult => ({ ok: false, error });
+  const fail = (error: CompoundError): CompoundResult => ({ ok: false, error: withDifferenceSuggestion(error, text) });
   if (!text) return fail({ kind: 'empty', message: 'Type a unit expression, for example "3 kN/cm² to MPa".' });
   if (!rest) return fail({ kind: 'syntax', message: 'Add a unit after the number.' });
 
@@ -1227,10 +1252,10 @@ export function convertCompoundQuery(rawQuery: string): CompoundResult {
   if (firstMismatch) {
     return fail(mismatchError(value, valueTyped, firstMismatch.split, firstMismatch.from, firstMismatch.to));
   }
-  if (firstError) return fail(withDifferenceSuggestion(firstError, text));
+  if (firstError) return fail(firstError);
 
   const from = resolveSide(plain);
-  if ('error' in from) return fail(withDifferenceSuggestion(from.error, text));
+  if ('error' in from) return fail(from.error);
   const named = from.sides.filter((side) => findQuantity(side.dims));
   const pool = named.length > 0 ? named : from.sides;
   const bestRank = Math.min(...pool.map((side) => side.rank));
