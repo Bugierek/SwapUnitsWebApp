@@ -180,8 +180,10 @@ export default function CompoundUnitConverterPage() {
             <p>Not covered, each for a reason:</p>
             <ul className="list-disc space-y-1 pl-5">
               <li>
-                °C and °F, because their scales start at an offset (0 °C is 273.15 K), so they can&apos;t be multiplied or
-                divided. Use K for temperature differences: a 1 °C step is 1 K and a 1 °F step is 5/9 K. The{' '}
+                °C and °F on their own, because their scales start at an offset (0 °C is 273.15 K), so they can&apos;t be
+                multiplied or divided. For a temperature difference write Δ°C or Δ°F (a 1 °C step is 1 K, a 1 °F step is
+                5/9 K), or K; an expression such as W/(cm·°C) gets that rewrite as a suggestion, and the heat units
+                SwapUnits lists, such as BTU/(h·ft·°F), read as they are. The{' '}
                 <Link href={getCategoryPath('Temperature')} className="font-semibold text-primary-text transition hover:text-primary-text/80">
                   temperature converter
                 </Link>{' '}

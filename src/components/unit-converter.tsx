@@ -3141,13 +3141,15 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       // A symbol standing in for a unit without a name stays as it is.
       if (name === symbol) return name;
 
+      // Temperatures read "degrees Celsius"; other units with a degree sign or "kelvin" in them
+      // (Δ°F, BTU/(h·ft·°F), "watt per meter kelvin", the angle's degree) use their own names.
       const lower = name.toLowerCase();
       const tempWords = ['celsius', 'fahrenheit', 'kelvin'];
       const hasDegreeSymbol = symbol.includes('°');
       const tempMatch = tempWords.find((t) => lower.includes(t));
       const isSingular = Math.abs(count) === 1;
 
-      if (hasDegreeSymbol || tempMatch) {
+      if (rhfCategory === 'Temperature' && (hasDegreeSymbol || tempMatch)) {
         // Kelvin is not "degrees"
         if (tempMatch === 'kelvin') {
           return lower.replace(/\bkelvin\b/, 'Kelvin');

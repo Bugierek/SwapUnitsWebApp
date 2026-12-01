@@ -9,6 +9,9 @@ import { squashNotation } from '@/lib/notation-text';
 // factor of 1, temperatures use formulas, and MPGe shares MPG (US)'s factor without being it.
 const NOT_RATIO_CATEGORIES = new Set<UnitCategory>(['Currency', 'Temperature', 'Fuel Economy', 'SI Prefixes']);
 
+/** Whether every unit of the category is a fixed multiple of its base unit (a factor table works). */
+export const isRatioCategory = (category: UnitCategory): boolean => !NOT_RATIO_CATEGORIES.has(category);
+
 const findUnit = (category: UnitCategory, symbol: string): Unit | undefined =>
   unitData[category]?.units.find((unit) => unit.symbol === symbol);
 

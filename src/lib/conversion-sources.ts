@@ -317,6 +317,124 @@ const categorySources: Record<UnitCategory, ConversionSource[]> = {
   Illuminance: [ILLUMINANCE_LUX, ILLUMINANCE_FOOTCANDLE],
   Ratio: [RATIO_PERCENT_PPM, RATIO_BASIS_POINT, RATIO_PER_MILLE],
   Typography: [W3C_CSS_ABSOLUTE_LENGTHS],
+  'Dynamic Viscosity': [
+    sp811B9('Viscosity, Dynamic', {
+      id: 'nist-sp811-b9-viscosity-dynamic',
+      summary: 'Lists the poise = 10⁻¹ Pa·s and the centipoise = 10⁻³ Pa·s exactly, the pound per foot second = 1.488 164 Pa·s, the pound-force second per square foot = 4.788 026 × 10¹ Pa·s and the pound-force second per square inch = 6.894 757 × 10³ Pa·s.',
+    }),
+    {
+      id: 'hydramotion-units-of-viscosity',
+      title: 'Units of Viscosity',
+      organization: 'Hydramotion Ltd',
+      url: 'https://www.hydramotion.com/en/technical/units-of-viscosity',
+      summary: 'A viscometer maker’s table of equivalents: it names the pound-force second per square inch (lbf·s in⁻²) the reyn and gives it as 6 894 757 cP; it also states that 1 cP = 1 mPa·s and that one poise is exactly 0.1 Pa·s.',
+      appliesToUnits: ['reyn'],
+    },
+  ],
+  'Kinematic Viscosity': [
+    sp811B9('Viscosity, Kinematic', {
+      id: 'nist-sp811-b9-viscosity-kinematic',
+      summary: 'Lists the stokes = 10⁻⁴ m²/s, the centistokes = 10⁻⁶ m²/s and the square foot per second = 9.290 304 × 10⁻² m²/s, all exactly.',
+    }),
+    sp811B9('Length', {
+      id: 'nist-sp811-b9-length-inch-kinematic',
+      summary: 'Lists the inch = 2.54 × 10⁻² m exactly, so 1 in²/s = 6.4516 × 10⁻⁴ m²/s.',
+      appliesToUnits: ['in²/s'],
+    }),
+  ],
+  'Temperature Difference': [
+    sp811B9('Temperature Interval', {
+      id: 'nist-sp811-b9-temperature-interval',
+      summary: 'Lists temperature intervals: 1 °C = 1 K exactly, and 1 °F and 1 °R = 5.555 556 × 10⁻¹ K. Its temperature formulas give the exact ratio, T/K = (T/°R)/1.8.',
+    }),
+  ],
+  'Heat Flux': [
+    sp811B9('Density of Heat Flow Rate', {
+      id: 'nist-sp811-b9-heat-flux',
+      summary: 'Lists the BTU_IT per square foot hour = 3.154 591 W/m² and the calorie_th per square centimeter second = 4.184 × 10⁴ W/m² exactly.',
+    }),
+    sp811B9('Heat Flow Rate', {
+      id: 'nist-sp811-b9-kcal-per-second-heat-flux',
+      summary: 'Lists the kilocalorie_th per second = 4.184 × 10³ W exactly; with the hour = 3.6 × 10³ s (Time), 1 kcal/(h·m²) = 4184/3600 W/m².',
+      appliesToUnits: ['kcal/(h·m²)'],
+    }),
+  ],
+  'Thermal Conductivity': [
+    sp811B9('Thermal Conductivity', {
+      id: 'nist-sp811-b9-thermal-conductivity',
+      summary: 'Lists the BTU_IT foot per hour square foot degree Fahrenheit [Btu·ft/(h·ft²·°F), the same as BTU/(h·ft·°F)] = 1.730 735 W/(m·K), the BTU_IT inch per hour square foot degree Fahrenheit = 1.442 279 × 10⁻¹ W/(m·K) and the calorie_th per centimeter second degree Celsius = 4.184 × 10² W/(m·K) exactly.',
+    }),
+    sp811B9('Heat Flow Rate', {
+      id: 'nist-sp811-b9-kcal-per-second-conductivity',
+      summary: 'Lists the kilocalorie_th per second = 4.184 × 10³ W exactly; with the hour = 3.6 × 10³ s and a Celsius degree = 1 K, 1 kcal/(h·m·°C) = 4184/3600 W/(m·K).',
+      appliesToUnits: ['kcal/(h·m·°C)'],
+    }),
+  ],
+  'Heat Transfer Coefficient': [
+    sp811B9('Coefficient of Heat Transfer', {
+      id: 'nist-sp811-b9-heat-transfer-coefficient',
+      summary: 'Lists the BTU_IT per hour square foot degree Fahrenheit = 5.678 263 W/(m²·K).',
+    }),
+    sp811B9('Density of Heat Flow Rate and Heat Flow Rate', {
+      id: 'nist-sp811-b9-calorie-heat-transfer',
+      summary: 'Lists the calorie_th per square centimeter second = 4.184 × 10⁴ W/m² and the kilocalorie_th per second = 4.184 × 10³ W, both exactly; with a Celsius degree = 1 K and the hour = 3.6 × 10³ s, 1 cal/(s·cm²·°C) = 4.184 × 10⁴ W/(m²·K) and 1 kcal/(h·m²·°C) = 4184/3600 W/(m²·K).',
+      appliesToUnits: ['cal/(s·cm²·°C)', 'kcal/(h·m²·°C)'],
+    }),
+  ],
+  'Thermal Insulance': [
+    sp811B9('Thermal Insulance', {
+      id: 'nist-sp811-b9-thermal-insulance',
+      summary: 'Lists the clo = 1.55 × 10⁻¹ m²·K/W and the degree Fahrenheit hour square foot per BTU_IT = 1.761 102 × 10⁻¹ m²·K/W.',
+    }),
+    {
+      id: 'collins-tog',
+      title: 'tog (Collins English Dictionary, on Dictionary.com)',
+      organization: 'HarperCollins Publishers',
+      url: 'https://www.dictionary.com/browse/tog',
+      summary: 'Defines the tog as a unit of thermal resistance for fabrics, garments and quilts: an article’s tog value is ten times the temperature difference across it, in degrees Celsius, when one watt per square meter flows through it. That makes 1 tog = 0.1 m²·K/W.',
+      appliesToUnits: ['tog'],
+    },
+  ],
+  'Specific Heat Capacity': [
+    sp811B9('Specific Heat Capacity and Specific Entropy', {
+      id: 'nist-sp811-b9-specific-heat',
+      summary: 'Lists the BTU_IT per pound degree Fahrenheit = 4.1868 × 10³ J/(kg·K) and the calorie_th per gram degree Celsius = 4.184 × 10³ J/(kg·K), both exactly.',
+    }),
+  ],
+  'Specific Energy': [
+    sp811B9('Heat - Available Energy', {
+      id: 'nist-sp811-b9-specific-energy',
+      summary: 'Lists the BTU_IT per pound = 2.326 × 10³ J/kg and the calorie_th per gram (the same as the kilocalorie_th per kilogram) = 4.184 × 10³ J/kg, both exactly.',
+    }),
+    sp811B9('Energy', {
+      id: 'nist-sp811-b9-watt-hour-specific-energy',
+      summary: 'Lists the watt hour = 3.6 × 10³ J and the kilowatt hour = 3.6 × 10⁶ J, both exactly.',
+      appliesToUnits: ['Wh/kg', 'kWh/kg'],
+    }),
+  ],
+  'Energy Density': [
+    sp811B9('Heat - Available Energy', {
+      id: 'nist-sp811-b9-energy-density',
+      summary: 'Lists the BTU_IT per cubic foot = 3.725 895 × 10⁴ J/m³.',
+    }),
+    sp811B9('Energy and Volume', {
+      id: 'nist-sp811-b9-energy-volume',
+      summary: 'Lists the kilowatt hour = 3.6 × 10⁶ J and the liter = 10⁻³ m³ exactly, the British thermal unit_IT = 1.055 056 × 10³ J and the U.S. gallon = 3.785 412 × 10⁻³ m³.',
+      appliesToUnits: ['kWh/m³', 'kWh/L', 'MJ/L', 'BTU/gal'],
+    }),
+  ],
+  'Linear Density': [
+    sp811B9('Mass Divided by Length', {
+      id: 'nist-sp811-b9-linear-density',
+      summary: 'Lists the tex = 10⁻⁶ kg/m exactly, the denier = 1.111 111 × 10⁻⁷ kg/m, the pound per foot = 1.488 164 kg/m and the pound per inch = 1.785 797 × 10¹ kg/m.',
+    }),
+  ],
+  'Surface Density': [
+    sp811B9('Mass Divided by Area', {
+      id: 'nist-sp811-b9-surface-density',
+      summary: 'Lists the ounce (avoirdupois) per square foot = 3.051 517 × 10⁻¹ kg/m², the ounce per square yard = 3.390 575 × 10⁻² kg/m² and the pound per square foot = 4.882 428 kg/m².',
+    }),
+  ],
 };
 
 export function getConversionSources(

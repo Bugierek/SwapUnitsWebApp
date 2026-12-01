@@ -134,9 +134,17 @@ describe('compound unit values', () => {
   });
 });
 
+// The categories the engine covered before the viscosity, heat and materials categories.
+const COMPOUND_BEFORE_PHASE_2: string[] = ['Length', 'Mass', 'Time', 'Pressure', 'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density'];
+
 describe('every listed unit and notation reads as itself', () => {
   const categories = (Object.keys(unitData) as UnitCategory[]).filter((category) =>
-    ['Length', 'Mass', 'Time', 'Pressure', 'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density'].includes(category),
+    [
+      ...COMPOUND_BEFORE_PHASE_2,
+      'Dynamic Viscosity', 'Kinematic Viscosity', 'Temperature Difference', 'Heat Flux', 'Thermal Conductivity',
+      'Heat Transfer Coefficient', 'Thermal Insulance', 'Specific Heat Capacity', 'Specific Energy', 'Energy Density',
+      'Linear Density', 'Surface Density',
+    ].includes(category),
   );
 
   // Agrees with the category converters for every ordered pair of listed units.
@@ -159,6 +167,23 @@ describe('every listed unit and notation reads as itself', () => {
 
   it.each(notations)('%s is %s', (notation, symbol) => {
     close(single(`1 ${notation} to ${symbol}`).answer.result as number, 1);
+  });
+
+  // An independent check of the factors in unit-data: each unit written as a quotient, with spaces
+  // around the slash, is worked out from its parts (BTU, hour, foot, pound...) and must come to the
+  // same size. (A listed unit of another size would be a separate, one-part answer, and win.) °C and
+  // °F inside these units are Δ°C and Δ°F.
+  const quotients = categories
+    .filter((category) => !COMPOUND_BEFORE_PHASE_2.includes(category))
+    .flatMap((category) =>
+      unitData[category].units.filter((unit) => unit.symbol.includes('/')).map((unit) => [category, unit.symbol, unit.factor] as const),
+    );
+
+  it.each(quotients)('%s: %s from its parts', (_category, symbol, factor) => {
+    const spaced = symbol.replace(/°([CF])/g, 'Δ°$1').replace('/', ' / ');
+    const { answer } = single(`1 ${spaced}`);
+    expect(answer.from.terms.length, spaced).toBeGreaterThan(1);
+    close(answer.siValue, factor);
   });
 
   it('takes SI prefixes only where they belong', () => {
@@ -276,12 +301,24 @@ describe('explanations', () => {
   });
 
   it('refuses temperatures with an offset', () => {
-    ['1 °C to K', 'J/(kg·°C)', '5 degF to K', 'C', 'deg C'].forEach((query) => {
+    ['1 °C to K', 'W/(cm·°C)', '5 degF to K', 'C', 'deg C'].forEach((query) => {
       const error = failure(query);
       expect(error.kind, query).toBe('temperature');
       expect(error.category).toBe('Temperature');
     });
     close(single('300 K to mK').answer.result as number, 300000);
+  });
+
+  it('suggests Δ°C / Δ°F for a degree inside a longer unit', () => {
+    const error = failure('1 W/(cm·°C) to W/(m·K)');
+    expect(error.suggestion?.query).toBe('1 W/(cm·Δ°C) to W/(m·K)');
+    expect(error.suggestion?.preview).toContain('100');
+    expect(failure('5 °F to K').suggestion).toBeUndefined();
+    // Written as listed units or their notations, they convert as they are.
+    close(single('1 BTU/(h·ft·°F) to W/(m·K)').answer.result as number, (BTU / 3600 / 0.3048) * 1.8);
+    close(single('1 J/(kg·°C) to J/(kg·K)').answer.result as number, 1);
+    close(single('1 BTU/(hr·ft·Δ°F) to W/(m·K)').answer.result as number, (BTU / 3600 / 0.3048) * 1.8);
+    close(single('10 Δ°F to K').answer.result as number, 50 / 9);
   });
 
   it('points units covered elsewhere to their converter', () => {

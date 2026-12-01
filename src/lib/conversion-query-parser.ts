@@ -117,7 +117,8 @@ const UNLISTED_EXACT_SYMBOLS: Array<[string, string]> = [
 /** The message for an unlisted milli symbol in `text` ("5 mJ to J"), or null. */
 export function findUnlistedExactSymbol(text: string): string | null {
   for (const [symbol, message] of UNLISTED_EXACT_SYMBOLS) {
-    if (new RegExp(`(^|[\\s\\d.,(])${escapeRegex(symbol)}(?=$|[\\s,;)])`).test(text)) {
+    // "mPa s" / "mPa.s" is the millipascal second (a listed unit), not a millipascal.
+    if (new RegExp(`(^|[\\s\\d.,(])${escapeRegex(symbol)}(?=$|[\\s,;)])(?![\\s.]s(?![A-Za-z]))`).test(text)) {
       return message;
     }
   }
@@ -329,6 +330,17 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   '%': ['percentage', 'pct', 'per cent'],
   '‰': ['permille', 'per mil'],
   px: ['pixel', 'pixels'],
+  // Temperature differences ("delta C"), and R-values by name. A bare "R-value" means US units in
+  // the US but m²·K/W in Australia, so only the marked names are aliases.
+  // Pascal seconds without the middle dot, the way they're typed ("mpa" alone stays MPa).
+  'Pa·s': ['pa s', 'pa-s', 'pa.s', 'pas'],
+  'mPa·s': ['mpa s', 'mpa-s', 'mpa.s', 'mpas'],
+  'ΔK': ['delta k', 'delta kelvin'],
+  'Δ°C': ['delta °c', 'delta c', 'delta celsius', 'Δc'],
+  'Δ°F': ['delta °f', 'delta f', 'delta fahrenheit', 'Δf'],
+  'Δ°R': ['delta °r', 'delta r', 'delta rankine', 'Δr'],
+  'm²·K/W': ['rsi', 'r-value (si)', 'si r-value'],
+  'ft²·°F·h/BTU': ['r-value (us)', 'us r-value'],
 };
 
 // Everyday names that aren't the start of the unit's own name, with the hint the finder shows
@@ -645,6 +657,69 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
   'Typography': {
     'Q': ['mm'],
   },
+  'Dynamic Viscosity': {
+    'P': ['cP'],
+    'mPa·s': ['Pa·s'],
+  },
+  'Kinematic Viscosity': {
+    'St': ['cSt'],
+    'mm²/s': ['cSt'],
+    'cm²/s': ['cSt'],
+    'ft²/s': ['m²/s'],
+    'in²/s': ['cSt'],
+  },
+  'Temperature Difference': {
+    'Δ°R': ['ΔK'],
+    'ΔK': ['Δ°F'],
+  },
+  'Heat Flux': {
+    'kW/m²': ['BTU/(h·ft²)'],
+    'kcal/(h·m²)': ['W/m²'],
+    'W/cm²': ['W/m²'],
+  },
+  'Thermal Conductivity': {
+    'mW/(m·K)': ['BTU·in/(h·ft²·°F)'],
+    'kcal/(h·m·°C)': ['W/(m·K)'],
+    'cal/(s·cm·°C)': ['W/(m·K)'],
+  },
+  'Heat Transfer Coefficient': {
+    'kcal/(h·m²·°C)': ['W/(m²·K)'],
+    'cal/(s·cm²·°C)': ['W/(m²·K)'],
+  },
+  'Thermal Insulance': {
+    'm²·K/W': ['ft²·°F·h/BTU'],
+    'clo': ['tog'],
+    'tog': ['clo'],
+  },
+  'Specific Heat Capacity': {
+    'J/(kg·K)': ['kJ/(kg·K)'],
+    'cal/(g·°C)': ['kJ/(kg·K)'],
+    'BTU/(lb·°F)': ['kJ/(kg·K)'],
+  },
+  'Specific Energy': {
+    'kWh/kg': ['MJ/kg'],
+    'Wh/kg': ['kJ/kg'],
+    'J/kg': ['kJ/kg'],
+    'kcal/kg': ['kJ/kg'],
+  },
+  'Energy Density': {
+    'kWh/m³': ['MJ/m³'],
+    'kWh/L': ['MJ/L'],
+    'BTU/gal': ['MJ/L'],
+    'J/m³': ['MJ/m³'],
+  },
+  'Linear Density': {
+    'kg/m': ['lb/ft'],
+    'lb/ft': ['kg/m'],
+    'lb/in': ['kg/m'],
+    'g/m': ['tex'],
+    'tex': ['den'],
+  },
+  'Surface Density': {
+    'kg/m²': ['lb/ft²'],
+    'lb/ft²': ['kg/m²'],
+    'oz/ft²': ['g/m²'],
+  },
 };
 
 const TEMPERATURE_DEGREE_SYNONYMS: Record<string, string[]> = {
@@ -919,6 +994,7 @@ function normalizeQuery(query: string): string {
   let result = rewriteCaseExactNotations(
     query
       .replace(/[,]/g, '') // remove thousand separators
+      .replace(/∆/g, 'Δ') // the increment sign a Mac keyboard types (Option-J) for a delta
       .replace(/[\u2192\u2794]/g, ' to ') // arrows
       .replace(/=>|->|=/g, ' to '),
   );
@@ -959,7 +1035,7 @@ function normalizeQuery(query: string): string {
   result = spaceConnectorWords(result);
 
   result = result
-    .replace(/(\d)(?=[a-zA-Z°µμ])/g, (match, digit: string, offset: number, original: string) => {
+    .replace(/(\d)(?=[a-zA-Z°µμΔ])/g, (match, digit: string, offset: number, original: string) => {
       const rest = original.slice(offset + 1);
       if (/^[eE][+-]?\d/.test(rest)) {
         return digit;
@@ -1029,6 +1105,14 @@ let cachedCaseExactForms: Map<string, CaseExactForm> | null = null;
 // (kn), PS vs picosecond (ps), Nm (N·m without the dot) vs nanometer (nm), N vs the nano prefix
 // (n). Typed with exactly the symbol's case, each of these means its own unit. Built from the
 // data, so a future clash is covered without editing this list.
+// Symbols whose capitalized form stays with the everyday unit: "St" is the stokes, but a stone
+// typed with a phone keyboard's capital ("10 St") is far more common, so it stays the stone and the
+// stokes comes by context ("1 St to cSt") or by name.
+const NOT_CASE_EXACT = new Set(['St']);
+
+/** Whether `symbol` typed in exactly this case still means the everyday unit ("St" is the stone). */
+export const keepsEverydayReading = (symbol: string): boolean => NOT_CASE_EXACT.has(symbol);
+
 function getCaseExactForms(): Map<string, CaseExactForm> {
   if (cachedCaseExactForms) {
     return cachedCaseExactForms;
@@ -1043,7 +1127,7 @@ function getCaseExactForms(): Map<string, CaseExactForm> {
         // Only a different symbol is a case clash: case can't tell identical symbols apart (Typography's
         // pt is Volume's pt to the letter; context picks between them, not case).
         const others = (index.get(form.toLowerCase()) ?? []).filter((entry) => entry.symbol !== unit.symbol);
-        if (others.length === 0 || map.has(form)) return;
+        if (others.length === 0 || map.has(form) || NOT_CASE_EXACT.has(form)) return;
         map.set(form, {
           symbol: unit.symbol,
           category,
@@ -1331,36 +1415,27 @@ function expandAliasVariants(alias: string): string[] {
       queue.push(`${base} ${suffix}`);
     }
 
-    const squarePrefix = normalized.match(/^square\s+(.+)/);
+    // "square meter" -> "meter squared"; in an "X per Y" name only X takes the power ("square
+    // meter per second" is "meter squared per second", not "meter per second squared", which is
+    // an acceleration).
+    const withPower = (rest: string, power: string) => {
+      const per = rest.indexOf(' per ');
+      return per < 0 ? `${rest}${power}` : `${rest.slice(0, per)}${power}${rest.slice(per)}`;
+    };
+    const squarePrefix = normalized.match(/^(?:square|sq\.?)\s+(.+)/);
     if (squarePrefix) {
       const rest = squarePrefix[1];
-      queue.push(`${rest} squared`);
-      queue.push(`${rest}^2`);
-      queue.push(`${rest} 2`);
+      queue.push(withPower(rest, ' squared'));
+      queue.push(withPower(rest, '^2'));
+      queue.push(withPower(rest, ' 2'));
     }
 
-    const sqPrefix = normalized.match(/^sq\.?\s+(.+)/);
-    if (sqPrefix) {
-      const rest = sqPrefix[1];
-      queue.push(`${rest} squared`);
-      queue.push(`${rest}^2`);
-      queue.push(`${rest} 2`);
-    }
-
-    const cubicPrefix = normalized.match(/^cubic\s+(.+)/);
+    const cubicPrefix = normalized.match(/^(?:cubic|cu\.?)\s+(.+)/);
     if (cubicPrefix) {
       const rest = cubicPrefix[1];
-      queue.push(`${rest} cubed`);
-      queue.push(`${rest}^3`);
-      queue.push(`${rest} 3`);
-    }
-
-    const cuPrefix = normalized.match(/^cu\.?\s+(.+)/);
-    if (cuPrefix) {
-      const rest = cuPrefix[1];
-      queue.push(`${rest} cubed`);
-      queue.push(`${rest}^3`);
-      queue.push(`${rest} 3`);
+      queue.push(withPower(rest, ' cubed'));
+      queue.push(withPower(rest, '^3'));
+      queue.push(withPower(rest, ' 3'));
     }
 
     const squaredWord = normalized.match(/^(.+)\s+squared$/);

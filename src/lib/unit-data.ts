@@ -48,6 +48,12 @@ const LITER_GASOLINE_KWH_EQUIVALENCE = (EPA_MPGE_WH_PER_GALLON / 1000) / US_GALL
 const WH_PER_KM_FACTOR = LITER_GASOLINE_KWH_EQUIVALENCE * 1000; // converts Wh/km to km/L via inverse relationship
 const MILES_TO_KILOMETERS = 1.609344;
 const CUBIC_FOOT_TO_M3 = 0.028316846592; // 0.3048³, exact
+const FOOT_TO_M = 0.3048; // exact (international foot)
+const INCH_TO_M = 0.0254; // exact
+const YARD_TO_M = 0.9144; // exact
+const OUNCE_TO_KG = 0.028349523125; // exact, 1/16 lb; matches the Mass category's 'oz'
+const KCAL_TO_JOULE = 4184; // thermochemical kilocalorie; matches the Energy category's 'kcal'
+const FAHRENHEIT_DEGREE_TO_KELVIN = 5 / 9; // size of a °F (or °R) step in kelvin, exact
 // km/L per mile per US gallon (1.609344 km ÷ 3.785411784 L).
 const MPG_US_FACTOR = 0.425143707430272;
 
@@ -515,6 +521,134 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Quarter-millimeter', symbol: 'Q', factor: 0.25 },
     ].sort((a, b) => a.factor - b.factor),
   },
+  'Dynamic Viscosity': {
+    name: 'Dynamic Viscosity',
+    units: [
+      { name: 'Pascal second', symbol: 'Pa·s', factor: 1 },
+      { name: 'Millipascal second', symbol: 'mPa·s', factor: 1e-3 },
+      { name: 'Poise', symbol: 'P', factor: 0.1 },
+      { name: 'Centipoise', symbol: 'cP', factor: 1e-3 },
+      { name: 'Pound per foot second', symbol: 'lb/(ft·s)', factor: POUND_TO_KG / FOOT_TO_M },
+      { name: 'Pound-force second per square foot', symbol: 'lbf·s/ft²', factor: POUND_FORCE_TO_NEWTON / (FOOT_TO_M * FOOT_TO_M) },
+      { name: 'Reyn', symbol: 'reyn', factor: POUND_FORCE_TO_NEWTON / (INCH_TO_M * INCH_TO_M) },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Kinematic Viscosity': {
+    name: 'Kinematic Viscosity',
+    units: [
+      { name: 'Square meter per second', symbol: 'm²/s', factor: 1 },
+      { name: 'Square centimeter per second', symbol: 'cm²/s', factor: 1e-4 },
+      { name: 'Square millimeter per second', symbol: 'mm²/s', factor: 1e-6 },
+      { name: 'Stokes', symbol: 'St', factor: 1e-4 },
+      { name: 'Centistokes', symbol: 'cSt', factor: 1e-6 },
+      { name: 'Square foot per second', symbol: 'ft²/s', factor: FOOT_TO_M * FOOT_TO_M },
+      { name: 'Square inch per second', symbol: 'in²/s', factor: INCH_TO_M * INCH_TO_M },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Temperature Difference': {
+    name: 'Temperature Difference',
+    units: [
+      { name: 'Kelvin (difference)', symbol: 'ΔK', factor: 1 },
+      { name: 'Celsius degree (difference)', symbol: 'Δ°C', factor: 1 },
+      { name: 'Fahrenheit degree (difference)', symbol: 'Δ°F', factor: FAHRENHEIT_DEGREE_TO_KELVIN },
+      { name: 'Rankine degree (difference)', symbol: 'Δ°R', factor: FAHRENHEIT_DEGREE_TO_KELVIN },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Heat Flux': {
+    name: 'Heat Flux',
+    units: [
+      { name: 'Watt per square meter', symbol: 'W/m²', factor: 1 },
+      { name: 'Kilowatt per square meter', symbol: 'kW/m²', factor: 1e3 },
+      { name: 'Watt per square centimeter', symbol: 'W/cm²', factor: 1e4 },
+      { name: 'BTU per hour square foot', symbol: 'BTU/(h·ft²)', factor: BTU_IT_TO_JOULE / (3600 * FOOT_TO_M * FOOT_TO_M) },
+      { name: 'Kilocalorie per hour square meter', symbol: 'kcal/(h·m²)', factor: KCAL_TO_JOULE / 3600 },
+      { name: 'Calorie per second square centimeter', symbol: 'cal/(s·cm²)', factor: 4.184e4 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Thermal Conductivity': {
+    name: 'Thermal Conductivity',
+    units: [
+      { name: 'Watt per meter kelvin', symbol: 'W/(m·K)', factor: 1 },
+      { name: 'Milliwatt per meter kelvin', symbol: 'mW/(m·K)', factor: 1e-3 },
+      { name: 'BTU per hour foot °F', symbol: 'BTU/(h·ft·°F)', factor: BTU_IT_TO_JOULE / (3600 * FOOT_TO_M * FAHRENHEIT_DEGREE_TO_KELVIN) },
+      { name: 'BTU inch per hour square foot °F', symbol: 'BTU·in/(h·ft²·°F)', factor: BTU_IT_TO_JOULE * INCH_TO_M / (3600 * FOOT_TO_M * FOOT_TO_M * FAHRENHEIT_DEGREE_TO_KELVIN) },
+      { name: 'Kilocalorie per hour meter °C', symbol: 'kcal/(h·m·°C)', factor: KCAL_TO_JOULE / 3600 },
+      { name: 'Calorie per second centimeter °C', symbol: 'cal/(s·cm·°C)', factor: 418.4 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Heat Transfer Coefficient': {
+    name: 'U-value (Heat Transfer)',
+    units: [
+      { name: 'Watt per square meter kelvin', symbol: 'W/(m²·K)', factor: 1 },
+      { name: 'BTU per hour square foot °F', symbol: 'BTU/(h·ft²·°F)', factor: BTU_IT_TO_JOULE / (3600 * FOOT_TO_M * FOOT_TO_M * FAHRENHEIT_DEGREE_TO_KELVIN) },
+      { name: 'Kilocalorie per hour square meter °C', symbol: 'kcal/(h·m²·°C)', factor: KCAL_TO_JOULE / 3600 },
+      { name: 'Calorie per second square centimeter °C', symbol: 'cal/(s·cm²·°C)', factor: 4.184e4 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Thermal Insulance': {
+    name: 'R-value (Insulation)',
+    units: [
+      { name: 'Square meter kelvin per watt', symbol: 'm²·K/W', factor: 1 },
+      { name: 'Square foot °F hour per BTU', symbol: 'ft²·°F·h/BTU', factor: FOOT_TO_M * FOOT_TO_M * FAHRENHEIT_DEGREE_TO_KELVIN * 3600 / BTU_IT_TO_JOULE },
+      { name: 'Clo', symbol: 'clo', factor: 0.155 },
+      { name: 'Tog', symbol: 'tog', factor: 0.1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Specific Heat Capacity': {
+    name: 'Specific Heat Capacity',
+    units: [
+      { name: 'Joule per kilogram kelvin', symbol: 'J/(kg·K)', factor: 1 },
+      { name: 'Kilojoule per kilogram kelvin', symbol: 'kJ/(kg·K)', factor: 1e3 },
+      { name: 'Calorie per gram °C', symbol: 'cal/(g·°C)', factor: 4184 },
+      { name: 'BTU per pound °F', symbol: 'BTU/(lb·°F)', factor: BTU_IT_TO_JOULE / (POUND_TO_KG * FAHRENHEIT_DEGREE_TO_KELVIN) },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Specific Energy': {
+    name: 'Specific Energy',
+    units: [
+      { name: 'Joule per kilogram', symbol: 'J/kg', factor: 1 },
+      { name: 'Kilojoule per kilogram', symbol: 'kJ/kg', factor: 1e3 },
+      { name: 'Megajoule per kilogram', symbol: 'MJ/kg', factor: 1e6 },
+      { name: 'Watt-hour per kilogram', symbol: 'Wh/kg', factor: 3600 },
+      { name: 'Kilowatt-hour per kilogram', symbol: 'kWh/kg', factor: 3.6e6 },
+      { name: 'BTU per pound', symbol: 'BTU/lb', factor: BTU_IT_TO_JOULE / POUND_TO_KG },
+      { name: 'Kilocalorie per kilogram', symbol: 'kcal/kg', factor: KCAL_TO_JOULE },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Energy Density': {
+    name: 'Energy Density',
+    units: [
+      { name: 'Joule per cubic meter', symbol: 'J/m³', factor: 1 },
+      { name: 'Megajoule per cubic meter', symbol: 'MJ/m³', factor: 1e6 },
+      { name: 'Kilowatt-hour per cubic meter', symbol: 'kWh/m³', factor: 3.6e6 },
+      { name: 'Megajoule per liter', symbol: 'MJ/L', factor: 1e9 },
+      { name: 'Kilowatt-hour per liter', symbol: 'kWh/L', factor: 3.6e9 },
+      { name: 'BTU per cubic foot', symbol: 'BTU/ft³', factor: BTU_IT_TO_JOULE / CUBIC_FOOT_TO_M3 },
+      { name: 'BTU per gallon (US)', symbol: 'BTU/gal', factor: BTU_IT_TO_JOULE / (US_GALLON_TO_LITER / 1000) },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Linear Density': {
+    name: 'Linear Density',
+    units: [
+      { name: 'Kilogram per meter', symbol: 'kg/m', factor: 1 },
+      { name: 'Gram per meter', symbol: 'g/m', factor: 1e-3 },
+      { name: 'Tex', symbol: 'tex', factor: 1e-6 },
+      { name: 'Decitex', symbol: 'dtex', factor: 1e-7 },
+      { name: 'Denier', symbol: 'den', factor: 1e-3 / 9000 },
+      { name: 'Pound per foot', symbol: 'lb/ft', factor: POUND_TO_KG / FOOT_TO_M },
+      { name: 'Pound per inch', symbol: 'lb/in', factor: POUND_TO_KG / INCH_TO_M },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Surface Density': {
+    name: 'Surface Density',
+    units: [
+      { name: 'Kilogram per square meter', symbol: 'kg/m²', factor: 1 },
+      { name: 'Gram per square meter', symbol: 'g/m²', factor: 1e-3 },
+      { name: 'Ounce per square yard', symbol: 'oz/yd²', factor: OUNCE_TO_KG / (YARD_TO_M * YARD_TO_M) },
+      { name: 'Ounce per square foot', symbol: 'oz/ft²', factor: OUNCE_TO_KG / (FOOT_TO_M * FOOT_TO_M) },
+      { name: 'Pound per square foot', symbol: 'lb/ft²', factor: POUND_TO_KG / (FOOT_TO_M * FOOT_TO_M) },
+    ].sort((a, b) => a.factor - b.factor),
+  },
 };
 
 // Other exact ways of writing a unit: the same unit, not a separate one, so no pair pages of their
@@ -636,6 +770,113 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
     lx: [{ text: 'lm/m²', why: 'The lux is defined as one lumen per square metre.' }],
     fc: [{ text: 'lm/ft²', why: 'A foot-candle is one lumen per square foot.' }],
   },
+  // Units written without brackets ("W/m·K") follow the usual rule that the product after the
+  // slash is the whole denominator. °C and °F inside these units are temperature differences.
+  'Dynamic Viscosity': {
+    'Pa·s': [
+      { text: 'N·s/m²', why: 'The pascal is one newton per square metre, so 1 Pa·s = 1 N·s/m².' },
+      { text: 'kg/(m·s)', why: 'The pascal second in SI base units.' },
+    ],
+    'lb/(ft·s)': [{ text: 'lb/ft·s', why: 'Written without brackets: ft·s is the whole denominator.' }],
+    reyn: [{ text: 'lbf·s/in²', why: 'The reyn is one pound-force second per square inch.' }],
+  },
+  'Heat Flux': {
+    'BTU/(h·ft²)': [
+      { text: 'BTU/h·ft²', why: 'Written without brackets: h·ft² is the whole denominator.' },
+      { text: 'BTU/(hr·ft²)', why: 'With hr for the hour, as US heating and cooling tables write it.' },
+    ],
+    'kcal/(h·m²)': [{ text: 'kcal/h·m²', why: 'Written without brackets: h·m² is the whole denominator.' }],
+    'cal/(s·cm²)': [{ text: 'cal/s·cm²', why: 'Written without brackets: s·cm² is the whole denominator.' }],
+  },
+  'Thermal Conductivity': {
+    'W/(m·K)': [
+      { text: 'W/m·K', why: 'Written without brackets: m·K is the whole denominator.' },
+      { text: 'W/mK', why: 'How insulation data sheets print it: watts per metre kelvin, not per millikelvin.' },
+      { text: 'W/(m·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
+    ],
+    'mW/(m·K)': [
+      { text: 'mW/m·K', why: 'Written without brackets: m·K is the whole denominator.' },
+      { text: 'mW/mK', why: 'How insulation data sheets print it: milliwatts per metre kelvin.' },
+    ],
+    'BTU/(h·ft·°F)': [
+      { text: 'BTU/h·ft·°F', why: 'Written without brackets: h·ft·°F is the whole denominator.' },
+      { text: 'BTU/(hr·ft·°F)', why: 'With hr for the hour, as US tables write it.' },
+    ],
+    'BTU·in/(h·ft²·°F)': [
+      { text: 'BTU·in/h·ft²·°F', why: 'Written without brackets: h·ft²·°F is the whole denominator.' },
+      { text: 'BTU·in/(hr·ft²·°F)', why: 'With hr for the hour, as US insulation data sheets write it.' },
+    ],
+    'kcal/(h·m·°C)': [
+      { text: 'kcal/h·m·°C', why: 'Written without brackets: h·m·°C is the whole denominator.' },
+      { text: 'kcal/(h·m·K)', why: 'A temperature difference of 1 °C is 1 K.' },
+    ],
+    'cal/(s·cm·°C)': [{ text: 'cal/s·cm·°C', why: 'Written without brackets: s·cm·°C is the whole denominator.' }],
+  },
+  'Heat Transfer Coefficient': {
+    'W/(m²·K)': [
+      { text: 'W/m²·K', why: 'Written without brackets: m²·K is the whole denominator.' },
+      { text: 'W/m²K', why: 'How building codes and window data print U-values.' },
+      { text: 'W/(m²·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
+    ],
+    'BTU/(h·ft²·°F)': [
+      { text: 'BTU/h·ft²·°F', why: 'Written without brackets: h·ft²·°F is the whole denominator.' },
+      { text: 'BTU/(hr·ft²·°F)', why: 'With hr for the hour, as US window and HVAC data write it.' },
+    ],
+    'kcal/(h·m²·°C)': [{ text: 'kcal/h·m²·°C', why: 'Written without brackets: h·m²·°C is the whole denominator.' }],
+    'cal/(s·cm²·°C)': [{ text: 'cal/s·cm²·°C', why: 'Written without brackets: s·cm²·°C is the whole denominator.' }],
+  },
+  'Thermal Insulance': {
+    'm²·K/W': [
+      { text: 'm²K/W', why: 'Written without the dot, as on insulation labels.' },
+      { text: 'm²·°C/W', why: 'A temperature difference of 1 °C is 1 K.' },
+    ],
+    'ft²·°F·h/BTU': [
+      { text: 'h·ft²·°F/BTU', why: 'The same unit in the order US building codes write it.' },
+      { text: '°F·h·ft²/BTU', why: 'The same unit in the order NIST SP 811 writes it.' },
+    ],
+  },
+  'Specific Heat Capacity': {
+    'J/(kg·K)': [
+      { text: 'J/kg·K', why: 'Written without brackets: kg·K is the whole denominator.' },
+      { text: 'J/(kg·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
+    ],
+    'kJ/(kg·K)': [
+      { text: 'kJ/kg·K', why: 'Written without brackets: kg·K is the whole denominator.' },
+      { text: 'kJ/(kg·°C)', why: 'A temperature difference of 1 °C is 1 K.' },
+      { text: 'J/(g·K)', why: '1 J/(g·K) = 1,000 J per 1,000 g per kelvin = 1 kJ/(kg·K).' },
+      { text: 'J/(g·°C)', why: 'How chemistry writes it: 1 J/(g·°C) = 1 kJ/(kg·K).' },
+    ],
+    'cal/(g·°C)': [
+      { text: 'cal/g·°C', why: 'Written without brackets: g·°C is the whole denominator.' },
+      { text: 'cal/(g·K)', why: 'A temperature difference of 1 °C is 1 K.' },
+      { text: 'kcal/(kg·°C)', why: '1 kcal/(kg·°C) = 1,000 cal per 1,000 g per degree = 1 cal/(g·°C).' },
+    ],
+    'BTU/(lb·°F)': [
+      { text: 'BTU/lb·°F', why: 'Written without brackets: lb·°F is the whole denominator.' },
+      { text: 'BTU/(lb·°R)', why: 'A Rankine degree is the same size as a Fahrenheit degree.' },
+    ],
+  },
+  'Specific Energy': {
+    'kJ/kg': [{ text: 'J/g', why: '1 J/g = 1,000 J per 1,000 g = 1 kJ/kg.' }],
+    'MJ/kg': [
+      { text: 'kJ/g', why: '1 kJ/g = 1,000 kJ per 1,000 g = 1 MJ/kg.' },
+      { text: 'GJ/t', why: 'Gigajoules per tonne, used in fuel and biomass statistics: 1 GJ/t = 1 MJ/kg.' },
+    ],
+    // Only in this case: "Cal/g" is food Calories (kcal) per gram, 1,000 times more.
+    'kcal/kg': [{ text: 'cal/g', why: '1 cal/g = 1,000 cal per 1,000 g = 1 kcal/kg.', exactCase: true }],
+  },
+  'Energy Density': {
+    'MJ/m³': [{ text: 'kJ/L', why: '1 kJ/L = 1,000 J per 0.001 m³ = 1 MJ/m³.' }],
+    'kWh/m³': [{ text: 'Wh/L', why: '1 Wh/L = 3,600 J per 0.001 m³ = 1 kWh/m³; battery cells are rated in Wh/L.' }],
+    'MJ/L': [{ text: 'GJ/m³', why: '1 GJ/m³ = 10⁹ J per m³ = 1 MJ/L.' }],
+  },
+  'Linear Density': {
+    'g/m': [{ text: 'kg/km', why: '1 kg/km = 1,000 g per 1,000 m = 1 g/m; cable weights are given in kg/km.' }],
+    tex: [{ text: 'g/km', why: 'The tex is defined as one gram per kilometre.' }],
+  },
+  'Surface Density': {
+    'g/m²': [{ text: 'gsm', why: 'Grams per square metre, as paper and fabric weights are written.' }],
+  },
 };
 
 (Object.entries(UNIT_NOTATIONS) as [UnitCategory, Record<string, UnitNotation[]>][]).forEach(([category, bySymbol]) => {
@@ -719,6 +960,30 @@ export const allPresets: Preset[] = [
   // Additional high-precision presets surfaced for power users
   { category: 'Time', fromUnit: 's', toUnit: 'ns', name: 'Seconds to Nanoseconds (Adv)' },
   { category: 'Length', fromUnit: 'm', toUnit: 'nm', name: 'Meters to Nanometers (Adv)' },
+  { category: 'Dynamic Viscosity', fromUnit: 'cP', toUnit: 'Pa·s', name: 'Centipoise to Pascal Seconds' },
+  { category: 'Dynamic Viscosity', fromUnit: 'P', toUnit: 'cP', name: 'Poise to Centipoise' },
+  { category: 'Kinematic Viscosity', fromUnit: 'cSt', toUnit: 'mm²/s', name: 'Centistokes to Square Millimeters per Second' },
+  { category: 'Kinematic Viscosity', fromUnit: 'St', toUnit: 'cSt', name: 'Stokes to Centistokes' },
+  { category: 'Temperature Difference', fromUnit: 'Δ°C', toUnit: 'Δ°F', name: 'Celsius to Fahrenheit Difference' },
+  { category: 'Temperature Difference', fromUnit: 'Δ°F', toUnit: 'Δ°C', name: 'Fahrenheit to Celsius Difference' },
+  { category: 'Heat Flux', fromUnit: 'W/m²', toUnit: 'BTU/(h·ft²)', name: 'Watts per Square Meter to BTU per Hour Square Foot' },
+  { category: 'Heat Flux', fromUnit: 'BTU/(h·ft²)', toUnit: 'W/m²', name: 'BTU per Hour Square Foot to Watts per Square Meter' },
+  { category: 'Thermal Conductivity', fromUnit: 'W/(m·K)', toUnit: 'BTU/(h·ft·°F)', name: 'W/(m·K) to BTU per Hour Foot °F' },
+  { category: 'Thermal Conductivity', fromUnit: 'BTU·in/(h·ft²·°F)', toUnit: 'W/(m·K)', name: 'BTU Inch per Hour Square Foot °F to W/(m·K)' },
+  { category: 'Heat Transfer Coefficient', fromUnit: 'W/(m²·K)', toUnit: 'BTU/(h·ft²·°F)', name: 'W/(m²·K) to BTU per Hour Square Foot °F' },
+  { category: 'Heat Transfer Coefficient', fromUnit: 'BTU/(h·ft²·°F)', toUnit: 'W/(m²·K)', name: 'BTU per Hour Square Foot °F to W/(m²·K)' },
+  { category: 'Thermal Insulance', fromUnit: 'ft²·°F·h/BTU', toUnit: 'm²·K/W', name: 'US R-value to RSI' },
+  { category: 'Thermal Insulance', fromUnit: 'tog', toUnit: 'clo', name: 'Tog to Clo' },
+  { category: 'Specific Heat Capacity', fromUnit: 'kJ/(kg·K)', toUnit: 'BTU/(lb·°F)', name: 'kJ/(kg·K) to BTU per Pound °F' },
+  { category: 'Specific Heat Capacity', fromUnit: 'cal/(g·°C)', toUnit: 'J/(kg·K)', name: 'Calories per Gram °C to J/(kg·K)' },
+  { category: 'Specific Energy', fromUnit: 'MJ/kg', toUnit: 'BTU/lb', name: 'Megajoules per Kilogram to BTU per Pound' },
+  { category: 'Specific Energy', fromUnit: 'Wh/kg', toUnit: 'MJ/kg', name: 'Watt-hours per Kilogram to Megajoules per Kilogram' },
+  { category: 'Energy Density', fromUnit: 'MJ/m³', toUnit: 'BTU/ft³', name: 'Megajoules per Cubic Meter to BTU per Cubic Foot' },
+  { category: 'Energy Density', fromUnit: 'MJ/L', toUnit: 'BTU/gal', name: 'Megajoules per Liter to BTU per Gallon' },
+  { category: 'Linear Density', fromUnit: 'den', toUnit: 'dtex', name: 'Denier to Decitex' },
+  { category: 'Linear Density', fromUnit: 'tex', toUnit: 'den', name: 'Tex to Denier' },
+  { category: 'Surface Density', fromUnit: 'g/m²', toUnit: 'oz/yd²', name: 'GSM to Ounces per Square Yard' },
+  { category: 'Surface Density', fromUnit: 'oz/yd²', toUnit: 'g/m²', name: 'Ounces per Square Yard to GSM' },
 ];
 
 
@@ -734,6 +999,18 @@ export const categoryDisplayOrder: UnitCategory[] = [
   'Data Storage', 'Data Transfer Rate', 'Bitcoin', 'Currency', 'SI Prefixes',
   'Angle', 'Acceleration', 'Angular Velocity', 'Frequency', 'Flow Rate', 'Mass Flow Rate',
   'Illuminance', 'Ratio', 'Typography',
+  'Dynamic Viscosity',
+  'Kinematic Viscosity',
+  'Temperature Difference',
+  'Heat Flux',
+  'Thermal Conductivity',
+  'Heat Transfer Coefficient',
+  'Thermal Insulance',
+  'Specific Heat Capacity',
+  'Specific Energy',
+  'Energy Density',
+  'Linear Density',
+  'Surface Density',
 ];
 
 /**
@@ -743,7 +1020,9 @@ export const categoryDisplayOrder: UnitCategory[] = [
 export const CATEGORY_SECTIONS: Array<{ name: string; categories: UnitCategory[] }> = [
   { name: 'Everyday', categories: ['Length', 'Mass', 'Temperature', 'Time', 'Area', 'Volume', 'Speed', 'Fuel Economy', 'Angle'] },
   { name: 'Mechanics', categories: ['Pressure', 'Energy', 'Power', 'Force', 'Torque', 'Density', 'Acceleration', 'Angular Velocity', 'Frequency'] },
-  { name: 'Fluids', categories: ['Flow Rate', 'Mass Flow Rate'] },
+  { name: 'Fluids', categories: ['Flow Rate', 'Mass Flow Rate', 'Dynamic Viscosity', 'Kinematic Viscosity'] },
+  { name: 'Heat', categories: ['Temperature Difference', 'Heat Flux', 'Thermal Conductivity', 'Heat Transfer Coefficient', 'Thermal Insulance', 'Specific Heat Capacity', 'Specific Energy', 'Energy Density'] },
+  { name: 'Materials', categories: ['Linear Density', 'Surface Density'] },
   { name: 'Light', categories: ['Illuminance'] },
   { name: 'Chemistry', categories: ['Ratio'] },
   { name: 'Digital and design', categories: ['Data Storage', 'Data Transfer Rate', 'Typography'] },

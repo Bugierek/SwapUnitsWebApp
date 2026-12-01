@@ -29,6 +29,18 @@ import {
   Sun,
   Percent,
   Type,
+  Droplet,
+  Beaker,
+  Diff,
+  Heater,
+  ThermometerSun,
+  House,
+  BrickWall,
+  Flame,
+  BatteryFull,
+  Cylinder,
+  Spool,
+  Layers,
   type LucideIcon,
 } from 'lucide-react';
 import type { UnitCategory } from '@/types';
@@ -68,6 +80,18 @@ const CATEGORY_ICONS: Record<UnitCategory, LucideIcon> = {
   Illuminance: Sun,
   Ratio: Percent,
   Typography: Type,
+  'Dynamic Viscosity': Droplet,
+  'Kinematic Viscosity': Beaker,
+  'Temperature Difference': Diff,
+  'Heat Flux': Heater,
+  'Thermal Conductivity': ThermometerSun,
+  'Heat Transfer Coefficient': House,
+  'Thermal Insulance': BrickWall,
+  'Specific Heat Capacity': Flame,
+  'Specific Energy': BatteryFull,
+  'Energy Density': Cylinder,
+  'Linear Density': Spool,
+  'Surface Density': Layers,
 };
 
 export const UnitIcon = React.memo(function UnitIconComponent({ category, ...props }: UnitIconProps) {

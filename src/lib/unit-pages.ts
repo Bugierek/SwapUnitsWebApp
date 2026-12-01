@@ -88,7 +88,7 @@ export function getUnitDefaultTarget(category: UnitCategory, symbol: string): Un
 
 /** "mass unit", "fuel economy unit", "currency": what the category's units are called in a sentence. */
 export const unitNoun = (category: UnitCategory): string =>
-  category === 'Currency' ? 'currency' : `${unitData[category].name.toLowerCase()} unit`;
+  category === 'Currency' ? 'currency' : `${unitNameInSentence(unitData[category].name)} unit`;
 
 /**
  * The unit every other unit of the category is defined in: the factor-1 unit, °C for temperature

@@ -6,6 +6,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { getCategoryInfoBySlug, categoryInfoList } from '@/lib/category-info';
 import { getPresetsForCategory, unitData } from '@/lib/unit-data';
+import { unitNameInSentence } from '@/lib/unit-label';
 import { convertNumericValue } from '@/lib/conversion-math';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import type { UnitCategory } from '@/types';
@@ -19,7 +20,7 @@ import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { getEvModels } from '@/lib/ev-models';
 import { ScrollIntoViewOnMount } from '@/components/scroll-into-view-on-mount';
 import { DataStorageExplainer } from '@/components/data-storage-explainer';
-import { categoryHasNotations, describeUnitNotes } from '@/lib/unit-notations';
+import { categoryHasNotations, describeUnitNotes, isRatioCategory } from '@/lib/unit-notations';
 import { COMPOUND_CONVERTER_PATH, isDerivedCategory } from '@/lib/compound-units';
 import { UNITS_PATH, getUnitPagePath } from '@/lib/unit-pages';
 import dynamic from 'next/dynamic';
@@ -40,24 +41,6 @@ type CategoryPageParams = {
 type CategoryPageProps = {
   params: Promise<CategoryPageParams>;
 };
-
-const ratioFriendlyCategories: UnitCategory[] = [
-  'Length',
-  'Mass',
-  'Time',
-  'Pressure',
-  'Area',
-  'Volume',
-  'Energy',
-  'Speed',
-  'Power',
-  'Force',
-  'Torque',
-  'Density',
-  'Data Storage',
-  'Data Transfer Rate',
-  'Bitcoin',
-];
 
 const numberFormatter = new Intl.NumberFormat('en-US', {
   maximumSignificantDigits: 6,
@@ -84,9 +67,6 @@ const decimalFormatter = (value: number): string => {
 
   return numberFormatter.format(value);
 };
-
-const isRatioConvertible = (category: UnitCategory): boolean =>
-  ratioFriendlyCategories.includes(category);
 
 const convertValue = (
   category: UnitCategory,
@@ -152,9 +132,10 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   const units = unitEntry.units ?? [];
   const baseUnit = units.find((unit) => unit.factor === 1) ?? units[0];
-  // "torque", "data storage": for headings like "Convert torque units instantly". (info.title is
-  // the page title, "Torque Converter & Reference", which reads wrong inside a sentence.)
-  const categoryName = unitEntry.name.toLowerCase();
+  // "torque", "data storage", "R-value (insulation)": for headings like "Convert torque units
+  // instantly". (info.title is the page title, "Torque Converter & Reference", which reads wrong
+  // inside a sentence.)
+  const categoryName = unitNameInSentence(unitEntry.name);
   const defaultPair = getCategoryDefaultPair(info.category);
   const initialFromUnit = defaultPair?.fromUnit ?? units[0]?.symbol ?? '';
   const initialToUnit =
@@ -368,7 +349,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   </TableCell>
                   <TableCell className="font-mono text-sm text-muted-foreground">{unit.symbol}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {isRatioConvertible(info.category) ? (
+                    {isRatioCategory(info.category) ? (
                       isBase ? (
                         `Reference unit`
                       ) : (

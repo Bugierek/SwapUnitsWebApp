@@ -36,8 +36,18 @@ const fail = (message) => {
   process.exit(1);
 };
 
-const { category, section, icon, units = [], defaultPair, presets = [], keywords = [], unitTargets = {}, sources = [], copy } = config;
+const { category, section, sectionAfter, icon, units = [], defaultPair, presets = [], keywords = [], unitTargets = {}, sources = [], copy } = config;
 const name = config.name ?? category;
+
+// Source builders in conversion-sources.ts: a source may name one instead of spelling out its
+// title, organization and URL ({ "builder": "sp811B9", "quantity": "Viscosity, Dynamic", ... }).
+const B9_URL = 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b9';
+const SOURCE_BUILDERS = {
+  sp811B8: { quantity: false, describe: () => 'NIST SP 811, Appendix B.8 (https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8)' },
+  sp811B9: { quantity: true, describe: (quantity) => `NIST SP 811, Appendix B.9 (${quantity}) (${B9_URL})` },
+  sp330Table4: { quantity: false, describe: () => 'NIST SP 330, Table 4 (https://www.nist.gov/pml/special-publication-330/sp-330-section-2)' },
+  sp330Table8: { quantity: false, describe: () => 'NIST SP 330, Table 8 (https://www.nist.gov/pml/special-publication-330/sp-330-section-4)' },
+};
 
 if (!category || !/^[A-Z][A-Za-z ]+$/.test(category)) fail('category must be a name like "Luminance" or "Mass Flow Rate".');
 if (!section) fail('section is required (an existing CATEGORY_SECTIONS name, or a new one).');
@@ -49,8 +59,13 @@ if (new Set(symbols).size !== symbols.length) fail('unit symbols must be unique 
 units.forEach((unit) => {
   if (!unit.name || !unit.symbol || !unit.factorExpression) fail(`unit ${JSON.stringify(unit)} needs name, symbol and factorExpression.`);
 });
-if (units.filter((unit) => unit.factorExpression.trim() === '1').length !== 1) {
-  fail('exactly one unit must have factorExpression "1": the base unit the others are defined in.');
+// The base unit is the first unit with factor "1" (units sort stably by factor, and unit pages take
+// the first factor-1 unit as the reference). Another unit of the same size (Δ°C next to ΔK) is
+// allowed only when `baseUnit` says which one is the base and lists it first.
+const factorOne = units.filter((unit) => unit.factorExpression.trim() === '1');
+if (factorOne.length === 0) fail('one unit must have factorExpression "1": the base unit the others are defined in.');
+if (factorOne.length > 1 && factorOne[0].symbol !== config.baseUnit) {
+  fail(`${factorOne.map((unit) => unit.symbol).join(' and ')} all have factor 1: set "baseUnit" to the base and list it first.`);
 }
 const hasSymbol = (symbol) => symbols.includes(symbol);
 if (!defaultPair || !hasSymbol(defaultPair.fromUnit) || !hasSymbol(defaultPair.toUnit) || defaultPair.fromUnit === defaultPair.toUnit) {
@@ -64,10 +79,13 @@ Object.entries(unitTargets).forEach(([symbol, targets]) => {
 });
 if (sources.length === 0) fail('at least one source is required: the page that defines these units.');
 sources.forEach((source) => {
-  ['id', 'title', 'organization', 'url', 'summary'].forEach((field) => {
+  const builder = source.builder ? SOURCE_BUILDERS[source.builder] : null;
+  if (source.builder && !builder) fail(`source ${source.id ?? '?'}: unknown builder ${source.builder} (${Object.keys(SOURCE_BUILDERS).join(', ')}).`);
+  const required = builder ? ['id', 'summary', ...(builder.quantity ? ['quantity'] : [])] : ['id', 'title', 'organization', 'url', 'summary'];
+  required.forEach((field) => {
     if (!source[field]) fail(`source ${source.id ?? '?'} needs ${field}.`);
   });
-  if (!source.url.startsWith('https://')) fail(`source ${source.id} must have an https URL.`);
+  if (!builder && !source.url.startsWith('https://')) fail(`source ${source.id} must have an https URL.`);
   (source.appliesToUnits ?? []).forEach((symbol) => {
     if (!hasSymbol(symbol)) fail(`source ${source.id} names ${symbol}, which is not a unit of the category.`);
   });
@@ -139,10 +157,19 @@ function applyEdits() {
     // Appended: the finder's order, where newer categories come last.
     next = insertBefore(next, '\n];', `\n  ${q(category)},`, 'export const categoryDisplayOrder');
 
-    const sectionPattern = new RegExp(`(\\{ name: ${escapeForRegExp(q(section))}, categories: \\[[^\\]]*)\\]`);
-    next = sectionPattern.test(next)
-      ? next.replace(sectionPattern, `$1, ${q(category)}]`)
-      : insertBefore(next, "  { name: 'Money'", `  { name: ${q(section)}, categories: [${q(category)}] },\n`, 'export const CATEGORY_SECTIONS');
+    // An existing section gets the category appended; a new one goes after `sectionAfter`, or
+    // before Money.
+    const sectionLine = (sectionName) => new RegExp(`(\\{ name: ${escapeForRegExp(q(sectionName))}, categories: \\[[^\\]]*)\\]`);
+    const newSection = `  { name: ${q(section)}, categories: [${q(category)}] },\n`;
+    if (sectionLine(section).test(next)) {
+      next = next.replace(sectionLine(section), `$1, ${q(category)}]`);
+    } else if (sectionAfter) {
+      const afterLine = new RegExp(`\\n  \\{ name: ${escapeForRegExp(q(sectionAfter))}, categories: \\[[^\\]]*\\] \\},\\n`);
+      if (!afterLine.test(next)) throw new Error(`sectionAfter: no section ${sectionAfter}`);
+      next = next.replace(afterLine, (line) => `${line}${newSection}`);
+    } else {
+      next = insertBefore(next, "  { name: 'Money'", newSection, 'export const CATEGORY_SECTIONS');
+    }
 
     if (presets.length > 0) {
       const presetLines = presets
@@ -209,6 +236,10 @@ function applyEdits() {
     const entries = sources
       .map((source) => {
         const applies = source.appliesToUnits?.length ? `\n      appliesToUnits: ${list(source.appliesToUnits)},` : '';
+        if (source.builder) {
+          const quantity = SOURCE_BUILDERS[source.builder].quantity ? `${q(source.quantity)}, ` : '';
+          return `    ${source.builder}(${quantity}{\n      id: ${q(source.id)},\n      summary: ${q(source.summary)},${applies}\n    }),`;
+        }
         return `    {\n      id: ${q(source.id)},\n      title: ${q(source.title)},\n      organization: ${q(source.organization)},\n      url: ${q(source.url)},\n      summary: ${q(source.summary)},${applies}\n    },`;
       })
       .join('\n');
@@ -221,7 +252,10 @@ function applyEdits() {
 // ---------------------------------------------------------------------------------------------
 
 console.log(`\nSources for ${category} (each must have been read on the page and say what it states):`);
-sources.forEach((source) => console.log(`  • ${source.title} — ${source.url}\n    ${source.summary}`));
+sources.forEach((source) => {
+  const where = source.builder ? SOURCE_BUILDERS[source.builder].describe(source.quantity) : `${source.title} — ${source.url}`;
+  console.log(`  • ${where}\n    ${source.summary}`);
+});
 if (!SKIP_CONFIRM && !(await confirmYes('\nType YES to confirm the sources and apply the edits: '))) {
   fail('Not confirmed; nothing changed.');
 }

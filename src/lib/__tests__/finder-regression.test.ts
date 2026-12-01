@@ -380,6 +380,37 @@ describe('symbols shared with older units', () => {
     ['90 deg', 'Angle|°|rad'],
     // GPM follows the site's US gallon
     ['5 gpm to lpm', 'Flow Rate|gal/min|L/min'],
+    // St is the stone, even capitalized; the stokes by context or name
+    ['10 St', 'Mass|st|kg'],
+    ['10 St to kg', 'Mass|st|kg'],
+    ['1 St to cSt', 'Kinematic Viscosity|St|cSt'],
+    ['5 stokes', 'Kinematic Viscosity|St|cSt'],
+    // a capital P is the poise (it used to read as the pico prefix)
+    ['5 P', 'Dynamic Viscosity|P|cP'],
+    ['1 P to cP', 'Dynamic Viscosity|P|cP'],
+    // pascal seconds without the middle dot; "mPa s" isn't refused as millipascals
+    ['5 Pa s', 'Dynamic Viscosity|Pa·s|cP'],
+    ['5 mPa s', 'Dynamic Viscosity|mPa·s|Pa·s'],
+    ['5 mPa.s to cP', 'Dynamic Viscosity|mPa·s|cP'],
+    // temperatures stay temperatures; differences by Δ, "delta" or the Mac's ∆
+    ['10 °C to °F', 'Temperature|°C|°F'],
+    ['5 K to °F', 'Temperature|K|°F'],
+    ['10 Δ°C to Δ°F', 'Temperature Difference|Δ°C|Δ°F'],
+    ['10 ∆°C to ∆°F', 'Temperature Difference|Δ°C|Δ°F'],
+    ['5 delta c to delta f', 'Temperature Difference|Δ°C|Δ°F'],
+    ['-5 Δ°C to Δ°F', 'Temperature Difference|Δ°C|Δ°F'],
+    // notations for heat units as data sheets print them
+    ['0.035 W/mK to BTU·in/(h·ft²·°F)', 'Thermal Conductivity|W/(m·K)|BTU·in/(h·ft²·°F)'],
+    ['1.4 W/m2K to BTU/(h·ft²·°F)', 'Heat Transfer Coefficient|W/(m²·K)|BTU/(h·ft²·°F)'],
+    ['4.18 J/(g·°C) to BTU/(lb·°F)', 'Specific Heat Capacity|kJ/(kg·K)|BTU/(lb·°F)'],
+    ['200 gsm to oz/yd2', 'Surface Density|g/m²|oz/yd²'],
+    ['13.5 tog to clo', 'Thermal Insulance|tog|clo'],
+    // a lowercase cal/g is kcal/kg; a capital Cal is the food kilocalorie, so Cal/g isn't
+    ['5 cal/g to kJ/kg', 'Specific Energy|kcal/kg|kJ/kg'],
+    // mass per length is not Density's per cubic unit
+    ['5 kg/m', 'Linear Density|kg/m|lb/ft'],
+    ['5 lb/ft to kg/m', 'Linear Density|lb/ft|kg/m'],
+    ['20 den to dtex', 'Linear Density|den|dtex'],
   ])('%s -> %s', (query, expected) => {
     expect(read(query)).toBe(expected);
   });
@@ -389,6 +420,8 @@ describe('symbols shared with older units', () => {
     '5 mil',
     // pH, not the phot
     '5 ph',
+    // food Calories per gram aren't kcal/kg (1,000 times smaller)
+    '4 Cal/g to kJ/kg',
   ])('%s reads as nothing', (query) => {
     expect(read(query)).toBeNull();
   });
@@ -428,11 +461,13 @@ describe('finder: every unit and every pair', () => {
   });
 
   it('every unit symbol on its own parses to that unit', () => {
-    // A bare "in" (inch) is the one exception: on its own it reads as the connector word.
+    // Two exceptions: a bare "in" (inch) reads as the connector word, and "St" (stokes) is the
+    // stone typed with a capital ("10 St"); the stokes comes by context, see 'symbols shared with
+    // older units'.
     const mismatches: string[] = [];
     for (const category of categories) {
       for (const unit of unitData[category].units) {
-        if (unit.symbol === 'in') continue;
+        if (unit.symbol === 'in' || unit.symbol === 'St') continue;
         // A symbol shared with an earlier category (Typography's mm, cm and pt, Frequency's rpm)
         // reads as the earlier category's unit on its own, as the alias order says.
         const owner = categories.find((candidate) => unitData[candidate].units.some((other) => other.symbol === unit.symbol));

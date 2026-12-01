@@ -50,7 +50,19 @@ export type UnitCategory =
   | 'Mass Flow Rate'
   | 'Illuminance'
   | 'Ratio'
-  | 'Typography';
+  | 'Typography'
+  | 'Dynamic Viscosity'
+  | 'Kinematic Viscosity'
+  | 'Temperature Difference'
+  | 'Heat Flux'
+  | 'Thermal Conductivity'
+  | 'Heat Transfer Coefficient'
+  | 'Thermal Insulance'
+  | 'Specific Heat Capacity'
+  | 'Specific Energy'
+  | 'Energy Density'
+  | 'Linear Density'
+  | 'Surface Density';
   // Removed: | 'Ethereum' | 'EM Frequency' | 'Sound Frequency'
 
 export type UnitData = {

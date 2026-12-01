@@ -30,12 +30,22 @@ describe('unit names for a count', () => {
     ['BTU per hour', 'BTUs per hour'],
     ['Day', 'Days'],
     ['Satoshi', 'Satoshis'],
+    ['Pascal second', 'Pascal seconds'],
+    ['Pound-force second per square foot', 'Pound-force seconds per square foot'],
+    ['Celsius degree (difference)', 'Celsius degrees (difference)'],
+    ['BTU per hour square foot', 'BTUs per hour square foot'],
+    ['Watt-hour per kilogram', 'Watt-hours per kilogram'],
     // No separate plural, or a symbol as the first word
     ['Stone', 'Stone'],
     ['Torr', 'Torr'],
     ['Horsepower (mechanical)', 'Horsepower (mechanical)'],
     ['Metric Horsepower (PS)', 'Metric Horsepower (PS)'],
     ['kWh per 100 km', 'kWh per 100 km'],
+    ['Centipoise', 'Centipoise'],
+    ['Centistokes', 'Centistokes'],
+    ['Decitex', 'Decitex'],
+    ['Denier', 'Denier'],
+    ['Tog', 'Tog'],
     // Already plural
     ['Bits per second', 'Bits per second'],
     ['Kilobytes per second', 'Kilobytes per second'],
@@ -55,6 +65,7 @@ describe('unit names for a count', () => {
     const unchanged = new Set([
       'Stone', 'Torr', 'Horsepower (mechanical)', 'Metric Horsepower (PS)', 'kWh per 100 km', 'kWh per 100 miles',
       'Hertz', 'Kilohertz', 'Megahertz', 'Gigahertz', 'Terahertz', 'Lux', 'Kilolux', 'Percent', 'Per mille',
+      'Poise', 'Centipoise', 'Stokes', 'Centistokes', 'Clo', 'Tog', 'Tex', 'Decitex', 'Denier',
     ]);
     (Object.keys(unitData) as UnitCategory[])
       .filter((category) => !['Currency', 'Temperature', 'SI Prefixes'].includes(category))
@@ -85,6 +96,9 @@ describe('unit names mid-sentence', () => {
     ['Kilometer per kWh', 'kilometer per kWh'],
     ['Kilogram-force Meter', 'kilogram-force meter'],
     ['Cubic Millimeter', 'cubic millimeter'],
+    ['Celsius', 'Celsius'],
+    ['Fahrenheit degree (difference)', 'Fahrenheit degree (difference)'],
+    ['BTU per hour foot °F', 'BTU per hour foot °F'],
   ])('%s -> %s', (name, inSentence) => {
     expect(unitNameInSentence(name)).toBe(inSentence);
   });

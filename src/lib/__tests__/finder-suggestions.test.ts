@@ -131,10 +131,24 @@ describe('finder list: matching', () => {
     expect(suggest('5 l').some((row) => row.fromSymbol === 'psi')).toBe(false);
   });
 
+  it('lists a compound symbol typed exactly before units of other categories that only start with it', () => {
+    // Enter picks the first row: "kg/m" is Linear Density's kg/m, not Density's kg/m³.
+    expect(first('kg/m')).toMatch(/^Linear Density:kg\/m:/);
+    expect(first('5 lb/ft')).toMatch(/^Linear Density:lb\/ft:/);
+    expect(first('g/m')).toMatch(/^Linear Density:g\/m:/);
+    expect(first('kg/m3')).toMatch(/^Density:kg\/m³:/);
+    expect(first('kg/')).toMatch(/^Density:/);
+  });
+
   it('lists the food Calorie (kcal) for "calorie" typed partly or in full', () => {
     expect(suggest('5 calo')[0]?.fromSymbol).toBe('kcal');
     expect(suggest('calo')[0]?.fromSymbol).toBe('kcal');
-    expect(suggest('5 calories').every((row) => row.fromSymbol === 'kcal')).toBe(true);
+    // Never the small calorie on its own; longer names that start with "calorie per" ("calorie per
+    // gram °C") are listed after the kcal rows.
+    const rows = suggest('5 calories');
+    expect(rows[0]?.fromSymbol).toBe('kcal');
+    expect(rows.every((row) => row.fromSymbol === 'kcal' || row.fromSymbol.startsWith('cal/'))).toBe(true);
+    expect(rows.findIndex((row) => row.fromSymbol !== 'kcal')).toBeGreaterThan(rows.filter((row) => row.fromSymbol === 'kcal').length - 1);
   });
 
   it('lists nothing for an exact-case milli symbol the site does not have', () => {

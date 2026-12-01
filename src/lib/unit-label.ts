@@ -3,12 +3,12 @@
 
 // Words with no separate plural ("11 stone", "760 torr", "100 horsepower") and symbols used as a
 // name's first word ("kWh per 100 km").
-const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille']);
-// With any prefix: "50 kilohertz", "300 lux".
-const NO_PLURAL_ENDING = /(hertz|lux)$/;
+const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille', 'denier', 'clo', 'tog']);
+// With any prefix: "50 kilohertz", "300 lux", "100 centipoise", "46 centistokes", "20 decitex".
+const NO_PLURAL_ENDING = /(hertz|lux|poise|stokes|tex)$/;
 const IRREGULAR_PLURALS: Record<string, string> = { foot: 'feet', inch: 'inches' };
 // Proper adjectives keep their capital in a sentence.
-const PROPER_WORDS = new Set(['british']);
+const PROPER_WORDS = new Set(['british', 'celsius', 'fahrenheit', 'rankine']);
 
 const matchCase = (model: string, word: string) =>
   model[0] === model[0].toUpperCase() ? word[0].toUpperCase() + word.slice(1) : word;

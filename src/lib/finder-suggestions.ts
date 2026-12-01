@@ -27,10 +27,13 @@ import { findNotationAsTyped } from '@/lib/unit-notations';
 import { squashNotation } from '@/lib/notation-text';
 
 // Scientific notation: 1e5, 2.5e-3, etc.
-// Negative numbers: Only valid for Temperature (parsed later with category context)
+// Negative numbers: only valid for temperatures and temperature differences (parsed later with
+// category context)
 // Number tokens to strip when extracting unit text from a query. Digits that directly follow "/"
 // belong to a unit (L/100km, kWh/100mi), so the replacer keeps those. A callback is used instead of
 // a regex lookbehind, which older Safari (< 16.4) can't parse.
+// A temperature below zero, or a drop in temperature.
+const allowsNegative = (category: UnitCategory) => category === 'Temperature' || category === 'Temperature Difference';
 const NUMBER_TOKEN_RE = /[-+]?[\d.,]+(?:[eE][-+]?\d+)?/g;
 // Also a number after "per": it's part of a unit name ("liter per 100 km"), not the value.
 const keepPer100Digits = (match: string, offset: number, whole: string) =>
@@ -115,7 +118,7 @@ export const LETTER_REGEX = /[a-zA-Z°µμ%‰]/;
 
 export function normalizeFinderInput(value: string): string {
   // "Mb/s" -> "Mbps", "Mg" -> "t" etc. (case-sensitive notations, shared with the parser)
-  const withArrowsNormalized = rewriteCaseExactNotations(value.replace(/(->|=>|→)/gi, ' to '));
+  const withArrowsNormalized = rewriteCaseExactNotations(value.replace(/(->|=>|→)/gi, ' to ').replace(/∆/g, 'Δ'));
   
   // Convert ASCII "u" prefix to proper micro symbol "µ" for micro- units
   // Only convert known micro units: um, us, ug, ul, ua, etc. (not just "u" alone)
@@ -428,8 +431,8 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
       startsAUnitName(textPart)
     ) {
       return items.filter((item) => {
-        // If negative number, only show Temperature category
-        if (hasNegativeNumber && item.category !== 'Temperature') {
+        // If negative number, only show the categories that allow one
+        if (hasNegativeNumber && !allowsNegative(item.category)) {
           return false;
         }
 
@@ -451,8 +454,8 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
       const toReading = readAs(toUnitToken);
       
       return items.filter((item) => {
-        // If negative number, only show Temperature category
-        if (hasNegativeNumber && item.category !== 'Temperature') {
+        // If negative number, only show the categories that allow one
+        if (hasNegativeNumber && !allowsNegative(item.category)) {
           return false;
         }
 
@@ -491,8 +494,8 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
     const toReading = readAs(toUnitText);
 
     return items.filter((item) => {
-      // If negative number, only show Temperature category
-      if (hasNegativeNumber && item.category !== 'Temperature') {
+      // If negative number, only show the categories that allow one
+      if (hasNegativeNumber && !allowsNegative(item.category)) {
         return false;
       }
 
@@ -581,6 +584,10 @@ export function sortFinderItems(
   const parserFrom = fromText ? resolveUnitText(fromText) ?? (firstToken !== fromText ? resolveUnitText(firstToken) : null) : null;
   const isParserFrom = (item: ConversionComboboxItem) =>
     parserFrom !== null && item.category === parserFrom.category && item.fromSymbol === parserFrom.symbol;
+  // A compound symbol typed exactly goes before every category, ahead of other categories' units
+  // that only start with it: "kg/m" and "lb/ft" are linear density, not Density's kg/m³ and lb/ft³.
+  const exactCompoundFrom =
+    parserFrom !== null && fromText.includes('/') && squash(parserFrom.symbol.toLowerCase()) === squash(fromText.toLowerCase());
 
   // The same for the to-unit, where one category has two units that differ only in case ("5 kW
   // to MW" is megawatts, "5 kW to mw" and "5 kW to mW" milliwatts): the parser's reading first.
@@ -627,6 +634,12 @@ export function sortFinderItems(
     if (exactUnit) {
       const aExact = isExactUnit(a);
       if (aExact !== isExactUnit(b)) return aExact ? -1 : 1;
+    }
+
+    // 0b. A compound symbol typed exactly (see above)
+    if (exactCompoundFrom) {
+      const aParser = isParserFrom(a);
+      if (aParser !== isParserFrom(b)) return aParser ? -1 : 1;
     }
 
     // 1. Sort by category rank first

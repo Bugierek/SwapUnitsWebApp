@@ -33,6 +33,18 @@ const CATEGORY_DEFAULT_PAIRS: Partial<Record<UnitCategory, CategoryDefaultPair>>
   Illuminance: { fromUnit: 'lx', toUnit: 'fc' },
   Ratio: { fromUnit: '%', toUnit: 'ppm' },
   Typography: { fromUnit: 'px', toUnit: 'pt' },
+  'Dynamic Viscosity': { fromUnit: 'Pa·s', toUnit: 'cP' },
+  'Kinematic Viscosity': { fromUnit: 'cSt', toUnit: 'm²/s' },
+  'Temperature Difference': { fromUnit: 'Δ°C', toUnit: 'Δ°F' },
+  'Heat Flux': { fromUnit: 'W/m²', toUnit: 'BTU/(h·ft²)' },
+  'Thermal Conductivity': { fromUnit: 'W/(m·K)', toUnit: 'BTU/(h·ft·°F)' },
+  'Heat Transfer Coefficient': { fromUnit: 'W/(m²·K)', toUnit: 'BTU/(h·ft²·°F)' },
+  'Thermal Insulance': { fromUnit: 'ft²·°F·h/BTU', toUnit: 'm²·K/W' },
+  'Specific Heat Capacity': { fromUnit: 'kJ/(kg·K)', toUnit: 'BTU/(lb·°F)' },
+  'Specific Energy': { fromUnit: 'MJ/kg', toUnit: 'BTU/lb' },
+  'Energy Density': { fromUnit: 'MJ/m³', toUnit: 'BTU/ft³' },
+  'Linear Density': { fromUnit: 'den', toUnit: 'dtex' },
+  'Surface Density': { fromUnit: 'g/m²', toUnit: 'oz/yd²' },
 };
 
 export function getCategoryDefaultPair(category: UnitCategory): CategoryDefaultPair | null {
