@@ -5,8 +5,8 @@
 // name's first word ("kWh per 100 km").
 const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille', 'denier', 'clo', 'tog']);
 // Words ending in s, x or z stay as they are, with any prefix ("50 kilohertz", "300 lux",
-// "46 centistokes", "20 decitex"), and so does the poise ("100 centipoise").
-const NO_PLURAL_ENDING = /(poise|[sxz])$/;
+// "46 centistokes", "20 decitex"), and so do the poise and the rem ("100 centipoise", "5 millirem").
+const NO_PLURAL_ENDING = /(poise|rem|[sxz])$/;
 const IRREGULAR_PLURALS: Record<string, string> = { foot: 'feet', inch: 'inches' };
 // Proper adjectives keep their capital in a sentence.
 const PROPER_WORDS = new Set(['british', 'celsius', 'fahrenheit', 'rankine']);

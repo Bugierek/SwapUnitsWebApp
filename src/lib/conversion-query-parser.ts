@@ -387,6 +387,7 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   mAh: ['milliamp-hour', 'milliamp-hours'],
   'cd/m²': ['nit', 'nits'],
   fL: ['footlambert', 'footlamberts'],
+  'lb-mol': ['lbmol', 'lbmole'],
   // Temperature differences ("delta C"), and R-values by name. A bare "R-value" means US units in
   // the US but m²·K/W in Australia, so only the marked names are aliases.
   'ΔK': ['delta k', 'delta kelvin'],
@@ -818,6 +819,50 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
   'Luminance': {
     'sb': ['cd/m²'],
     'La': ['cd/m²'],
+  },
+  'Radioactivity': {
+    'Ci': ['GBq'],
+    'GBq': ['Ci'],
+    'TBq': ['Ci'],
+    'µCi': ['kBq'],
+    'kBq': ['µCi'],
+    'nCi': ['kBq'],
+    'pCi': ['Bq'],
+    'Bq': ['pCi'],
+    'dpm': ['Bq'],
+  },
+  'Absorbed Dose': {
+    'cGy': ['Gy'],
+    'mGy': ['mrad'],
+    'µGy': ['mGy'],
+    'mrad': ['mGy'],
+  },
+  'Equivalent Dose': {
+    'Sv': ['rem'],
+    'rem': ['Sv'],
+    'µSv': ['mSv'],
+  },
+  'Radiation Exposure': {
+    'mR': ['R'],
+    'µR': ['mR'],
+    'mC/kg': ['R'],
+  },
+  'Dose Rate': {
+    'mSv/h': ['µSv/h'],
+    'Sv/h': ['mSv/h'],
+  },
+  'Amount of Substance': {
+    'kmol': ['lb-mol'],
+    'lb-mol': ['kmol'],
+    'nmol': ['µmol'],
+  },
+  'Molar Concentration': {
+    'nmol/L': ['µmol/L'],
+    'mol/m³': ['mol/L'],
+  },
+  'Mass Concentration': {
+    'g/dL': ['g/L'],
+    'g/L': ['g/dL'],
   },
 };
 

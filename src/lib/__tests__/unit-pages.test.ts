@@ -144,6 +144,7 @@ describe('unit pages', () => {
       'rad', 'm/s²', 'rad/s', 'Hz', 'm³/s', 'kg/s', 'lx', '%', 'mm',
       'Pa·s', 'm²/s', 'ΔK', 'W/m²', 'W/(m·K)', 'W/(m²·K)', 'm²·K/W', 'J/(kg·K)', 'J/kg', 'J/m³', 'kg/m', 'kg/m²',
       'A', 'V', 'Ω', 'C', 'F', 'H', 'S', 'S/m', 'T', 'A/m', 'Wb', 'cd/m²',
+      'Bq', 'Gy', 'Sv', 'C/kg', 'Sv/h', 'mol', 'mol/m³', 'g/L',
     ]);
     expect(getUnitDefinition('Fuel Economy', unitOf('Fuel Economy', 'kWh/100km')).note).toBe('Reference unit for electric vehicles');
   });

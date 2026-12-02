@@ -59,4 +59,12 @@ export const CATEGORY_KEYWORDS: Partial<Record<UnitCategory, string[]>> = {
   'Magnetic Field Strength': ['magnetic field strength', 'oersted', 'h field', 'coercivity'],
   'Magnetic Flux': ['magnetic flux', 'weber', 'maxwell'],
   'Luminance': ['luminance', 'brightness', 'nits', 'screen brightness'],
+  'Radioactivity': ['radioactivity', 'activity', 'becquerel', 'curie', 'decay rate'],
+  'Absorbed Dose': ['absorbed dose', 'radiation dose', 'gray', 'rad dose'],
+  'Equivalent Dose': ['equivalent dose', 'effective dose', 'radiation dose', 'sievert', 'rem'],
+  'Radiation Exposure': ['radiation exposure', 'roentgen', 'exposure'],
+  'Dose Rate': ['dose rate', 'radiation level', 'geiger counter'],
+  'Amount of Substance': ['amount of substance', 'moles', 'mole', 'chemistry'],
+  'Molar Concentration': ['molar concentration', 'molarity', 'concentration', 'mmol/l'],
+  'Mass Concentration': ['mass concentration', 'concentration', 'mg/dl', 'blood test units'],
 };

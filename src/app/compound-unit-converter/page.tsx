@@ -205,8 +205,9 @@ export default function CompoundUnitConverterPage() {
               </li>
               <li>Currencies and data units, which have their own converters.</li>
               <li>
-                Hertz and rpm (a cycle per second isn&apos;t a radian per second), and the mole and light units (mol, cd,
-                lm, lx), which need base units this converter doesn&apos;t have.
+                Hertz and rpm (a cycle per second isn&apos;t a radian per second), light units (cd, lm, lx), which need
+                the candela, and radioactivity and radiation dose (Bq, Gy, Sv), which have the dimensions of a frequency and
+                a specific energy but are different quantities.
               </li>
             </ul>
           </div>

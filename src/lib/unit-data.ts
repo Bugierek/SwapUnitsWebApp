@@ -3,35 +3,15 @@
 import type { UnitCategory, UnitData, Preset, Unit, FavoriteItem, UnitNotation } from '@/types';
 import type { CurrencyCode } from '@/lib/fx';
 
-// Base units:
-// Length: Meter (m)
-// Mass: Kilogram (kg)
-// Temperature: Celsius (°C) - Special handling
-// Time: Second (s)
-// Pressure: Pascal (Pa)
-// Area: Square Meter (m²)
-// Volume: Liter (L) 
-// Energy: Joule (J)
-// Speed: Meter per second (m/s)
-// Power: Watt (W)
-// Force: Newton (N)
-// Torque: Newton meter (N·m)
-// Density: Kilogram per cubic meter (kg/m³)
-// Fuel Economy: Kilometer per Liter (km/L)
+// Each category's base unit is its unit with factor 1, the one the others are defined in (the SI
+// unit, or the SI unit in everyday size: litre, km/L). Special cases:
+// Temperature: °C, °F and K by formula (conversion-math.ts), factors unused.
+// Fuel Economy: km/L for fuel, kWh/100km for the EV units (unitType 'inverse_consumption').
 // Data Storage: Byte (B). KB/MB/GB/TB are decimal (10³ steps, the SI meaning and what drive
 //   makers use); KiB/MiB/GiB/TiB are the IEC binary units (2¹⁰ steps).
-// Data Transfer Rate: Bits per second (bps)
-// Bitcoin: Bitcoin (BTC)
-// Currency: Currency (dynamic rates)
-// Angle: Radian (rad)
-// Acceleration: Meter per second squared (m/s²)
-// Angular Velocity: Radian per second (rad/s)
-// Frequency: Hertz (Hz)
-// Flow Rate: Cubic meter per second (m³/s)
-// Mass Flow Rate: Kilogram per second (kg/s)
-// Illuminance: Lux (lx)
-// Ratio: Percent (%)
+// Currency: factors are placeholders; live rates come through fxContext.
 // Typography: Millimeter (mm); CSS fixes 1 in = 96 px = 72 pt = 6 pc = 25.4 mm.
+// Two factor-1 units in one category (ΔK and Δ°C, mol/m³ and mmol/L): the first is the base.
 //
 // Factors for the US customary, imperial and gravitational units follow NIST SP 811 Appendix B
 // and are computed from the exact definitions below rather than from its rounded table values.
@@ -770,6 +750,95 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Stilb', symbol: 'sb', factor: 1e4 },
     ].sort((a, b) => a.factor - b.factor),
   },
+  'Radioactivity': {
+    name: 'Radioactivity',
+    units: [
+      { name: 'Disintegration per minute', symbol: 'dpm', factor: 1 / 60 },
+      { name: 'Picocurie', symbol: 'pCi', factor: 0.037 },
+      { name: 'Becquerel', symbol: 'Bq', factor: 1 },
+      { name: 'Nanocurie', symbol: 'nCi', factor: 37 },
+      { name: 'Kilobecquerel', symbol: 'kBq', factor: 1e3 },
+      { name: 'Microcurie', symbol: 'µCi', factor: 3.7e4 },
+      { name: 'Megabecquerel', symbol: 'MBq', factor: 1e6 },
+      { name: 'Millicurie', symbol: 'mCi', factor: 3.7e7 },
+      { name: 'Gigabecquerel', symbol: 'GBq', factor: 1e9 },
+      { name: 'Curie', symbol: 'Ci', factor: 3.7e10 },
+      { name: 'Terabecquerel', symbol: 'TBq', factor: 1e12 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Absorbed Dose': {
+    name: 'Absorbed Dose',
+    units: [
+      { name: 'Microgray', symbol: 'µGy', factor: 1e-6 },
+      { name: 'Millirad', symbol: 'mrad', factor: 1e-5 },
+      { name: 'Milligray', symbol: 'mGy', factor: 1e-3 },
+      { name: 'Centigray', symbol: 'cGy', factor: 0.01 },
+      { name: 'Rad', symbol: 'rad', factor: 0.01 },
+      { name: 'Gray', symbol: 'Gy', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Equivalent Dose': {
+    name: 'Equivalent Dose',
+    units: [
+      { name: 'Microsievert', symbol: 'µSv', factor: 1e-6 },
+      { name: 'Millirem', symbol: 'mrem', factor: 1e-5 },
+      { name: 'Millisievert', symbol: 'mSv', factor: 1e-3 },
+      { name: 'Rem', symbol: 'rem', factor: 0.01 },
+      { name: 'Sievert', symbol: 'Sv', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Radiation Exposure': {
+    name: 'Radiation Exposure',
+    units: [
+      { name: 'Microroentgen', symbol: 'µR', factor: 2.58e-10 },
+      { name: 'Milliroentgen', symbol: 'mR', factor: 2.58e-7 },
+      { name: 'Roentgen', symbol: 'R', factor: 2.58e-4 },
+      { name: 'Millicoulomb per kilogram', symbol: 'mC/kg', factor: 1e-3 },
+      { name: 'Coulomb per kilogram', symbol: 'C/kg', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Dose Rate': {
+    name: 'Dose Rate',
+    units: [
+      { name: 'Microsievert per hour', symbol: 'µSv/h', factor: 1e-6 },
+      { name: 'Millirem per hour', symbol: 'mrem/h', factor: 1e-5 },
+      { name: 'Millisievert per hour', symbol: 'mSv/h', factor: 1e-3 },
+      { name: 'Rem per hour', symbol: 'rem/h', factor: 0.01 },
+      { name: 'Sievert per hour', symbol: 'Sv/h', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Amount of Substance': {
+    name: 'Amount of Substance',
+    units: [
+      { name: 'Nanomole', symbol: 'nmol', factor: 1e-9 },
+      { name: 'Micromole', symbol: 'µmol', factor: 1e-6 },
+      { name: 'Millimole', symbol: 'mmol', factor: 1e-3 },
+      { name: 'Mole', symbol: 'mol', factor: 1 },
+      { name: 'Pound-mole', symbol: 'lb-mol', factor: 453.59237 },
+      { name: 'Kilomole', symbol: 'kmol', factor: 1e3 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Molar Concentration': {
+    name: 'Molar Concentration',
+    units: [
+      { name: 'Mole per cubic meter', symbol: 'mol/m³', factor: 1 },
+      { name: 'Nanomole per liter', symbol: 'nmol/L', factor: 1e-6 },
+      { name: 'Micromole per liter', symbol: 'µmol/L', factor: 1e-3 },
+      { name: 'Millimole per liter', symbol: 'mmol/L', factor: 1 },
+      { name: 'Mole per liter', symbol: 'mol/L', factor: 1e3 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Mass Concentration': {
+    name: 'Mass Concentration',
+    units: [
+      { name: 'Nanogram per milliliter', symbol: 'ng/mL', factor: 1e-6 },
+      { name: 'Microgram per liter', symbol: 'µg/L', factor: 1e-6 },
+      { name: 'Milligram per liter', symbol: 'mg/L', factor: 1e-3 },
+      { name: 'Milligram per deciliter', symbol: 'mg/dL', factor: 0.01 },
+      { name: 'Gram per liter', symbol: 'g/L', factor: 1 },
+      { name: 'Gram per deciliter', symbol: 'g/dL', factor: 10 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
 };
 
 // Other exact ways of writing a unit: the same unit, not a separate one, so no pair pages of their
@@ -1162,6 +1231,22 @@ export const allPresets: Preset[] = [
   { category: 'Magnetic Flux', fromUnit: 'Mx', toUnit: 'µWb', name: 'Maxwells to Microwebers' },
   { category: 'Luminance', fromUnit: 'cd/m²', toUnit: 'fL', name: 'Nits to Foot-lamberts' },
   { category: 'Luminance', fromUnit: 'fL', toUnit: 'cd/m²', name: 'Foot-lamberts to Nits' },
+  { category: 'Radioactivity', fromUnit: 'mCi', toUnit: 'MBq', name: 'Millicuries to Megabecquerels' },
+  { category: 'Radioactivity', fromUnit: 'Ci', toUnit: 'GBq', name: 'Curies to Gigabecquerels' },
+  { category: 'Absorbed Dose', fromUnit: 'Gy', toUnit: 'rad', name: 'Grays to Rads' },
+  { category: 'Absorbed Dose', fromUnit: 'mGy', toUnit: 'mrad', name: 'Milligrays to Millirads' },
+  { category: 'Equivalent Dose', fromUnit: 'mSv', toUnit: 'mrem', name: 'Millisieverts to Millirem' },
+  { category: 'Equivalent Dose', fromUnit: 'Sv', toUnit: 'rem', name: 'Sieverts to Rem' },
+  { category: 'Radiation Exposure', fromUnit: 'R', toUnit: 'C/kg', name: 'Roentgens to Coulombs per Kilogram' },
+  { category: 'Radiation Exposure', fromUnit: 'mR', toUnit: 'µR', name: 'Milliroentgens to Microroentgens' },
+  { category: 'Dose Rate', fromUnit: 'µSv/h', toUnit: 'mrem/h', name: 'µSv/h to mrem/h' },
+  { category: 'Dose Rate', fromUnit: 'mSv/h', toUnit: 'µSv/h', name: 'mSv/h to µSv/h' },
+  { category: 'Amount of Substance', fromUnit: 'mol', toUnit: 'mmol', name: 'Moles to Millimoles' },
+  { category: 'Amount of Substance', fromUnit: 'kmol', toUnit: 'lb-mol', name: 'Kilomoles to Pound-moles' },
+  { category: 'Molar Concentration', fromUnit: 'mol/L', toUnit: 'mmol/L', name: 'mol/L to mmol/L' },
+  { category: 'Molar Concentration', fromUnit: 'µmol/L', toUnit: 'nmol/L', name: 'µmol/L to nmol/L' },
+  { category: 'Mass Concentration', fromUnit: 'mg/dL', toUnit: 'mg/L', name: 'mg/dL to mg/L' },
+  { category: 'Mass Concentration', fromUnit: 'g/dL', toUnit: 'g/L', name: 'g/dL to g/L' },
 ];
 
 
@@ -1201,6 +1286,14 @@ export const categoryDisplayOrder: UnitCategory[] = [
   'Magnetic Field Strength',
   'Magnetic Flux',
   'Luminance',
+  'Radioactivity',
+  'Absorbed Dose',
+  'Equivalent Dose',
+  'Radiation Exposure',
+  'Dose Rate',
+  'Amount of Substance',
+  'Molar Concentration',
+  'Mass Concentration',
 ];
 
 /**
@@ -1216,7 +1309,8 @@ export const CATEGORY_SECTIONS: Array<{ name: string; categories: UnitCategory[]
   { name: 'Electricity', categories: ['Electric Current', 'Voltage', 'Resistance', 'Electric Charge', 'Capacitance', 'Inductance', 'Conductance', 'Electrical Conductivity'] },
   { name: 'Magnetism', categories: ['Magnetic Flux Density', 'Magnetic Field Strength', 'Magnetic Flux'] },
   { name: 'Light', categories: ['Illuminance', 'Luminance'] },
-  { name: 'Chemistry', categories: ['Ratio'] },
+  { name: 'Radiation', categories: ['Radioactivity', 'Absorbed Dose', 'Equivalent Dose', 'Radiation Exposure', 'Dose Rate'] },
+  { name: 'Chemistry', categories: ['Ratio', 'Amount of Substance', 'Molar Concentration', 'Mass Concentration'] },
   { name: 'Digital and design', categories: ['Data Storage', 'Data Transfer Rate', 'Typography'] },
   { name: 'Money', categories: ['Currency', 'Bitcoin'] },
   { name: 'Reference', categories: ['SI Prefixes'] },
