@@ -36,8 +36,19 @@ const fail = (message) => {
   process.exit(1);
 };
 
-const { category, section, icon, units = [], defaultPair, presets = [], keywords = [], unitTargets = {}, sources = [], copy } = config;
+const { category, section, sectionAfter, icon, units = [], defaultPair, presets = [], keywords = [], unitTargets = {}, sources = [], copy } = config;
 const name = config.name ?? category;
+
+// Source builders, read from conversion-sources.ts (sp811B9 and the rest): a source may name one
+// instead of spelling out its title, organization and URL ({ "builder": "sp811B9", "quantity":
+// "Viscosity, Dynamic", ... }). `quantity`: the builder takes the quantity first, as sp811B9 does.
+const sourcesPath = 'src/lib/conversion-sources.ts';
+const SOURCE_BUILDERS = Object.fromEntries(
+  Array.from(fs.readFileSync(path.resolve(repoRoot, sourcesPath), 'utf8').matchAll(/^const (sp\w+) = \((quantity: string, )?details/gm), (match) => [
+    match[1],
+    { quantity: Boolean(match[2]) },
+  ]),
+);
 
 if (!category || !/^[A-Z][A-Za-z ]+$/.test(category)) fail('category must be a name like "Luminance" or "Mass Flow Rate".');
 if (!section) fail('section is required (an existing CATEGORY_SECTIONS name, or a new one).');
@@ -49,8 +60,13 @@ if (new Set(symbols).size !== symbols.length) fail('unit symbols must be unique 
 units.forEach((unit) => {
   if (!unit.name || !unit.symbol || !unit.factorExpression) fail(`unit ${JSON.stringify(unit)} needs name, symbol and factorExpression.`);
 });
-if (units.filter((unit) => unit.factorExpression.trim() === '1').length !== 1) {
-  fail('exactly one unit must have factorExpression "1": the base unit the others are defined in.');
+// The base unit is the first unit with factor "1" (units sort stably by factor, and unit pages take
+// the first factor-1 unit as the reference). Another unit of the same size (Δ°C next to ΔK) is
+// allowed only when `baseUnit` says which one is the base and lists it first.
+const factorOne = units.filter((unit) => unit.factorExpression.trim() === '1');
+if (factorOne.length === 0) fail('one unit must have factorExpression "1": the base unit the others are defined in.');
+if (factorOne.length > 1 && factorOne[0].symbol !== config.baseUnit) {
+  fail(`${factorOne.map((unit) => unit.symbol).join(' and ')} all have factor 1: set "baseUnit" to the base and list it first.`);
 }
 const hasSymbol = (symbol) => symbols.includes(symbol);
 if (!defaultPair || !hasSymbol(defaultPair.fromUnit) || !hasSymbol(defaultPair.toUnit) || defaultPair.fromUnit === defaultPair.toUnit) {
@@ -62,12 +78,19 @@ presets.forEach((preset) => {
 Object.entries(unitTargets).forEach(([symbol, targets]) => {
   if (!hasSymbol(symbol) || !targets.every(hasSymbol)) fail(`unitTargets.${symbol} must name units of the category.`);
 });
+// A target the default pair already gives is left out: getDefaultTargetUnit falls back to the pair's
+// toUnit (its fromUnit for the toUnit itself).
+const fallbackTarget = (symbol) => (symbol === defaultPair.toUnit ? defaultPair.fromUnit : defaultPair.toUnit);
+const ownTargets = Object.entries(unitTargets).filter(([symbol, targets]) => targets[0] !== fallbackTarget(symbol));
 if (sources.length === 0) fail('at least one source is required: the page that defines these units.');
 sources.forEach((source) => {
-  ['id', 'title', 'organization', 'url', 'summary'].forEach((field) => {
+  const builder = source.builder ? SOURCE_BUILDERS[source.builder] : null;
+  if (source.builder && !builder) fail(`source ${source.id ?? '?'}: unknown builder ${source.builder} (${Object.keys(SOURCE_BUILDERS).join(', ')}).`);
+  const required = builder ? ['id', 'summary', ...(builder.quantity ? ['quantity'] : [])] : ['id', 'title', 'organization', 'url', 'summary'];
+  required.forEach((field) => {
     if (!source[field]) fail(`source ${source.id ?? '?'} needs ${field}.`);
   });
-  if (!source.url.startsWith('https://')) fail(`source ${source.id} must have an https URL.`);
+  if (!builder && !source.url.startsWith('https://')) fail(`source ${source.id} must have an https URL.`);
   (source.appliesToUnits ?? []).forEach((symbol) => {
     if (!hasSymbol(symbol)) fail(`source ${source.id} names ${symbol}, which is not a unit of the category.`);
   });
@@ -139,10 +162,19 @@ function applyEdits() {
     // Appended: the finder's order, where newer categories come last.
     next = insertBefore(next, '\n];', `\n  ${q(category)},`, 'export const categoryDisplayOrder');
 
-    const sectionPattern = new RegExp(`(\\{ name: ${escapeForRegExp(q(section))}, categories: \\[[^\\]]*)\\]`);
-    next = sectionPattern.test(next)
-      ? next.replace(sectionPattern, `$1, ${q(category)}]`)
-      : insertBefore(next, "  { name: 'Money'", `  { name: ${q(section)}, categories: [${q(category)}] },\n`, 'export const CATEGORY_SECTIONS');
+    // An existing section gets the category appended; a new one goes after `sectionAfter`, or
+    // before Money.
+    const sectionLine = (sectionName) => new RegExp(`(\\{ name: ${escapeForRegExp(q(sectionName))}, categories: \\[[^\\]]*)\\]`);
+    const newSection = `  { name: ${q(section)}, categories: [${q(category)}] },\n`;
+    if (sectionLine(section).test(next)) {
+      next = next.replace(sectionLine(section), `$1, ${q(category)}]`);
+    } else if (sectionAfter) {
+      const afterLine = new RegExp(`\\n  \\{ name: ${escapeForRegExp(q(sectionAfter))}, categories: \\[[^\\]]*\\] \\},\\n`);
+      if (!afterLine.test(next)) throw new Error(`sectionAfter: no section ${sectionAfter}`);
+      next = next.replace(afterLine, (line) => `${line}${newSection}`);
+    } else {
+      next = insertBefore(next, "  { name: 'Money'", newSection, 'export const CATEGORY_SECTIONS');
+    }
 
     if (presets.length > 0) {
       const presetLines = presets
@@ -162,9 +194,12 @@ function applyEdits() {
   updateFile('src/lib/category-keywords.ts', (text) => insertBefore(text, '\n};', `\n  ${q(category)}: ${list(keywords)},`, 'export const CATEGORY_KEYWORDS'));
 
   // 5. Default targets for single-unit finder queries.
-  if (Object.keys(unitTargets).length > 0) {
+  if (ownTargets.length < Object.keys(unitTargets).length) {
+    log.push(`Left out unitTargets the default pair already gives: ${Object.keys(unitTargets).filter((symbol) => !ownTargets.some(([own]) => own === symbol)).join(', ')}`);
+  }
+  if (ownTargets.length > 0) {
     updateFile('src/lib/conversion-query-parser.ts', (text) => {
-      const lines = Object.entries(unitTargets).map(([symbol, targets]) => `    ${q(symbol)}: ${list(targets)},`).join('\n');
+      const lines = ownTargets.map(([symbol, targets]) => `    ${q(symbol)}: ${list(targets)},`).join('\n');
       return insertBefore(text, '\n};\n', `\n  ${q(category)}: {\n${lines}\n  },`, 'const UNIT_SPECIFIC_TARGETS');
     });
   }
@@ -205,10 +240,14 @@ function applyEdits() {
   });
 
   // 8. Sources, as given: each must have been read on the cited page.
-  updateFile('src/lib/conversion-sources.ts', (text) => {
+  updateFile(sourcesPath, (text) => {
     const entries = sources
       .map((source) => {
         const applies = source.appliesToUnits?.length ? `\n      appliesToUnits: ${list(source.appliesToUnits)},` : '';
+        if (source.builder) {
+          const quantity = SOURCE_BUILDERS[source.builder].quantity ? `${q(source.quantity)}, ` : '';
+          return `    ${source.builder}(${quantity}{\n      id: ${q(source.id)},\n      summary: ${q(source.summary)},${applies}\n    }),`;
+        }
         return `    {\n      id: ${q(source.id)},\n      title: ${q(source.title)},\n      organization: ${q(source.organization)},\n      url: ${q(source.url)},\n      summary: ${q(source.summary)},${applies}\n    },`;
       })
       .join('\n');
@@ -221,7 +260,12 @@ function applyEdits() {
 // ---------------------------------------------------------------------------------------------
 
 console.log(`\nSources for ${category} (each must have been read on the page and say what it states):`);
-sources.forEach((source) => console.log(`  • ${source.title} — ${source.url}\n    ${source.summary}`));
+sources.forEach((source) => {
+  const where = source.builder
+    ? `${source.builder}(${SOURCE_BUILDERS[source.builder].quantity ? q(source.quantity) : ''}) from ${sourcesPath}`
+    : `${source.title} — ${source.url}`;
+  console.log(`  • ${where}\n    ${source.summary}`);
+});
 if (!SKIP_CONFIRM && !(await confirmYes('\nType YES to confirm the sources and apply the edits: '))) {
   fail('Not confirmed; nothing changed.');
 }
@@ -242,7 +286,7 @@ Follow-up checklist for ${category}:
   • ${copy ? 'Review the page copy' : 'Write the page copy in src/lib/category-info.ts (the TODO fields fail unit-data.test.ts until replaced)'}.
   • Add exact-value cases for every unit to src/lib/__tests__/unit-values.test.ts.
   • Add the base unit to the reference-units list in src/lib/__tests__/unit-pages.test.ts.
-  • Names without a plural (like "hertz", "lux")? Add them to unit-label.ts and unit-label.test.ts.
+  • Names without a plural that don't end in s, x or z (like "stone", "torr")? Add them to unit-label.ts and unit-label.test.ts.
   • Symbols that clash with existing units or words: add finder rules and cases to finder-regression.test.ts.
   • Run npx tsc --noEmit, npm run lint, npm test, and the finder snapshot against the previous code.
   • Check the converter menus, the category page, a pair page and /units in the browser.

@@ -3141,23 +3141,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       // A symbol standing in for a unit without a name stays as it is.
       if (name === symbol) return name;
 
-      const lower = name.toLowerCase();
-      const tempWords = ['celsius', 'fahrenheit', 'kelvin'];
-      const hasDegreeSymbol = symbol.includes('°');
-      const tempMatch = tempWords.find((t) => lower.includes(t));
-      const isSingular = Math.abs(count) === 1;
-
-      if (hasDegreeSymbol || tempMatch) {
-        // Kelvin is not "degrees"
-        if (tempMatch === 'kelvin') {
-          return lower.replace(/\bkelvin\b/, 'Kelvin');
-        }
-        const capitalTemp = tempMatch
-          ? tempMatch.charAt(0).toUpperCase() + tempMatch.slice(1)
-          : '';
-        const degreeWord = isSingular ? 'degree' : 'degrees';
-        const hasDegreeWord = /\bdegree/.test(lower);
-        return hasDegreeWord ? lower.replace(/\b(celsius|fahrenheit)\b/, capitalTemp) : `${degreeWord} ${capitalTemp}`;
+      // Temperatures read "degrees Celsius" (Kelvin isn't "degrees"); other units with a degree
+      // sign or "kelvin" in them (Δ°F, BTU/(h·ft·°F), the angle's degree) use their own names.
+      if (rhfCategory === 'Temperature') {
+        return name === 'Kelvin' ? name : `${Math.abs(count) === 1 ? 'degree' : 'degrees'} ${name}`;
       }
 
       // Default: plural unless it's exactly 1, as it reads mid-sentence ("14,786.7648 cubic

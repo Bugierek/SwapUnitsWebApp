@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { unitData } from '@/lib/unit-data';
+import { unitNameInSentence } from '@/lib/unit-label';
 import {
   COMPOUND_CONVERTER_PATH,
   compoundConverterHref,
@@ -128,7 +129,7 @@ function AnswerCard({ answer }: { answer: CompoundAnswer }) {
 
       {categoryValues.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-foreground">In {unitData[answer.categories[0]].name.toLowerCase()} units</h3>
+          <h3 className="text-sm font-semibold text-foreground">In {unitNameInSentence(unitData[answer.categories[0]].name)} units</h3>
           <ul className="grid gap-2 sm:grid-cols-2">
             {categoryValues.map((row) => (
               <li key={row.symbol}>

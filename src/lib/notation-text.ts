@@ -5,6 +5,12 @@
 export const squashNotation = (text: string) =>
   text.toLowerCase().replace(/[·*.\-\s^]/g, '').replace(/²/g, '2').replace(/³/g, '3').replace(/μ/g, 'µ');
 
+/**
+ * Characters typed in place of a unit's own, folded the same way by the parser, the finder's list
+ * and the compound engine: the increment sign a Mac types (Option-J) for the Δ of Δ°C.
+ */
+export const foldTypedCharacters = (text: string) => text.replace(/∆/g, 'Δ');
+
 /** '⁰'…'⁹', indexed by digit. */
 export const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 

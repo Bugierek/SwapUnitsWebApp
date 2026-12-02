@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  COMPOUND_CATEGORIES,
   convertCompoundQuery,
   describeAnswer,
   describeWorking,
@@ -135,9 +136,8 @@ describe('compound unit values', () => {
 });
 
 describe('every listed unit and notation reads as itself', () => {
-  const categories = (Object.keys(unitData) as UnitCategory[]).filter((category) =>
-    ['Length', 'Mass', 'Time', 'Pressure', 'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density'].includes(category),
-  );
+  // Every category the engine covers (Temperature only in kelvin, so not it).
+  const categories = COMPOUND_CATEGORIES;
 
   // Agrees with the category converters for every ordered pair of listed units.
   const pairs = categories.flatMap((category) =>
@@ -161,14 +161,31 @@ describe('every listed unit and notation reads as itself', () => {
     close(single(`1 ${notation} to ${symbol}`).answer.result as number, 1);
   });
 
+  // An independent check of the factors in unit-data: each unit written as a quotient, with spaces
+  // around the slash, is worked out from its parts (BTU, hour, foot, pound...) and must come to the
+  // same size. (A listed unit of another size would be a separate, one-part answer, and win.) °C and
+  // °F inside these units are Δ°C and Δ°F.
+  const quotients = categories.flatMap((category) =>
+    unitData[category].units.filter((unit) => unit.symbol.includes('/')).map((unit) => [category, unit.symbol, unit.factor] as const),
+  );
+
+  it.each(quotients)('%s: %s from its parts', (_category, symbol, factor) => {
+    const spaced = symbol.replace(/°([CF])/g, 'Δ°$1').replace('/', ' / ');
+    const { answer } = single(`1 ${spaced}`);
+    expect(answer.from.terms.length, spaced).toBeGreaterThan(1);
+    close(answer.siValue, factor);
+  });
+
   it('takes SI prefixes only where they belong', () => {
     const symbols = new Set(listCompoundAtoms().map((atom) => atom.symbol));
     ['mN', 'MN', 'GPa', 'daN', 'mJ', 'mPa', 'µg', 'µPa', 'MWh', 'keV', 'mK', 'dL', 'ozf', 'Gm'].forEach((symbol) =>
       expect(symbols.has(symbol), symbol).toBe(true),
     );
-    // Read by the finder as another listed unit (Mg = mg, Ms = ms, Mm = mm, ML = mL, Mbar = mbar,
-    // Ps = ps), so not a separate unit here; the femtolitre would turn "fl" (fl oz) into a unit.
-    ['Mg', 'Ms', 'Mm', 'ML', 'Mbar', 'Ps', 'fL', 'fl', 'kkg'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(false));
+    // Mega, as the finder reads a capital M (it refuses these: not listed).
+    ['Mg', 'Ms', 'Mm', 'ML', 'Mbar'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(true));
+    // Read by the finder as another listed unit (Ps = ps), so not a separate unit here; the
+    // femtolitre would turn "fl" (fl oz) into a unit.
+    ['Ps', 'fL', 'fl', 'kkg'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(false));
   });
 
   it('never changes the size of a listed unit', () => {
@@ -207,16 +224,17 @@ describe('reading case and context', () => {
     expect(single('kn to mph').answer.from.display).toBe('kn');
   });
 
-  it('reads a capital M the way the finder does, where the finder reads it', () => {
-    const { answer } = single('1 Mg/L to mg/L');
-    expect(answer.result).toBe(1);
-    expect(answer.notes).toContain('Mg is read as mg (milligram).');
-    close(single('5 Ms to s').answer.result as number, 0.005);
-    close(single('5 Mm to km').answer.result as number, 5e-6);
-    close(single('5 ML to L').answer.result as number, 0.005);
-    close(single('5 Mbar to bar').answer.result as number, 0.005);
-    // The finder refuses mJ and mPa rather than reading them as MJ and MPa, so they're SI here.
+  it('reads m as milli and M as mega, in every form the finder refuses', () => {
+    close(single('1 Mg/L to mg/L').answer.result as number, 1e9);
+    close(single('5 Ms to s').answer.result as number, 5e6);
+    close(single('5 Mm to km').answer.result as number, 5000);
+    close(single('5 ML to L').answer.result as number, 5e6);
+    close(single('5 Mbar to bar').answer.result as number, 5e6);
     close(single('5 mJ to J').answer.result as number, 0.005);
+    // Not the listed unit of the other prefix, however it's typed (mm², mPa·s, MJ/m³).
+    close(single('1 Mm2 to km2').answer.result as number, 1e6);
+    close(single('1 MPa s to Pa s').answer.result as number, 1e6);
+    close(single('1 mJ/m3 to J/m3').answer.result as number, 1e-3);
   });
 
   it('reads the litre with a lowercase l as the listed unit', () => {
@@ -276,12 +294,24 @@ describe('explanations', () => {
   });
 
   it('refuses temperatures with an offset', () => {
-    ['1 °C to K', 'J/(kg·°C)', '5 degF to K', 'C', 'deg C'].forEach((query) => {
+    ['1 °C to K', 'W/(cm·°C)', '5 degF to K', 'C', 'deg C'].forEach((query) => {
       const error = failure(query);
       expect(error.kind, query).toBe('temperature');
       expect(error.category).toBe('Temperature');
     });
     close(single('300 K to mK').answer.result as number, 300000);
+  });
+
+  it('suggests Δ°C / Δ°F for a degree inside a longer unit', () => {
+    const error = failure('1 W/(cm·°C) to W/(m·K)');
+    expect(error.suggestion?.query).toBe('1 W/(cm·Δ°C) to W/(m·K)');
+    expect(error.suggestion?.preview).toContain('100');
+    expect(failure('5 °F to K').suggestion).toBeUndefined();
+    // Written as listed units or their notations, they convert as they are.
+    close(single('1 BTU/(h·ft·°F) to W/(m·K)').answer.result as number, (BTU / 3600 / 0.3048) * 1.8);
+    close(single('1 J/(kg·°C) to J/(kg·K)').answer.result as number, 1);
+    close(single('1 BTU/(hr·ft·Δ°F) to W/(m·K)').answer.result as number, (BTU / 3600 / 0.3048) * 1.8);
+    close(single('10 Δ°F to K').answer.result as number, 50 / 9);
   });
 
   it('points units covered elsewhere to their converter', () => {

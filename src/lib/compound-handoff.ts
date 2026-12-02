@@ -35,6 +35,9 @@ export function getCompoundHandoff(rawQuery: string): CompoundHandoff | null {
   if (parseConversionQuery(normalized).ok) return null;
   const result = convertCompoundQuery(trimmed);
   if (result.ok && result.answers.some(isDoubtful)) return null;
+  // A suggested query ("°F/h" -> "Δ°F/h") meets the same bar ("°F·h", on the way to "°F·h/BTU",
+  // would be s·K).
+  if (!result.ok && result.error.suggestion && isDoubtful(result.error.suggestion.answer)) return null;
   const summary = summarizeCompoundResult(result);
   return summary ? { href: compoundConverterHref(trimmed), ...summary } : null;
 }

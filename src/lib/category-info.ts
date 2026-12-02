@@ -1295,6 +1295,282 @@ const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'sl
       },
     ],
   },
+  'Dynamic Viscosity': {
+    title: 'Dynamic Viscosity Converter & Reference',
+    heroTagline: 'Convert centipoise, pascal seconds, poise and mPa·s.',
+    description: 'Dynamic (absolute) viscosity measures a fluid’s resistance to flow under shear. This page relates the SI pascal second, the CGS poise and centipoise, and the pound-based units used in US engineering.',
+    intro: 'Lab and oil data sheets give viscosity in centipoise (cP) or millipascal seconds (mPa·s), which are the same size; engineering formulas use the pascal second (Pa·s), and US lubrication texts use the reyn (1 lbf·s/in²). All units below convert through the pascal second (Pa·s).',
+    quickTips: ['1 cP = 1 mPa·s = 0.001 Pa·s, and 1 P = 100 cP.', 'Water at 20 °C is about 1 cP; honey runs to thousands of cP.', '1 reyn = 6,894.757 Pa·s, so lubricant viscosities are often quoted in microreyns.'],
+    useCases: ['Formulators reading viscometer results in cP or mPa·s.', 'Engineers putting viscosities into Pa·s for flow and pressure-drop formulas.', 'Bearing designers converting reyns from US textbooks to SI.'],
+    seo: {
+      title: 'Dynamic Viscosity Converter (cP, Pa·s, P, mPa·s)',
+      description: 'Convert dynamic viscosity between centipoise, pascal seconds, poise, millipascal seconds, lb/(ft·s) and reyn, with exact factors.',
+      keywords: ['viscosity converter', 'cP to Pa·s', 'centipoise to pascal second', 'poise to centipoise', 'mPa·s to cP', 'dynamic viscosity converter'],
+    },
+    faq: [
+      {
+        question: 'Is a centipoise the same as a millipascal second?',
+        answer: 'Yes. 1 cP = 1 mPa·s = 0.001 Pa·s exactly, so the two are interchangeable. Centipoise comes from the older CGS system, the millipascal second from the SI.',
+      },
+      {
+        question: 'How is dynamic viscosity different from kinematic viscosity?',
+        answer: 'Dynamic viscosity (cP, Pa·s) is resistance to shear; kinematic viscosity (cSt, mm²/s) is dynamic viscosity divided by density. For a fluid with a density of 0.85 g/cm³, 10 cP is about 11.8 cSt. Use the kinematic viscosity converter for cSt and mm²/s.',
+      },
+    ],
+  },
+  'Kinematic Viscosity': {
+    title: 'Kinematic Viscosity Converter & Reference',
+    heroTagline: 'Convert centistokes, mm²/s, stokes and m²/s.',
+    description: 'Kinematic viscosity is a fluid’s dynamic viscosity divided by its density: how fast it flows under its own weight. This page relates the SI square meter per second, the CGS stokes and centistokes, and the foot- and inch-based units.',
+    intro: 'Oil and fuel specifications give kinematic viscosity in centistokes (cSt) or square millimeters per second (mm²/s), which are the same size; ISO viscosity grades are named after the cSt value at 40 °C. All units below convert through the square meter per second (m²/s).',
+    quickTips: ['1 cSt = 1 mm²/s = 10⁻⁶ m²/s, and 1 St = 1 cm²/s = 100 cSt.', 'ISO VG 46 hydraulic oil is about 46 cSt at 40 °C.', '1 ft²/s = 92,903.04 cSt exactly.'],
+    useCases: ['Maintenance teams matching lubricants by ISO viscosity grade.', 'Engineers converting fuel and oil viscosities between cSt and m²/s.', 'Students relating US ft²/s data to SI.'],
+    seo: {
+      title: 'Kinematic Viscosity Converter (cSt, mm²/s, St, m²/s)',
+      description: 'Convert kinematic viscosity between centistokes, square millimeters per second, stokes, m²/s, ft²/s and in²/s, with exact factors.',
+      keywords: ['kinematic viscosity converter', 'cSt to mm2/s', 'centistokes to m2/s', 'stokes to centistokes', 'cSt to m²/s'],
+    },
+    faq: [
+      {
+        question: 'Is a centistokes the same as mm²/s?',
+        answer: 'Yes. 1 cSt = 1 mm²/s = 10⁻⁶ m²/s exactly. The centistokes is the CGS name; mm²/s is how the SI writes the same unit.',
+      },
+      {
+        question: 'How do I convert centipoise to centistokes?',
+        answer: 'Divide by the density in g/cm³: cSt = cP ÷ density. Water at 20 °C (about 1.0 cP, 0.998 g/cm³) is about 1.0 cSt. The density depends on the fluid and its temperature, so this page converts kinematic units only.',
+      },
+    ],
+  },
+  'Temperature Difference': {
+    title: 'Temperature Difference Converter & Reference',
+    heroTagline: 'Convert a temperature change between °C, °F, K and °R.',
+    description: 'A temperature difference is the size of a change or a gap between two temperatures, not a reading. Converting one uses only the size of the degree, without the offsets of the temperature scales.',
+    intro: 'A rise of 10 °C is a rise of 18 °F, even though a reading of 10 °C is 50 °F: differences skip the 32-degree offset. Kelvin and Celsius degrees are the same size, as are Fahrenheit and Rankine degrees. All units below convert through the kelvin (ΔK); use the temperature converter for readings.',
+    quickTips: ['A 1 °C change = a 1 K change = a 1.8 °F change.', 'A 1 °F change = 5/9 °C ≈ 0.5556 °C.', 'A 20 °F swing is about 11.1 °C; a 5 K rise is 9 °F.'],
+    useCases: ['HVAC engineers converting design temperature differences between °F and K.', 'Reading climate figures such as a 1.5 °C warming as 2.7 °F.', 'Lab work reporting heating rates and tolerances in either scale.'],
+    seo: {
+      title: 'Temperature Difference Converter (Δ°C, Δ°F, K)',
+      description: 'Convert a temperature change or interval between Celsius, Fahrenheit, kelvin and Rankine degrees: a 10 °C rise is an 18 °F rise.',
+      keywords: ['temperature difference converter', 'temperature change celsius to fahrenheit', 'delta t converter', 'temperature interval conversion', '°C difference to °F'],
+    },
+    faq: [
+      {
+        question: 'Why is a 10 °C rise 18 °F and not 50 °F?',
+        answer: 'Converting a reading adds the 32-degree offset: 10 °C is 50 °F. A difference has no offset, only the degree size: one Celsius degree is 1.8 Fahrenheit degrees, so a 10 °C rise is an 18 °F rise.',
+      },
+      {
+        question: 'Are kelvin and Celsius differences the same?',
+        answer: 'Yes. The kelvin and the Celsius degree are the same size, so a change of 1 K is a change of 1 °C. Only the zero points differ (0 °C = 273.15 K), and differences don’t use them.',
+      },
+    ],
+  },
+  'Heat Flux': {
+    title: 'Heat Flux Converter & Reference',
+    heroTagline: 'Convert W/m², kW/m², BTU/(h·ft²) and other heat flux units.',
+    description: 'Heat flux is the rate of heat flow through a unit area, and irradiance is the same quantity for light and solar radiation. This page relates watts per square meter to the BTU- and calorie-based units.',
+    intro: 'Solar and fire-safety figures use W/m² and kW/m², US heating and cooling loads use BTU per hour per square foot, and older European literature uses kcal/(h·m²). All units below convert through the watt per square meter (W/m²); the BTU is the International Table BTU, the calorie the thermochemical one (4.184 J).',
+    quickTips: ['1 BTU/(h·ft²) ≈ 3.1546 W/m², and 1 W/m² ≈ 0.3170 BTU/(h·ft²).', 'Solar panels are rated at 1,000 W/m² of irradiance, about 317 BTU/(h·ft²).', '1 kcal/(h·m²) ≈ 1.1622 W/m².'],
+    useCases: ['Solar designers converting irradiance between W/m² and BTU/(h·ft²).', 'Fire engineers reading radiant heat limits in kW/m².', 'HVAC engineers comparing heat loads per floor area.'],
+    seo: {
+      title: 'Heat Flux Converter (W/m², BTU/(h·ft²), kW/m²)',
+      description: 'Convert heat flux and irradiance between W/m², kW/m², W/cm², BTU per hour square foot, kcal/(h·m²) and cal/(s·cm²).',
+      keywords: ['heat flux converter', 'W/m2 to BTU/hr ft2', 'BTU/hr ft2 to W/m2', 'irradiance converter', 'kW/m2 converter'],
+    },
+    faq: [
+      {
+        question: 'Is irradiance the same as heat flux?',
+        answer: 'They have the same unit, power per area. Irradiance is the term for light and solar radiation arriving on a surface; heat flux covers heat flow by any means. Both convert the same way.',
+      },
+      {
+        question: 'How many W/m² is 1 BTU per hour per square foot?',
+        answer: 'About 3.1546 W/m²: one International Table BTU (1,055.05585262 J) per hour (3,600 s) through one square foot (0.09290304 m²).',
+      },
+    ],
+  },
+  'Thermal Conductivity': {
+    title: 'Thermal Conductivity Converter & Reference',
+    heroTagline: 'Convert W/(m·K), BTU/(h·ft·°F) and k-values for insulation.',
+    description: 'Thermal conductivity (k or λ) is how well a material conducts heat: the heat flow through a unit thickness per unit area and temperature difference. This page relates the SI watt per meter kelvin to the BTU- and calorie-based units.',
+    intro: 'European insulation is labeled with a lambda value in W/(m·K) or mW/(m·K); US data sheets give a k-value in BTU·in/(h·ft²·°F), the conductivity of a 1-inch layer. All units below convert through the watt per meter kelvin (W/(m·K)); the °F and °C here are temperature differences.',
+    quickTips: ['1 W/(m·K) ≈ 6.9335 BTU·in/(h·ft²·°F) ≈ 0.5779 BTU/(h·ft·°F).', 'Mineral wool at 0.035 W/(m·K) (35 mW/(m·K)) has a k-value of about 0.24.', 'R-value per inch is 1 ÷ k-value: k = 0.24 gives about R-4.2 per inch.'],
+    useCases: ['Builders comparing European lambda values with US k-values.', 'Engineers putting material data into W/(m·K) for heat-loss calculations.', 'Students converting handbook values between BTU and SI units.'],
+    seo: {
+      title: 'Thermal Conductivity Converter (W/mK, BTU/hr·ft·°F)',
+      description: 'Convert thermal conductivity between W/(m·K), mW/(m·K), BTU/(h·ft·°F), BTU·in/(h·ft²·°F), kcal/(h·m·°C) and cal/(s·cm·°C).',
+      keywords: ['thermal conductivity converter', 'W/mK to BTU', 'k-value to lambda', 'W/m·K to BTU in/hr ft2 F', 'thermal conductivity units'],
+    },
+    faq: [
+      {
+        question: 'Why is the °F in these units a difference?',
+        answer: 'Thermal conductivity relates heat flow to a temperature difference across a material, so °F and °C stand for degree sizes: a 1 °C difference is 1 K, a 1 °F difference is 5/9 K. No offset is involved.',
+      },
+      {
+        question: 'What is the difference between BTU/(h·ft·°F) and BTU·in/(h·ft²·°F)?',
+        answer: 'Both are thermal conductivity. The first uses a thickness in feet, the second in inches, so 1 BTU/(h·ft·°F) = 12 BTU·in/(h·ft²·°F). US insulation k-values use the inch form.',
+      },
+    ],
+  },
+  'Heat Transfer Coefficient': {
+    title: 'U-value and Heat Transfer Coefficient Converter',
+    heroTagline: 'Convert U-values between W/(m²·K) and BTU/(h·ft²·°F).',
+    description: 'A heat transfer coefficient is the heat flow per unit area per degree of temperature difference. For walls, roofs and windows it is called the U-value (thermal transmittance); lower is better insulated.',
+    intro: 'European building codes give U-values in W/(m²·K); US window labels give the U-factor in BTU/(h·ft²·°F). The same units describe convection and boiling coefficients. All units below convert through the watt per square meter kelvin (W/(m²·K)); a U-value is the reciprocal of the R-value.',
+    quickTips: ['1 BTU/(h·ft²·°F) ≈ 5.6783 W/(m²·K), and 1 W/(m²·K) ≈ 0.1761 BTU/(h·ft²·°F).', 'A US window U-factor of 0.30 is about 1.70 W/(m²·K).', 'U = 1 ÷ R: an RSI of 4 m²·K/W is a U-value of 0.25 W/(m²·K).'],
+    useCases: ['Comparing US window U-factors with European W/(m²·K) ratings.', 'Checking wall and roof U-values against building regulations.', 'Engineers converting convection coefficients for heat exchanger design.'],
+    seo: {
+      title: 'U-value Converter (W/m²K to BTU/hr·ft²·°F)',
+      description: 'Convert U-values and heat transfer coefficients between W/(m²·K), BTU/(h·ft²·°F), kcal/(h·m²·°C) and cal/(s·cm²·°C).',
+      keywords: ['u-value converter', 'W/m2K to BTU', 'u-factor to u-value', 'heat transfer coefficient converter', 'W/m²K to BTU/hr ft² °F'],
+    },
+    faq: [
+      {
+        question: 'Is a U-factor the same as a U-value?',
+        answer: 'Yes, both are thermal transmittance. US window labels say U-factor and use BTU/(h·ft²·°F); European codes say U-value and use W/(m²·K). Multiply a U-factor by about 5.678 to get W/(m²·K).',
+      },
+      {
+        question: 'How do U-values relate to R-values?',
+        answer: 'They are reciprocals: U = 1/R in matching units. An R-value of 20 ft²·°F·h/BTU is a U-factor of 0.05 BTU/(h·ft²·°F), about 0.284 W/(m²·K). The thermal insulance converter handles R-values.',
+      },
+    ],
+  },
+  'Thermal Insulance': {
+    title: 'R-value and Thermal Insulance Converter',
+    heroTagline: 'Convert US R-values, RSI, tog and clo.',
+    description: 'Thermal insulance, usually called the R-value, is how strongly a layer resists heat flow: the temperature difference across it per unit of heat flux. Higher is better insulated.',
+    intro: 'US insulation is sold by R-value in ft²·°F·h/BTU; Canada, Australia and the SI use RSI in m²·K/W. Duvets and baby sleeping bags are rated in tog, and clothing in clo. All units below convert through the square meter kelvin per watt (m²·K/W).',
+    quickTips: ['R-13 (US) ≈ RSI 2.29, and RSI 1 ≈ R-5.678.', '1 tog = 0.1 m²·K/W, so a 13.5 tog duvet is 1.35 m²·K/W.', '1 clo = 0.155 m²·K/W = 1.55 tog.'],
+    useCases: ['Comparing US R-value insulation with RSI values.', 'Converting duvet and sleeping bag tog ratings to clo or SI.', 'Designers relating clothing insulation in clo to thermal resistance.'],
+    seo: {
+      title: 'R-value Converter (US R to RSI, tog, clo)',
+      description: 'Convert thermal insulance between US R-values (ft²·°F·h/BTU), RSI (m²·K/W), tog and clo, with exact factors.',
+      keywords: ['r-value converter', 'r-value to rsi', 'rsi to r-value', 'tog to clo', 'tog rating converter'],
+    },
+    faq: [
+      {
+        question: 'How do I convert a US R-value to RSI?',
+        answer: 'Multiply by about 0.17611: R-19 is RSI 3.35 and R-30 is RSI 5.28. To go back, multiply RSI by about 5.678.',
+      },
+      {
+        question: 'What is a tog?',
+        answer: 'A British unit for the warmth of duvets, sleeping bags and fabrics: 1 tog = 0.1 m²·K/W. Summer duvets are around 4.5 tog, winter ones 10.5 to 13.5 tog.',
+      },
+    ],
+  },
+  'Specific Heat Capacity': {
+    title: 'Specific Heat Capacity Converter & Reference',
+    heroTagline: 'Convert J/(kg·K), kJ/(kg·K), cal/(g·°C) and BTU/(lb·°F).',
+    description: 'Specific heat capacity is the heat needed to warm one unit of mass by one degree. This page relates the SI joule per kilogram kelvin to the calorie- and BTU-based units.',
+    intro: 'Engineering tables give specific heat in kJ/(kg·K), chemistry in J/(g·°C) or cal/(g·°C), and US references in BTU/(lb·°F). All units below convert through the joule per kilogram kelvin (J/(kg·K)); the calorie is the thermochemical calorie (4.184 J), the BTU the International Table BTU.',
+    quickTips: ['Water is about 4.18 kJ/(kg·K), or about 1 cal/(g·°C).', '1 BTU/(lb·°F) = 4.1868 kJ/(kg·K) exactly.', '1 cal/(g·°C) = 4.184 kJ/(kg·K) ≈ 0.99933 BTU/(lb·°F).'],
+    useCases: ['Engineers sizing heaters and heat exchangers with SI property data.', 'Students converting textbook values between cal/(g·°C) and J/(kg·K).', 'Comparing US BTU-based property tables with metric ones.'],
+    seo: {
+      title: 'Specific Heat Capacity Converter (kJ/kg·K, BTU/lb·°F)',
+      description: 'Convert specific heat capacity between J/(kg·K), kJ/(kg·K), cal/(g·°C) and BTU/(lb·°F), with exact factors.',
+      keywords: ['specific heat converter', 'kJ/kg K to BTU/lb F', 'specific heat capacity units', 'cal/g°C to J/kg K', 'BTU/lb°F to kJ/kgK'],
+    },
+    faq: [
+      {
+        question: 'Why isn’t 1 cal/(g·°C) exactly 1 BTU/(lb·°F)?',
+        answer: 'They come from different calories. The International Table BTU was defined to match the IT calorie, so 1 cal_IT/(g·°C) = 1 BTU/(lb·°F) = 4,186.8 J/(kg·K). The calorie here is the thermochemical one (4.184 J), which is 0.067% smaller.',
+      },
+      {
+        question: 'Is J/(kg·K) the same as J/(kg·°C)?',
+        answer: 'Yes. Specific heat uses a temperature difference, and a difference of 1 K equals a difference of 1 °C.',
+      },
+    ],
+  },
+  'Specific Energy': {
+    title: 'Specific Energy Converter & Reference',
+    heroTagline: 'Convert MJ/kg, BTU/lb, Wh/kg and other energy-per-mass units.',
+    description: 'Specific energy is energy per unit of mass: the heating value of a fuel, or how much a battery stores per kilogram. This page relates the SI joule per kilogram to the watt-hour, BTU and kilocalorie units.',
+    intro: 'Fuel heating values are quoted in MJ/kg or BTU/lb, battery cells in Wh/kg, and feed and food energy in kcal/kg. All units below convert through the joule per kilogram (J/kg); the BTU is the International Table BTU and the kilocalorie the thermochemical one (4,184 J).',
+    quickTips: ['1 BTU/lb = 2.326 kJ/kg exactly, and 1 MJ/kg ≈ 429.92 BTU/lb.', '1 kWh/kg = 3.6 MJ/kg; a 250 Wh/kg battery cell stores 0.9 MJ/kg.', '1 kcal/kg = 4.184 kJ/kg, the same as 1 cal/g.'],
+    useCases: ['Comparing fuel heating values between MJ/kg and BTU/lb.', 'Battery engineers converting cell energy between Wh/kg and MJ/kg.', 'Nutritionists and feed producers converting kcal/kg to SI.'],
+    seo: {
+      title: 'Specific Energy Converter (MJ/kg, BTU/lb, Wh/kg)',
+      description: 'Convert specific energy and heating values between J/kg, kJ/kg, MJ/kg, Wh/kg, kWh/kg, BTU/lb and kcal/kg, with exact factors.',
+      keywords: ['specific energy converter', 'MJ/kg to BTU/lb', 'BTU/lb to MJ/kg', 'Wh/kg to MJ/kg', 'heating value converter'],
+    },
+    faq: [
+      {
+        question: 'Is specific energy the same as energy density?',
+        answer: 'Not quite. Specific energy is per mass (MJ/kg, Wh/kg); energy density usually means per volume (MJ/L, Wh/L). Battery makers sometimes say gravimetric and volumetric energy density for the two. The energy density converter handles the per-volume units.',
+      },
+      {
+        question: 'How many BTU per pound is 1 MJ/kg?',
+        answer: 'About 429.92 BTU/lb, because 1 BTU/lb is exactly 2,326 J/kg.',
+      },
+    ],
+  },
+  'Energy Density': {
+    title: 'Energy Density Converter & Reference',
+    heroTagline: 'Convert MJ/m³, BTU/ft³, MJ/L and BTU/gal.',
+    description: 'Energy density here is energy per unit of volume: the heating value of a gas or liquid fuel, or how much a battery stores per liter. This page relates the SI joule per cubic meter to the kilowatt-hour and BTU units.',
+    intro: 'Natural gas heating values are given in MJ/m³ or BTU/ft³ (often written BTU/scf), liquid fuels in MJ/L or BTU per US gallon, and batteries in Wh/L. All units below convert through the joule per cubic meter (J/m³); the BTU is the International Table BTU.',
+    quickTips: ['1 MJ/m³ ≈ 26.839 BTU/ft³, and 1 BTU/ft³ ≈ 0.037259 MJ/m³.', '1 MJ/L ≈ 3,587.9 BTU/gal (US).', '1 kWh/m³ = 1 Wh/L = 3.6 MJ/m³.'],
+    useCases: ['Gas utilities converting heating values between MJ/m³ and BTU/ft³.', 'Comparing liquid fuels in MJ/L and BTU per gallon.', 'Battery engineers converting volumetric energy density from Wh/L.'],
+    seo: {
+      title: 'Energy Density Converter (MJ/m³, BTU/ft³, MJ/L, BTU/gal)',
+      description: 'Convert energy density and fuel heating values between J/m³, MJ/m³, kWh/m³, MJ/L, kWh/L, BTU/ft³ and BTU per US gallon.',
+      keywords: ['energy density converter', 'MJ/m3 to BTU/ft3', 'BTU/ft3 to MJ/m3', 'MJ/L to BTU/gal', 'calorific value converter'],
+    },
+    faq: [
+      {
+        question: 'Is energy per volume the same quantity as pressure?',
+        answer: 'It has the same SI unit: 1 J/m³ = 1 Pa. They are different quantities, though, so SwapUnits keeps them apart; the compound unit converter shows a note when it converts one into the other.',
+      },
+      {
+        question: 'Does a gas heating value depend on the conditions?',
+        answer: 'Yes. A gas volume depends on temperature and pressure, so heating values are quoted at reference conditions (standard or normal cubic meters, standard cubic feet). Convert values given at the same conditions.',
+      },
+    ],
+  },
+  'Linear Density': {
+    title: 'Linear Density Converter (Denier, Tex, Decitex)',
+    heroTagline: 'Convert denier, tex, decitex, g/m and lb/ft.',
+    description: 'Linear density is mass per unit length. Textiles use it for the fineness of fibers and yarns; engineering uses it for the weight of rails, cables, pipes and bars per length.',
+    intro: 'Yarns and fibers are graded in tex (grams per kilometer), decitex and denier (grams per 9,000 meters); hosiery and fabrics are often labeled by denier. Rails, bars and cables are weighed in kg/m or lb/ft. All units below convert through the kilogram per meter (kg/m).',
+    quickTips: ['1 tex = 10 dtex = 9 denier, and 1 denier ≈ 1.111 dtex.', '15 denier tights are made of 15 g per 9 km of yarn, about 16.7 dtex.', '1 lb/ft ≈ 1.4882 kg/m, and 1 kg/m ≈ 0.67197 lb/ft.'],
+    useCases: ['Textile buyers converting yarn specifications between denier and dtex.', 'Rope and fishing line makers comparing tex and denier ratings.', 'Engineers converting rail, cable and bar weights between kg/m and lb/ft.'],
+    seo: {
+      title: 'Denier to Dtex Converter (Tex, Linear Density)',
+      description: 'Convert linear density between denier, tex, decitex, g/m, kg/m, lb/ft and lb/in: 1 tex = 10 dtex = 9 denier.',
+      keywords: ['denier to dtex', 'dtex to denier', 'tex to denier', 'linear density converter', 'kg/m to lb/ft'],
+    },
+    faq: [
+      {
+        question: 'How do I convert denier to dtex?',
+        answer: 'Multiply by 10/9 (about 1.111): 20 denier is 22.2 dtex, 70 denier is 77.8 dtex. To go back, multiply dtex by 0.9.',
+      },
+      {
+        question: 'What do tex and denier measure?',
+        answer: 'Both are mass per length of a fiber or yarn. Tex is grams per 1,000 meters, decitex grams per 10,000 meters and denier grams per 9,000 meters. A higher number means a heavier, thicker yarn.',
+      },
+    ],
+  },
+  'Surface Density': {
+    title: 'Surface Density Converter (GSM, oz/yd², kg/m²)',
+    heroTagline: 'Convert GSM, oz/yd², oz/ft², kg/m² and lb/ft².',
+    description: 'Surface (areal) density is mass per unit area. It is how fabric and paper weights are given, and how loads and coatings are spread over a surface.',
+    intro: 'Paper and fabric weights are given in grams per square meter (GSM) in most of the world and in ounces per square yard in the US; roofing, plating and floor loads use kg/m² or lb/ft². All units below convert through the kilogram per square meter (kg/m²).',
+    quickTips: ['1 oz/yd² ≈ 33.906 g/m², and 100 g/m² ≈ 2.949 oz/yd².', 'Office paper is 80 g/m² (about 2.36 oz/yd²); 12 oz denim is about 407 g/m².', '1 lb/ft² ≈ 4.8824 kg/m².'],
+    useCases: ['Fabric buyers converting weights between GSM and oz/yd².', 'Printers comparing paper grammage.', 'Engineers converting surface loads and coating weights between kg/m² and lb/ft².'],
+    seo: {
+      title: 'GSM to oz/yd² Converter (Fabric and Paper Weight)',
+      description: 'Convert surface density between g/m² (GSM), oz/yd², oz/ft², kg/m² and lb/ft²: fabric, paper and coating weights.',
+      keywords: ['gsm to oz', 'gsm to oz/yd2', 'oz/yd2 to gsm', 'fabric weight converter', 'g/m2 to oz/yd2'],
+    },
+    faq: [
+      {
+        question: 'How do I convert GSM to ounces per square yard?',
+        answer: 'Divide by about 33.906: 200 GSM is about 5.9 oz/yd², 340 GSM about 10 oz/yd². Multiply oz/yd² by 33.906 to get GSM.',
+      },
+      {
+        question: 'Is GSM the same as g/m²?',
+        answer: 'Yes. GSM stands for grams per square meter, the grammage of paper and the weight of fabric.',
+      },
+    ],
+  },
 };
 
 const categoryInfoMap: Record<UnitCategory, CategoryInfo> = Object.fromEntries(

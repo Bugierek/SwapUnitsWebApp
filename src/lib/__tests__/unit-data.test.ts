@@ -112,7 +112,7 @@ describe('unit notations', () => {
       .filter(({ text }) => rewriteCaseExactNotations(`5 ${text}`) !== `5 ${text}`)
       .map(({ text }) => text)
       .sort();
-    expect(exact).toEqual(['Bps', 'Cal', 'Gb/s', 'KBps', 'Kb/s', 'MBps', 'Mb/s'].sort());
+    expect(exact).toEqual(['Bps', 'Cal', 'Gb/s', 'KBps', 'Kb/s', 'MBps', 'Mb/s', 'cal/g'].sort());
   });
 
   it('every one has a reason for the notations page', () => {
@@ -139,6 +139,16 @@ describe('same unit under two names', () => {
         'Density: g/cm³ = g/mL = kg/L',
         'Density: g/mL = g/cm³ = kg/L',
         'Density: kg/L = g/cm³ = g/mL',
+        'Dynamic Viscosity: mPa·s = cP',
+        'Dynamic Viscosity: cP = mPa·s',
+        'Kinematic Viscosity: mm²/s = cSt',
+        'Kinematic Viscosity: cSt = mm²/s',
+        'Kinematic Viscosity: cm²/s = St',
+        'Kinematic Viscosity: St = cm²/s',
+        'Temperature Difference: ΔK = Δ°C',
+        'Temperature Difference: Δ°C = ΔK',
+        'Temperature Difference: Δ°F = Δ°R',
+        'Temperature Difference: Δ°R = Δ°F',
       ].sort(),
     );
   });
