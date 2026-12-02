@@ -12,10 +12,11 @@
 //
 // Not covered: °C/°F on their own (they have an offset; inside an expression the error suggests
 // Δ°C/Δ°F, the temperature-difference units), currency, data units, fuel economy (reciprocal and
-// energy-equivalent scales), hertz and rpm (a cycle per second isn't a radian per second), light
-// units (cd, lm, lx) and radioactivity and radiation dose (Bq, Gy, Sv: the dimensions of a
-// frequency and a specific energy, but different quantities). Used by /compound-unit-converter
-// and the finder's hand-off row (compound-handoff.ts).
+// energy-equivalent scales), hertz and rpm (a cycle per second isn't a radian per second), and
+// units that share dimensions with others but measure something else: lux and lumens (with the
+// steradian a ratio, the dimensions of luminance and the candela), radioactivity and radiation dose
+// (Bq, Gy, Sv: a frequency's and a specific energy's). Used by /compound-unit-converter and the
+// finder's hand-off row (compound-handoff.ts).
 import type { UnitCategory } from '@/types';
 import { unitData } from '@/lib/unit-data';
 import { ALL_SI_PREFIXES } from '@/lib/si-prefixes';
@@ -44,6 +45,7 @@ export const BASE_DIMENSIONS = [
   { symbol: 'K', unit: 'kelvin', quantity: 'temperature in kelvin' },
   { symbol: 'A', unit: 'ampere', quantity: 'electric current' },
   { symbol: 'mol', unit: 'mole', quantity: 'amount of substance' },
+  { symbol: 'cd', unit: 'candela', quantity: 'luminous intensity' },
 ] as const;
 
 type BaseSymbol = (typeof BASE_DIMENSIONS)[number]['symbol'];
@@ -99,6 +101,8 @@ const CONDUCTIVITY: Dimensions = exponents({ m: -3, kg: -1, s: 3, A: 2 });
 const AMOUNT: Dimensions = exponents({ mol: 1 });
 const MOLAR_CONCENTRATION: Dimensions = exponents({ m: -3, mol: 1 });
 const EXPOSURE: Dimensions = exponents({ kg: -1, s: 1, A: 1 });
+const LUMINOUS_INTENSITY: Dimensions = exponents({ cd: 1 });
+const LUMINANCE: Dimensions = exponents({ m: -2, cd: 1 });
 
 // The categories whose units can appear in an expression, with their dimensions (every base unit
 // is coherent SI except Volume's litre). Categories with the same dimensions (energy and torque)
@@ -148,6 +152,9 @@ const CATEGORY_DIMENSIONS: Partial<Record<UnitCategory, Dimensions>> = {
   'Molar Concentration': MOLAR_CONCENTRATION,
   // Mass per volume like density; see SHARED_DIMENSIONS.
   'Mass Concentration': DENSITY,
+  // (Illuminance is left out: with the steradian a ratio, lux = cd·sr/m² has luminance's
+  // dimensions, but it measures light falling on a surface, not light it gives off.)
+  Luminance: LUMINANCE,
 };
 
 /** Categories whose every unit works in an expression (Temperature only in kelvin, so not it). */
@@ -226,7 +233,7 @@ export const PREFIXED_UNIT_SYMBOLS = PREFIXABLE.map((entry) => entry.unit);
 // mGy, kBq).
 const UNSUPPORTED_SYMBOLS: Record<string, [string, boolean]> = {
   Hz: ['hertz', true],
-  cd: ['candela', false], lm: ['lumen', false], lx: ['lux', false], Gy: ['gray', true], Sv: ['sievert', true],
+  lm: ['lumen', false], lx: ['lux', false], Gy: ['gray', true], Sv: ['sievert', true],
   Bq: ['becquerel', true], rad: ['radian', false], sr: ['steradian', false], rpm: ['revolutions per minute', false],
   VA: ['volt-ampere', true],
 };
@@ -306,6 +313,12 @@ function getTables(): Tables {
   // Ounce-force (1/16 lbf), for ozf·in written inside a longer expression.
   const lbf = byUnit.get(unitKey('Force', 'lbf'))!;
   addEngineUnit('ozf', 'Ounce-force', lbf.factor / 16, FORCE);
+
+  // The candela, which no category lists on its own (luminance is cd/m²), and the millicandela
+  // LEDs are rated in.
+  addEngineUnit('cd', 'Candela', 1, LUMINOUS_INTENSITY);
+  addEngineUnit('mcd', 'Millicandela', 1e-3, LUMINOUS_INTENSITY);
+  addEngineUnit('kcd', 'Kilocandela', 1e3, LUMINOUS_INTENSITY);
 
   // Other spellings of the same unit: "u" for micro on keyboards without µ (uN, ug), and the
   // lowercase l the SI allows for the litre (l, ml, dl). Shown as µN, mL and so on.
@@ -420,6 +433,8 @@ const QUANTITIES: CompoundQuantity[] = [
   { dims: exponents({ m: 2, kg: 1, s: -2, mol: -1 }), name: 'molar energy', si: 'J/mol' },
   { dims: exponents({ m: 2, kg: 1, s: -2, K: -1, mol: -1 }), name: 'molar heat capacity or entropy', si: 'J/(mol·K)' },
   { dims: exponents({ s: -1, mol: 1 }), name: 'catalytic activity (amount per time)', si: 'mol/s' },
+  { dims: LUMINOUS_INTENSITY, name: 'luminous intensity', si: 'cd' },
+  { dims: LUMINANCE, name: 'luminance', si: 'cd/m²' },
   // Fuel economy as plain dimensions. The Fuel Economy converter does the reciprocal units
   // (L/100 km) and the EPA energy equivalence; here it's only distance per volume or energy.
   { dims: exponents({ m: -2 }), name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },

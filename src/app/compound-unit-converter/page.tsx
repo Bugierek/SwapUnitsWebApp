@@ -205,9 +205,10 @@ export default function CompoundUnitConverterPage() {
               </li>
               <li>Currencies and data units, which have their own converters.</li>
               <li>
-                Hertz and rpm (a cycle per second isn&apos;t a radian per second), light units (cd, lm, lx), which need
-                the candela, and radioactivity and radiation dose (Bq, Gy, Sv), which have the dimensions of a frequency and
-                a specific energy but are different quantities.
+                Hertz and rpm (a cycle per second isn&apos;t a radian per second), lux and lumens (lx, lm), which have the
+                dimensions of luminance and the candela once the steradian cancels but measure light arriving rather than
+                light given off, and radioactivity and radiation dose (Bq, Gy, Sv), which have the dimensions of a frequency
+                and a specific energy but are different quantities.
               </li>
             </ul>
           </div>

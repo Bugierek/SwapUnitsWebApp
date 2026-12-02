@@ -183,9 +183,10 @@ describe('every listed unit and notation reads as itself', () => {
     );
     // Mega, as the finder reads a capital M (it refuses these: not listed).
     ['Mg', 'Ms', 'Mm', 'ML', 'Mbar'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(true));
-    // Read by the finder as another listed unit (Ps = ps), so not a separate unit here; the
-    // femtolitre would turn "fl" (fl oz) into a unit.
-    ['Ps', 'fL', 'fl', 'kkg'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(false));
+    // Read by the finder as another listed unit (Ps = ps), so not a separate unit here; no
+    // femtolitre, which would turn "fl" (fl oz) into a unit. fL is the foot-lambert, listed.
+    ['Ps', 'fl', 'kkg'].forEach((symbol) => expect(symbols.has(symbol), symbol).toBe(false));
+    expect(listCompoundAtoms().find((atom) => atom.symbol === 'fL')?.category).toBe('Luminance');
   });
 
   it('never changes the size of a listed unit', () => {
@@ -325,11 +326,20 @@ describe('explanations', () => {
   it('refuses units outside its base dimensions by name', () => {
     expect(failure('kHz').message).toContain('kHz (hertz)');
     expect(failure('rpm').kind).toBe('unsupported');
-    expect(failure('cd/m2').kind).toBe('unsupported');
+    expect(failure('1 lm').kind).toBe('unsupported');
     expect(failure('mSv').kind).toBe('unsupported');
     // Activity and dose share dimensions with frequency and specific energy, so they stay out.
     expect(failure('1 Gy to J/kg').kind).toBe('unsupported');
     expect(failure('1 Bq').kind).toBe('unsupported');
+  });
+
+  it('works with the candela as a seventh base dimension', () => {
+    close(single('1 cd/m2 to cd/ft2').answer.result as number, 0.09290304);
+    close(single('500 mcd to cd').answer.result as number, 0.5);
+    close(single('1 cd/cm2 to cd/m2').answer.result as number, 1e4);
+    expect(single('1 cd/m2 to fL').answer.categories[0]).toBe('Luminance');
+    // Lux has luminance's dimensions once the steradian cancels, but isn't luminance.
+    expect(failure('1 lx to cd/m2').kind).toBe('unsupported');
   });
 
   it('works with amount of substance as a sixth base dimension', () => {
@@ -417,10 +427,11 @@ describe('display', () => {
     expect(renderUnitTerms([{ symbol: 'W', power: 1 }, { symbol: 'm', power: -1 }, { symbol: 'K', power: -1 }])).toBe('W/(m·K)');
     expect(renderUnitTerms([{ symbol: 's', power: -1 }])).toBe('s⁻¹');
     expect(renderUnitTerms([{ symbol: 'gal (UK)', power: 1 }, { symbol: 'h', power: -1 }])).toBe('gal (UK)/h');
-    expect(renderDimensions([-1, 1, -2, 0, 0, 0])).toBe('kg/(m·s²)');
-    expect(renderDimensions([2, 1, -2, -1, 0, 0])).toBe('kg·m²/(s²·K)');
-    expect(renderDimensions([2, 1, -3, 0, -1, 0])).toBe('kg·m²/(s³·A)');
-    expect(renderDimensions([0, 1, 0, 0, 0, -1])).toBe('kg/mol');
+    expect(renderDimensions([-1, 1, -2, 0, 0, 0, 0])).toBe('kg/(m·s²)');
+    expect(renderDimensions([2, 1, -2, -1, 0, 0, 0])).toBe('kg·m²/(s²·K)');
+    expect(renderDimensions([2, 1, -3, 0, -1, 0, 0])).toBe('kg·m²/(s³·A)');
+    expect(renderDimensions([0, 1, 0, 0, 0, -1, 0])).toBe('kg/mol');
+    expect(renderDimensions([-2, 0, 0, 0, 0, 0, 1])).toBe('cd/m²');
   });
 });
 
