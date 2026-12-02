@@ -3,35 +3,15 @@
 import type { UnitCategory, UnitData, Preset, Unit, FavoriteItem, UnitNotation } from '@/types';
 import type { CurrencyCode } from '@/lib/fx';
 
-// Base units:
-// Length: Meter (m)
-// Mass: Kilogram (kg)
-// Temperature: Celsius (°C) - Special handling
-// Time: Second (s)
-// Pressure: Pascal (Pa)
-// Area: Square Meter (m²)
-// Volume: Liter (L) 
-// Energy: Joule (J)
-// Speed: Meter per second (m/s)
-// Power: Watt (W)
-// Force: Newton (N)
-// Torque: Newton meter (N·m)
-// Density: Kilogram per cubic meter (kg/m³)
-// Fuel Economy: Kilometer per Liter (km/L)
+// Each category's base unit is its unit with factor 1, the one the others are defined in (the SI
+// unit, or the SI unit in everyday size: litre, km/L). Special cases:
+// Temperature: °C, °F and K by formula (conversion-math.ts), factors unused.
+// Fuel Economy: km/L for fuel, kWh/100km for the EV units (unitType 'inverse_consumption').
 // Data Storage: Byte (B). KB/MB/GB/TB are decimal (10³ steps, the SI meaning and what drive
 //   makers use); KiB/MiB/GiB/TiB are the IEC binary units (2¹⁰ steps).
-// Data Transfer Rate: Bits per second (bps)
-// Bitcoin: Bitcoin (BTC)
-// Currency: Currency (dynamic rates)
-// Angle: Radian (rad)
-// Acceleration: Meter per second squared (m/s²)
-// Angular Velocity: Radian per second (rad/s)
-// Frequency: Hertz (Hz)
-// Flow Rate: Cubic meter per second (m³/s)
-// Mass Flow Rate: Kilogram per second (kg/s)
-// Illuminance: Lux (lx)
-// Ratio: Percent (%)
+// Currency: factors are placeholders; live rates come through fxContext.
 // Typography: Millimeter (mm); CSS fixes 1 in = 96 px = 72 pt = 6 pc = 25.4 mm.
+// Two factor-1 units in one category (ΔK and Δ°C, mol/m³ and mmol/L): the first is the base.
 //
 // Factors for the US customary, imperial and gravitational units follow NIST SP 811 Appendix B
 // and are computed from the exact definitions below rather than from its rounded table values.

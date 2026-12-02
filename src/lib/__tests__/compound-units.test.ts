@@ -327,6 +327,22 @@ describe('explanations', () => {
     expect(failure('rpm').kind).toBe('unsupported');
     expect(failure('cd/m2').kind).toBe('unsupported');
     expect(failure('mSv').kind).toBe('unsupported');
+    // Activity and dose share dimensions with frequency and specific energy, so they stay out.
+    expect(failure('1 Gy to J/kg').kind).toBe('unsupported');
+    expect(failure('1 Bq').kind).toBe('unsupported');
+  });
+
+  it('works with amount of substance as a sixth base dimension', () => {
+    close(single('1 mol/L to mmol/L').answer.result as number, 1000);
+    close(single('18 g/mol to kg/mol').answer.result as number, 0.018);
+    close(single('1 R to mC/kg').answer.result as number, 0.258);
+    // Mass concentration converts like density, linked first with a note for its own symbols.
+    close(single('1 mg/dL to kg/m³').answer.result as number, 0.01);
+    expect(single('1 mg/dL to kg/m³').answer.categories[0]).toBe('Mass Concentration');
+    expect(single('1 mg/dL to kg/m³').answer.notes.join(' ')).toContain('dissolved');
+    expect(single('1 g/L to kg/m³').answer.categories[0]).toBe('Density');
+    // A unit written out by name is that unit too: kilowatt-hours per cubic meter are energy density.
+    expect(single('1 kilowatt-hour per cubic meter to MJ/m3').answer.categories[0]).toBe('Energy Density');
   });
 
   it('works with electric current as a fifth base dimension', () => {
@@ -343,15 +359,6 @@ describe('explanations', () => {
     // The other m/M prefix the finder refuses (not listed there) is that unit here.
     close(single('1 MS to S').answer.result as number, 1e6);
     close(single('1 MG to T').answer.result as number, 100);
-    // The mole as a sixth base dimension; mass concentration converts like density, with a note.
-    close(single('1 mol/L to mmol/L').answer.result as number, 1000);
-    close(single('18 g/mol to kg/mol').answer.result as number, 0.018);
-    close(single('1 mg/dL to kg/m³').answer.result as number, 0.01);
-    expect(single('1 mg/dL to kg/m³').answer.notes.join(' ')).toContain('dissolved');
-    close(single('1 R to mC/kg').answer.result as number, 0.258);
-    // Activity and dose share dimensions with frequency and specific energy, so they stay out.
-    expect(failure('1 Gy to J/kg').kind).toBe('unsupported');
-    expect(failure('1 Bq').kind).toBe('unsupported');
     // Charge is not energy: they differ by a voltage.
     expect(failure('5 mAh to Wh').message).toContain('(voltage)');
     // A bare C or F on its own is a temperature, as in the finder.

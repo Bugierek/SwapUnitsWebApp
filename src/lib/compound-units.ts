@@ -32,8 +32,8 @@ import {
 import { SUPERSCRIPT_DIGITS, foldTypedCharacters, toSuperscript } from '@/lib/notation-text';
 import { unitNameInSentence } from '@/lib/unit-label';
 
-/** Exponents of length, mass, time, temperature, electric current and amount: [L, M, T, Θ, I, N]. */
-export type Dimensions = [number, number, number, number, number, number];
+/** Exponents of the BASE_DIMENSIONS, in their order (built with `exponents`). */
+export type Dimensions = number[];
 
 // The base dimensions in order: the symbol SI writes them with, the unit's name and the quantity
 // (for the explanations here and on the compound converter page).
@@ -46,52 +46,59 @@ export const BASE_DIMENSIONS = [
   { symbol: 'mol', unit: 'mole', quantity: 'amount of substance' },
 ] as const;
 
+type BaseSymbol = (typeof BASE_DIMENSIONS)[number]['symbol'];
+
+/** Dimensions from named exponents: exponents({ m: -1, kg: 1, s: -2 }) is pressure. */
+function exponents(named: Partial<Record<BaseSymbol, number>>): Dimensions {
+  return BASE_DIMENSIONS.map(({ symbol }) => named[symbol] ?? 0);
+}
+
 /** "a, b and c". */
 export const joinWithAnd = (items: readonly string[]) =>
   items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '');
 
-/** "length, mass, time, temperature in kelvin and electric current". */
+/** "length, mass, ... and amount of substance", for explanations. */
 export const BASE_QUANTITIES_TEXT = joinWithAnd(BASE_DIMENSIONS.map((dimension) => dimension.quantity));
 
-const NONE: Dimensions = [0, 0, 0, 0, 0, 0];
-const LENGTH: Dimensions = [1, 0, 0, 0, 0, 0];
-const MASS: Dimensions = [0, 1, 0, 0, 0, 0];
-const TIME: Dimensions = [0, 0, 1, 0, 0, 0];
-const PER_TIME: Dimensions = [0, 0, -1, 0, 0, 0];
-const TEMPERATURE: Dimensions = [0, 0, 0, 1, 0, 0];
-const AREA: Dimensions = [2, 0, 0, 0, 0, 0];
-const VOLUME: Dimensions = [3, 0, 0, 0, 0, 0];
-const SPEED: Dimensions = [1, 0, -1, 0, 0, 0];
-const ACCELERATION: Dimensions = [1, 0, -2, 0, 0, 0];
-const FORCE: Dimensions = [1, 1, -2, 0, 0, 0];
-const PRESSURE: Dimensions = [-1, 1, -2, 0, 0, 0];
-const ENERGY: Dimensions = [2, 1, -2, 0, 0, 0];
-const POWER: Dimensions = [2, 1, -3, 0, 0, 0];
-const DENSITY: Dimensions = [-3, 1, 0, 0, 0, 0];
-const DYNAMIC_VISCOSITY: Dimensions = [-1, 1, -1, 0, 0, 0];
-const KINEMATIC_VISCOSITY: Dimensions = [2, 0, -1, 0, 0, 0];
-const HEAT_FLUX: Dimensions = [0, 1, -3, 0, 0, 0];
-const THERMAL_CONDUCTIVITY: Dimensions = [1, 1, -3, -1, 0, 0];
-const HEAT_TRANSFER_COEFFICIENT: Dimensions = [0, 1, -3, -1, 0, 0];
-const THERMAL_INSULANCE: Dimensions = [0, -1, 3, 1, 0, 0];
-const SPECIFIC_HEAT: Dimensions = [2, 0, -2, -1, 0, 0];
-const SPECIFIC_ENERGY: Dimensions = [2, 0, -2, 0, 0, 0];
-const LINEAR_DENSITY: Dimensions = [-1, 1, 0, 0, 0, 0];
-const SURFACE_DENSITY: Dimensions = [-2, 1, 0, 0, 0, 0];
-const CURRENT: Dimensions = [0, 0, 0, 0, 1, 0];
-const CHARGE: Dimensions = [0, 0, 1, 0, 1, 0];
-const VOLTAGE: Dimensions = [2, 1, -3, 0, -1, 0];
-const RESISTANCE: Dimensions = [2, 1, -3, 0, -2, 0];
-const CONDUCTANCE: Dimensions = [-2, -1, 3, 0, 2, 0];
-const CAPACITANCE: Dimensions = [-2, -1, 4, 0, 2, 0];
-const INDUCTANCE: Dimensions = [2, 1, -2, 0, -2, 0];
-const MAGNETIC_FLUX: Dimensions = [2, 1, -2, 0, -1, 0];
-const FLUX_DENSITY: Dimensions = [0, 1, -2, 0, -1, 0];
-const FIELD_STRENGTH: Dimensions = [-1, 0, 0, 0, 1, 0];
-const CONDUCTIVITY: Dimensions = [-3, -1, 3, 0, 2, 0];
-const AMOUNT: Dimensions = [0, 0, 0, 0, 0, 1];
-const MOLAR_CONCENTRATION: Dimensions = [-3, 0, 0, 0, 0, 1];
-const EXPOSURE: Dimensions = [0, -1, 1, 0, 1, 0];
+const NONE: Dimensions = exponents({});
+const LENGTH: Dimensions = exponents({ m: 1 });
+const MASS: Dimensions = exponents({ kg: 1 });
+const TIME: Dimensions = exponents({ s: 1 });
+const PER_TIME: Dimensions = exponents({ s: -1 });
+const TEMPERATURE: Dimensions = exponents({ K: 1 });
+const AREA: Dimensions = exponents({ m: 2 });
+const VOLUME: Dimensions = exponents({ m: 3 });
+const SPEED: Dimensions = exponents({ m: 1, s: -1 });
+const ACCELERATION: Dimensions = exponents({ m: 1, s: -2 });
+const FORCE: Dimensions = exponents({ m: 1, kg: 1, s: -2 });
+const PRESSURE: Dimensions = exponents({ m: -1, kg: 1, s: -2 });
+const ENERGY: Dimensions = exponents({ m: 2, kg: 1, s: -2 });
+const POWER: Dimensions = exponents({ m: 2, kg: 1, s: -3 });
+const DENSITY: Dimensions = exponents({ m: -3, kg: 1 });
+const DYNAMIC_VISCOSITY: Dimensions = exponents({ m: -1, kg: 1, s: -1 });
+const KINEMATIC_VISCOSITY: Dimensions = exponents({ m: 2, s: -1 });
+const HEAT_FLUX: Dimensions = exponents({ kg: 1, s: -3 });
+const THERMAL_CONDUCTIVITY: Dimensions = exponents({ m: 1, kg: 1, s: -3, K: -1 });
+const HEAT_TRANSFER_COEFFICIENT: Dimensions = exponents({ kg: 1, s: -3, K: -1 });
+const THERMAL_INSULANCE: Dimensions = exponents({ kg: -1, s: 3, K: 1 });
+const SPECIFIC_HEAT: Dimensions = exponents({ m: 2, s: -2, K: -1 });
+const SPECIFIC_ENERGY: Dimensions = exponents({ m: 2, s: -2 });
+const LINEAR_DENSITY: Dimensions = exponents({ m: -1, kg: 1 });
+const SURFACE_DENSITY: Dimensions = exponents({ m: -2, kg: 1 });
+const CURRENT: Dimensions = exponents({ A: 1 });
+const CHARGE: Dimensions = exponents({ s: 1, A: 1 });
+const VOLTAGE: Dimensions = exponents({ m: 2, kg: 1, s: -3, A: -1 });
+const RESISTANCE: Dimensions = exponents({ m: 2, kg: 1, s: -3, A: -2 });
+const CONDUCTANCE: Dimensions = exponents({ m: -2, kg: -1, s: 3, A: 2 });
+const CAPACITANCE: Dimensions = exponents({ m: -2, kg: -1, s: 4, A: 2 });
+const INDUCTANCE: Dimensions = exponents({ m: 2, kg: 1, s: -2, A: -2 });
+const MAGNETIC_FLUX: Dimensions = exponents({ m: 2, kg: 1, s: -2, A: -1 });
+const FLUX_DENSITY: Dimensions = exponents({ kg: 1, s: -2, A: -1 });
+const FIELD_STRENGTH: Dimensions = exponents({ m: -1, A: 1 });
+const CONDUCTIVITY: Dimensions = exponents({ m: -3, kg: -1, s: 3, A: 2 });
+const AMOUNT: Dimensions = exponents({ mol: 1 });
+const MOLAR_CONCENTRATION: Dimensions = exponents({ m: -3, mol: 1 });
+const EXPOSURE: Dimensions = exponents({ kg: -1, s: 1, A: 1 });
 
 // The categories whose units can appear in an expression, with their dimensions (every base unit
 // is coherent SI except Volume's litre). Categories with the same dimensions (energy and torque)
@@ -139,8 +146,7 @@ const CATEGORY_DIMENSIONS: Partial<Record<UnitCategory, Dimensions>> = {
   'Radiation Exposure': EXPOSURE,
   'Amount of Substance': AMOUNT,
   'Molar Concentration': MOLAR_CONCENTRATION,
-  // Mass per volume like density; see SHARED_DIMENSIONS. (Activity and dose are left out: Bq is a
-  // frequency's s⁻¹ and Gy, Sv a specific energy's J/kg, but they mustn't convert into them.)
+  // Mass per volume like density; see SHARED_DIMENSIONS.
   'Mass Concentration': DENSITY,
 };
 
@@ -173,7 +179,7 @@ const withCaseExactNotations = memoized(rewriteCaseExactNotations);
 export type CompoundAtom = {
   symbol: string;
   name: string;
-  /** One of this unit in SI base units (m, kg, s, K, A). */
+  /** One of this unit in SI base units. */
   factor: number;
   dims: Dimensions;
   /** The category that lists it, or null for units only this engine knows (mN, GPa, ozf). */
@@ -366,31 +372,31 @@ const QUANTITIES: CompoundQuantity[] = [
   { dims: ENERGY, name: 'energy or torque', si: 'J' },
   { dims: POWER, name: 'power', si: 'W' },
   { dims: DENSITY, name: 'density', si: 'kg/m³' },
-  { dims: [3, 0, -1, 0, 0, 0], name: 'volume flow rate', si: 'm³/s' },
-  { dims: [0, 1, -1, 0, 0, 0], name: 'mass flow rate', si: 'kg/s' },
+  { dims: exponents({ m: 3, s: -1 }), name: 'volume flow rate', si: 'm³/s' },
+  { dims: exponents({ kg: 1, s: -1 }), name: 'mass flow rate', si: 'kg/s' },
   { dims: SURFACE_DENSITY, name: 'area density (mass per area)', si: 'kg/m²' },
   { dims: LINEAR_DENSITY, name: 'linear density (mass per length)', si: 'kg/m' },
-  { dims: [1, 1, -1, 0, 0, 0], name: 'momentum or impulse', si: 'N·s' },
-  { dims: [0, 1, -2, 0, 0, 0], name: 'force per length (stiffness, surface tension)', si: 'N/m' },
-  { dims: [-2, 1, -2, 0, 0, 0], name: 'force per volume (specific weight)', si: 'N/m³' },
+  { dims: exponents({ m: 1, kg: 1, s: -1 }), name: 'momentum or impulse', si: 'N·s' },
+  { dims: exponents({ kg: 1, s: -2 }), name: 'force per length (stiffness, surface tension)', si: 'N/m' },
+  { dims: exponents({ m: -2, kg: 1, s: -2 }), name: 'force per volume (specific weight)', si: 'N/m³' },
   { dims: DYNAMIC_VISCOSITY, name: 'dynamic viscosity', si: 'Pa·s' },
   { dims: KINEMATIC_VISCOSITY, name: 'kinematic viscosity or diffusivity', si: 'm²/s' },
   { dims: HEAT_FLUX, name: 'power per area (heat flux, irradiance)', si: 'W/m²' },
-  { dims: [-1, 1, -3, 0, 0, 0], name: 'power per volume', si: 'W/m³' },
+  { dims: exponents({ m: -1, kg: 1, s: -3 }), name: 'power per volume', si: 'W/m³' },
   { dims: SPECIFIC_ENERGY, name: 'energy per mass (specific energy)', si: 'J/kg' },
-  { dims: [2, 0, -3, 0, 0, 0], name: 'power per mass', si: 'W/kg' },
-  { dims: [3, -1, 0, 0, 0, 0], name: 'specific volume', si: 'm³/kg' },
-  { dims: [2, 1, 0, 0, 0, 0], name: 'moment of inertia', si: 'kg·m²' },
-  { dims: [2, 1, -1, 0, 0, 0], name: 'angular momentum or action', si: 'J·s' },
+  { dims: exponents({ m: 2, s: -3 }), name: 'power per mass', si: 'W/kg' },
+  { dims: exponents({ m: 3, kg: -1 }), name: 'specific volume', si: 'm³/kg' },
+  { dims: exponents({ m: 2, kg: 1 }), name: 'moment of inertia', si: 'kg·m²' },
+  { dims: exponents({ m: 2, kg: 1, s: -1 }), name: 'angular momentum or action', si: 'J·s' },
   { dims: THERMAL_CONDUCTIVITY, name: 'thermal conductivity', si: 'W/(m·K)' },
   { dims: HEAT_TRANSFER_COEFFICIENT, name: 'heat transfer coefficient', si: 'W/(m²·K)' },
   { dims: SPECIFIC_HEAT, name: 'specific heat capacity', si: 'J/(kg·K)' },
-  { dims: [2, 1, -2, -1, 0, 0], name: 'heat capacity or entropy', si: 'J/K' },
+  { dims: exponents({ m: 2, kg: 1, s: -2, K: -1 }), name: 'heat capacity or entropy', si: 'J/K' },
   { dims: THERMAL_INSULANCE, name: 'thermal insulance (R-value)', si: 'm²·K/W' },
-  { dims: [-2, -1, 3, 1, 0, 0], name: 'thermal resistance', si: 'K/W' },
-  { dims: [0, 0, 0, -1, 0, 0], name: 'per kelvin (expansion coefficient)', si: 'K⁻¹' },
-  { dims: [-1, 0, 0, 1, 0, 0], name: 'temperature gradient', si: 'K/m' },
-  { dims: [-1, 0, 0, 0, 0, 0], name: 'per length', si: 'm⁻¹' },
+  { dims: exponents({ m: -2, kg: -1, s: 3, K: 1 }), name: 'thermal resistance', si: 'K/W' },
+  { dims: exponents({ K: -1 }), name: 'per kelvin (expansion coefficient)', si: 'K⁻¹' },
+  { dims: exponents({ m: -1, K: 1 }), name: 'temperature gradient', si: 'K/m' },
+  { dims: exponents({ m: -1 }), name: 'per length', si: 'm⁻¹' },
   { dims: CURRENT, name: 'electric current', si: 'A' },
   { dims: CHARGE, name: 'electric charge', si: 'C' },
   { dims: VOLTAGE, name: 'voltage (electric potential difference)', si: 'V' },
@@ -402,22 +408,22 @@ const QUANTITIES: CompoundQuantity[] = [
   { dims: FLUX_DENSITY, name: 'magnetic flux density', si: 'T' },
   { dims: FIELD_STRENGTH, name: 'magnetic field strength (also current per length)', si: 'A/m' },
   { dims: CONDUCTIVITY, name: 'electrical conductivity', si: 'S/m' },
-  { dims: [3, 1, -3, 0, -2, 0], name: 'resistivity', si: 'Ω·m' },
-  { dims: [-2, 0, 0, 0, 1, 0], name: 'current density', si: 'A/m²' },
-  { dims: [1, 1, -3, 0, -1, 0], name: 'electric field strength', si: 'V/m' },
+  { dims: exponents({ m: 3, kg: 1, s: -3, A: -2 }), name: 'resistivity', si: 'Ω·m' },
+  { dims: exponents({ m: -2, A: 1 }), name: 'current density', si: 'A/m²' },
+  { dims: exponents({ m: 1, kg: 1, s: -3, A: -1 }), name: 'electric field strength', si: 'V/m' },
   { dims: EXPOSURE, name: 'exposure (charge per mass)', si: 'C/kg' },
   { dims: AMOUNT, name: 'amount of substance', si: 'mol' },
   { dims: MOLAR_CONCENTRATION, name: 'amount concentration (molarity)', si: 'mol/m³' },
-  { dims: [0, -1, 0, 0, 0, 1], name: 'molality (amount per mass)', si: 'mol/kg' },
-  { dims: [0, 1, 0, 0, 0, -1], name: 'molar mass', si: 'kg/mol' },
-  { dims: [3, 0, 0, 0, 0, -1], name: 'molar volume', si: 'm³/mol' },
-  { dims: [2, 1, -2, 0, 0, -1], name: 'molar energy', si: 'J/mol' },
-  { dims: [2, 1, -2, -1, 0, -1], name: 'molar heat capacity or entropy', si: 'J/(mol·K)' },
-  { dims: [0, 0, -1, 0, 0, 1], name: 'catalytic activity (amount per time)', si: 'mol/s' },
+  { dims: exponents({ kg: -1, mol: 1 }), name: 'molality (amount per mass)', si: 'mol/kg' },
+  { dims: exponents({ kg: 1, mol: -1 }), name: 'molar mass', si: 'kg/mol' },
+  { dims: exponents({ m: 3, mol: -1 }), name: 'molar volume', si: 'm³/mol' },
+  { dims: exponents({ m: 2, kg: 1, s: -2, mol: -1 }), name: 'molar energy', si: 'J/mol' },
+  { dims: exponents({ m: 2, kg: 1, s: -2, K: -1, mol: -1 }), name: 'molar heat capacity or entropy', si: 'J/(mol·K)' },
+  { dims: exponents({ s: -1, mol: 1 }), name: 'catalytic activity (amount per time)', si: 'mol/s' },
   // Fuel economy as plain dimensions. The Fuel Economy converter does the reciprocal units
   // (L/100 km) and the EPA energy equivalence; here it's only distance per volume or energy.
-  { dims: [-2, 0, 0, 0, 0, 0], name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
-  { dims: [-1, -1, 2, 0, 0, 0], name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'], display: 'km/kWh' },
+  { dims: exponents({ m: -2 }), name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
+  { dims: exponents({ m: -1, kg: -1, s: 2 }), name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'], display: 'km/kWh' },
 ];
 
 function findQuantity(dims: Dimensions): CompoundQuantity | null {
@@ -446,7 +452,7 @@ export function renderUnitTerms(terms: Term[]): string {
   return denominator.length > 1 ? `${top}/(${denominator.join('·')})` : `${top}/${denominator[0]}`;
 }
 
-/** SI base units for some dimensions: [-1, 1, -2, 0, 0, 0] -> "kg/(m·s²)". */
+/** SI base units for some dimensions: exponents({ m: -1, kg: 1, s: -2 }) -> "kg/(m·s²)". */
 export function renderDimensions(dims: Dimensions): string {
   return renderUnitTerms(
     BASE_DIMENSIONS.map(({ symbol }, index) => ({ symbol, power: dims[index] }))
@@ -874,6 +880,8 @@ export type CompoundSide = {
    * lbf·ft), rather than unit by unit. Preferred over a literal reading of the same rank.
    */
   listed: boolean;
+  /** That listed unit's category, the older one for a symbol two list ("g/L" is density's). */
+  listedIn?: UnitCategory | null;
 };
 
 function tokenError(typed: string, resolution: TextResolution): CompoundError {
@@ -948,15 +956,16 @@ const MAX_COMBINATIONS = 256;
 /** A side from its units; `listedAs` is given for a side read as one listed unit. */
 function buildSide(terms: Part[], rank: number, readings: CompoundTokenReading[], listedAs?: string): CompoundSide {
   const factor = terms.reduce((total, { atom, power }) => total * atom.factor ** power, 1);
-  const dims = terms.reduce<Dimensions>((total, { atom, power }) => addDims(total, atom.dims, power), NONE);
+  const sideDims = terms.reduce<Dimensions>((total, { atom, power }) => addDims(total, atom.dims, power), NONE);
   return {
     display: listedAs ?? (renderUnitTerms(terms.map(({ atom, power }) => ({ symbol: atom.symbol, power }))) || '1'),
     factor,
-    dims,
+    dims: sideDims,
     rank,
     terms,
     readings,
     listed: listedAs !== undefined,
+    listedIn: listedAs !== undefined ? terms[0]?.atom.category : undefined,
   };
 }
 
@@ -1005,7 +1014,8 @@ function combineReadings(parsed: ParsedSide): CompoundSide[] {
 
 const sideKey = (side: CompoundSide) => `${side.dims.join(',')}:${side.factor.toPrecision(9)}`;
 
-const hasCategory = (side: CompoundSide, category: UnitCategory) => side.terms.some(({ atom }) => atom.category === category);
+const hasCategory = (side: CompoundSide, category: UnitCategory) =>
+  side.listedIn === category || side.terms.some(({ atom }) => atom.category === category);
 
 const isTorqueLike = (side: CompoundSide) =>
   hasCategory(side, 'Torque') ||
@@ -1018,24 +1028,6 @@ const isTorqueLike = (side: CompoundSide) =>
 // over the rest ("MJ/L", "J/m³").
 const isEnergyDensityLike = (side: CompoundSide) =>
   hasCategory(side, 'Energy Density') || side.terms.some(({ atom, power }) => power === 1 && sameDims(atom.dims, ENERGY));
-
-// Symbols a category lists that no other covered category does ("mg/dL", not "g/L").
-const listedOnlyIn = (() => {
-  const cache = new Map<UnitCategory, Set<string>>();
-  return (category: UnitCategory): Set<string> => {
-    let symbols = cache.get(category);
-    if (!symbols) {
-      const elsewhere = new Set(
-        (Object.keys(CATEGORY_DIMENSIONS) as UnitCategory[])
-          .filter((other) => other !== category)
-          .flatMap((other) => unitData[other].units.map((unit) => unit.symbol)),
-      );
-      symbols = new Set(unitData[category].units.map((unit) => unit.symbol).filter((symbol) => !elsewhere.has(symbol)));
-      cache.set(category, symbols);
-    }
-    return symbols;
-  };
-})();
 
 // Categories with the same dimensions as an earlier one in CATEGORY_DIMENSIONS. One is linked
 // first when either side points at it (N·m, MJ/L, Δ°F); otherwise after the earlier category, or
@@ -1055,9 +1047,8 @@ const SHARED_DIMENSIONS: Partial<
   },
   'Temperature Difference': { pointsAt: (side) => hasCategory(side, 'Temperature Difference'), onlyWhenPointedAt: true },
   'Mass Concentration': {
-    // "mg/dL" is read unit by unit (mg ÷ dL), so its listed symbol points at the category too; g/L
-    // is density's as well, and stays density.
-    pointsAt: (side) => hasCategory(side, 'Mass Concentration') || (side.listed && listedOnlyIn('Mass Concentration').has(side.display)),
+    // g/L is density's as well, and stays density.
+    pointsAt: (side) => hasCategory(side, 'Mass Concentration'),
     onlyWhenPointedAt: true,
     note: 'Mass concentration and density have the same dimensions (kg/m³), so the numbers convert either way, but density is the mass of a material itself and concentration the mass of a substance dissolved in it.',
   },
@@ -1130,7 +1121,11 @@ function resolveSide(sideText: string): { sides: CompoundSide[] } | { error: Com
     const key = sideKey(side);
     const existing = merged.get(key);
     if (!existing || side.rank < existing.rank) merged.set(key, side);
-    else if (side.listed && side.rank === existing.rank) existing.listed = true;
+    else if (side.listed && side.rank === existing.rank) {
+      // "mg/dL" read unit by unit (mg ÷ dL) is still mass concentration's mg/dL.
+      existing.listed = true;
+      existing.listedIn ??= side.listedIn;
+    }
   });
   return { sides: Array.from(merged.values()).sort((a, b) => a.rank - b.rank) };
 }
