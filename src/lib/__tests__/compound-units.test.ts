@@ -321,13 +321,31 @@ describe('explanations', () => {
     expect(failure('5 MB/s to kB/s').category).toBe('Data Transfer Rate');
   });
 
-  it('refuses units outside mechanics by name', () => {
-    expect(failure('5 A to mA').message).toContain('A (ampere)');
+  it('refuses units outside its five base dimensions by name', () => {
     expect(failure('kHz').message).toContain('kHz (hertz)');
-    expect(failure('T').message).toContain('T (tesla)');
-    expect(failure('5 mAh to Wh').kind).toBe('unsupported');
     expect(failure('rpm').kind).toBe('unsupported');
     expect(failure('mol/L').kind).toBe('unsupported');
+    expect(failure('cd/m2').kind).toBe('unsupported');
+  });
+
+  it('works with electric current as a fifth base dimension', () => {
+    close(single('5 V·A to W').answer.result as number, 5);
+    close(single('5 V/mA to kΩ').answer.result as number, 5);
+    close(single('1 Wb/m² to G').answer.result as number, 1e4);
+    close(single('1 A·h to C').answer.result as number, 3600);
+    close(single('1 C/V to F').answer.result as number, 1);
+    close(single('1 Ω·A to V').answer.result as number, 1);
+    close(single('1 H·A to Wb').answer.result as number, 1);
+    close(single('1 T·m2 to Wb').answer.result as number, 1);
+    close(single('5 C to mAh').answer.result as number, 5 / 3.6);
+    close(single('2 mA·kΩ to V').answer.result as number, 2);
+    // The other m/M prefix the finder refuses (not listed there) is that unit here.
+    close(single('1 MS to S').answer.result as number, 1e6);
+    close(single('1 MG to T').answer.result as number, 100);
+    // Charge is not energy: they differ by a voltage.
+    expect(failure('5 mAh to Wh').message).toContain('(voltage)');
+    // A bare C or F on its own is a temperature, as in the finder.
+    expect(failure('F').kind).toBe('temperature');
   });
 
   it('reports unknown units and syntax errors', () => {
@@ -382,8 +400,9 @@ describe('display', () => {
     expect(renderUnitTerms([{ symbol: 'W', power: 1 }, { symbol: 'm', power: -1 }, { symbol: 'K', power: -1 }])).toBe('W/(m·K)');
     expect(renderUnitTerms([{ symbol: 's', power: -1 }])).toBe('s⁻¹');
     expect(renderUnitTerms([{ symbol: 'gal (UK)', power: 1 }, { symbol: 'h', power: -1 }])).toBe('gal (UK)/h');
-    expect(renderDimensions([-1, 1, -2, 0])).toBe('kg/(m·s²)');
-    expect(renderDimensions([2, 1, -2, -1])).toBe('kg·m²/(s²·K)');
+    expect(renderDimensions([-1, 1, -2, 0, 0])).toBe('kg/(m·s²)');
+    expect(renderDimensions([2, 1, -2, -1, 0])).toBe('kg·m²/(s²·K)');
+    expect(renderDimensions([2, 1, -3, 0, -1])).toBe('kg·m²/(s³·A)');
   });
 });
 

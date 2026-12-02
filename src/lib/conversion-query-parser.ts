@@ -375,6 +375,18 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
   // Pascal seconds without the middle dot, the way they're typed ("mpa" alone stays MPa).
   'Pa·s': notationKeyboardForms('pa·s'),
   'mPa·s': notationKeyboardForms('mpa·s'),
+  // Electrical units by their everyday names ("amps", "megohm", "mho" for the siemens), and the nit.
+  A: ['amp', 'amps'],
+  mA: ['milliamp', 'milliamps'],
+  µA: ['microamp', 'microamps'],
+  kA: ['kiloamp', 'kiloamps'],
+  kΩ: ['kilohm', 'kilohms'],
+  MΩ: ['megohm', 'megohms'],
+  S: ['mho', 'mhos'],
+  Ah: ['amp-hour', 'amp-hours'],
+  mAh: ['milliamp-hour', 'milliamp-hours'],
+  'cd/m²': ['nit', 'nits'],
+  fL: ['footlambert', 'footlamberts'],
   // Temperature differences ("delta C"), and R-values by name. A bare "R-value" means US units in
   // the US but m²·K/W in Australia, so only the marked names are aliases.
   'ΔK': ['delta k', 'delta kelvin'],
@@ -756,6 +768,57 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'lb/ft²': ['kg/m²'],
     'oz/ft²': ['g/m²'],
   },
+  'Electric Current': {
+    'kA': ['A'],
+    'nA': ['µA'],
+  },
+  'Voltage': {
+    'V': ['mV'],
+    'µV': ['mV'],
+    'MV': ['kV'],
+  },
+  'Resistance': {
+    'MΩ': ['kΩ'],
+    'GΩ': ['MΩ'],
+    'µΩ': ['mΩ'],
+  },
+  'Electric Charge': {
+    'C': ['mAh'],
+    'mC': ['C'],
+    'µC': ['mC'],
+    'nC': ['µC'],
+    'pC': ['nC'],
+  },
+  'Capacitance': {
+    'F': ['µF'],
+    'mF': ['µF'],
+  },
+  'Inductance': {
+    'H': ['mH'],
+  },
+  'Conductance': {
+    'nS': ['µS'],
+  },
+  'Electrical Conductivity': {
+    'mS/m': ['µS/cm'],
+    'dS/m': ['µS/cm'],
+  },
+  'Magnetic Flux Density': {
+    'µT': ['mG'],
+    'mG': ['µT'],
+    'nT': ['µT'],
+    'kG': ['T'],
+  },
+  'Magnetic Field Strength': {
+    'kA/m': ['Oe'],
+  },
+  'Magnetic Flux': {
+    'mWb': ['Wb'],
+  },
+  'Luminance': {
+    'sb': ['cd/m²'],
+    'La': ['cd/m²'],
+  },
 };
 
 const TEMPERATURE_DEGREE_SYNONYMS: Record<string, string[]> = {
@@ -982,20 +1045,30 @@ export function parseConversionQuery(rawQuery: string): ParseResult {
 
         const fromCandidates = resolveAliasCandidatesWithShorthand(index, fromPart);
         const toCandidates = resolveAliasCandidatesWithShorthand(index, toPart);
+        // Of the pairs that share a category, the one with more sides typed exactly as their
+        // symbol; on a tie the earlier category ("5 T to kg" is tonnes: kg is typed exactly, as T
+        // is, and Mass comes before Magnetic Flux Density).
+        let best: { from: AliasEntry; to: AliasEntry; score: number; order: number } | null = null;
         for (const fromCandidate of fromCandidates) {
           if (fromCandidate.category === 'SI Prefixes') continue;
           const toCandidate = toCandidates.find((candidate) => candidate.category === fromCandidate.category);
-          if (toCandidate) {
-            return {
-              ok: true,
-              kind: 'unit',
-              value,
-              fromUnit: fromCandidate.symbol,
-              toUnit: toCandidate.symbol,
-              category: fromCandidate.category,
-              valueStrategy: defaultValueStrategy,
-            };
+          if (!toCandidate) continue;
+          const score = Number(fromPart === fromCandidate.symbol) + Number(toPart === toCandidate.symbol);
+          const order = CATEGORY_KEY_ORDER.indexOf(fromCandidate.category);
+          if (!best || score > best.score || (score === best.score && order < best.order)) {
+            best = { from: fromCandidate, to: toCandidate, score, order };
           }
+        }
+        if (best) {
+          return {
+            ok: true,
+            kind: 'unit',
+            value,
+            fromUnit: best.from.symbol,
+            toUnit: best.to.symbol,
+            category: best.from.category,
+            valueStrategy: defaultValueStrategy,
+          };
         }
       }
     }
@@ -1026,6 +1099,44 @@ export function parseConversionQuery(rawQuery: string): ParseResult {
   return { ok: false, error: 'Missing unit information' };
 }
 
+// The keyboard u for µ before m, g, s, a or l at the end of a token ("100um", "50 us", "ua"), not
+// in words ("usd", "user", the "uk" of "uk pint") and not before "dollar(s)" ("us dollar" is the
+// currency). A capital U carries no case: "US" is µs, "uS" µS. (A negative lookahead is fine in
+// old Safari; only lookbehind isn't.)
+const toMicro = (match: string, before: string, u: string, letter: string) => `${before}µ${u === 'U' ? letter.toLowerCase() : letter}`;
+const KEYBOARD_MICRO = [
+  /(^|\s)(u)([mgsal])(?=\s|$)(?!\s+dollars?\b)/gi, // standalone "um", "us"
+  /([0-9.,]+\s*)(u)([mgsal])(?=\s|$)(?!\s+dollars?\b)/gi, // "100um", "5 us"
+];
+// "sqm", "100 sqft", "sq km" -> m², ft², km²; "cuft", "cu m" -> ft³, m³.
+const POWER_SHORTHAND: Array<[RegExp, string]> = [
+  ...['m', 'km', 'cm', 'mm', 'ft', 'in', 'yd', 'mi'].map((unit): [RegExp, string] => [new RegExp(`(^|[\\s\\d])sq\\s*${unit}\\b`, 'gi'), `$1${unit}²`]),
+  ...['m', 'cm', 'mm', 'ft', 'in', 'yd'].map((unit): [RegExp, string] => [new RegExp(`(^|[\\s\\d])cu\\s*${unit}\\b`, 'gi'), `$1${unit}³`]),
+];
+
+/** Keyboard shorthand, the same for the parser and the finder's list: "um" -> µm, "sqft" -> ft². */
+export function rewriteTypedShorthand(text: string): string {
+  const withMicro = KEYBOARD_MICRO.reduce((result, pattern) => result.replace(pattern, toMicro), text);
+  return POWER_SHORTHAND.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), withMicro);
+}
+
+// Letters a unit can start or end with, for spacing numbers from units (μ is folded to µ
+// beforehand, by foldTypedCharacters).
+const UNIT_LETTERS = 'a-zA-Z°µΔΩ';
+const DIGIT_BEFORE_UNIT = new RegExp(`(\\d)(?=[${UNIT_LETTERS}])`, 'g');
+const UNIT_BEFORE_DIGIT = new RegExp(`([${UNIT_LETTERS}])(?=\\d)`, 'g');
+
+/** "5kg" -> "5 kg", "kg5" -> "kg 5", but not the "e3" of scientific notation. Shared with the finder's list. */
+export function spaceNumbersFromUnits(text: string): string {
+  return text
+    .replace(DIGIT_BEFORE_UNIT, (match, digit: string, offset: number, original: string) =>
+      /^[eE][+-]?\d/.test(original.slice(offset + 1)) ? digit : `${digit} `,
+    )
+    .replace(UNIT_BEFORE_DIGIT, (match, letter: string, offset: number, original: string) =>
+      (letter === 'e' || letter === 'E') && /^[+-]?\d/.test(original.slice(offset + 1)) ? letter : `${letter} `,
+    );
+}
+
 function normalizeQuery(query: string): string {
   let result = rewriteCaseExactNotations(
     foldTypedCharacters(query)
@@ -1034,56 +1145,15 @@ function normalizeQuery(query: string): string {
       .replace(/=>|->|=/g, ' to '),
   );
 
-  // Convert ASCII "u" prefix to proper micro symbol "µ" for common micro- units
-  // Only convert when "u" is followed by a single letter AND that's the end of the unit token
-  // This handles: "100um", "50 us", "um" but NOT "usd", "user", etc.
-  // Same letter set as the combobox's normalizeInput (micro units: um, us, ug, ul, ua), so a word
-  // like "uk" in "uk pint" or "fl oz uk" isn't turned into "µk". Not before "dollar(s)": "us dollar"
-  // is the currency (it used to become "µs dollar" and fail). Negative lookahead is fine in old
-  // Safari (only lookbehind isn't).
-  result = result.replace(/(^|\s)u([mgsal])(?=\s|$)(?!\s+dollars?\b)/gi, '$1µ$2'); // standalone "um", "us"
-  result = result.replace(/([0-9.,]+\s*)u([mgsal])(?=\s|$)(?!\s+dollars?\b)/gi, '$1µ$2'); // "100um", "5 us"
-
-  // Convert common squared abbreviations: sqm, sqft, sqkm, etc. → m², ft², km²
-  // Handles: "sqm", "100sqm", "100 sqm", "sqft", "sq ft", "sq km"
-  result = result.replace(/(^|[\s\d])sq\s*m\b/gi, '$1m²');
-  result = result.replace(/(^|[\s\d])sq\s*km\b/gi, '$1km²');
-  result = result.replace(/(^|[\s\d])sq\s*cm\b/gi, '$1cm²');
-  result = result.replace(/(^|[\s\d])sq\s*mm\b/gi, '$1mm²');
-  result = result.replace(/(^|[\s\d])sq\s*ft\b/gi, '$1ft²');
-  result = result.replace(/(^|[\s\d])sq\s*in\b/gi, '$1in²');
-  result = result.replace(/(^|[\s\d])sq\s*yd\b/gi, '$1yd²');
-  result = result.replace(/(^|[\s\d])sq\s*mi\b/gi, '$1mi²');
-
-  // Convert common cubed abbreviations: cum, cuft, etc. → m³, ft³
-  // Handles: "cum", "100cum", "100 cum", "cuft", "cu ft", "cu m"
-  result = result.replace(/(^|[\s\d])cu\s*m\b/gi, '$1m³');
-  result = result.replace(/(^|[\s\d])cu\s*cm\b/gi, '$1cm³');
-  result = result.replace(/(^|[\s\d])cu\s*mm\b/gi, '$1mm³');
-  result = result.replace(/(^|[\s\d])cu\s*ft\b/gi, '$1ft³');
-  result = result.replace(/(^|[\s\d])cu\s*in\b/gi, '$1in³');
-  result = result.replace(/(^|[\s\d])cu\s*yd\b/gi, '$1yd³');
+  // "um" -> µm, "sqft" -> ft², "cu m" -> m³ (shared with the finder's list)
+  result = rewriteTypedShorthand(result);
 
   // Squared / cubed notation: "m2", "m^2", "100m2", "50 ft3", "cm^3" (not "1e3", see the helper)
   result = toSuperscriptPowers(result);
 
   result = spaceConnectorWords(result);
 
-  result = result
-    .replace(/(\d)(?=[a-zA-Z°µμΔ])/g, (match, digit: string, offset: number, original: string) => {
-      const rest = original.slice(offset + 1);
-      if (/^[eE][+-]?\d/.test(rest)) {
-        return digit;
-      }
-      return `${digit} `;
-    })
-    .replace(/([a-zA-Z°µμ])(?=\d)/g, (match, letter: string, offset: number, original: string) => {
-      const rest = original.slice(offset + 1);
-      if ((letter === 'e' || letter === 'E') && /^[+-]?\d/.test(rest)) {
-        return letter;
-      }
-      return `${letter} `;
-    });
+  result = spaceNumbersFromUnits(result);
 
   // Re-join "per 100 km/mi" units that the digit/letter spacing above splits apart
   // ("kwh/100mi" -> "kwh/100 mi"), so L/100km, L/100mi, kWh/100km and kWh/100mi stay single
@@ -1138,16 +1208,30 @@ let cachedCaseExactForms: Map<string, CaseExactForm> | null = null;
 
 // Symbols whose capitalized form stays with the everyday unit: "St" is the stokes, but a stone
 // typed with a phone keyboard's capital ("10 St") is far more common, so it stays the stone and the
-// stokes comes by context ("1 St to cSt") or by name.
-const NOT_CASE_EXACT = new Set(['St']);
+// stokes comes by context ("1 St to cSt") or by name. "100 F to C" is a temperature, so a bare F
+// and C stay °F and °C; the farad and coulomb come by prefix (µF, mC) or context ("5 C to mAh").
+const NOT_CASE_EXACT = new Set(['St', 'F', 'C']);
 
 /** Whether `symbol` typed in exactly this case still means the everyday unit ("St" is the stone). */
 export const keepsEverydayReading = (symbol: string): boolean => NOT_CASE_EXACT.has(symbol);
 
+// A symbol whose lowercase form is the first word of another unit's symbol, but isn't that word
+// itself, counts only typed exactly: "fL" is the foot-lambert, and a lowercase "fl" the start of
+// "fl oz" (gal and pt, the first words of "gal (UK)" and "pt (UK)", are unaffected).
+let cachedExactCaseOnly: Set<string> | null = null;
+function getExactCaseOnlySymbols(): Set<string> {
+  if (cachedExactCaseOnly) return cachedExactCaseOnly;
+  const symbols = Object.values(unitData).flatMap(({ units }) => (units as Unit[]).map((unit) => unit.symbol));
+  const firstWords = new Set(symbols.filter((symbol) => symbol.includes(' ')).map((symbol) => symbol.split(' ')[0]));
+  cachedExactCaseOnly = new Set(symbols.filter((symbol) => !firstWords.has(symbol) && firstWords.has(symbol.toLowerCase())));
+  return cachedExactCaseOnly;
+}
+
 // The alias index is lowercase, so a few symbols collide with another unit's alias: kN vs knot
 // (kn), PS vs picosecond (ps), Nm (N·m without the dot) vs nanometer (nm), N vs the nano prefix
-// (n). Typed with exactly the symbol's case, each of these means its own unit. Built from the
-// data, so a future clash is covered without editing this list.
+// (n), T vs the tonne (t). Typed with exactly the symbol's case, each of these means its own unit;
+// so does a symbol read only in exact case (fL). Built from the data, so a future clash is
+// covered without editing this list.
 function getCaseExactForms(): Map<string, CaseExactForm> {
   if (cachedCaseExactForms) {
     return cachedCaseExactForms;
@@ -1161,12 +1245,13 @@ function getCaseExactForms(): Map<string, CaseExactForm> {
       new Set([unit.symbol, unit.symbol.replace(/·/g, '')]).forEach((form) => {
         // Only a different symbol is a case clash: case can't tell identical symbols apart (Typography's
         // pt is Volume's pt to the letter; context picks between them, not case).
+        const exactOnly = getExactCaseOnlySymbols().has(form);
         const others = (index.get(form.toLowerCase()) ?? []).filter((entry) => entry.symbol !== unit.symbol);
-        if (others.length === 0 || map.has(form) || NOT_CASE_EXACT.has(form)) return;
+        if ((others.length === 0 && !exactOnly) || map.has(form) || NOT_CASE_EXACT.has(form)) return;
         map.set(form, {
           symbol: unit.symbol,
           category,
-          clashesWithUnit: others.some((entry) => entry.category !== 'SI Prefixes'),
+          clashesWithUnit: exactOnly || others.some((entry) => entry.category !== 'SI Prefixes'),
         });
       });
     });
@@ -1225,10 +1310,16 @@ function resolveAliasCandidates(index: AliasIndex, raw: string): AliasEntry[] {
     );
     if (position > 0) {
       candidates.unshift(...candidates.splice(position, 1));
+    } else if (position < 0) {
+      // A symbol read only in its exact case ("fL") has no lowercase alias in the index.
+      candidates.unshift({ symbol: exact.symbol, category: exact.category });
     }
   }
   return candidates;
 }
+
+// unitData's key order: the alias index's order, older categories first.
+const CATEGORY_KEY_ORDER = Object.keys(unitData) as UnitCategory[];
 
 function resolveAliasCandidatesWithShorthand(index: AliasIndex, raw: string): AliasEntry[] {
   const candidates = resolveAliasCandidates(index, raw);
@@ -1261,7 +1352,8 @@ function buildAliasIndex(includeNotations = true): AliasIndex {
     ([category, data]) => {
       const units = (data.units ?? []) as Unit[];
       units.forEach((unit) => {
-        const aliases = buildAliasesForUnit(unit);
+        const exactOnly = getExactCaseOnlySymbols().has(unit.symbol);
+        const aliases = buildAliasesForUnit(unit).filter((alias) => !exactOnly || alias.toLowerCase() !== unit.symbol.toLowerCase());
         aliases.forEach((alias) => {
           addAlias(map, alias, unit.symbol, category);
         });
@@ -1299,33 +1391,38 @@ function notationKeyboardForms(text: string): string[] {
 
 /**
  * Every notation in unit-data.ts with its unit, and whether only its exact case means that unit:
- * set by hand (UnitNotation.exactCase) or because a lowercase keyboard form already means a
- * different unit ("Cal" vs cal, "Mb/s" vs MB/s, "Bps" vs bps).
+ * set by hand (UnitNotation.exactCase), or because a lowercase keyboard form also means a
+ * different unit, through its aliases ("Cal" vs cal, "Mb/s" vs MB/s, "Bps" vs bps) or another
+ * notation that differs only in case ("Mohm" and "mohm").
  */
 function getNotationAliases(): NotationAlias[] {
   if (cachedNotationAliases) {
     return cachedNotationAliases;
   }
-  const baseIndex = buildAliasIndex(false);
-  const notations: NotationAlias[] = [];
+  // Every unit each typed form can mean: the units' own aliases, then every notation's keyboard forms.
+  const unitsByForm = new Map<string, Set<string>>();
+  const record = (form: string, unit: string) => unitsByForm.set(form, (unitsByForm.get(form) ?? new Set()).add(unit));
+  buildAliasIndex(false).forEach((entries, form) => entries.forEach((entry) => record(form, `${entry.category}|${entry.symbol}`)));
+  const found: Array<{ notation: NotationAlias; forms: string[] }> = [];
   (Object.entries(unitData) as [UnitCategory, UnitData][]).forEach(([category, data]) => {
     if (category === 'SI Prefixes') return;
     ((data.units ?? []) as Unit[]).forEach((unit) => {
       (unit.alsoWrittenAs ?? []).forEach((notation) => {
-        const clashes = notationKeyboardForms(notation.text).some((form) =>
-          (baseIndex.get(normalizeAlias(form)) ?? []).some(
-            (entry) => entry.symbol !== unit.symbol || entry.category !== category,
-          ),
-        );
-        notations.push({
-          text: notation.text,
-          symbol: unit.symbol,
-          category,
-          exactCase: Boolean(notation.exactCase) || clashes,
+        const forms = notationKeyboardForms(notation.text).map(normalizeAlias);
+        forms.forEach((form) => record(form, `${category}|${unit.symbol}`));
+        found.push({
+          notation: { text: notation.text, symbol: unit.symbol, category, exactCase: Boolean(notation.exactCase) },
+          forms,
         });
       });
     });
   });
+  // A form that can mean another unit too (a unit's alias, or another notation in another case)
+  // makes the notation exact-case only.
+  const notations = found.map(({ notation, forms }) => ({
+    ...notation,
+    exactCase: notation.exactCase || forms.some((form) => (unitsByForm.get(form)?.size ?? 0) > 1),
+  }));
   cachedNotationAliases = notations;
   return notations;
 }

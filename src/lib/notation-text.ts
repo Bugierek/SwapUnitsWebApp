@@ -7,9 +7,12 @@ export const squashNotation = (text: string) =>
 
 /**
  * Characters typed in place of a unit's own, folded the same way by the parser, the finder's list
- * and the compound engine: the increment sign a Mac types (Option-J) for the Δ of Δ°C.
+ * and the compound engine: the increment sign a Mac types (Option-J) for the Δ of Δ°C, the ohm sign
+ * (U+2126) for the Greek capital omega the SI writes Ω with (U+03A9), and the Greek small mu
+ * (U+03BC) for the micro sign (U+00B5).
  */
-export const foldTypedCharacters = (text: string) => text.replace(/∆/g, 'Δ');
+export const foldTypedCharacters = (text: string) =>
+  text.replace(/∆/g, 'Δ').replace(/\u2126/g, '\u03A9').replace(/\u03BC/g, '\u00B5');
 
 /** '⁰'…'⁹', indexed by digit. */
 export const SUPERSCRIPT_DIGITS = '⁰¹²³⁴⁵⁶⁷⁸⁹';

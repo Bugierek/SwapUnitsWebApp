@@ -7,12 +7,15 @@ import { getCategoryPath } from '@/lib/category-slugs';
 import { unitData } from '@/lib/unit-data';
 import { unitNameInSentence } from '@/lib/unit-label';
 import {
+  BASE_DIMENSIONS,
+  BASE_QUANTITIES_TEXT,
   COMPOUND_CATEGORIES,
   COMPOUND_CONVERTER_PATH,
   PREFIXED_UNIT_SYMBOLS,
   compoundConverterHref,
   convertCompoundQuery,
   describeAnswerParts,
+  joinWithAnd,
 } from '@/lib/compound-units';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
@@ -46,7 +49,6 @@ export const metadata: Metadata = {
   },
 };
 
-const joinAnd = (items: string[]) => `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 const EXAMPLES = [
   '3 kN/cm² to MPa',
@@ -59,6 +61,8 @@ const EXAMPLES = [
   '1 t/m³ to lb/ft³',
   '0.2 kWh/km to Wh/mi',
   '1 mPa·s to lb/(ft·s)',
+  '5 V/mA to kΩ',
+  '1 Wb/m² to G',
 ];
 
 const SYNTAX: Array<{ what: string; examples: string[]; text: string }> = [
@@ -69,7 +73,7 @@ const SYNTAX: Array<{ what: string; examples: string[]; text: string }> = [
   {
     what: 'Prefixes',
     examples: ['mN', 'GPa', 'daN·m', 'µg', 'ug'],
-    text: `SI prefixes on ${joinAnd(PREFIXED_UNIT_SYMBOLS)}.`,
+    text: `SI prefixes on ${joinWithAnd(PREFIXED_UNIT_SYMBOLS)}.`,
   },
   {
     what: 'Case',
@@ -168,7 +172,7 @@ export default function CompoundUnitConverterPage() {
           </h2>
           <div className="space-y-3 rounded-2xl border border-border/60 bg-card px-4 py-4 text-sm text-muted-foreground">
             <p>
-              Units built from length, mass, time and temperature in kelvin: every unit in the{' '}
+              Units built from {BASE_QUANTITIES_TEXT}: every unit in the{' '}
               {COMPOUND_CATEGORIES.map((category, index) => (
                 <React.Fragment key={category}>
                   {index > 0 && (index === COMPOUND_CATEGORIES.length - 1 ? ' and ' : ', ')}
@@ -200,7 +204,10 @@ export default function CompoundUnitConverterPage() {
                 .
               </li>
               <li>Currencies and data units, which have their own converters.</li>
-              <li>Electrical and other units (A, V, Hz, mol, rpm), which need more base units than these four.</li>
+              <li>
+                Hertz and rpm (a cycle per second isn&apos;t a radian per second), and the mole and light units (mol, cd,
+                lm, lx), which need base units this converter doesn&apos;t have.
+              </li>
             </ul>
           </div>
         </section>
@@ -211,7 +218,7 @@ export default function CompoundUnitConverterPage() {
           </h2>
           <div className="space-y-3 rounded-2xl border border-border/60 bg-card px-4 py-4 text-sm text-muted-foreground">
             <p>
-              Each unit is replaced by its size in SI base units (metre, kilogram, second, kelvin), so 1 kN/cm² becomes
+              Each unit is replaced by its size in SI base units ({BASE_DIMENSIONS.map((dimension) => dimension.unit).join(', ')}), so 1 kN/cm² becomes
               1,000 N ÷ (0.01 m)² = 10,000,000 Pa. The factors are the same exact definitions the rest of SwapUnits uses
               (1 lb = 0.45359237 kg, standard gravity 9.80665 m/s², 1 in = 2.54 cm), as listed in NIST SP 811.
             </p>

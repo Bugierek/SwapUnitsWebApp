@@ -112,7 +112,8 @@ describe('unit notations', () => {
       .filter(({ text }) => rewriteCaseExactNotations(`5 ${text}`) !== `5 ${text}`)
       .map(({ text }) => text)
       .sort();
-    expect(exact).toEqual(['Bps', 'Cal', 'Gb/s', 'KBps', 'Kb/s', 'MBps', 'Mb/s', 'cal/g'].sort());
+    // Mohm/mohm and kB/s (Kb/s): two notations that differ only in case and mean different units.
+    expect(exact).toEqual(['Bps', 'Cal', 'Gb/s', 'KBps', 'Kb/s', 'MBps', 'Mb/s', 'cal/g', 'Mohm', 'mohm', 'kB/s'].sort());
   });
 
   it('every one has a reason for the notations page', () => {
@@ -141,6 +142,8 @@ describe('same unit under two names', () => {
         'Density: kg/L = g/cm³ = g/mL',
         'Dynamic Viscosity: mPa·s = cP',
         'Dynamic Viscosity: cP = mPa·s',
+        'Electrical Conductivity: dS/m = mS/cm',
+        'Electrical Conductivity: mS/cm = dS/m',
         'Kinematic Viscosity: mm²/s = cSt',
         'Kinematic Viscosity: cSt = mm²/s',
         'Kinematic Viscosity: cm²/s = St',

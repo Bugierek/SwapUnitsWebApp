@@ -1,6 +1,7 @@
 // Compound unit expressions ("kN/cm²", "kg·m/s²", "W/(m·K)"): each unit in the expression is
-// looked up, the expression is reduced to SI base dimensions (length, mass, time, temperature),
-// and two sides convert when their dimensions match. Factors come from unit-data.ts (each
+// looked up, the expression is reduced to SI base dimensions (BASE_DIMENSIONS: length, mass,
+// time, temperature, electric current), and two sides convert when their dimensions match.
+// Factors come from unit-data.ts (each
 // category's base unit in SI) plus SI prefixes on the units that take them, so a value here
 // agrees with the category converters.
 //
@@ -10,8 +11,9 @@
 //
 // Not covered: °C/°F on their own (they have an offset; inside an expression the error suggests
 // Δ°C/Δ°F, the temperature-difference units), currency, data units, fuel economy (reciprocal and
-// energy-equivalent scales) and units outside mechanics and heat (A, V, Hz, mol, ...). Used by
-// /compound-unit-converter and the finder's hand-off row (compound-handoff.ts).
+// energy-equivalent scales), hertz and rpm (a cycle per second isn't a radian per second), the
+// mole and light units (cd, lm, lx). Used by /compound-unit-converter and the finder's hand-off
+// row (compound-handoff.ts).
 import type { UnitCategory } from '@/types';
 import { unitData } from '@/lib/unit-data';
 import { ALL_SI_PREFIXES } from '@/lib/si-prefixes';
@@ -28,32 +30,62 @@ import {
 import { SUPERSCRIPT_DIGITS, foldTypedCharacters, toSuperscript } from '@/lib/notation-text';
 import { unitNameInSentence } from '@/lib/unit-label';
 
-/** Exponents of length, mass, time and temperature: [L, M, T, Θ]. */
-export type Dimensions = [number, number, number, number];
+/** Exponents of length, mass, time, temperature and electric current: [L, M, T, Θ, I]. */
+export type Dimensions = [number, number, number, number, number];
 
-const LENGTH: Dimensions = [1, 0, 0, 0];
-const MASS: Dimensions = [0, 1, 0, 0];
-const TIME: Dimensions = [0, 0, 1, 0];
-const TEMPERATURE: Dimensions = [0, 0, 0, 1];
-const AREA: Dimensions = [2, 0, 0, 0];
-const VOLUME: Dimensions = [3, 0, 0, 0];
-const SPEED: Dimensions = [1, 0, -1, 0];
-const ACCELERATION: Dimensions = [1, 0, -2, 0];
-const FORCE: Dimensions = [1, 1, -2, 0];
-const PRESSURE: Dimensions = [-1, 1, -2, 0];
-const ENERGY: Dimensions = [2, 1, -2, 0];
-const POWER: Dimensions = [2, 1, -3, 0];
-const DENSITY: Dimensions = [-3, 1, 0, 0];
-const DYNAMIC_VISCOSITY: Dimensions = [-1, 1, -1, 0];
-const KINEMATIC_VISCOSITY: Dimensions = [2, 0, -1, 0];
-const HEAT_FLUX: Dimensions = [0, 1, -3, 0];
-const THERMAL_CONDUCTIVITY: Dimensions = [1, 1, -3, -1];
-const HEAT_TRANSFER_COEFFICIENT: Dimensions = [0, 1, -3, -1];
-const THERMAL_INSULANCE: Dimensions = [0, -1, 3, 1];
-const SPECIFIC_HEAT: Dimensions = [2, 0, -2, -1];
-const SPECIFIC_ENERGY: Dimensions = [2, 0, -2, 0];
-const LINEAR_DENSITY: Dimensions = [-1, 1, 0, 0];
-const SURFACE_DENSITY: Dimensions = [-2, 1, 0, 0];
+// The base dimensions in order: the symbol SI writes them with, the unit's name and the quantity
+// (for the explanations here and on the compound converter page).
+export const BASE_DIMENSIONS = [
+  { symbol: 'm', unit: 'metre', quantity: 'length' },
+  { symbol: 'kg', unit: 'kilogram', quantity: 'mass' },
+  { symbol: 's', unit: 'second', quantity: 'time' },
+  { symbol: 'K', unit: 'kelvin', quantity: 'temperature in kelvin' },
+  { symbol: 'A', unit: 'ampere', quantity: 'electric current' },
+] as const;
+
+/** "a, b and c". */
+export const joinWithAnd = (items: readonly string[]) =>
+  items.length > 1 ? `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}` : (items[0] ?? '');
+
+/** "length, mass, time, temperature in kelvin and electric current". */
+export const BASE_QUANTITIES_TEXT = joinWithAnd(BASE_DIMENSIONS.map((dimension) => dimension.quantity));
+
+const NONE: Dimensions = [0, 0, 0, 0, 0];
+const LENGTH: Dimensions = [1, 0, 0, 0, 0];
+const MASS: Dimensions = [0, 1, 0, 0, 0];
+const TIME: Dimensions = [0, 0, 1, 0, 0];
+const PER_TIME: Dimensions = [0, 0, -1, 0, 0];
+const TEMPERATURE: Dimensions = [0, 0, 0, 1, 0];
+const AREA: Dimensions = [2, 0, 0, 0, 0];
+const VOLUME: Dimensions = [3, 0, 0, 0, 0];
+const SPEED: Dimensions = [1, 0, -1, 0, 0];
+const ACCELERATION: Dimensions = [1, 0, -2, 0, 0];
+const FORCE: Dimensions = [1, 1, -2, 0, 0];
+const PRESSURE: Dimensions = [-1, 1, -2, 0, 0];
+const ENERGY: Dimensions = [2, 1, -2, 0, 0];
+const POWER: Dimensions = [2, 1, -3, 0, 0];
+const DENSITY: Dimensions = [-3, 1, 0, 0, 0];
+const DYNAMIC_VISCOSITY: Dimensions = [-1, 1, -1, 0, 0];
+const KINEMATIC_VISCOSITY: Dimensions = [2, 0, -1, 0, 0];
+const HEAT_FLUX: Dimensions = [0, 1, -3, 0, 0];
+const THERMAL_CONDUCTIVITY: Dimensions = [1, 1, -3, -1, 0];
+const HEAT_TRANSFER_COEFFICIENT: Dimensions = [0, 1, -3, -1, 0];
+const THERMAL_INSULANCE: Dimensions = [0, -1, 3, 1, 0];
+const SPECIFIC_HEAT: Dimensions = [2, 0, -2, -1, 0];
+const SPECIFIC_ENERGY: Dimensions = [2, 0, -2, 0, 0];
+const LINEAR_DENSITY: Dimensions = [-1, 1, 0, 0, 0];
+const SURFACE_DENSITY: Dimensions = [-2, 1, 0, 0, 0];
+const CURRENT: Dimensions = [0, 0, 0, 0, 1];
+const CHARGE: Dimensions = [0, 0, 1, 0, 1];
+const VOLTAGE: Dimensions = [2, 1, -3, 0, -1];
+const RESISTANCE: Dimensions = [2, 1, -3, 0, -2];
+const CONDUCTANCE: Dimensions = [-2, -1, 3, 0, 2];
+const CAPACITANCE: Dimensions = [-2, -1, 4, 0, 2];
+const INDUCTANCE: Dimensions = [2, 1, -2, 0, -2];
+const MAGNETIC_FLUX: Dimensions = [2, 1, -2, 0, -1];
+const FLUX_DENSITY: Dimensions = [0, 1, -2, 0, -1];
+const FIELD_STRENGTH: Dimensions = [-1, 0, 0, 0, 1];
+const CONDUCTIVITY: Dimensions = [-3, -1, 3, 0, 2];
 
 // The categories whose units can appear in an expression, with their dimensions (every base unit
 // is coherent SI except Volume's litre). Categories with the same dimensions (energy and torque)
@@ -87,6 +119,17 @@ const CATEGORY_DIMENSIONS: Partial<Record<UnitCategory, Dimensions>> = {
   'Energy Density': PRESSURE,
   'Linear Density': LINEAR_DENSITY,
   'Surface Density': SURFACE_DENSITY,
+  'Electric Current': CURRENT,
+  Voltage: VOLTAGE,
+  Resistance: RESISTANCE,
+  'Electric Charge': CHARGE,
+  Capacitance: CAPACITANCE,
+  Inductance: INDUCTANCE,
+  Conductance: CONDUCTANCE,
+  'Electrical Conductivity': CONDUCTIVITY,
+  'Magnetic Flux Density': FLUX_DENSITY,
+  'Magnetic Field Strength': FIELD_STRENGTH,
+  'Magnetic Flux': MAGNETIC_FLUX,
 };
 
 /** Categories whose every unit works in an expression (Temperature only in kelvin, so not it). */
@@ -100,10 +143,25 @@ export function isDerivedCategory(category: UnitCategory): boolean {
   return Boolean(dims) && dims!.reduce((total, power) => total + Math.abs(power), 0) > 1;
 }
 
+// Pure functions of the text that run several times per query on the same short strings (the
+// token, the whole side, its notation reading): cached.
+const memoized = <T>(read: (text: string) => T) => {
+  const cache = new Map<string, T>();
+  return (text: string): T => {
+    if (cache.has(text)) return cache.get(text) as T;
+    if (cache.size > 500) cache.clear();
+    const value = read(text);
+    cache.set(text, value);
+    return value;
+  };
+};
+const prefixCaseRefusal = memoized(findUnlistedExactSymbol);
+const withCaseExactNotations = memoized(rewriteCaseExactNotations);
+
 export type CompoundAtom = {
   symbol: string;
   name: string;
-  /** One of this unit in SI base units (m, kg, s, K). */
+  /** One of this unit in SI base units (m, kg, s, K, A). */
   factor: number;
   dims: Dimensions;
   /** The category that lists it, or null for units only this engine knows (mN, GPa, ozf). */
@@ -127,20 +185,31 @@ const PREFIXABLE: Array<{ category: UnitCategory; unit: string; name: string; pr
   { category: 'Power', unit: 'W', name: 'watt', prefixes: ALL_PREFIXES },
   { category: 'Force', unit: 'N', name: 'newton', prefixes: ALL_PREFIXES },
   { category: 'Volume', unit: 'L', name: 'liter', prefixes: ['n', 'µ', 'm', 'c', 'd', 'da', 'h', 'k', 'M', 'G'] },
+  // The prefixes in use, mega included (the finder refuses MS, MH: the megasiemens is here); no p
+  // on the henry (pH).
+  { category: 'Electric Current', unit: 'A', name: 'ampere', prefixes: ['p', 'n', 'µ', 'm', 'k', 'M'] },
+  { category: 'Voltage', unit: 'V', name: 'volt', prefixes: ['n', 'µ', 'm', 'k', 'M', 'G'] },
+  { category: 'Resistance', unit: 'Ω', name: 'ohm', prefixes: ['µ', 'm', 'k', 'M', 'G', 'T'] },
+  { category: 'Electric Charge', unit: 'C', name: 'coulomb', prefixes: ['p', 'n', 'µ', 'm', 'k', 'M'] },
+  { category: 'Capacitance', unit: 'F', name: 'farad', prefixes: ['f', 'p', 'n', 'µ', 'm', 'M'] },
+  { category: 'Inductance', unit: 'H', name: 'henry', prefixes: ['n', 'µ', 'm', 'M'] },
+  { category: 'Conductance', unit: 'S', name: 'siemens', prefixes: ['n', 'µ', 'm', 'k', 'M'] },
+  { category: 'Magnetic Flux Density', unit: 'T', name: 'tesla', prefixes: ['p', 'n', 'µ', 'm', 'M'] },
+  { category: 'Magnetic Flux Density', unit: 'G', name: 'gauss', prefixes: ['m', 'k', 'M'] },
+  { category: 'Magnetic Flux', unit: 'Wb', name: 'weber', prefixes: ['n', 'µ', 'm', 'M'] },
 ];
 
 /** The unit symbols that take SI prefixes here, for the page that explains the syntax. */
 export const PREFIXED_UNIT_SYMBOLS = PREFIXABLE.map((entry) => entry.unit);
 
 // Symbols of units outside this converter, refused by name rather than read as something else
-// ("A" would otherwise be taken as the year, "T" as the tonne). Ones marked true also take a
-// prefix (mA, kV, MHz, mAh).
+// ("Hz" or "rpm" would otherwise get a wrong reading). Ones marked true also take a prefix (MHz,
+// mGy, kBq).
 const UNSUPPORTED_SYMBOLS: Record<string, [string, boolean]> = {
-  A: ['ampere', true], V: ['volt', true], Ω: ['ohm', true], ohm: ['ohm', false], ohms: ['ohm', false],
-  Hz: ['hertz', true], Wb: ['weber', true], T: ['tesla', true], mol: ['mole', true],
+  Hz: ['hertz', true], mol: ['mole', true],
   cd: ['candela', false], lm: ['lumen', false], lx: ['lux', false], Gy: ['gray', true], Sv: ['sievert', true],
   Bq: ['becquerel', true], rad: ['radian', false], sr: ['steradian', false], rpm: ['revolutions per minute', false],
-  Ah: ['ampere hour', true], VA: ['volt-ampere', true],
+  VA: ['volt-ampere', true],
 };
 
 // A mass unit that has a force counterpart, for the "did you mean kgf?" hint.
@@ -162,7 +231,7 @@ let cachedTables: Tables | null = null;
 const unitKey = (category: UnitCategory, symbol: string) => `${category}:${symbol}`;
 const sameDims = (a: Dimensions, b: Dimensions) => a.every((value, index) => value === b[index]);
 const addDims = (a: Dimensions, b: Dimensions, times = 1): Dimensions =>
-  [a[0] + b[0] * times, a[1] + b[1] * times, a[2] + b[2] * times, a[3] + b[3] * times];
+  a.map((value, index) => value + b[index] * times) as Dimensions;
 const sameSize = (a: number, b: number) => Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
 const capitalize = (value: string) => value.charAt(0).toUpperCase() + value.slice(1);
 
@@ -196,7 +265,7 @@ function getTables(): Tables {
   // so this page and the finder agree. One the finder refuses for its m/M case (mJ, mPa, Mg, Ms,
   // ML: SI prefixes are case-sensitive) stays: here it's that unit.
   const readAsOtherUnit = (symbol: string, factor: number) =>
-    !findUnlistedExactSymbol(symbol) &&
+    !prefixCaseRefusal(symbol) &&
     resolveUnitCandidates(symbol).some((entry) => {
       if (entry.category === 'SI Prefixes') return false;
       const listed = byUnit.get(unitKey(entry.category, entry.symbol));
@@ -269,7 +338,7 @@ export type CompoundQuantity = {
 };
 
 const QUANTITIES: CompoundQuantity[] = [
-  { dims: [0, 0, 0, 0], name: 'a ratio (no unit)', si: '' },
+  { dims: NONE, name: 'a ratio (no unit)', si: '' },
   { dims: LENGTH, name: 'length', si: 'm' },
   { dims: MASS, name: 'mass', si: 'kg' },
   { dims: TIME, name: 'time', si: 's' },
@@ -278,41 +347,55 @@ const QUANTITIES: CompoundQuantity[] = [
   { dims: VOLUME, name: 'volume', si: 'm³' },
   { dims: SPEED, name: 'speed', si: 'm/s' },
   { dims: ACCELERATION, name: 'acceleration', si: 'm/s²' },
-  { dims: [0, 0, -1, 0], name: 'frequency (per unit time)', si: 's⁻¹' },
+  { dims: PER_TIME, name: 'frequency (per unit time)', si: 's⁻¹' },
   { dims: FORCE, name: 'force (also energy per distance)', si: 'N' },
   { dims: PRESSURE, name: 'pressure or stress', si: 'Pa' },
   { dims: ENERGY, name: 'energy or torque', si: 'J' },
   { dims: POWER, name: 'power', si: 'W' },
   { dims: DENSITY, name: 'density', si: 'kg/m³' },
-  { dims: [3, 0, -1, 0], name: 'volume flow rate', si: 'm³/s' },
-  { dims: [0, 1, -1, 0], name: 'mass flow rate', si: 'kg/s' },
+  { dims: [3, 0, -1, 0, 0], name: 'volume flow rate', si: 'm³/s' },
+  { dims: [0, 1, -1, 0, 0], name: 'mass flow rate', si: 'kg/s' },
   { dims: SURFACE_DENSITY, name: 'area density (mass per area)', si: 'kg/m²' },
   { dims: LINEAR_DENSITY, name: 'linear density (mass per length)', si: 'kg/m' },
-  { dims: [1, 1, -1, 0], name: 'momentum or impulse', si: 'N·s' },
-  { dims: [0, 1, -2, 0], name: 'force per length (stiffness, surface tension)', si: 'N/m' },
-  { dims: [-2, 1, -2, 0], name: 'force per volume (specific weight)', si: 'N/m³' },
+  { dims: [1, 1, -1, 0, 0], name: 'momentum or impulse', si: 'N·s' },
+  { dims: [0, 1, -2, 0, 0], name: 'force per length (stiffness, surface tension)', si: 'N/m' },
+  { dims: [-2, 1, -2, 0, 0], name: 'force per volume (specific weight)', si: 'N/m³' },
   { dims: DYNAMIC_VISCOSITY, name: 'dynamic viscosity', si: 'Pa·s' },
   { dims: KINEMATIC_VISCOSITY, name: 'kinematic viscosity or diffusivity', si: 'm²/s' },
   { dims: HEAT_FLUX, name: 'power per area (heat flux, irradiance)', si: 'W/m²' },
-  { dims: [-1, 1, -3, 0], name: 'power per volume', si: 'W/m³' },
+  { dims: [-1, 1, -3, 0, 0], name: 'power per volume', si: 'W/m³' },
   { dims: SPECIFIC_ENERGY, name: 'energy per mass (specific energy)', si: 'J/kg' },
-  { dims: [2, 0, -3, 0], name: 'power per mass', si: 'W/kg' },
-  { dims: [3, -1, 0, 0], name: 'specific volume', si: 'm³/kg' },
-  { dims: [2, 1, 0, 0], name: 'moment of inertia', si: 'kg·m²' },
-  { dims: [2, 1, -1, 0], name: 'angular momentum or action', si: 'J·s' },
+  { dims: [2, 0, -3, 0, 0], name: 'power per mass', si: 'W/kg' },
+  { dims: [3, -1, 0, 0, 0], name: 'specific volume', si: 'm³/kg' },
+  { dims: [2, 1, 0, 0, 0], name: 'moment of inertia', si: 'kg·m²' },
+  { dims: [2, 1, -1, 0, 0], name: 'angular momentum or action', si: 'J·s' },
   { dims: THERMAL_CONDUCTIVITY, name: 'thermal conductivity', si: 'W/(m·K)' },
   { dims: HEAT_TRANSFER_COEFFICIENT, name: 'heat transfer coefficient', si: 'W/(m²·K)' },
   { dims: SPECIFIC_HEAT, name: 'specific heat capacity', si: 'J/(kg·K)' },
-  { dims: [2, 1, -2, -1], name: 'heat capacity or entropy', si: 'J/K' },
+  { dims: [2, 1, -2, -1, 0], name: 'heat capacity or entropy', si: 'J/K' },
   { dims: THERMAL_INSULANCE, name: 'thermal insulance (R-value)', si: 'm²·K/W' },
-  { dims: [-2, -1, 3, 1], name: 'thermal resistance', si: 'K/W' },
-  { dims: [0, 0, 0, -1], name: 'per kelvin (expansion coefficient)', si: 'K⁻¹' },
-  { dims: [-1, 0, 0, 1], name: 'temperature gradient', si: 'K/m' },
-  { dims: [-1, 0, 0, 0], name: 'per length', si: 'm⁻¹' },
+  { dims: [-2, -1, 3, 1, 0], name: 'thermal resistance', si: 'K/W' },
+  { dims: [0, 0, 0, -1, 0], name: 'per kelvin (expansion coefficient)', si: 'K⁻¹' },
+  { dims: [-1, 0, 0, 1, 0], name: 'temperature gradient', si: 'K/m' },
+  { dims: [-1, 0, 0, 0, 0], name: 'per length', si: 'm⁻¹' },
+  { dims: CURRENT, name: 'electric current', si: 'A' },
+  { dims: CHARGE, name: 'electric charge', si: 'C' },
+  { dims: VOLTAGE, name: 'voltage (electric potential difference)', si: 'V' },
+  { dims: RESISTANCE, name: 'electric resistance', si: 'Ω' },
+  { dims: CONDUCTANCE, name: 'electric conductance', si: 'S' },
+  { dims: CAPACITANCE, name: 'capacitance', si: 'F' },
+  { dims: INDUCTANCE, name: 'inductance', si: 'H' },
+  { dims: MAGNETIC_FLUX, name: 'magnetic flux', si: 'Wb' },
+  { dims: FLUX_DENSITY, name: 'magnetic flux density', si: 'T' },
+  { dims: FIELD_STRENGTH, name: 'magnetic field strength (also current per length)', si: 'A/m' },
+  { dims: CONDUCTIVITY, name: 'electrical conductivity', si: 'S/m' },
+  { dims: [3, 1, -3, 0, -2], name: 'resistivity', si: 'Ω·m' },
+  { dims: [-2, 0, 0, 0, 1], name: 'current density', si: 'A/m²' },
+  { dims: [1, 1, -3, 0, -1], name: 'electric field strength', si: 'V/m' },
   // Fuel economy as plain dimensions. The Fuel Economy converter does the reciprocal units
   // (L/100 km) and the EPA energy equivalence; here it's only distance per volume or energy.
-  { dims: [-2, 0, 0, 0], name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
-  { dims: [-1, -1, 2, 0], name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'], display: 'km/kWh' },
+  { dims: [-2, 0, 0, 0, 0], name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
+  { dims: [-1, -1, 2, 0, 0], name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'], display: 'km/kWh' },
 ];
 
 function findQuantity(dims: Dimensions): CompoundQuantity | null {
@@ -341,11 +424,10 @@ export function renderUnitTerms(terms: Term[]): string {
   return denominator.length > 1 ? `${top}/(${denominator.join('·')})` : `${top}/${denominator[0]}`;
 }
 
-/** SI base units for some dimensions: [-1, 1, -2, 0] -> "kg/(m·s²)". */
+/** SI base units for some dimensions: [-1, 1, -2, 0, 0] -> "kg/(m·s²)". */
 export function renderDimensions(dims: Dimensions): string {
   return renderUnitTerms(
-    (['m', 'kg', 's', 'K'] as const)
-      .map((symbol, index) => ({ symbol, power: dims[index] }))
+    BASE_DIMENSIONS.map(({ symbol }, index) => ({ symbol, power: dims[index] }))
       // kg first, the way SI writes it: kg·m/s².
       .sort((a, b) => (a.symbol === 'kg' ? -1 : b.symbol === 'kg' ? 1 : 0))
       .filter((term) => term.power !== 0),
@@ -396,12 +478,12 @@ type TextResolution = {
   unsupported: string | null;
 };
 
+// The keyboard u is the micro sign here too: "us" is µs exactly and µS in another case.
+const foldCase = (text: string) => text.toLowerCase().replace(/[µμ]/g, 'u');
 const isCaseFold = (typed: string, symbol: string) =>
-  typed !== symbol &&
-  (typed.toLowerCase() === symbol.toLowerCase() || typed.toLowerCase() === symbol.replace(/·/g, '').toLowerCase());
+  typed !== symbol && (foldCase(typed) === foldCase(symbol) || foldCase(typed) === foldCase(symbol.replace(/·/g, '')));
 
-// A prefixed match ("mA", "kHz") only counts when nothing else reads the text, so "PA" in
-// capitals is still the pascal and not a petaampere.
+// A prefixed match ("kHz", "mGy") only counts when nothing else reads the text.
 function findUnsupported(typed: string, withPrefixes: boolean): string | null {
   const direct = UNSUPPORTED_SYMBOLS[typed];
   if (direct) return `${typed} (${direct[0]})`;
@@ -428,27 +510,43 @@ function resolveText(typed: string, asToken: boolean): TextResolution {
   const everyday = keepsEverydayReading(typed);
   add(tables.exact.get(typed), everyday ? 1 : 0);
   // "Cal" is a kilocalorie only in that case (the parser's exact-case notations).
-  const rewritten = rewriteCaseExactNotations(typed);
+  const rewritten = withCaseExactNotations(typed);
   if (rewritten !== typed) add(tables.exact.get(rewritten), 0);
   // "Nm" (N·m without the dot), "kN", "PS": a symbol whose lowercase form is another unit.
   const caseExact = getCaseExactUnitMatch(typed);
   if (caseExact) add(tables.byUnit.get(unitKey(caseExact.category, caseExact.symbol)), 0);
 
-  const excluded: TextResolution['excluded'] = [];
   // Text the finder refuses for its prefix's case ("Mm2", "MPa s", "mJ/m3"): readings that ignore
   // case are the other prefix (mm², mPa·s, MJ/m³), 10⁹ off, so only the literal reading counts.
-  const otherPrefix = Boolean(findUnlistedExactSymbol(typed));
-  if (!otherPrefix) resolveUnitCandidates(rewritten).forEach((entry) => {
-    if (entry.category === 'SI Prefixes') return;
-    const atom = tables.byUnit.get(unitKey(entry.category, entry.symbol));
-    if (!atom) {
-      excluded.push(entry);
-      return;
-    }
-    add(atom, isCaseFold(typed, entry.symbol) && !everyday ? 1 : 0);
+  const otherPrefix = Boolean(prefixCaseRefusal(typed));
+  const covered: Array<{ symbol: string; atom: CompoundAtom }> = [];
+  const excluded: TextResolution['excluded'] = [];
+  if (!otherPrefix) {
+    resolveUnitCandidates(rewritten).forEach((entry) => {
+      if (entry.category === 'SI Prefixes') return;
+      const atom = tables.byUnit.get(unitKey(entry.category, entry.symbol));
+      if (atom) covered.push({ symbol: entry.symbol, atom });
+      else excluded.push(entry);
+    });
+  }
+  // No reading in another case either for a single lowercase letter that is a unit itself ("h" is
+  // the hour, never the henry: "km/h/s" isn't km/(H·S)), or for text that reads as a unit this
+  // converter leaves out ("c" is °C, not the coulomb; "pc" the pica, not the picocoulomb; but
+  // Typography's mm is Length's mm, which is covered).
+  const isListedLetter = /^[a-z]$/.test(typed) && Boolean(tables.exact.get(typed)?.category);
+  const readsAsLeftOut = excluded.some((entry) => !covered.some((other) => other.symbol === entry.symbol));
+  const noOtherCase = otherPrefix || isListedLetter || readsAsLeftOut;
+  // Text in capitals carries no case: its reading in another case is the finder's, the first one
+  // ("KG" is kg, not the kilogauss); others come only when the other side needs them.
+  const allCaps = typed !== typed.toLowerCase() && typed === typed.toUpperCase();
+  covered.forEach(({ symbol, atom }, index) => {
+    // Against the rewritten text: "mohm" is rewritten to mΩ, and MΩ is that in another case.
+    const otherCase = isCaseFold(rewritten, symbol);
+    if (otherCase && noOtherCase) return;
+    add(atom, !otherCase || everyday ? 0 : allCaps && index > 0 ? 2 : 1);
   });
 
-  if (!otherPrefix) {
+  if (!noOtherCase) {
     (tables.folded.get(typed.toLowerCase()) ?? []).forEach((atom) => {
       if (atom.symbol !== typed) add(atom, 2);
     });
@@ -760,7 +858,7 @@ function tokenError(typed: string, resolution: TextResolution): CompoundError {
   if (resolution.unsupported) {
     return {
       kind: 'unsupported',
-      message: `${resolution.unsupported} isn't covered: this converter works with length, mass, time and temperature in kelvin, and units built from them.`,
+      message: `${resolution.unsupported} isn't covered: this converter works with ${BASE_QUANTITIES_TEXT}, and units built from them.`,
     };
   }
   const temperature = resolution.excluded.find((entry) => entry.category === 'Temperature');
@@ -786,7 +884,8 @@ function tokenError(typed: string, resolution: TextResolution): CompoundError {
       category: other.category,
     };
   }
-  return { kind: 'unknown', message: `"${typed}" isn't a unit SwapUnits knows.` };
+  // "MS", "MG": the other m/M prefix of a listed unit, which the finder explains.
+  return { kind: 'unknown', message: prefixCaseRefusal(typed) ?? `"${typed}" isn't a unit SwapUnits knows.` };
 }
 
 type ParsedSide = { tokens: Token[]; occurrences: Occurrence[]; resolutions: Map<number, TokenReading[]> };
@@ -827,7 +926,7 @@ const MAX_COMBINATIONS = 256;
 /** A side from its units; `listedAs` is given for a side read as one listed unit. */
 function buildSide(terms: Part[], rank: number, readings: CompoundTokenReading[], listedAs?: string): CompoundSide {
   const factor = terms.reduce((total, { atom, power }) => total * atom.factor ** power, 1);
-  const dims = terms.reduce<Dimensions>((total, { atom, power }) => addDims(total, atom.dims, power), [0, 0, 0, 0]);
+  const dims = terms.reduce<Dimensions>((total, { atom, power }) => addDims(total, atom.dims, power), NONE);
   return {
     display: listedAs ?? (renderUnitTerms(terms.map(({ atom, power }) => ({ symbol: atom.symbol, power }))) || '1'),
     factor,
@@ -1012,7 +1111,6 @@ export type CompoundResult =
 
 function normalizeQuery(raw: string): string {
   let text = foldTypedCharacters(raw)
-    .replace(/μ/g, 'µ')
     .replace(/[−–]/g, '-')
     .replace(/℃/g, '°C')
     .replace(/℉/g, '°F')
@@ -1181,7 +1279,8 @@ function mismatchError(value: number, valueTyped: boolean, split: Split, fromSid
   const from = pickBest(fromSides);
   const to = pickBest(toSides);
   let message = `${measures(from)}, but ${measures(to)}.${describeDifference(from, to)}`;
-  const timeApart = sameDims(addDims(from.dims, to.dims, -1), [0, 0, 1, 0]) || sameDims(addDims(from.dims, to.dims, -1), [0, 0, -1, 0]);
+  const apart = addDims(from.dims, to.dims, -1);
+  const timeApart = sameDims(apart, TIME) || sameDims(apart, PER_TIME);
   if (timeApart && [from.dims, to.dims].some((dims) => sameDims(dims, ENERGY)) && [from.dims, to.dims].some((dims) => sameDims(dims, POWER))) {
     message += ' Energy is power × time: 1 kW for 1 hour is 1 kWh.';
   }
@@ -1256,6 +1355,12 @@ export function convertCompoundQuery(rawQuery: string): CompoundResult {
 
   const from = resolveSide(plain);
   if ('error' in from) return fail(from.error);
+  // A bare C or F on its own is the temperature, as in the finder; the coulomb and farad need the
+  // other side ("5 C to mAh") or an expression ("C/V").
+  if (keepsEverydayReading(plain) && from.sides.every((side) => side.rank > 0)) {
+    const everyday = resolveText(plain, false);
+    if (everyday.excluded.length > 0) return fail(tokenError(plain, everyday));
+  }
   const named = from.sides.filter((side) => findQuantity(side.dims));
   const pool = named.length > 0 ? named : from.sides;
   const bestRank = Math.min(...pool.map((side) => side.rank));

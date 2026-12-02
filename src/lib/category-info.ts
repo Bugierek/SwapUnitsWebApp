@@ -1571,6 +1571,282 @@ const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'sl
       },
     ],
   },
+  'Electric Current': {
+    title: 'Electric Current Converter & Reference',
+    heroTagline: 'Convert amps, milliamps, microamps and kiloamps.',
+    description: 'Electric current is the rate at which charge flows. This page converts between the SI ampere and its decimal multiples, from nanoamps in sensors to kiloamps in power systems.',
+    intro: 'Device specs give current in milliamps (mA), wiring and breakers in amps (A), leakage and sensor currents in microamps (µA) or nanoamps (nA), and fault currents in kiloamps (kA). All units below convert through the ampere (A).',
+    quickTips: ['1 A = 1,000 mA, and 1 mA = 1,000 µA.', 'A lowercase m is milli and a capital M mega: mA is a milliamp.', 'Current times voltage is power: 2 A at 5 V is 10 W.'],
+    useCases: ['Reading charger and USB current ratings in mA or A.', 'Checking a circuit’s draw against a fuse or breaker rating.', 'Converting sensor and leakage currents between µA and nA.'],
+    seo: {
+      title: 'Electric Current Converter (A, mA, µA, kA)',
+      description: 'Convert electric current between amps, milliamps, microamps, nanoamps and kiloamps, with exact SI prefix factors.',
+      keywords: ['amps to milliamps', 'ma to a', 'milliamps to amps', 'current converter', 'microamps to milliamps', 'amp converter'],
+    },
+    faq: [
+      {
+        question: 'How many milliamps are in an amp?',
+        answer: '1 A = 1,000 mA, so 0.5 A is 500 mA and 2,400 mA is 2.4 A.',
+      },
+      {
+        question: 'What is an ampere?',
+        answer: 'The SI base unit of electric current. Since 2019 it is defined through the elementary charge, 1.602 176 634 × 10⁻¹⁹ C exactly: one ampere is the flow of about 6.241 509 × 10¹⁸ elementary charges per second.',
+      },
+    ],
+  },
+  'Voltage': {
+    title: 'Voltage Converter & Reference',
+    heroTagline: 'Convert volts, kilovolts, millivolts and microvolts.',
+    description: 'Voltage (electric potential difference) drives current through a circuit. This page converts between the volt and its decimal multiples, from microvolt signals to megavolt transmission and lightning.',
+    intro: 'Electronics work in volts (V) and millivolts (mV), sensors and biosignals in microvolts (µV), and power grids in kilovolts (kV). The volt is one watt per ampere. All units below convert through the volt (V).',
+    quickTips: ['1 kV = 1,000 V, and 1 V = 1,000 mV.', 'mV is a millivolt and MV a megavolt: the case of the m matters.', 'Power is voltage times current: 230 V at 10 A is 2,300 W.'],
+    useCases: ['Converting power line and substation ratings between kV and V.', 'Reading sensor and thermocouple outputs in mV or µV.', 'Comparing battery and supply voltages.'],
+    seo: {
+      title: 'Voltage Converter (V, kV, mV, µV, MV)',
+      description: 'Convert voltage between volts, kilovolts, millivolts, microvolts and megavolts, with exact SI prefix factors.',
+      keywords: ['kv to v', 'kilovolts to volts', 'mv to v', 'millivolts to volts', 'voltage converter', 'volts to kilovolts'],
+    },
+    faq: [
+      {
+        question: 'How many volts are in a kilovolt?',
+        answer: '1 kV = 1,000 V, so an 11 kV distribution line is at 11,000 V.',
+      },
+      {
+        question: 'What is a volt?',
+        answer: 'The SI unit of electric potential difference: one watt per ampere (V = W/A). A potential difference of 1 V drives 1 A through a resistance of 1 Ω.',
+      },
+    ],
+  },
+  'Resistance': {
+    title: 'Resistance Converter & Reference',
+    heroTagline: 'Convert ohms, kilohms, megohms and milliohms.',
+    description: 'Electrical resistance opposes the flow of current. This page converts between the ohm and its decimal multiples, from milliohm contacts and battery cells to gigaohm insulation.',
+    intro: 'Resistors are marked in ohms (Ω), kilohms (kΩ) and megohms (MΩ), insulation tests read in megohms or gigaohms (GΩ), and wiring, contacts and battery cells in milliohms (mΩ). One ohm passes one ampere at one volt. All units below convert through the ohm (Ω).',
+    quickTips: ['1 kΩ = 1,000 Ω, and 1 MΩ = 1,000 kΩ.', 'mΩ is a milliohm and MΩ a megohm, a factor of 10⁹ apart.', 'Resistor codes put the prefix where the decimal point goes: 4k7 is 4.7 kΩ.'],
+    useCases: ['Reading resistor values and color codes in Ω, kΩ and MΩ.', 'Recording insulation resistance tests in MΩ or GΩ.', 'Checking contact, wire and battery cell resistance in mΩ.'],
+    seo: {
+      title: 'Resistance Converter (Ω, kΩ, MΩ, mΩ)',
+      description: 'Convert electrical resistance between ohms, kilohms, megohms, gigaohms, milliohms and microohms, with exact SI prefix factors.',
+      keywords: ['kohm to ohm', 'kilohms to ohms', 'megohm to kilohm', 'ohm converter', 'resistance converter', 'mohm to ohm'],
+    },
+    faq: [
+      {
+        question: 'How many ohms are in a kilohm?',
+        answer: '1 kΩ = 1,000 Ω, so a 4.7 kΩ resistor is 4,700 Ω, and 1 MΩ = 1,000 kΩ = 1,000,000 Ω.',
+      },
+      {
+        question: 'What is an ohm?',
+        answer: 'The SI unit of resistance: one volt per ampere (Ω = V/A). A 1 Ω resistance carries 1 A when 1 V is across it.',
+      },
+    ],
+  },
+  'Electric Charge': {
+    title: 'Electric Charge Converter (mAh, Ah, C)',
+    heroTagline: 'Convert mAh, amp-hours, coulombs and their fractions.',
+    description: 'Electric charge is current multiplied by time. Batteries are rated in milliamp-hours or amp-hours, physics uses the coulomb; this page converts between them and the SI fractions of the coulomb.',
+    intro: 'Phone and laptop batteries are rated in milliamp-hours (mAh), car and solar batteries in amp-hours (Ah), and physics and electrostatics work in coulombs (C), down to nanocoulombs (nC) and picocoulombs (pC). One amp-hour is one ampere for one hour, 3,600 C. All units below convert through the coulomb (C).',
+    quickTips: ['1 Ah = 1,000 mAh = 3,600 C exactly.', 'mAh measures charge, not energy: multiply by the voltage for watt-hours (3,000 mAh at 3.7 V is 11.1 Wh).', '1 mAh = 3.6 C.'],
+    useCases: ['Comparing battery capacities given in mAh and Ah.', 'Turning a battery rating into coulombs for physics calculations.', 'Converting electrostatic charges between µC, nC and pC.'],
+    seo: {
+      title: 'mAh to Ah and Coulomb Converter (Electric Charge)',
+      description: 'Convert electric charge between milliamp-hours, amp-hours, coulombs and millicoulombs to picocoulombs, with the exact 1 Ah = 3,600 C.',
+      keywords: ['mah to ah', 'ah to mah', 'amp hours to coulombs', 'mah to coulombs', 'charge converter', 'coulomb converter'],
+    },
+    faq: [
+      {
+        question: 'How many coulombs are in an amp-hour?',
+        answer: 'Exactly 3,600: one ampere flowing for 3,600 seconds. So 1 mAh is 3.6 C and a 5,000 mAh battery holds 18,000 C.',
+      },
+      {
+        question: 'Is mAh a measure of energy?',
+        answer: 'No, it measures charge. Energy in watt-hours is charge in amp-hours times voltage: 3,000 mAh at 3.7 V is 3 Ah × 3.7 V = 11.1 Wh.',
+      },
+    ],
+  },
+  'Capacitance': {
+    title: 'Capacitance Converter & Reference',
+    heroTagline: 'Convert microfarads, nanofarads, picofarads and farads.',
+    description: 'Capacitance is the charge a component stores per volt. This page converts between the farad and the microfarads, nanofarads and picofarads that capacitors are marked in.',
+    intro: 'Electrolytic capacitors are marked in microfarads (µF), ceramic and film ones in nanofarads (nF) and picofarads (pF), and supercapacitors in farads (F). One farad stores one coulomb per volt. All units below convert through the farad (F).',
+    quickTips: ['1 µF = 1,000 nF, and 1 nF = 1,000 pF.', 'The three-digit code is picofarads: 104 is 10 × 10⁴ pF = 100 nF = 0.1 µF.', 'Type uF for µF if your keyboard has no µ.'],
+    useCases: ['Matching capacitor values across µF, nF and pF markings.', 'Reading three-digit ceramic capacitor codes.', 'Sizing supercapacitors in farads.'],
+    seo: {
+      title: 'Capacitance Converter (µF, nF, pF, F)',
+      description: 'Convert capacitance between farads, millifarads, microfarads, nanofarads and picofarads, with exact SI prefix factors.',
+      keywords: ['uf to nf', 'microfarad to nanofarad', 'nf to pf', 'pf to nf', 'capacitance converter', 'capacitor converter'],
+    },
+    faq: [
+      {
+        question: 'How many nanofarads are in a microfarad?',
+        answer: '1 µF = 1,000 nF = 1,000,000 pF, so 0.1 µF is 100 nF.',
+      },
+      {
+        question: 'What does the code 104 on a capacitor mean?',
+        answer: 'The first two digits are the value and the third the number of zeros, in picofarads: 104 is 10 followed by four zeros, 100,000 pF = 100 nF = 0.1 µF.',
+      },
+    ],
+  },
+  'Inductance': {
+    title: 'Inductance Converter & Reference',
+    heroTagline: 'Convert henries, millihenries, microhenries and nanohenries.',
+    description: 'Inductance is the magnetic flux a coil links per ampere of current. This page converts between the henry and the millihenries, microhenries and nanohenries inductors are rated in.',
+    intro: 'Power inductors and chokes are rated in microhenries (µH) and millihenries (mH), RF coils and PCB traces in nanohenries (nH), and large chokes in henries (H). One henry is one weber per ampere. All units below convert through the henry (H).',
+    quickTips: ['1 H = 1,000 mH, 1 mH = 1,000 µH and 1 µH = 1,000 nH.', 'The plural is henries: 5 henries, 220 microhenries.', 'A capital H alone is the henry; a lowercase h is the hour.'],
+    useCases: ['Matching inductor values across H, mH, µH and nH.', 'Designing filters and switching converters.', 'Estimating trace and RF coil inductance in nH.'],
+    seo: {
+      title: 'Inductance Converter (H, mH, µH, nH)',
+      description: 'Convert inductance between henries, millihenries, microhenries and nanohenries, with exact SI prefix factors.',
+      keywords: ['mh to uh', 'millihenry to microhenry', 'uh to nh', 'inductance converter', 'henry converter'],
+    },
+    faq: [
+      {
+        question: 'How many microhenries are in a millihenry?',
+        answer: '1 mH = 1,000 µH, so a 0.47 mH choke is 470 µH, and 1 µH = 1,000 nH.',
+      },
+      {
+        question: 'What is a henry?',
+        answer: 'The SI unit of inductance: one weber of magnetic flux per ampere (H = Wb/A). A current changing by 1 A per second in a 1 H inductor induces 1 V across it.',
+      },
+    ],
+  },
+  'Conductance': {
+    title: 'Conductance Converter & Reference',
+    heroTagline: 'Convert siemens, millisiemens, microsiemens and nanosiemens.',
+    description: 'Electrical conductance is how easily current flows: the reciprocal of resistance. This page converts between the siemens (formerly the mho) and its millis, micros and nanos.',
+    intro: 'Transistor transconductance and electrolysis cells are given in millisiemens (mS), sensors and insulation in microsiemens (µS) and nanosiemens (nS). The siemens is one ampere per volt, the reciprocal of the ohm: 2 mS is the conductance of 500 Ω. All units below convert through the siemens (S).',
+    quickTips: ['1 S = 1,000 mS, and 1 mS = 1,000 µS.', 'Conductance is 1/resistance: 1 kΩ is 1 mS.', 'The mho is the old name of the siemens: 1 mho = 1 S.'],
+    useCases: ['Converting between resistance and conductance in circuit analysis.', 'Reading transconductance in mS.', 'Converting sensor conductance between µS and nS.'],
+    seo: {
+      title: 'Conductance Converter (S, mS, µS, nS, mho)',
+      description: 'Convert electrical conductance between siemens, millisiemens, microsiemens and nanosiemens; the mho is the same as the siemens.',
+      keywords: ['siemens to millisiemens', 'ms to us conductance', 'mho to siemens', 'conductance converter', 'siemens converter'],
+    },
+    faq: [
+      {
+        question: 'Is a siemens the same as a mho?',
+        answer: 'Yes. The mho (ohm spelled backwards) is the older name; NIST lists 1 mho = 1 S exactly.',
+      },
+      {
+        question: 'How do I turn resistance into conductance?',
+        answer: 'Take the reciprocal: G = 1/R. 1 Ω is 1 S, 1 kΩ is 1 mS and 1 MΩ is 1 µS.',
+      },
+    ],
+  },
+  'Electrical Conductivity': {
+    title: 'Electrical Conductivity Converter (µS/cm, mS/cm, dS/m)',
+    heroTagline: 'Convert µS/cm, mS/cm, dS/m and S/m.',
+    description: 'Electrical conductivity is how well a material carries current per unit length and area. Water quality, hydroponics and soil salinity each use their own unit; this page converts between them.',
+    intro: 'Water meters read in microsiemens per centimeter (µS/cm) or millisiemens per centimeter (mS/cm), soil salinity is reported in decisiemens per meter (dS/m), and physics uses the SI siemens per meter (S/m). 1 dS/m and 1 mS/cm are the same value. All units below convert through the siemens per meter (S/m).',
+    quickTips: ['1 mS/cm = 1,000 µS/cm = 1 dS/m.', '1 S/m = 10 mS/cm = 10,000 µS/cm.', 'µS/cm was once written µmho/cm: the same unit.'],
+    useCases: ['Converting water and nutrient solution readings between µS/cm and mS/cm.', 'Comparing soil salinity in dS/m with lab results in mS/cm.', 'Putting meter readings into S/m for calculations.'],
+    seo: {
+      title: 'Conductivity Converter (µS/cm, mS/cm, dS/m, S/m)',
+      description: 'Convert electrical conductivity between microsiemens per centimeter, millisiemens per centimeter, decisiemens per meter and siemens per meter.',
+      keywords: ['us/cm to ms/cm', 'ms/cm to us/cm', 'ds/m to ms/cm', 'conductivity converter', 'ec converter', 's/m to us/cm'],
+    },
+    faq: [
+      {
+        question: 'How do I convert µS/cm to mS/cm?',
+        answer: 'Divide by 1,000: 1,500 µS/cm is 1.5 mS/cm. Multiply mS/cm by 1,000 to get µS/cm.',
+      },
+      {
+        question: 'Is dS/m the same as mS/cm?',
+        answer: 'Yes. Both are 0.1 S/m, so a soil reading of 4 dS/m is 4 mS/cm, or 4,000 µS/cm.',
+      },
+    ],
+  },
+  'Magnetic Flux Density': {
+    title: 'Magnetic Flux Density Converter (Tesla, Gauss)',
+    heroTagline: 'Convert tesla, gauss, millitesla, microtesla and milligauss.',
+    description: 'Magnetic flux density (the B field) is what a magnetometer, a gaussmeter or an EMF meter reads. This page converts between the SI tesla and the CGS gauss and their fractions.',
+    intro: 'MRI scanners and lab magnets are rated in tesla (T), permanent magnets in gauss (G) or kilogauss (kG), the Earth’s field in microtesla (µT) or nanotesla (nT), and EMF exposure in milligauss (mG). One tesla is 10,000 gauss exactly. All units below convert through the tesla (T).',
+    quickTips: ['1 T = 10,000 G, and 1 mT = 10 G.', '1 µT = 10 mG: an EMF reading of 2 mG is 0.2 µT.', 'A capital G alone is the gauss and a lowercase g the gram; T is the tesla and t the tonne.'],
+    useCases: ['Converting magnet and MRI field strengths between T and G.', 'Reading EMF meter results in mG or µT.', 'Working with geomagnetic data in nT.'],
+    seo: {
+      title: 'Tesla to Gauss Converter (T, G, mT, µT, mG)',
+      description: 'Convert magnetic flux density between tesla, gauss, kilogauss, millitesla, microtesla, nanotesla and milligauss, with 1 T = 10,000 G exactly.',
+      keywords: ['tesla to gauss', 'gauss to tesla', 'mg to ut', 'milligauss to microtesla', 'magnetic field converter', 'mt to gauss'],
+    },
+    faq: [
+      {
+        question: 'How many gauss are in a tesla?',
+        answer: 'Exactly 10,000. So a 1.5 T MRI scanner is 15,000 G, and a 3,000 G magnet is 0.3 T.',
+      },
+      {
+        question: 'How do I convert milligauss to microtesla?',
+        answer: 'Divide by 10: 1 mG = 0.1 µT, so 5 mG is 0.5 µT and 1 µT is 10 mG.',
+      },
+    ],
+  },
+  'Magnetic Field Strength': {
+    title: 'Magnetic Field Strength Converter (Oe, A/m, kA/m)',
+    heroTagline: 'Convert oersted, amperes per meter and kiloamperes per meter.',
+    description: 'Magnetic field strength (the H field) is set by the currents that produce a field. Magnet data sheets give coercivity in oersted or kA/m; this page converts between them and the SI ampere per meter.',
+    intro: 'Permanent magnet coercivity is given in kilo-oersted (kOe) or kiloamperes per meter (kA/m), and electromagnet and coil fields in amperes per meter (A/m), the SI unit. One oersted is 1,000/(4π) A/m, about 79.577 A/m. All units below convert through the ampere per meter (A/m).',
+    quickTips: ['1 Oe = 1,000/(4π) A/m ≈ 79.577 A/m.', '1 kA/m ≈ 12.566 Oe (4π), so 1 kOe ≈ 79.577 kA/m.', 'In air a field of 1 Oe goes with a flux density of very nearly 1 G (0.1 mT).'],
+    useCases: ['Comparing magnet coercivity in kOe and kA/m.', 'Converting coil field calculations between A/m and Oe.', 'Reading older magnetics literature in oersted.'],
+    seo: {
+      title: 'Oersted to A/m Converter (Magnetic Field Strength)',
+      description: 'Convert magnetic field strength between oersted, amperes per meter and kiloamperes per meter, with 1 Oe = 1,000/(4π) A/m.',
+      keywords: ['oersted to a/m', 'a/m to oersted', 'koe to ka/m', 'ka/m to oe', 'magnetic field strength converter'],
+    },
+    faq: [
+      {
+        question: 'How many amperes per meter is one oersted?',
+        answer: 'Exactly 1,000/(4π) A/m, about 79.577 A/m. So 10 kOe of coercivity is about 795.8 kA/m.',
+      },
+      {
+        question: 'What is the difference between oersted and gauss?',
+        answer: 'The oersted measures field strength H and the gauss flux density B. In air they are nearly equal in number (1 Oe goes with about 1 G); inside magnetic materials they differ.',
+      },
+    ],
+  },
+  'Magnetic Flux': {
+    title: 'Magnetic Flux Converter (Weber, Maxwell)',
+    heroTagline: 'Convert webers, milliwebers, microwebers and maxwells.',
+    description: 'Magnetic flux is flux density times area: the total field through a surface such as a coil. This page converts between the SI weber and the CGS maxwell.',
+    intro: 'Transformer and motor design works in webers (Wb) and milliwebers (mWb), fluxmeters and magnet testing in microwebers (µWb) or maxwells (Mx). One weber is one volt-second, and one tesla is one weber per square meter. All units below convert through the weber (Wb).',
+    quickTips: ['1 Wb = 10⁸ Mx, and 1 µWb = 100 Mx.', '1 Wb = 1 V·s; 1 Wb spread over 1 m² is 1 T.', 'Mx is the maxwell; the M is not mega.'],
+    useCases: ['Converting fluxmeter readings between µWb and Mx.', 'Working with flux in transformer and motor calculations.', 'Reading older magnetics literature in maxwells.'],
+    seo: {
+      title: 'Weber to Maxwell Converter (Magnetic Flux)',
+      description: 'Convert magnetic flux between webers, milliwebers, microwebers and maxwells, with 1 Wb = 10⁸ Mx exactly.',
+      keywords: ['weber to maxwell', 'maxwell to weber', 'mx to uwb', 'magnetic flux converter', 'weber converter'],
+    },
+    faq: [
+      {
+        question: 'How many maxwells are in a weber?',
+        answer: 'Exactly 10⁸ (100,000,000): NIST lists 1 Mx = 10⁻⁸ Wb. So 1 µWb is 100 Mx.',
+      },
+      {
+        question: 'How is magnetic flux related to flux density?',
+        answer: 'Flux is flux density times the area it passes through: 1 T over 1 m² is 1 Wb, and 1 G over 1 cm² is 1 Mx.',
+      },
+    ],
+  },
+  'Luminance': {
+    title: 'Luminance Converter (Nits, cd/m², Foot-lamberts)',
+    heroTagline: 'Convert nits (cd/m²), foot-lamberts, candelas per square foot and stilbs.',
+    description: 'Luminance is how bright a surface looks: the light it emits or reflects per unit area in a direction. Screens are rated in nits (cd/m²), cinema screens in foot-lamberts; this page converts between them.',
+    intro: 'Phone, monitor and TV brightness is quoted in nits, the everyday name for candelas per square meter (cd/m²); cinema projection uses foot-lamberts (fL); US lighting texts use candelas per square foot or inch; the stilb and lambert are older CGS units. All units below convert through the candela per square meter (cd/m²).',
+    quickTips: ['1 nit = 1 cd/m², and 1 fL ≈ 3.426 cd/m².', 'A foot-lambert is 1/π candela per square foot, so 14 fL is about 48 cd/m².', '1 stilb = 10,000 cd/m², and 1 lambert = 10⁴/π ≈ 3,183 cd/m².'],
+    useCases: ['Comparing screen brightness specs in nits.', 'Converting cinema screen luminance between fL and cd/m².', 'Reading photometry data in cd/ft², cd/in² or stilbs.'],
+    seo: {
+      title: 'Nits to Foot-lamberts Converter (Luminance)',
+      description: 'Convert luminance between nits (cd/m²), foot-lamberts, candelas per square foot and inch, lamberts and stilbs.',
+      keywords: ['nits to foot lamberts', 'foot lamberts to nits', 'cd/m2 to fl', 'luminance converter', 'nits converter'],
+    },
+    faq: [
+      {
+        question: 'What is a nit?',
+        answer: 'An everyday name for the candela per square meter (cd/m²), the SI unit of luminance. A 1,000-nit display has a peak luminance of 1,000 cd/m².',
+      },
+      {
+        question: 'How many nits is a foot-lambert?',
+        answer: 'About 3.426 cd/m²: a foot-lambert is 1/π candela per square foot, and a square foot is 0.3048² m². So 14 fL is about 48 nits.',
+      },
+    ],
+  },
 };
 
 const categoryInfoMap: Record<UnitCategory, CategoryInfo> = Object.fromEntries(

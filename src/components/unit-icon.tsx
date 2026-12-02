@@ -41,6 +41,18 @@ import {
   Cylinder,
   Spool,
   Layers,
+  Cable,
+  PlugZap,
+  Omega,
+  BatteryCharging,
+  CircuitBoard,
+  Torus,
+  Plug,
+  Activity,
+  Magnet,
+  Compass,
+  Orbit,
+  Lamp,
   type LucideIcon,
 } from 'lucide-react';
 import type { UnitCategory } from '@/types';
@@ -92,6 +104,18 @@ const CATEGORY_ICONS: Record<UnitCategory, LucideIcon> = {
   'Energy Density': Cylinder,
   'Linear Density': Spool,
   'Surface Density': Layers,
+  'Electric Current': Cable,
+  'Voltage': PlugZap,
+  'Resistance': Omega,
+  'Electric Charge': BatteryCharging,
+  'Capacitance': CircuitBoard,
+  'Inductance': Torus,
+  'Conductance': Plug,
+  'Electrical Conductivity': Activity,
+  'Magnetic Flux Density': Magnet,
+  'Magnetic Field Strength': Compass,
+  'Magnetic Flux': Orbit,
+  'Luminance': Lamp,
 };
 
 export const UnitIcon = React.memo(function UnitIconComponent({ category, ...props }: UnitIconProps) {

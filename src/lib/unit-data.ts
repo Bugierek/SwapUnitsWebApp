@@ -649,6 +649,127 @@ export const unitData: Record<UnitCategory, UnitData> = {
       { name: 'Pound per square foot', symbol: 'lb/ft²', factor: POUND_TO_KG / (FOOT_TO_M * FOOT_TO_M) },
     ].sort((a, b) => a.factor - b.factor),
   },
+  'Electric Current': {
+    name: 'Electric Current',
+    units: [
+      { name: 'Nanoampere', symbol: 'nA', factor: 1e-9 },
+      { name: 'Microampere', symbol: 'µA', factor: 1e-6 },
+      { name: 'Milliampere', symbol: 'mA', factor: 1e-3 },
+      { name: 'Ampere', symbol: 'A', factor: 1 },
+      { name: 'Kiloampere', symbol: 'kA', factor: 1e3 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Voltage': {
+    name: 'Voltage',
+    units: [
+      { name: 'Microvolt', symbol: 'µV', factor: 1e-6 },
+      { name: 'Millivolt', symbol: 'mV', factor: 1e-3 },
+      { name: 'Volt', symbol: 'V', factor: 1 },
+      { name: 'Kilovolt', symbol: 'kV', factor: 1e3 },
+      { name: 'Megavolt', symbol: 'MV', factor: 1e6 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Resistance': {
+    name: 'Resistance',
+    units: [
+      { name: 'Microohm', symbol: 'µΩ', factor: 1e-6 },
+      { name: 'Milliohm', symbol: 'mΩ', factor: 1e-3 },
+      { name: 'Ohm', symbol: 'Ω', factor: 1 },
+      { name: 'Kiloohm', symbol: 'kΩ', factor: 1e3 },
+      { name: 'Megaohm', symbol: 'MΩ', factor: 1e6 },
+      { name: 'Gigaohm', symbol: 'GΩ', factor: 1e9 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Electric Charge': {
+    name: 'Electric Charge',
+    units: [
+      { name: 'Picocoulomb', symbol: 'pC', factor: 1e-12 },
+      { name: 'Nanocoulomb', symbol: 'nC', factor: 1e-9 },
+      { name: 'Microcoulomb', symbol: 'µC', factor: 1e-6 },
+      { name: 'Millicoulomb', symbol: 'mC', factor: 1e-3 },
+      { name: 'Coulomb', symbol: 'C', factor: 1 },
+      { name: 'Milliampere-hour', symbol: 'mAh', factor: 3.6 },
+      { name: 'Ampere-hour', symbol: 'Ah', factor: 3600 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Capacitance': {
+    name: 'Capacitance',
+    units: [
+      { name: 'Picofarad', symbol: 'pF', factor: 1e-12 },
+      { name: 'Nanofarad', symbol: 'nF', factor: 1e-9 },
+      { name: 'Microfarad', symbol: 'µF', factor: 1e-6 },
+      { name: 'Millifarad', symbol: 'mF', factor: 1e-3 },
+      { name: 'Farad', symbol: 'F', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Inductance': {
+    name: 'Inductance',
+    units: [
+      { name: 'Nanohenry', symbol: 'nH', factor: 1e-9 },
+      { name: 'Microhenry', symbol: 'µH', factor: 1e-6 },
+      { name: 'Millihenry', symbol: 'mH', factor: 1e-3 },
+      { name: 'Henry', symbol: 'H', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Conductance': {
+    name: 'Conductance',
+    units: [
+      { name: 'Nanosiemens', symbol: 'nS', factor: 1e-9 },
+      { name: 'Microsiemens', symbol: 'µS', factor: 1e-6 },
+      { name: 'Millisiemens', symbol: 'mS', factor: 1e-3 },
+      { name: 'Siemens', symbol: 'S', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Electrical Conductivity': {
+    name: 'Electrical Conductivity',
+    units: [
+      { name: 'Microsiemens per centimeter', symbol: 'µS/cm', factor: 1e-4 },
+      { name: 'Millisiemens per meter', symbol: 'mS/m', factor: 1e-3 },
+      { name: 'Decisiemens per meter', symbol: 'dS/m', factor: 0.1 },
+      { name: 'Millisiemens per centimeter', symbol: 'mS/cm', factor: 0.1 },
+      { name: 'Siemens per meter', symbol: 'S/m', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Magnetic Flux Density': {
+    name: 'Magnetic Flux Density',
+    units: [
+      { name: 'Nanotesla', symbol: 'nT', factor: 1e-9 },
+      { name: 'Milligauss', symbol: 'mG', factor: 1e-7 },
+      { name: 'Microtesla', symbol: 'µT', factor: 1e-6 },
+      { name: 'Gauss', symbol: 'G', factor: 1e-4 },
+      { name: 'Millitesla', symbol: 'mT', factor: 1e-3 },
+      { name: 'Kilogauss', symbol: 'kG', factor: 0.1 },
+      { name: 'Tesla', symbol: 'T', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Magnetic Field Strength': {
+    name: 'Magnetic Field Strength',
+    units: [
+      { name: 'Ampere per meter', symbol: 'A/m', factor: 1 },
+      { name: 'Oersted', symbol: 'Oe', factor: 1000 / (4 * Math.PI) },
+      { name: 'Kiloampere per meter', symbol: 'kA/m', factor: 1e3 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Magnetic Flux': {
+    name: 'Magnetic Flux',
+    units: [
+      { name: 'Maxwell', symbol: 'Mx', factor: 1e-8 },
+      { name: 'Microweber', symbol: 'µWb', factor: 1e-6 },
+      { name: 'Milliweber', symbol: 'mWb', factor: 1e-3 },
+      { name: 'Weber', symbol: 'Wb', factor: 1 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
+  'Luminance': {
+    name: 'Luminance',
+    units: [
+      { name: 'Candela per square meter', symbol: 'cd/m²', factor: 1 },
+      { name: 'Candela per square foot', symbol: 'cd/ft²', factor: 1 / (FOOT_TO_M * FOOT_TO_M) },
+      { name: 'Candela per square inch', symbol: 'cd/in²', factor: 1 / (INCH_TO_M * INCH_TO_M) },
+      { name: 'Foot-lambert', symbol: 'fL', factor: 1 / (Math.PI * FOOT_TO_M * FOOT_TO_M) },
+      { name: 'Lambert', symbol: 'La', factor: 1e4 / Math.PI },
+      { name: 'Stilb', symbol: 'sb', factor: 1e4 },
+    ].sort((a, b) => a.factor - b.factor),
+  },
 };
 
 // Other exact ways of writing a unit: the same unit, not a separate one, so no pair pages of their
@@ -859,6 +980,41 @@ const UNIT_NOTATIONS: Partial<Record<UnitCategory, Record<string, UnitNotation[]
   'Surface Density': {
     'g/m²': [{ text: 'gsm', why: 'Grams per square metre, as paper and fabric weights are written.' }],
   },
+  // The SI expressions of the special names (SP 330 Table 4). "kohm" for kΩ is derived (typedOhm).
+  'Electric Current': {
+    A: [{ text: 'C/s', why: 'The ampere is one coulomb per second.' }],
+  },
+  Voltage: {
+    V: [{ text: 'W/A', why: 'The volt is one watt per ampere.' }],
+  },
+  Resistance: {
+    Ω: [{ text: 'V/A', why: 'The ohm is one volt per ampere.' }],
+  },
+  'Electric Charge': {
+    C: [{ text: 'A·s', why: 'The coulomb is one ampere second.' }],
+    Ah: [{ text: 'A·h', why: 'The ampere hour with the multiplication dot, as NIST writes it.' }],
+    mAh: [{ text: 'mA·h', why: 'The milliampere hour with the multiplication dot.' }],
+  },
+  Capacitance: {
+    F: [{ text: 'C/V', why: 'The farad is one coulomb per volt.' }],
+  },
+  Inductance: {
+    H: [{ text: 'Wb/A', why: 'The henry is one weber per ampere.' }],
+  },
+  Conductance: {
+    S: [{ text: 'A/V', why: 'The siemens is one ampere per volt.' }],
+  },
+  'Electrical Conductivity': {
+    'µS/cm': [{ text: 'µmho/cm', why: 'The mho is the older name of the siemens.' }],
+    'mS/cm': [{ text: 'mmho/cm', why: 'The mho is the older name of the siemens.' }],
+  },
+  'Magnetic Flux Density': {
+    T: [{ text: 'Wb/m²', why: 'The tesla is one weber per square meter.' }],
+    G: [{ text: 'Gs', why: 'NIST lists the gauss as Gs or G.' }],
+  },
+  'Magnetic Flux': {
+    Wb: [{ text: 'V·s', why: 'The weber is one volt second.' }],
+  },
 };
 
 // "W/m·K" for W/(m·K): the usual rule that the product after the slash is the whole denominator.
@@ -866,6 +1022,12 @@ const withoutBrackets = (symbol: string): UnitNotation | null => {
   const match = symbol.match(/^(.+)\/\((.+)\)$/);
   return match ? { text: `${match[1]}/${match[2]}`, why: `Written without brackets: ${match[2]} is the whole denominator.` } : null;
 };
+
+// "kohm" for kΩ, where Ω can't be typed (Mohm is the megohm, mohm the milliohm: case decides).
+const typedOhm = (symbol: string): UnitNotation | null =>
+  symbol.includes('Ω') && symbol !== 'Ω' ? { text: symbol.replace(/Ω/g, 'ohm'), why: 'Written with "ohm" where Ω can\'t be typed.' } : null;
+
+const DERIVED_NOTATIONS = [withoutBrackets, typedOhm];
 
 (Object.keys(unitData) as UnitCategory[]).forEach((category) => {
   const bySymbol = UNIT_NOTATIONS[category] ?? {};
@@ -875,8 +1037,8 @@ const withoutBrackets = (symbol: string): UnitNotation | null => {
     }
   });
   unitData[category].units.forEach((unit) => {
-    const derived = withoutBrackets(unit.symbol);
-    const notations = [...(derived ? [derived] : []), ...(bySymbol[unit.symbol] ?? [])];
+    const derived = DERIVED_NOTATIONS.flatMap((derive) => derive(unit.symbol) ?? []);
+    const notations = [...derived, ...(bySymbol[unit.symbol] ?? [])];
     if (notations.length > 0) unit.alsoWrittenAs = notations;
   });
 });
@@ -976,6 +1138,30 @@ export const allPresets: Preset[] = [
   { category: 'Linear Density', fromUnit: 'tex', toUnit: 'den', name: 'Tex to Denier' },
   { category: 'Surface Density', fromUnit: 'g/m²', toUnit: 'oz/yd²', name: 'GSM to Ounces per Square Yard' },
   { category: 'Surface Density', fromUnit: 'oz/yd²', toUnit: 'g/m²', name: 'Ounces per Square Yard to GSM' },
+  { category: 'Electric Current', fromUnit: 'A', toUnit: 'mA', name: 'Amps to Milliamps' },
+  { category: 'Electric Current', fromUnit: 'mA', toUnit: 'µA', name: 'Milliamps to Microamps' },
+  { category: 'Voltage', fromUnit: 'kV', toUnit: 'V', name: 'Kilovolts to Volts' },
+  { category: 'Voltage', fromUnit: 'mV', toUnit: 'V', name: 'Millivolts to Volts' },
+  { category: 'Resistance', fromUnit: 'kΩ', toUnit: 'Ω', name: 'Kilohms to Ohms' },
+  { category: 'Resistance', fromUnit: 'MΩ', toUnit: 'kΩ', name: 'Megohms to Kilohms' },
+  { category: 'Electric Charge', fromUnit: 'mAh', toUnit: 'Ah', name: 'mAh to Amp-hours' },
+  { category: 'Electric Charge', fromUnit: 'Ah', toUnit: 'C', name: 'Amp-hours to Coulombs' },
+  { category: 'Capacitance', fromUnit: 'µF', toUnit: 'nF', name: 'Microfarads to Nanofarads' },
+  { category: 'Capacitance', fromUnit: 'nF', toUnit: 'pF', name: 'Nanofarads to Picofarads' },
+  { category: 'Inductance', fromUnit: 'mH', toUnit: 'µH', name: 'Millihenries to Microhenries' },
+  { category: 'Inductance', fromUnit: 'µH', toUnit: 'nH', name: 'Microhenries to Nanohenries' },
+  { category: 'Conductance', fromUnit: 'S', toUnit: 'mS', name: 'Siemens to Millisiemens' },
+  { category: 'Conductance', fromUnit: 'mS', toUnit: 'µS', name: 'Millisiemens to Microsiemens' },
+  { category: 'Electrical Conductivity', fromUnit: 'µS/cm', toUnit: 'mS/cm', name: 'µS/cm to mS/cm' },
+  { category: 'Electrical Conductivity', fromUnit: 'dS/m', toUnit: 'µS/cm', name: 'dS/m to µS/cm' },
+  { category: 'Magnetic Flux Density', fromUnit: 'T', toUnit: 'G', name: 'Tesla to Gauss' },
+  { category: 'Magnetic Flux Density', fromUnit: 'mG', toUnit: 'µT', name: 'Milligauss to Microtesla' },
+  { category: 'Magnetic Field Strength', fromUnit: 'Oe', toUnit: 'A/m', name: 'Oersted to A/m' },
+  { category: 'Magnetic Field Strength', fromUnit: 'kA/m', toUnit: 'Oe', name: 'kA/m to Oersted' },
+  { category: 'Magnetic Flux', fromUnit: 'Wb', toUnit: 'Mx', name: 'Webers to Maxwells' },
+  { category: 'Magnetic Flux', fromUnit: 'Mx', toUnit: 'µWb', name: 'Maxwells to Microwebers' },
+  { category: 'Luminance', fromUnit: 'cd/m²', toUnit: 'fL', name: 'Nits to Foot-lamberts' },
+  { category: 'Luminance', fromUnit: 'fL', toUnit: 'cd/m²', name: 'Foot-lamberts to Nits' },
 ];
 
 
@@ -1003,6 +1189,18 @@ export const categoryDisplayOrder: UnitCategory[] = [
   'Energy Density',
   'Linear Density',
   'Surface Density',
+  'Electric Current',
+  'Voltage',
+  'Resistance',
+  'Electric Charge',
+  'Capacitance',
+  'Inductance',
+  'Conductance',
+  'Electrical Conductivity',
+  'Magnetic Flux Density',
+  'Magnetic Field Strength',
+  'Magnetic Flux',
+  'Luminance',
 ];
 
 /**
@@ -1015,7 +1213,9 @@ export const CATEGORY_SECTIONS: Array<{ name: string; categories: UnitCategory[]
   { name: 'Fluids', categories: ['Flow Rate', 'Mass Flow Rate', 'Dynamic Viscosity', 'Kinematic Viscosity'] },
   { name: 'Heat', categories: ['Temperature Difference', 'Heat Flux', 'Thermal Conductivity', 'Heat Transfer Coefficient', 'Thermal Insulance', 'Specific Heat Capacity', 'Specific Energy', 'Energy Density'] },
   { name: 'Materials', categories: ['Linear Density', 'Surface Density'] },
-  { name: 'Light', categories: ['Illuminance'] },
+  { name: 'Electricity', categories: ['Electric Current', 'Voltage', 'Resistance', 'Electric Charge', 'Capacitance', 'Inductance', 'Conductance', 'Electrical Conductivity'] },
+  { name: 'Magnetism', categories: ['Magnetic Flux Density', 'Magnetic Field Strength', 'Magnetic Flux'] },
+  { name: 'Light', categories: ['Illuminance', 'Luminance'] },
   { name: 'Chemistry', categories: ['Ratio'] },
   { name: 'Digital and design', categories: ['Data Storage', 'Data Transfer Rate', 'Typography'] },
   { name: 'Money', categories: ['Currency', 'Bitcoin'] },

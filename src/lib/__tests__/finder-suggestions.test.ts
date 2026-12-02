@@ -10,7 +10,8 @@ import {
   orderFinderCategories,
   sortFinderItems,
 } from '@/lib/finder-suggestions';
-import { categoryDisplayOrder, unitData } from '@/lib/unit-data';
+import { getPairOwnerCategory } from '@/lib/conversion-pairs';
+import { unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 
 // The finder's suggestion list (the dropdown under the search box), run the way the combobox runs
@@ -81,10 +82,7 @@ describe('finder list: first row for a complete query', () => {
           const query = `5 ${from.symbol} to ${to.symbol}`;
           // A pair that also exists in an earlier category (Typography's mm, cm, in are Length's)
           // lists that category's row first.
-          const owner = categoryDisplayOrder.find((candidate) => {
-            const symbols = unitData[candidate].units.map((unit) => unit.symbol);
-            return symbols.includes(from.symbol) && symbols.includes(to.symbol);
-          });
+          const owner = getPairOwnerCategory(category, from.symbol, to.symbol);
           if (first(query) !== `${owner}:${from.symbol}:${to.symbol}`) mismatches.push(query);
         }
       }
@@ -153,12 +151,39 @@ describe('finder list: matching', () => {
 
   it('lists nothing for a unit typed with the other m/M prefix', () => {
     expect(suggest('5 mJ to J')).toEqual([]);
-    expect(suggest('mPa')).toEqual([]);
+    // While it's still the start of a listed symbol in this case: that unit only (mPa·s, MHz).
+    expect(suggest('mPa').every((row) => row.fromSymbol === 'mPa·s')).toBe(true);
+    expect(suggest('5 MH').every((row) => row.fromSymbol === 'MHz')).toBe(true);
+    expect(suggest('5 MH').length).toBeGreaterThan(0);
     expect(suggest('5 mHz to Hz')).toEqual([]);
     expect(suggest('5 Mg to kg')).toEqual([]);
     expect(suggest('5 ML')).toEqual([]);
     expect(suggest('5 Mm2')).toEqual([]);
     expect(first('5 mj to j')).toBe('Energy:MJ:J');
+  });
+});
+
+describe('finder list: a capital symbol and its lowercase twin', () => {
+  // The order of the from-units in the list, each once.
+  const fromUnits = (query: string) => [...new Set(suggest(query).map((row) => `${row.category}:${row.fromSymbol}`))];
+
+  it.each([
+    ['5 T', 'Magnetic Flux Density:T', 'Mass:t'],
+    ['5 G', 'Magnetic Flux Density:G', 'Mass:g'],
+    ['5 A', 'Electric Current:A', 'Time:a'],
+    ['5 S', 'Conductance:S', 'Time:s'],
+    ['5 H', 'Inductance:H', 'Time:h'],
+    ['5 mS', 'Conductance:mS', 'Time:ms'],
+    ['5 kN', 'Force:kN', 'Speed:kn'],
+  ])('%s lists %s first and %s right after it', (query, firstUnit, secondUnit) => {
+    expect(fromUnits(query).slice(0, 2)).toEqual([firstUnit, secondUnit]);
+  });
+
+  it('follows the text as it grows', () => {
+    expect(fromUnits('5 Ton')[0]).toBe('Mass:t');
+    expect(fromUnits('5 Tesla')[0]).toBe('Magnetic Flux Density:T');
+    expect(first('5 T to kg')).toBe('Mass:t:kg');
+    expect(first('5 fl')).toMatch(/^Volume:fl oz/);
   });
 });
 

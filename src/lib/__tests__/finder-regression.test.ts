@@ -35,9 +35,8 @@ const CASES: Array<[string, Record<string, unknown>]> = [
   ["100 mb/s to mbps", { kind: "unit", value: 100, fromUnit: "MB/s", toUnit: "Mbps", category: "Data Transfer Rate" }],
   ["100Mb/s to MB/s", { kind: "unit", value: 100, fromUnit: "Mbps", toUnit: "MB/s", category: "Data Transfer Rate" }],
   ["Mb/s", { kind: "unit", value: 1, fromUnit: "Mbps", toUnit: "MB/s", category: "Data Transfer Rate" }],
-  // "Mg" is a megagram (a capital M is mega), which isn't listed: refused, see 'm is milli, M is
-  // mega'. In capitals or lowercase there's no case to go by, so it stays the milligram.
-  ["5 MG to g", { kind: "unit", value: 5, fromUnit: "mg", toUnit: "g", category: "Mass" }],
+  // "Mg" is a megagram and "MG" a megagauss (a capital M is mega), neither listed: refused, see 'm
+  // is milli, M is mega'.
   ["5 mg to g", { kind: "unit", value: 5, fromUnit: "mg", toUnit: "g", category: "Mass" }],
   // Stage B: other notations for the same unit (unit-data.ts UNIT_NOTATIONS).
   ["5 N/mm2 to psi", { kind: "unit", value: 5, fromUnit: "MPa", toUnit: "psi", category: "Pressure" }],
@@ -322,6 +321,13 @@ const CASES: Array<[string, Record<string, unknown>]> = [
   ["100 cal to kj", { kind: "unit", value: 100, fromUnit: "cal", toUnit: "kJ", category: "Energy" }],
 ];
 
+
+// "Category|from|to" as the parser reads a query, or null.
+const read = (query: string) => {
+  const result = parseConversionQuery(query);
+  return result.ok && result.kind === 'unit' ? `${result.category}|${result.fromUnit}|${result.toUnit}` : null;
+};
+
 describe('finder: curated queries', () => {
   it.each(CASES)('%s', (query, expected) => {
     expect(parseConversionQuery(query)).toMatchObject({ ok: true, ...expected });
@@ -345,11 +351,6 @@ describe('finder: all-lowercase input keeps its old meaning where case would cha
 // Shared symbols and words: where a newer unit shares a symbol or word with an older one, the older
 // reading stays the default and the new one comes from context, a unique spelling or its name.
 describe('symbols shared with older units', () => {
-  const read = (query: string) => {
-    const result = parseConversionQuery(query);
-    return result.ok && result.kind === 'unit' ? `${result.category}|${result.fromUnit}|${result.toUnit}` : null;
-  };
-
   it.each([
     // pt is the pint; typographic points by context
     ['12 pt', 'Volume|pt|mL'],
@@ -533,6 +534,9 @@ describe('m is milli, M is mega', () => {
     ['5 ML/min', 'ML/min means megaliter per minute'],
     ['5 MPa s to cP', 'MPa·s means megapascal second'],
     ['5 MW/mK', 'MW/(m·K) means megawatt per meter kelvin'],
+    ['5 MG to g', 'MG means megagauss'],
+    ['500MS', 'MS means megasiemens'],
+    ['5 MA', 'MA means megaampere'],
   ])('%s is refused: %s', (query, message) => {
     const result = parseConversionQuery(query);
     expect(result.ok ? '' : result.error).toContain(`${message}, which SwapUnits doesn't list`);
@@ -544,7 +548,6 @@ describe('m is milli, M is mega', () => {
     ['5 mj', 'Energy|MJ'],
     ['5 mbps', 'Data Transfer Rate|Mbps'],
     ['500ml', 'Volume|mL'],
-    ['5 MG', 'Mass|mg'],
     // Units that only start with an m or M.
     ['5 Min', 'Time|min'],
     ['5 Mi', 'Length|mi'],
@@ -556,8 +559,7 @@ describe('m is milli, M is mega', () => {
     ['5 MW', 'Power|MW'],
     ['5 mPa s', 'Dynamic Viscosity|mPa·s'],
   ])('%s reads as %s', (query, expected) => {
-    const result = parseConversionQuery(query);
-    expect(result.ok && result.kind === 'unit' ? `${result.category}|${result.fromUnit}` : result).toBe(expected);
+    expect(read(query)?.split('|').slice(0, 2).join('|')).toBe(expected);
   });
 });
 
@@ -571,7 +573,13 @@ describe('symbols that clash once lowercased', () => {
     expect(getCaseExactUnitMatch('nm')).toEqual({ symbol: 'nm', category: 'Length' });
     // Only clashes with the SI prefix "n", which the finder list doesn't rank by case.
     expect(getCaseExactUnitMatch('N')).toBeNull();
-    expect(getCaseExactUnitMatch('kg')).toBeNull();
+    // The kilogram and the kilogauss, the tonne and the tesla.
+    expect(getCaseExactUnitMatch('kg')).toEqual({ symbol: 'kg', category: 'Mass' });
+    expect(getCaseExactUnitMatch('kG')).toEqual({ symbol: 'kG', category: 'Magnetic Flux Density' });
+    expect(getCaseExactUnitMatch('T')).toEqual({ symbol: 'T', category: 'Magnetic Flux Density' });
+    expect(getCaseExactUnitMatch('t')).toEqual({ symbol: 't', category: 'Mass' });
+    // fL is read only typed exactly: a lowercase "fl" is the start of "fl oz".
+    expect(getCaseExactUnitMatch('fL')).toEqual({ symbol: 'fL', category: 'Luminance' });
     expect(getCaseExactUnitMatch('mW')).toEqual({ symbol: 'mW', category: 'Power' });
     expect(getCaseExactUnitMatch('MW')).toEqual({ symbol: 'MW', category: 'Power' });
   });
@@ -580,5 +588,60 @@ describe('symbols that clash once lowercased', () => {
     expect(resolveUnitText('mpg')).toEqual({ symbol: 'MPG (US)', category: 'Fuel Economy' });
     expect(resolveUnitText('fl oz')).toEqual({ symbol: 'fl oz', category: 'Volume' });
     expect(resolveUnitText('watts')).toEqual({ symbol: 'W', category: 'Power' });
+  });
+});
+
+describe('electrical and magnetic symbols', () => {
+  // A capital A, S, H, G or T is the SI unit (ampere, siemens, henry, gauss, tesla), lowercase the
+  // year, second, hour, gram and tonne; the other side picks between them. A bare F and C stay
+  // temperatures, the farad and coulomb by prefix or context.
+  it.each([
+    ['5 A', 'Electric Current|A|mA'],
+    ['5 a', 'Time|a|d'],
+    ['5 A to h', 'Time|a|h'],
+    ['5 S', 'Conductance|S|mS'],
+    ['5 s', 'Time|s|ms'],
+    ['5 S to min', 'Time|s|min'],
+    ['1 H', 'Inductance|H|mH'],
+    ['1 H to min', 'Time|h|min'],
+    ['5 G', 'Magnetic Flux Density|G|T'],
+    ['5 g', 'Mass|g|oz'],
+    ['1 G to T', 'Magnetic Flux Density|G|T'],
+    ['5 g to t', 'Mass|g|t'],
+    ['5 T', 'Magnetic Flux Density|T|G'],
+    ['5 t', 'Mass|t|ton (US)'],
+    // Both sides could be either: the reading with more sides typed exactly, then the older category
+    ['5 T to kg', 'Mass|t|kg'],
+    ['5 G to kg', 'Mass|g|kg'],
+    ['100 F to C', 'Temperature|°F|°C'],
+    ['100 C', 'Temperature|°C|°F'],
+    ['5 C to mAh', 'Electric Charge|C|mAh'],
+    ['1 F to µF', 'Capacitance|F|µF'],
+    ['5 mS', 'Conductance|mS|S'],
+    ['5 ms', 'Time|ms|s'],
+    ['5 kG', 'Magnetic Flux Density|kG|T'],
+    ['5 kg', 'Mass|kg|lb'],
+    ['2 mG to µT', 'Magnetic Flux Density|mG|µT'],
+    ['5 mg', 'Mass|mg|g'],
+    ['14 fL to nits', 'Luminance|fL|cd/m²'],
+    ['500 nits', 'Luminance|cd/m²|fL'],
+    ['5 kohm', 'Resistance|kΩ|Ω'],
+    ['5 Mohm', 'Resistance|MΩ|kΩ'],
+    ['5 mohm', 'Resistance|mΩ|Ω'],
+    ['5 ohms', 'Resistance|Ω|kΩ'],
+    ['5 \u2126', 'Resistance|Ω|kΩ'],
+    ['1 V/A', 'Resistance|Ω|kΩ'],
+    ['5 uF to nF', 'Capacitance|µF|nF'],
+    ['3000 mAh to Ah', 'Electric Charge|mAh|Ah'],
+    ['5 amps', 'Electric Current|A|mA'],
+    ['1 mho', 'Conductance|S|mS'],
+    ['1 Wb/m2 to G', 'Magnetic Flux Density|T|G'],
+  ])('%s reads as %s', (query, expected) => {
+    expect(read(query)).toBe(expected);
+  });
+
+  it('reads a lowercase "fl" as nothing (it starts "fl oz"), not the foot-lambert', () => {
+    expect(parseConversionQuery('5 fl').ok).toBe(false);
+    expect(parseConversionQuery('5 fl oz')).toMatchObject({ ok: true, fromUnit: 'fl oz' });
   });
 });
