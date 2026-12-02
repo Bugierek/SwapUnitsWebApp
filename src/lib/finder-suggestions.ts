@@ -9,6 +9,8 @@ import {
   spaceConnectorWords,
   rewriteCaseExactNotations,
   toSuperscriptPowers,
+  rewriteTypedShorthand,
+  spaceNumbersFromUnits,
   getCaseExactUnitMatch,
   resolveUnitText,
   resolveUnitCandidates,
@@ -111,64 +113,26 @@ export type ConversionComboboxItem = {
   };
 };
 
-// Characters that make a query about units rather than a bare number: letters, °, µ, and the
+// Characters that make a query about units rather than a bare number: letters, °, µ, Ω, and the
 // percent and per mille signs ("5 ‰ to %" has no letters once "to" is removed).
-export const LETTER_REGEX = /[a-zA-Z°µμ%‰]/;
+export const LETTER_REGEX = /[a-zA-Z°µμΩ%‰]/;
 
 export function normalizeFinderInput(value: string): string {
   // "Mb/s" -> "Mbps", "Mg" -> "t" etc. (case-sensitive notations, shared with the parser)
   const withArrowsNormalized = rewriteCaseExactNotations(foldTypedCharacters(value).replace(/(->|=>|→)/gi, ' to '));
   
-  // Convert ASCII "u" prefix to proper micro symbol "µ" for micro- units
-  // Only convert known micro units: um, us, ug, ul, ua, etc. (not just "u" alone)
-  // This handles: "100um", "50 us" but NOT "505u", "usd"
-  // Pattern: u followed by specific letters that are known micro units
-  let withMicroConverted = withArrowsNormalized.replace(/(^|\s)u([mgsal])(?=\s|$)(?!\s+dollars?\b)/gi, '$1µ$2'); // um, us, ug, ua, ul
-  withMicroConverted = withMicroConverted.replace(/([0-9.,]+\s*)u([mgsal])(?=\s|$)(?!\s+dollars?\b)/gi, '$1µ$2'); // 100um, 50us, etc.
-  
-  // Convert common squared abbreviations: sqm, sqft, sqkm, etc. → m², ft², km²
-  // Handles: "sqm", "100sqm", "100 sqm", "sqft", "sq ft", "sq km"
-  let withAreaAbbrevs = withMicroConverted.replace(/(^|[\s\d])sq\s*m\b/gi, '$1m²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*km\b/gi, '$1km²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*cm\b/gi, '$1cm²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*mm\b/gi, '$1mm²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*ft\b/gi, '$1ft²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*in\b/gi, '$1in²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*yd\b/gi, '$1yd²');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])sq\s*mi\b/gi, '$1mi²');
+  // "um" -> µm, "sqft" -> ft², "cu m" -> m³ (shared with the parser)
+  const withAreaAbbrevs = rewriteTypedShorthand(withArrowsNormalized);
 
-  // Convert common cubed abbreviations: cum, cuft, etc. → m³, ft³
-  // Handles: "cum", "100cum", "100 cum", "cuft", "cu ft", "cu m"
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])cu\s*m\b/gi, '$1m³');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])cu\s*cm\b/gi, '$1cm³');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])cu\s*mm\b/gi, '$1mm³');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])cu\s*ft\b/gi, '$1ft³');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])cu\s*in\b/gi, '$1in³');
-  withAreaAbbrevs = withAreaAbbrevs.replace(/(^|[\s\d])cu\s*yd\b/gi, '$1yd³');
-  
   // Squared / cubed notation: "m2", "m^2", "100m2", "50 ft3", "cm^3", but not the "e3" of
   // scientific notation ("1e3 g") - shared with the parser.
   const withSquaredConverted = toSuperscriptPowers(withAreaAbbrevs);
   
   const withConnectorsSpaced = spaceConnectorWords(withSquaredConverted);
 
-  const withSpacing = withConnectorsSpaced
-    .replace(/(\d)(?=[A-Za-z°µµ])/g, (match, digit: string, offset: number, original: string) => {
-      const rest = original.slice(offset + 1);
-      if (/^[eE][+-]?\d/.test(rest)) {
-        return digit;
-      }
-      return `${digit} `;
-    })
-    .replace(/([A-Za-z°µµ])(?=\d)/g, (match, letter: string, offset: number, original: string) => {
-      const rest = original.slice(offset + 1);
-      if ((letter === 'e' || letter === 'E') && /^[+-]?\d/.test(rest)) {
-        return letter;
-      }
-      return `${letter} `;
-    });
+  const withSpacing = spaceNumbersFromUnits(withConnectorsSpaced);
 
-  const rejoinedSlashUnits = withSpacing.replace(/\/\s*(\d+)\s+([A-Za-z°µµ]+)/g, '/$1$2');
+  const rejoinedSlashUnits = withSpacing.replace(/\/\s*(\d+)\s+([A-Za-z°µ]+)/g, '/$1$2');
 
   return rejoinedSlashUnits.replace(/\s+/g, ' ').trim();
 }
@@ -329,9 +293,12 @@ export function filterFinderItems(items: ConversionComboboxItem[], normalizedSea
   }
 
   // A unit typed with the other m/M prefix ("mHz", "ML"): not listed. Nothing matches; Enter shows
-  // the parser's explanation instead of suggesting the unit 10⁹ off.
+  // the parser's explanation instead of suggesting the unit 10⁹ off. While it's still the start of
+  // a listed symbol in this case ("5 MH" on the way to MHz), that unit's pairs only.
   if (findUnlistedExactSymbol(normalizedSearch)) {
-    return [];
+    const lastWord = normalizedSearch.trim().split(/\s+/).pop() ?? '';
+    if (splitAtConnector(normalizedSearch) || !findUnlistedExactSymbol(lastWord)) return [];
+    return items.filter((item) => item.kind !== 'si-prefix' && item.fromSymbol !== lastWord && item.fromSymbol.startsWith(lastWord));
   }
 
   const lowerSearch = normalizedSearch.toLowerCase().trim();
@@ -573,10 +540,14 @@ export function sortFinderItems(
     .replace(/\s+/g, ' ')
     .trim();
   const firstToken = fromText.split(' ')[0] ?? '';
-  const exactUnit =
-    getCaseExactUnitMatch(fromText) ?? (firstToken !== fromText ? getCaseExactUnitMatch(firstToken) : null);
+  const exactText = [fromText, firstToken].find((text) => getCaseExactUnitMatch(text)) ?? '';
+  const exactUnit = exactText ? getCaseExactUnitMatch(exactText) : null;
   const isExactUnit = (item: ConversionComboboxItem) =>
     exactUnit !== null && item.category === exactUnit.category && item.fromSymbol === exactUnit.symbol;
+  // Right after it, the unit the same letters spell in another case ("5 S": siemens, then the
+  // second; "5 T": tesla, then the tonne), before units that only start with them.
+  const isCaseTwin = (item: ConversionComboboxItem) =>
+    item.kind !== 'si-prefix' && !isExactUnit(item) && item.fromSymbol.toLowerCase() === exactText.toLowerCase();
 
   // The unit the parser reads the typed from-unit as goes first within its category, so the
   // first suggestion (what Enter picks) matches the parser: "30 mpg" -> MPG (US), not MPG (UK).
@@ -629,10 +600,12 @@ export function sortFinderItems(
       if (aParsed !== (b.value === parsedPairValue)) return aParsed ? -1 : 1;
     }
 
-    // 0. Exact-case symbol match (see above)
+    // 0. Exact-case symbol match, then its twin in another case (see above)
     if (exactUnit) {
       const aExact = isExactUnit(a);
       if (aExact !== isExactUnit(b)) return aExact ? -1 : 1;
+      const aTwin = isCaseTwin(a);
+      if (aTwin !== isCaseTwin(b)) return aTwin ? -1 : 1;
     }
 
     // 0b. A compound symbol typed exactly (see above)

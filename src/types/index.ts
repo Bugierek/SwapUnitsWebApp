@@ -62,7 +62,19 @@ export type UnitCategory =
   | 'Specific Energy'
   | 'Energy Density'
   | 'Linear Density'
-  | 'Surface Density';
+  | 'Surface Density'
+  | 'Electric Current'
+  | 'Voltage'
+  | 'Resistance'
+  | 'Electric Charge'
+  | 'Capacitance'
+  | 'Inductance'
+  | 'Conductance'
+  | 'Electrical Conductivity'
+  | 'Magnetic Flux Density'
+  | 'Magnetic Field Strength'
+  | 'Magnetic Flux'
+  | 'Luminance';
   // Removed: | 'Ethereum' | 'EM Frequency' | 'Sound Frequency'
 
 export type UnitData = {

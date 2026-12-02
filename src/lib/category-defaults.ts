@@ -45,6 +45,18 @@ const CATEGORY_DEFAULT_PAIRS: Partial<Record<UnitCategory, CategoryDefaultPair>>
   'Energy Density': { fromUnit: 'MJ/m³', toUnit: 'BTU/ft³' },
   'Linear Density': { fromUnit: 'den', toUnit: 'dtex' },
   'Surface Density': { fromUnit: 'g/m²', toUnit: 'oz/yd²' },
+  'Electric Current': { fromUnit: 'A', toUnit: 'mA' },
+  'Voltage': { fromUnit: 'kV', toUnit: 'V' },
+  'Resistance': { fromUnit: 'kΩ', toUnit: 'Ω' },
+  'Electric Charge': { fromUnit: 'mAh', toUnit: 'Ah' },
+  'Capacitance': { fromUnit: 'µF', toUnit: 'nF' },
+  'Inductance': { fromUnit: 'mH', toUnit: 'µH' },
+  'Conductance': { fromUnit: 'S', toUnit: 'mS' },
+  'Electrical Conductivity': { fromUnit: 'µS/cm', toUnit: 'mS/cm' },
+  'Magnetic Flux Density': { fromUnit: 'T', toUnit: 'G' },
+  'Magnetic Field Strength': { fromUnit: 'Oe', toUnit: 'A/m' },
+  'Magnetic Flux': { fromUnit: 'Wb', toUnit: 'Mx' },
+  'Luminance': { fromUnit: 'cd/m²', toUnit: 'fL' },
 };
 
 export function getCategoryDefaultPair(category: UnitCategory): CategoryDefaultPair | null {

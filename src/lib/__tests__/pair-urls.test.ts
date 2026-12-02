@@ -74,6 +74,10 @@ describe('pair page URLs', () => {
     // The lowercase variant of an existing megawatt page still goes there, not to milliwatts.
     expect(resolveConversionPairPage('power-conversion', 'kw-to-mw')?.canonicalSlug).toBe('kW-to-MW');
     expect(resolveConversionPairPage('power-conversion', 'kW-to-mW')?.canonicalSlug).toBe('kW-to-mW');
+    // A lowercase m in a mis-cased slug is milli, as in the finder: mV, not MV; mΩ, not MΩ.
+    expect(resolveConversionPairPage('voltage-conversion', 'mv-to-v')?.canonicalSlug).toBe('mV-to-V');
+    expect(resolveConversionPairPage('resistance-conversion', 'MOHM-TO-OHM')?.canonicalSlug).toBe('mohm-to-ohm');
+    expect(resolveConversionPairPage('resistance-conversion', 'Mohm-to-ohm')?.canonicalSlug).toBe('Mohm-to-ohm');
   });
 
   it('has no pair pages for same-unit pairs or SI prefixes', () => {

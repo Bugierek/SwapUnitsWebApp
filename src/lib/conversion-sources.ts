@@ -119,18 +119,19 @@ const FRANKFURTER_ECB_RATES: ConversionSource = {
 // shown only on pairs that use one of those units.
 type SourceDetails = Pick<ConversionSource, 'id' | 'summary' | 'appliesToUnits'>;
 
-const sp330Table4 = (details: SourceDetails): ConversionSource => ({
-  title: 'SI Brochure (NIST SP 330), Table 4: SI units with special names',
+// A table of the SI Brochure, on NIST's page for its section. The one-line builders keep the
+// `const sp330TableN = (details` form that add-category.mjs finds them by.
+const sp330 = (section: number, table: string, details: SourceDetails): ConversionSource => ({
+  title: `SI Brochure (NIST SP 330), ${table}`,
   organization: NIST,
-  url: 'https://www.nist.gov/pml/special-publication-330/sp-330-section-2',
+  url: `https://www.nist.gov/pml/special-publication-330/sp-330-section-${section}`,
   ...details,
 });
-const sp330Table8 = (details: SourceDetails): ConversionSource => ({
-  title: 'SI Brochure (NIST SP 330), Table 8: non-SI units accepted for use with the SI',
-  organization: NIST,
-  url: 'https://www.nist.gov/pml/special-publication-330/sp-330-section-4',
-  ...details,
-});
+const sp330Table2 = (details: SourceDetails) => sp330(2, 'Table 2: SI base units', details);
+const sp330Table4 = (details: SourceDetails) => sp330(2, 'Table 4: SI units with special names', details);
+const sp330Table5 = (details: SourceDetails) => sp330(2, 'Table 5: coherent derived units in terms of base units', details);
+const sp330Table7 = (details: SourceDetails) => sp330(3, 'Table 7: SI prefixes', details);
+const sp330Table8 = (details: SourceDetails) => sp330(4, 'Table 8: non-SI units accepted for use with the SI', details);
 // The same Appendix B.8 page as NIST_SP_811_FACTORS, under its title, with an entry-specific summary.
 const sp811B8 = (details: SourceDetails): ConversionSource => ({ ...NIST_SP_811_FACTORS, appliesToUnits: undefined, ...details });
 const sp811B9 = (quantity: string, details: SourceDetails): ConversionSource => ({
@@ -433,6 +434,166 @@ const categorySources: Record<UnitCategory, ConversionSource[]> = {
     sp811B9('Mass Divided by Area', {
       id: 'nist-sp811-b9-surface-density',
       summary: 'Lists the ounce (avoirdupois) per square foot = 3.051 517 × 10⁻¹ kg/m², the ounce per square yard = 3.390 575 × 10⁻² kg/m² and the pound per square foot = 4.882 428 kg/m².',
+    }),
+  ],
+  'Electric Current': [
+    sp330Table2({
+      id: 'nist-sp330-table2-ampere',
+      summary: 'Gives the ampere (A) as the SI base unit of electric current, defined by fixing the elementary charge at exactly 1.602 176 634 × 10⁻¹⁹ C, where C = A·s.',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-current',
+      summary: 'Lists the SI prefixes, including kilo (k) = 10³, milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹, and states that multiple prefix symbols are upper-case (except da, h and k) and sub-multiple ones lowercase. So 1 kA = 1,000 A and 1 mA = 0.001 A.',
+    }),
+  ],
+  'Voltage': [
+    sp330Table4({
+      id: 'nist-sp330-table4-volt',
+      summary: 'Gives the volt as the SI unit of electric potential difference, V = W/A = kg·m²·s⁻³·A⁻¹, and notes that potential difference is also called voltage.',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-voltage',
+      summary: 'Lists the SI prefixes, including mega (M) = 10⁶, kilo (k) = 10³, milli (m) = 10⁻³ and micro (µ) = 10⁻⁶; multiple prefix symbols are upper-case (except da, h and k) and sub-multiple ones lowercase. So 1 kV = 1,000 V, 1 MV = 10⁶ V and 1 mV = 0.001 V.',
+    }),
+  ],
+  'Resistance': [
+    sp330Table4({
+      id: 'nist-sp330-table4-ohm',
+      summary: 'Gives the ohm as the SI unit of electric resistance, Ω = V/A = kg·m²·s⁻³·A⁻².',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-resistance',
+      summary: 'Lists the SI prefixes, including giga (G) = 10⁹, mega (M) = 10⁶, kilo (k) = 10³, milli (m) = 10⁻³ and micro (µ) = 10⁻⁶, with GΩ (gigaohm) among its examples. So 1 kΩ = 1,000 Ω, 1 MΩ = 10⁶ Ω and 1 mΩ = 0.001 Ω.',
+    }),
+  ],
+  'Electric Charge': [
+    sp330Table4({
+      id: 'nist-sp330-table4-coulomb',
+      summary: 'Gives the coulomb as the SI unit of electric charge, C = A·s: one ampere flowing for one second.',
+    }),
+    sp811B9('Electricity and Magnetism', {
+      id: 'nist-sp811-b9-ampere-hour',
+      summary: 'Lists the ampere hour (A·h) = 3.6 × 10³ C exactly, so 1 mAh = 3.6 C.',
+      appliesToUnits: ['Ah', 'mAh'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-charge',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³, micro (µ) = 10⁻⁶, nano (n) = 10⁻⁹ and pico (p) = 10⁻¹². So 1 mC = 0.001 C and 1 pC = 10⁻¹² C.',
+    }),
+  ],
+  'Capacitance': [
+    sp330Table4({
+      id: 'nist-sp330-table4-farad',
+      summary: 'Gives the farad as the SI unit of capacitance, F = C/V = kg⁻¹·m⁻²·s⁴·A².',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-capacitance',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³, micro (µ) = 10⁻⁶, nano (n) = 10⁻⁹ and pico (p) = 10⁻¹². So 1 µF = 1,000 nF and 1 nF = 1,000 pF.',
+    }),
+  ],
+  'Inductance': [
+    sp330Table4({
+      id: 'nist-sp330-table4-henry',
+      summary: 'Gives the henry as the SI unit of inductance, H = Wb/A = kg·m²·s⁻²·A⁻².',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-inductance',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹. So 1 mH = 1,000 µH and 1 µH = 1,000 nH.',
+    }),
+  ],
+  'Conductance': [
+    sp330Table4({
+      id: 'nist-sp330-table4-siemens',
+      summary: 'Gives the siemens as the SI unit of electric conductance, S = A/V = kg⁻¹·m⁻²·s³·A² (the ohm being V/A, a siemens is one reciprocal ohm).',
+    }),
+    sp811B9('Electricity and Magnetism', {
+      id: 'nist-sp811-b9-mho',
+      summary: 'Lists the mho = 1 S exactly: the older name of the siemens.',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-conductance',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹. So 1 S = 1,000 mS and 1 mS = 1,000 µS.',
+    }),
+  ],
+  'Electrical Conductivity': [
+    sp330Table4({
+      id: 'nist-sp330-table4-siemens-conductivity',
+      summary: 'Gives the siemens, S = A/V, so the SI unit of conductivity is the siemens per meter. 1 mS/cm = 10⁻³ S per 10⁻² m = 0.1 S/m, 1 µS/cm = 10⁻⁴ S/m and 1 dS/m = 0.1 S/m.',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-conductivity',
+      summary: 'Lists the SI prefixes, including deci (d) = 10⁻¹, centi (c) = 10⁻², milli (m) = 10⁻³ and micro (µ) = 10⁻⁶, from which the factors above follow.',
+    }),
+  ],
+  'Magnetic Flux Density': [
+    sp330Table4({
+      id: 'nist-sp330-table4-tesla',
+      summary: 'Gives the tesla as the SI unit of magnetic flux density, T = Wb/m² = kg·s⁻²·A⁻¹.',
+    }),
+    sp811B9('Electricity and Magnetism', {
+      id: 'nist-sp811-b9-gauss',
+      summary: 'Lists the gauss (Gs, G) = 10⁻⁴ T exactly, so 1 kG = 0.1 T and 1 mG = 10⁻⁷ T.',
+      appliesToUnits: ['G', 'kG', 'mG'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-flux-density',
+      summary: 'Lists the SI prefixes, including kilo (k) = 10³, milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹. So 1 mT = 10⁻³ T and 1 nT = 10⁻⁹ T.',
+    }),
+  ],
+  'Magnetic Field Strength': [
+    sp330Table5({
+      id: 'nist-sp330-table5-ampere-per-meter',
+      summary: 'Gives the ampere per meter (A m⁻¹) as the SI coherent unit of magnetic field strength, H.',
+    }),
+    {
+      id: 'nist-magnetic-units-oersted',
+      title: 'Units for Magnetic Properties',
+      organization: NIST,
+      url: 'https://www.nist.gov/system/files/documents/pml/electromagnetics/magnetics/magnetic_units.pdf',
+      summary: 'NIST’s table of conversions from Gaussian and cgs emu units to SI gives 1 Oe → 10³/(4π) A/m, about 79.577 A/m.',
+      appliesToUnits: ['Oe'],
+    },
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-field-strength',
+      summary: 'Lists the SI prefixes, including kilo (k) = 10³, so 1 kA/m = 1,000 A/m.',
+    }),
+  ],
+  'Magnetic Flux': [
+    sp330Table4({
+      id: 'nist-sp330-table4-weber',
+      summary: 'Gives the weber as the SI unit of magnetic flux, Wb = V·s = kg·m²·s⁻²·A⁻¹.',
+    }),
+    sp811B9('Electricity and Magnetism', {
+      id: 'nist-sp811-b9-maxwell',
+      summary: 'Lists the maxwell (Mx) = 10⁻⁸ Wb exactly, so 1 Wb = 10⁸ Mx and 1 µWb = 100 Mx.',
+      appliesToUnits: ['Mx'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-flux',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³ and micro (µ) = 10⁻⁶, so 1 mWb = 0.001 Wb.',
+    }),
+  ],
+  'Luminance': [
+    sp811B9('Light', {
+      id: 'nist-sp811-b9-luminance',
+      summary: 'Lists the candela per square inch = 1.550 003 × 10³ cd/m², the footlambert = 3.426 259 cd/m², the lambert = 3.183 099 × 10³ cd/m² and the stilb = 10⁴ cd/m² exactly.',
+    }),
+    {
+      id: 'nist-sp811-footnote-lambert',
+      title: 'Guide for the Use of the SI (NIST SP 811), footnotes to Appendix B',
+      organization: NIST,
+      url: 'https://www.nist.gov/pml/special-publication-811/nist-guide-si-footnotes',
+      summary: 'Footnote 17, on the lambert in Appendix B.9: the exact conversion factor is 10⁴/π (to cd/m²).',
+      appliesToUnits: ['La'],
+    },
+    sp811B9('Length', {
+      id: 'nist-sp811-b9-foot-luminance',
+      summary: 'Lists the foot = 0.3048 m and the inch = 0.0254 m exactly, so 1 cd/ft² = 1/0.3048² cd/m² ≈ 10.763 91 cd/m² and 1 cd/in² = 1/0.0254² cd/m² ≈ 1,550.003 cd/m².',
+      appliesToUnits: ['cd/ft²', 'cd/in²'],
+    }),
+    sp330Table5({
+      id: 'nist-sp330-table5-luminance',
+      summary: 'Gives the candela per square meter (cd m⁻²) as the SI coherent unit of luminance.',
     }),
   ],
 };

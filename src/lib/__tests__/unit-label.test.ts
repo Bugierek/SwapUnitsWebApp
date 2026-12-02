@@ -7,6 +7,16 @@ import type { UnitCategory } from '@/types';
 // Unit names in result sentences ("1 tablespoon (US) equals 14,786.7648 cubic millimeters").
 
 describe('unit names for a count', () => {
+  it('counts the electrical and magnetic units as NIST writes them', () => {
+    expect(unitNameForCount('Henry', 2)).toBe('Henries');
+    expect(unitNameForCount('Millihenry', 5)).toBe('Millihenries');
+    expect(unitNameForCount('Siemens', 2)).toBe('Siemens');
+    expect(unitNameForCount('Gauss', 3)).toBe('Gauss');
+    expect(unitNameForCount('Ampere-hour', 2)).toBe('Ampere-hours');
+    expect(unitNameForCount('Foot-lambert', 14)).toBe('Foot-lamberts');
+    expect(unitNameForCount('Ohm', 2)).toBe('Ohms');
+  });
+
   it.each([
     ['Cubic Millimeter', 'Cubic Millimeters'],
     ['Tablespoon (US)', 'Tablespoons (US)'],
@@ -66,6 +76,8 @@ describe('unit names for a count', () => {
       'Stone', 'Torr', 'Horsepower (mechanical)', 'Metric Horsepower (PS)', 'kWh per 100 km', 'kWh per 100 miles',
       'Hertz', 'Kilohertz', 'Megahertz', 'Gigahertz', 'Terahertz', 'Lux', 'Kilolux', 'Percent', 'Per mille',
       'Poise', 'Centipoise', 'Stokes', 'Centistokes', 'Clo', 'Tog', 'Tex', 'Decitex', 'Denier',
+      'Nanosiemens', 'Microsiemens', 'Millisiemens', 'Siemens', 'Microsiemens per centimeter', 'Millisiemens per meter',
+      'Decisiemens per meter', 'Millisiemens per centimeter', 'Siemens per meter', 'Milligauss', 'Gauss', 'Kilogauss',
     ]);
     (Object.keys(unitData) as UnitCategory[])
       .filter((category) => !['Currency', 'Temperature', 'SI Prefixes'].includes(category))

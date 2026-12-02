@@ -8,8 +8,9 @@ const delimiter = '-to-';
 export const normalizeUnitForSlug = (unit: string): string =>
   unit
     .replace(/µ/g, 'u')
-    // Temperature differences: "Δ°C" -> "delta-degC".
+    // Temperature differences: "Δ°C" -> "delta-degC"; resistance: "kΩ" -> "kohm".
     .replace(/Δ/g, 'delta-')
+    .replace(/Ω/g, 'ohm')
     .replace(/°/g, 'deg')
     .replace(/\+/g, 'plus')
     // Symbols that would otherwise be percent-encoded: g₀, %, ‰.
