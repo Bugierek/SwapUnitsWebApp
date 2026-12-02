@@ -78,6 +78,7 @@ describe('unit names for a count', () => {
       'Poise', 'Centipoise', 'Stokes', 'Centistokes', 'Clo', 'Tog', 'Tex', 'Decitex', 'Denier',
       'Nanosiemens', 'Microsiemens', 'Millisiemens', 'Siemens', 'Microsiemens per centimeter', 'Millisiemens per meter',
       'Decisiemens per meter', 'Millisiemens per centimeter', 'Siemens per meter', 'Milligauss', 'Gauss', 'Kilogauss',
+      'Rem', 'Millirem', 'Rem per hour', 'Millirem per hour',
     ]);
     (Object.keys(unitData) as UnitCategory[])
       .filter((category) => !['Currency', 'Temperature', 'SI Prefixes'].includes(category))

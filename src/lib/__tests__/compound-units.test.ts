@@ -192,8 +192,9 @@ describe('every listed unit and notation reads as itself', () => {
     const atoms = new Map(listCompoundAtoms().map((atom) => [atom.symbol, atom]));
     categories.forEach((category) => {
       unitData[category].units.forEach((unit) => {
-        const atom = atoms.get(unit.symbol);
-        expect(atom?.category, unit.symbol).toBe(category);
+        // A symbol two categories list ("g/L": density and mass concentration) is the older one's.
+        const owner = categories.find((candidate) => unitData[candidate].units.some((other) => other.symbol === unit.symbol));
+        expect(atoms.get(unit.symbol)?.category, unit.symbol).toBe(owner);
       });
     });
   });
@@ -321,11 +322,11 @@ describe('explanations', () => {
     expect(failure('5 MB/s to kB/s').category).toBe('Data Transfer Rate');
   });
 
-  it('refuses units outside its five base dimensions by name', () => {
+  it('refuses units outside its base dimensions by name', () => {
     expect(failure('kHz').message).toContain('kHz (hertz)');
     expect(failure('rpm').kind).toBe('unsupported');
-    expect(failure('mol/L').kind).toBe('unsupported');
     expect(failure('cd/m2').kind).toBe('unsupported');
+    expect(failure('mSv').kind).toBe('unsupported');
   });
 
   it('works with electric current as a fifth base dimension', () => {
@@ -342,6 +343,15 @@ describe('explanations', () => {
     // The other m/M prefix the finder refuses (not listed there) is that unit here.
     close(single('1 MS to S').answer.result as number, 1e6);
     close(single('1 MG to T').answer.result as number, 100);
+    // The mole as a sixth base dimension; mass concentration converts like density, with a note.
+    close(single('1 mol/L to mmol/L').answer.result as number, 1000);
+    close(single('18 g/mol to kg/mol').answer.result as number, 0.018);
+    close(single('1 mg/dL to kg/m³').answer.result as number, 0.01);
+    expect(single('1 mg/dL to kg/m³').answer.notes.join(' ')).toContain('dissolved');
+    close(single('1 R to mC/kg').answer.result as number, 0.258);
+    // Activity and dose share dimensions with frequency and specific energy, so they stay out.
+    expect(failure('1 Gy to J/kg').kind).toBe('unsupported');
+    expect(failure('1 Bq').kind).toBe('unsupported');
     // Charge is not energy: they differ by a voltage.
     expect(failure('5 mAh to Wh').message).toContain('(voltage)');
     // A bare C or F on its own is a temperature, as in the finder.
@@ -400,9 +410,10 @@ describe('display', () => {
     expect(renderUnitTerms([{ symbol: 'W', power: 1 }, { symbol: 'm', power: -1 }, { symbol: 'K', power: -1 }])).toBe('W/(m·K)');
     expect(renderUnitTerms([{ symbol: 's', power: -1 }])).toBe('s⁻¹');
     expect(renderUnitTerms([{ symbol: 'gal (UK)', power: 1 }, { symbol: 'h', power: -1 }])).toBe('gal (UK)/h');
-    expect(renderDimensions([-1, 1, -2, 0, 0])).toBe('kg/(m·s²)');
-    expect(renderDimensions([2, 1, -2, -1, 0])).toBe('kg·m²/(s²·K)');
-    expect(renderDimensions([2, 1, -3, 0, -1])).toBe('kg·m²/(s³·A)');
+    expect(renderDimensions([-1, 1, -2, 0, 0, 0])).toBe('kg/(m·s²)');
+    expect(renderDimensions([2, 1, -2, -1, 0, 0])).toBe('kg·m²/(s²·K)');
+    expect(renderDimensions([2, 1, -3, 0, -1, 0])).toBe('kg·m²/(s³·A)');
+    expect(renderDimensions([0, 1, 0, 0, 0, -1])).toBe('kg/mol');
   });
 });
 

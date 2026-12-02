@@ -645,3 +645,37 @@ describe('electrical and magnetic symbols', () => {
     expect(parseConversionQuery('5 fl oz')).toMatchObject({ ok: true, fromUnit: 'fl oz' });
   });
 });
+
+describe('radiation and chemistry symbols', () => {
+  // rad and mrad are spelled like Angle's radian and milliradian: the angle on their own, the dose by
+  // the other side. g/L is Density's and Mass Concentration's: density on its own.
+  it.each([
+    ['5 rad', 'Angle|rad|°'],
+    ['5 rad to Gy', 'Absorbed Dose|rad|Gy'],
+    ['5 mrad', 'Angle|mrad|°'],
+    ['5 mrad to mGy', 'Absorbed Dose|mrad|mGy'],
+    ['5 cGy to rad', 'Absorbed Dose|cGy|rad'],
+    ['5 R to C/kg', 'Radiation Exposure|R|C/kg'],
+    ['5 mCi to MBq', 'Radioactivity|mCi|MBq'],
+    ['5 dpm', 'Radioactivity|dpm|Bq'],
+    ['5 mSv to mrem', 'Equivalent Dose|mSv|mrem'],
+    ['5 uSv/h to mrem/h', 'Dose Rate|µSv/h|mrem/h'],
+    ['5 lbmol', 'Amount of Substance|lb-mol|kmol'],
+    ['5 pound-mole', 'Amount of Substance|lb-mol|kmol'],
+    ['5 mmol/l to umol/l', 'Molar Concentration|mmol/L|µmol/L'],
+    ['5 g/L', 'Density|g/L|kg/m³'],
+    ['5 g/L to mg/dL', 'Mass Concentration|g/L|mg/dL'],
+    ['5 mg/dl to mg/l', 'Mass Concentration|mg/dL|mg/L'],
+  ])('%s reads as %s', (query, expected) => {
+    expect(read(query)).toBe(expected);
+  });
+
+  it.each([
+    ['5 mBq', 'mBq means millibecquerel'],
+    ['5 MSv', 'MSv means megasievert'],
+    ['5 Mg/L', 'Mg/L means megagram per liter'],
+  ])('%s is refused: %s', (query, message) => {
+    const result = parseConversionQuery(query);
+    expect(result.ok ? '' : result.error).toContain(message);
+  });
+});

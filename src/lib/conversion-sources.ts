@@ -130,6 +130,7 @@ const sp330 = (section: number, table: string, details: SourceDetails): Conversi
 const sp330Table2 = (details: SourceDetails) => sp330(2, 'Table 2: SI base units', details);
 const sp330Table4 = (details: SourceDetails) => sp330(2, 'Table 4: SI units with special names', details);
 const sp330Table5 = (details: SourceDetails) => sp330(2, 'Table 5: coherent derived units in terms of base units', details);
+const sp330Table6 = (details: SourceDetails) => sp330(2, 'Table 6: coherent derived units whose names include special names', details);
 const sp330Table7 = (details: SourceDetails) => sp330(3, 'Table 7: SI prefixes', details);
 const sp330Table8 = (details: SourceDetails) => sp330(4, 'Table 8: non-SI units accepted for use with the SI', details);
 // The same Appendix B.8 page as NIST_SP_811_FACTORS, under its title, with an entry-specific summary.
@@ -594,6 +595,135 @@ const categorySources: Record<UnitCategory, ConversionSource[]> = {
     sp330Table5({
       id: 'nist-sp330-table5-luminance',
       summary: 'Gives the candela per square meter (cd m⁻²) as the SI coherent unit of luminance.',
+    }),
+  ],
+  'Radioactivity': [
+    sp330Table4({
+      id: 'nist-sp330-table4-becquerel',
+      summary: 'Gives the becquerel as the SI unit of activity referred to a radionuclide, Bq = s⁻¹, and notes that it is used only for stochastic processes in radioactivity, the hertz for periodic phenomena.',
+    }),
+    sp811B9('Radiology', {
+      id: 'nist-sp811-b9-curie',
+      summary: 'Lists the curie (Ci) = 3.7 × 10¹⁰ Bq exactly, so 1 mCi = 37 MBq, 1 µCi = 37 kBq and 1 pCi = 0.037 Bq.',
+      appliesToUnits: ['Ci', 'mCi', 'µCi', 'nCi', 'pCi'],
+    }),
+    {
+      id: 'ecfr-10-cfr-20-1005',
+      title: '10 CFR § 20.1005 Units of radioactivity',
+      organization: 'U.S. Nuclear Regulatory Commission (eCFR)',
+      url: 'https://www.ecfr.gov/current/title-10/chapter-I/part-20/subpart-B/section-20.1005',
+      summary: 'States that one becquerel is one disintegration per second, and one curie is 3.7 × 10¹⁰ disintegrations per second = 3.7 × 10¹⁰ Bq = 2.22 × 10¹² disintegrations per minute. So 1 Bq = 60 dpm.',
+      appliesToUnits: ['dpm'],
+    },
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-radioactivity',
+      summary: 'Lists the SI prefixes, including tera (T) = 10¹², giga (G) = 10⁹, mega (M) = 10⁶, kilo (k) = 10³, milli (m) = 10⁻³, micro (µ) = 10⁻⁶, nano (n) = 10⁻⁹ and pico (p) = 10⁻¹².',
+    }),
+  ],
+  'Absorbed Dose': [
+    sp330Table4({
+      id: 'nist-sp330-table4-gray',
+      summary: 'Gives the gray as the SI unit of absorbed dose (and kerma), Gy = J/kg = m²·s⁻².',
+    }),
+    sp811B9('Radiology', {
+      id: 'nist-sp811-b9-rad',
+      summary: 'Lists the rad (absorbed dose) = 10⁻² Gy exactly, so 1 rad = 1 cGy and 1 mrad = 10⁻⁵ Gy.',
+      appliesToUnits: ['rad', 'mrad'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-absorbed-dose',
+      summary: 'Lists the SI prefixes, including centi (c) = 10⁻², milli (m) = 10⁻³ and micro (µ) = 10⁻⁶.',
+    }),
+  ],
+  'Equivalent Dose': [
+    sp330Table4({
+      id: 'nist-sp330-table4-sievert',
+      summary: 'Gives the sievert as the SI unit of dose equivalent, Sv = J/kg.',
+    }),
+    sp811B9('Radiology', {
+      id: 'nist-sp811-b9-rem',
+      summary: 'Lists the rem = 10⁻² Sv exactly, so 1 mSv = 100 mrem and 1 mrem = 10 µSv.',
+      appliesToUnits: ['rem', 'mrem'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-equivalent-dose',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³ and micro (µ) = 10⁻⁶.',
+    }),
+  ],
+  'Radiation Exposure': [
+    sp330Table6({
+      id: 'nist-sp330-table6-exposure',
+      summary: 'Lists the coulomb per kilogram (C kg⁻¹) as the SI coherent unit of exposure (x- and γ-rays).',
+    }),
+    sp811B9('Radiology', {
+      id: 'nist-sp811-b9-roentgen',
+      summary: 'Lists the roentgen (R) = 2.58 × 10⁻⁴ C/kg exactly.',
+      appliesToUnits: ['R', 'mR', 'µR'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-exposure',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³ and micro (µ) = 10⁻⁶.',
+    }),
+  ],
+  'Dose Rate': [
+    sp330Table4({
+      id: 'nist-sp330-table4-sievert-rate',
+      summary: 'Gives the sievert as the SI unit of dose equivalent, Sv = J/kg; a dose rate is that dose per unit of time, here per hour.',
+    }),
+    sp811B9('Radiology', {
+      id: 'nist-sp811-b9-rem-rate',
+      summary: 'Lists the rem = 10⁻² Sv exactly, so 1 mrem/h = 10 µSv/h.',
+      appliesToUnits: ['rem/h', 'mrem/h'],
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-dose-rate',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³ and micro (µ) = 10⁻⁶. So 1 mSv/h = 1,000 µSv/h.',
+    }),
+  ],
+  'Amount of Substance': [
+    sp330Table2({
+      id: 'nist-sp330-table2-mole',
+      summary: 'Gives the mole (mol) as the SI base unit of amount of substance: exactly 6.022 140 76 × 10²³ elementary entities.',
+    }),
+    {
+      id: 'qudt-unit-mol-lb',
+      title: 'Pound Mole (unit:MOL_LB)',
+      organization: 'QUDT (Quantities, Units, Dimensions and Types)',
+      url: 'https://qudt.org/vocab/unit/MOL_LB',
+      summary: 'Lists the pound mole (lb-mol) with a conversion multiplier of 453.59237 to the mole.',
+      appliesToUnits: ['lb-mol'],
+    },
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-amount',
+      summary: 'Lists the SI prefixes, including kilo (k) = 10³, milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹.',
+    }),
+  ],
+  'Molar Concentration': [
+    sp330Table5({
+      id: 'nist-sp330-table5-molar-concentration',
+      summary: 'Gives the mole per cubic meter (mol m⁻³) as the SI coherent unit of amount of substance concentration.',
+    }),
+    sp330Table8({
+      id: 'nist-sp330-table8-liter-molar',
+      summary: 'Gives the liter, 1 L = 1 dm³ = 10⁻³ m³. So 1 mmol/L = 1 mol/m³ and 1 mol/L = 1,000 mol/m³.',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-molar-concentration',
+      summary: 'Lists the SI prefixes, including milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹. So 1 mol/L = 1,000 mmol/L.',
+    }),
+  ],
+  'Mass Concentration': [
+    sp330Table5({
+      id: 'nist-sp330-table5-mass-concentration',
+      summary: 'Gives the kilogram per cubic meter (kg m⁻³) as the SI coherent unit of mass concentration (and mass density); 1 g/L = 1 kg/m³.',
+    }),
+    sp330Table8({
+      id: 'nist-sp330-table8-liter-mass',
+      summary: 'Gives the liter, 1 L = 1 dm³ = 10⁻³ m³. A deciliter is 0.1 L, so 1 g/dL = 10 g/L and 1 mg/dL = 10 mg/L.',
+    }),
+    sp330Table7({
+      id: 'nist-sp330-table7-prefixes-mass-concentration',
+      summary: 'Lists the SI prefixes, including deci (d) = 10⁻¹, milli (m) = 10⁻³, micro (µ) = 10⁻⁶ and nano (n) = 10⁻⁹. So 1 ng/mL = 1 µg/L.',
     }),
   ],
 };

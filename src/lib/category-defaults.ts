@@ -57,6 +57,14 @@ const CATEGORY_DEFAULT_PAIRS: Partial<Record<UnitCategory, CategoryDefaultPair>>
   'Magnetic Field Strength': { fromUnit: 'Oe', toUnit: 'A/m' },
   'Magnetic Flux': { fromUnit: 'Wb', toUnit: 'Mx' },
   'Luminance': { fromUnit: 'cd/m²', toUnit: 'fL' },
+  'Radioactivity': { fromUnit: 'mCi', toUnit: 'MBq' },
+  'Absorbed Dose': { fromUnit: 'Gy', toUnit: 'rad' },
+  'Equivalent Dose': { fromUnit: 'mSv', toUnit: 'mrem' },
+  'Radiation Exposure': { fromUnit: 'R', toUnit: 'C/kg' },
+  'Dose Rate': { fromUnit: 'µSv/h', toUnit: 'mrem/h' },
+  'Amount of Substance': { fromUnit: 'mol', toUnit: 'mmol' },
+  'Molar Concentration': { fromUnit: 'mol/L', toUnit: 'mmol/L' },
+  'Mass Concentration': { fromUnit: 'mg/dL', toUnit: 'mg/L' },
 };
 
 export function getCategoryDefaultPair(category: UnitCategory): CategoryDefaultPair | null {

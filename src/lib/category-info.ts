@@ -1847,6 +1847,190 @@ const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'sl
       },
     ],
   },
+  'Radioactivity': {
+    title: 'Radioactivity Converter (Bq, Ci, dpm)',
+    heroTagline: 'Convert becquerels, curies, millicuries and disintegrations per minute.',
+    description: 'Radioactivity (activity) is the number of nuclear decays per second in a radioactive source. This page converts between the SI becquerel, the curie and its fractions, and disintegrations per minute.',
+    intro: 'Nuclear medicine doses and lab sources are given in millicuries (mCi) or megabecquerels (MBq), sealed sources in curies (Ci) or gigabecquerels (GBq), environmental samples in becquerels (Bq) or picocuries (pCi), and lab counts in disintegrations per minute (dpm). One becquerel is one decay per second. All units below convert through the becquerel (Bq).',
+    quickTips: ['1 Ci = 3.7 × 10¹⁰ Bq = 37 GBq exactly.', '1 mCi = 37 MBq, so a 10 mCi dose is 370 MBq.', '1 Bq = 60 dpm, and 1 pCi = 0.037 Bq = 2.22 dpm.'],
+    useCases: ['Converting nuclear medicine doses between mCi and MBq.', 'Reading source activities in Ci, GBq and TBq.', 'Turning lab counts in dpm into becquerels.'],
+    seo: {
+      title: 'Radioactivity Converter (Becquerel, Curie, mCi, MBq)',
+      description: 'Convert radioactivity between becquerels, kilo- to terabecquerels, curies, milli- to picocuries and disintegrations per minute, with 1 Ci = 3.7 × 10¹⁰ Bq exactly.',
+      keywords: ['mci to mbq', 'mbq to mci', 'curie to becquerel', 'bq to pci', 'radioactivity converter', 'ci to gbq'],
+    },
+    faq: [
+      {
+        question: 'How many becquerels are in a curie?',
+        answer: 'Exactly 3.7 × 10¹⁰ (37 billion): 1 Ci = 37 GBq, 1 mCi = 37 MBq and 1 µCi = 37 kBq.',
+      },
+      {
+        question: 'What is a becquerel?',
+        answer: 'The SI unit of activity: one radioactive decay per second (Bq = s⁻¹). In disintegrations per minute that is 60 dpm.',
+      },
+    ],
+  },
+  'Absorbed Dose': {
+    title: 'Absorbed Dose Converter (Gray, Rad)',
+    heroTagline: 'Convert grays, centigrays, milligrays and rads.',
+    description: 'Absorbed dose is the energy ionizing radiation deposits per kilogram of matter. This page converts between the SI gray and its fractions and the older rad.',
+    intro: 'Radiotherapy plans are written in grays (Gy) or centigrays (cGy), imaging doses in milligrays (mGy) or micrograys (µGy), and older US texts use the rad and millirad. One gray is one joule per kilogram, and the rad is exactly one centigray. All units below convert through the gray (Gy).',
+    quickTips: ['1 Gy = 100 rad, and 1 rad = 1 cGy exactly.', '1 mGy = 100 mrad.', 'rad on its own is the angle unit, the radian; "5 rad to Gy" reads it as the dose.'],
+    useCases: ['Converting radiotherapy doses between Gy, cGy and rad.', 'Reading imaging doses in mGy and µGy.', 'Translating older literature in rads and millirads.'],
+    seo: {
+      title: 'Gray to Rad Converter (Absorbed Dose)',
+      description: 'Convert absorbed radiation dose between grays, centigrays, milligrays, micrograys, rads and millirads, with 1 Gy = 100 rad exactly.',
+      keywords: ['gray to rad', 'rad to gray', 'cgy to gy', 'mgy to mrad', 'absorbed dose converter'],
+    },
+    faq: [
+      {
+        question: 'How many rads are in a gray?',
+        answer: 'Exactly 100. NIST lists the rad as 10⁻² Gy, so 1 rad = 1 cGy and 1 mGy = 100 mrad.',
+      },
+      {
+        question: 'What is the difference between a gray and a sievert?',
+        answer: 'Both are joules per kilogram. The gray measures the energy absorbed; the sievert weights it for the type of radiation and tissue to express the biological effect, so they are converted separately.',
+      },
+    ],
+  },
+  'Equivalent Dose': {
+    title: 'Equivalent Dose Converter (Sievert, Rem)',
+    heroTagline: 'Convert sieverts, millisieverts, microsieverts, rem and millirem.',
+    description: 'Equivalent (and effective) dose expresses the biological effect of radiation. This page converts between the SI sievert and its fractions and the rem used in US regulations.',
+    intro: 'Radiation protection works in millisieverts (mSv) and microsieverts (µSv) internationally and in rem and millirem (mrem) in US regulations. One sievert is one joule per kilogram, weighted for the radiation and tissue; one rem is exactly 0.01 Sv. All units below convert through the sievert (Sv).',
+    quickTips: ['1 Sv = 100 rem, and 1 mSv = 100 mrem.', '1 mrem = 10 µSv.', 'The rem has no separate plural: 5 rem, 50 millirem.'],
+    useCases: ['Converting dose limits and reports between mSv and mrem.', 'Reading dosimeter results in µSv.', 'Comparing US and international radiation protection figures.'],
+    seo: {
+      title: 'Sievert to Rem Converter (mSv, µSv, mrem)',
+      description: 'Convert equivalent radiation dose between sieverts, millisieverts, microsieverts, rem and millirem, with 1 Sv = 100 rem exactly.',
+      keywords: ['msv to mrem', 'mrem to msv', 'sievert to rem', 'usv to msv', 'radiation dose converter'],
+    },
+    faq: [
+      {
+        question: 'How many millirem are in a millisievert?',
+        answer: 'Exactly 100: NIST lists the rem as 10⁻² Sv. So 1 mSv = 100 mrem, and 1 mrem = 10 µSv.',
+      },
+      {
+        question: 'Is a sievert the same as a gray?',
+        answer: 'Both are joules per kilogram, but the sievert weights the absorbed dose (in grays) for how harmful the radiation and the exposed tissue are, so the two measure different quantities.',
+      },
+    ],
+  },
+  'Radiation Exposure': {
+    title: 'Radiation Exposure Converter (Roentgen, C/kg)',
+    heroTagline: 'Convert roentgens, milliroentgens, microroentgens and coulombs per kilogram.',
+    description: 'Exposure measures how much x- or gamma-radiation ionizes air: the charge it frees per kilogram of air. This page converts between the roentgen and the SI coulomb per kilogram.',
+    intro: 'Survey meters and older dosimetry give exposure in roentgens (R), milliroentgens (mR) or microroentgens (µR); the SI unit is the coulomb per kilogram (C/kg). One roentgen is exactly 2.58 × 10⁻⁴ C/kg. All units below convert through the coulomb per kilogram (C/kg).',
+    quickTips: ['1 R = 2.58 × 10⁻⁴ C/kg exactly.', '1 C/kg is about 3,876 R.', '1 R = 1,000 mR = 1,000,000 µR.'],
+    useCases: ['Converting survey meter readings between R, mR and µR.', 'Putting exposure figures into SI units (C/kg).', 'Reading older radiation protection documents.'],
+    seo: {
+      title: 'Roentgen to C/kg Converter (Radiation Exposure)',
+      description: 'Convert radiation exposure between roentgens, milliroentgens, microroentgens and coulombs per kilogram, with 1 R = 2.58 × 10⁻⁴ C/kg exactly.',
+      keywords: ['roentgen to c/kg', 'c/kg to roentgen', 'mr to ur', 'radiation exposure converter'],
+    },
+    faq: [
+      {
+        question: 'How many coulombs per kilogram is a roentgen?',
+        answer: 'Exactly 2.58 × 10⁻⁴ C/kg, so 1 C/kg is about 3,876 R.',
+      },
+      {
+        question: 'Is a roentgen a dose?',
+        answer: 'No. The roentgen measures exposure: the ionization x- or gamma-rays produce in air. The absorbed dose (gray, rad) and the equivalent dose (sievert, rem) are separate quantities.',
+      },
+    ],
+  },
+  'Dose Rate': {
+    title: 'Radiation Dose Rate Converter (µSv/h, mrem/h)',
+    heroTagline: 'Convert microsieverts, millisieverts, rem and millirem per hour.',
+    description: 'Dose rate is the equivalent dose received per hour, what a radiation meter or Geiger counter displays. This page converts between sieverts and rem per hour and their fractions.',
+    intro: 'Radiation meters show dose rate in microsieverts per hour (µSv/h) or, in the US, millirem per hour (mrem/h); higher fields are given in millisieverts or rem per hour. One rem is exactly 0.01 Sv, so 1 mrem/h is 10 µSv/h. All units below convert through the sievert per hour (Sv/h).',
+    quickTips: ['1 µSv/h = 0.1 mrem/h, and 1 mrem/h = 10 µSv/h.', '1 mSv/h = 1,000 µSv/h.', 'Multiply a rate by the time spent to get the dose: 2 µSv/h for 5 hours is 10 µSv.'],
+    useCases: ['Converting Geiger counter readings between µSv/h and mrem/h.', 'Comparing radiation levels reported in SI and US units.', 'Working out doses from rates and exposure times.'],
+    seo: {
+      title: 'µSv/h to mrem/h Converter (Radiation Dose Rate)',
+      description: 'Convert radiation dose rate between µSv/h, mSv/h, Sv/h, mrem/h and rem/h, with 1 mrem/h = 10 µSv/h exactly.',
+      keywords: ['usv/h to mrem/h', 'mrem/h to usv/h', 'msv/h to usv/h', 'dose rate converter', 'geiger counter units'],
+    },
+    faq: [
+      {
+        question: 'How do I convert µSv/h to mrem/h?',
+        answer: 'Divide by 10: 1 µSv/h = 0.1 mrem/h, because 1 mrem = 10 µSv. So 0.5 µSv/h is 0.05 mrem/h.',
+      },
+      {
+        question: 'How do I get a dose from a dose rate?',
+        answer: 'Multiply by the time: 3 µSv/h for 4 hours is 12 µSv.',
+      },
+    ],
+  },
+  'Amount of Substance': {
+    title: 'Moles Converter (mol, mmol, µmol, lb-mol)',
+    heroTagline: 'Convert moles, millimoles, micromoles, kilomoles and pound-moles.',
+    description: 'The mole counts elementary entities (atoms, molecules, ions): exactly 6.022 140 76 × 10²³ of them. This page converts between the mole, its SI multiples and the pound-mole of US chemical engineering.',
+    intro: 'Lab chemistry works in moles (mol), millimoles (mmol), micromoles (µmol) and nanomoles (nmol); process engineering uses kilomoles (kmol) and, in the US, pound-moles (lb-mol). A pound-mole is 453.592 37 mol, the pound being 453.592 37 g. All units below convert through the mole (mol).',
+    quickTips: ['1 mol = 1,000 mmol = 1,000,000 µmol.', '1 lb-mol = 453.59237 mol, and 1 kmol ≈ 2.2046 lb-mol.', 'Converting moles to grams needs the molar mass of the substance.'],
+    useCases: ['Scaling reagent amounts between mol, mmol and µmol.', 'Converting process flows between kmol and lb-mol.', 'Checking the size of a mole in entities (Avogadro number).'],
+    seo: {
+      title: 'Moles Converter (mol to mmol, kmol to lb-mol)',
+      description: 'Convert amount of substance between moles, millimoles, micromoles, nanomoles, kilomoles and pound-moles, with 1 lb-mol = 453.59237 mol.',
+      keywords: ['mol to mmol', 'mmol to mol', 'umol to mmol', 'lbmol to kmol', 'moles converter'],
+    },
+    faq: [
+      {
+        question: 'How many millimoles are in a mole?',
+        answer: '1 mol = 1,000 mmol, so 0.25 mol is 250 mmol, and 1 mmol = 1,000 µmol.',
+      },
+      {
+        question: 'How do I convert moles to grams?',
+        answer: 'Multiply by the substance’s molar mass in g/mol: 2 mol of water (18.015 g/mol) is about 36.03 g. That depends on the substance, so it isn’t a fixed unit conversion.',
+      },
+    ],
+  },
+  'Molar Concentration': {
+    title: 'Molar Concentration Converter (mol/L, mmol/L, µmol/L)',
+    heroTagline: 'Convert mol/L, mmol/L, µmol/L, nmol/L and mol/m³.',
+    description: 'Molar concentration (molarity) is the amount of a dissolved substance per volume of solution. This page converts between moles per liter, its fractions and the SI mole per cubic meter.',
+    intro: 'Chemistry gives molarity in moles per liter (mol/L); clinical labs report many results in millimoles (mmol/L), micromoles (µmol/L) or nanomoles per liter (nmol/L); the SI unit is the mole per cubic meter (mol/m³), the same size as mmol/L. All units below convert through the mole per cubic meter (mol/m³).',
+    quickTips: ['1 mol/L = 1,000 mmol/L = 1,000 mol/m³.', '1 mmol/L = 1 mol/m³ = 1,000 µmol/L.', 'mmol/L to mg/dL needs the substance’s molar mass: it is a different quantity.'],
+    useCases: ['Converting lab results between mmol/L, µmol/L and nmol/L.', 'Preparing solutions from molarities in mol/L.', 'Putting concentrations into SI units (mol/m³).'],
+    seo: {
+      title: 'Molar Concentration Converter (mol/L, mmol/L, µmol/L)',
+      description: 'Convert molar concentration between mol/L, mmol/L, µmol/L, nmol/L and mol/m³.',
+      keywords: ['mmol/l to umol/l', 'umol/l to nmol/l', 'mol/l to mmol/l', 'molarity converter', 'molar concentration converter'],
+    },
+    faq: [
+      {
+        question: 'How do I convert mmol/L to µmol/L?',
+        answer: 'Multiply by 1,000: 0.8 mmol/L is 800 µmol/L. Divide µmol/L by 1,000 to get mmol/L.',
+      },
+      {
+        question: 'Can I convert mmol/L to mg/dL here?',
+        answer: 'Not as a plain unit conversion: it needs the substance’s molar mass. For glucose (180.16 g/mol), 1 mmol/L is about 18.0 mg/dL; for other substances the factor differs.',
+      },
+    ],
+  },
+  'Mass Concentration': {
+    title: 'Mass Concentration Converter (mg/dL, mg/L, g/L)',
+    heroTagline: 'Convert mg/dL, mg/L, g/dL, g/L, µg/L and ng/mL.',
+    description: 'Mass concentration is the mass of a dissolved substance per volume of solution. Lab reports, water analyses and drug levels each use their own units; this page converts between them.',
+    intro: 'US lab reports give many results in milligrams per deciliter (mg/dL) or grams per deciliter (g/dL); much of the world reports g/L or mg/L; water analyses use mg/L and µg/L; drug and hormone levels use ng/mL. 1 ng/mL is the same as 1 µg/L. All units below convert through the gram per liter (g/L).',
+    quickTips: ['1 g/dL = 10 g/L, and 1 mg/dL = 10 mg/L.', '1 g/L = 1,000 mg/L, and 1 ng/mL = 1 µg/L.', 'mg/dL to mmol/L needs the molar mass: it is a molar concentration.'],
+    useCases: ['Converting lab results between US (mg/dL, g/dL) and SI-style (mg/L, g/L) units.', 'Reading water quality limits in mg/L and µg/L.', 'Converting drug and hormone levels in ng/mL.'],
+    seo: {
+      title: 'mg/dL to mg/L Converter (Mass Concentration)',
+      description: 'Convert mass concentration between mg/dL, mg/L, g/dL, g/L, µg/L and ng/mL.',
+      keywords: ['mg/dl to mg/l', 'g/dl to g/l', 'mg/l to ug/l', 'ng/ml to ug/l', 'mass concentration converter'],
+    },
+    faq: [
+      {
+        question: 'How do I convert mg/dL to mg/L?',
+        answer: 'Multiply by 10, because a deciliter is 0.1 L: 90 mg/dL is 900 mg/L. Divide mg/L by 10 to get mg/dL.',
+      },
+      {
+        question: 'How is mass concentration different from density?',
+        answer: 'Both are mass per volume (kg/m³), but density is the mass of the material itself, while mass concentration is the mass of a substance dissolved in it.',
+      },
+    ],
+  },
 };
 
 const categoryInfoMap: Record<UnitCategory, CategoryInfo> = Object.fromEntries(

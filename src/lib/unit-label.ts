@@ -3,7 +3,7 @@
 
 // Words with no separate plural ("11 stone", "760 torr", "100 horsepower") and symbols used as a
 // name's first word ("kWh per 100 km").
-const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille', 'denier', 'clo', 'tog']);
+const NO_PLURAL = new Set(['stone', 'torr', 'horsepower', 'kwh', 'percent', 'mille', 'denier', 'clo', 'tog', 'rem', 'millirem']);
 // Words ending in s, x or z stay as they are, with any prefix ("50 kilohertz", "300 lux",
 // "46 centistokes", "20 decitex"), and so does the poise ("100 centipoise").
 const NO_PLURAL_ENDING = /(poise|[sxz])$/;

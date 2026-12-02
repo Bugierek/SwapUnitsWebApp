@@ -74,7 +74,15 @@ export type UnitCategory =
   | 'Magnetic Flux Density'
   | 'Magnetic Field Strength'
   | 'Magnetic Flux'
-  | 'Luminance';
+  | 'Luminance'
+  | 'Radioactivity'
+  | 'Absorbed Dose'
+  | 'Equivalent Dose'
+  | 'Radiation Exposure'
+  | 'Dose Rate'
+  | 'Amount of Substance'
+  | 'Molar Concentration'
+  | 'Mass Concentration';
   // Removed: | 'Ethereum' | 'EM Frequency' | 'Sound Frequency'
 
 export type UnitData = {

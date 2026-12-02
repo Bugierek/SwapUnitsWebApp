@@ -53,6 +53,14 @@ import {
   Compass,
   Orbit,
   Lamp,
+  Radiation,
+  Bone,
+  ShieldAlert,
+  ScanLine,
+  Timer,
+  Atom,
+  TestTubes,
+  Pipette,
   type LucideIcon,
 } from 'lucide-react';
 import type { UnitCategory } from '@/types';
@@ -116,6 +124,14 @@ const CATEGORY_ICONS: Record<UnitCategory, LucideIcon> = {
   'Magnetic Field Strength': Compass,
   'Magnetic Flux': Orbit,
   'Luminance': Lamp,
+  'Radioactivity': Radiation,
+  'Absorbed Dose': Bone,
+  'Equivalent Dose': ShieldAlert,
+  'Radiation Exposure': ScanLine,
+  'Dose Rate': Timer,
+  'Amount of Substance': Atom,
+  'Molar Concentration': TestTubes,
+  'Mass Concentration': Pipette,
 };
 
 export const UnitIcon = React.memo(function UnitIconComponent({ category, ...props }: UnitIconProps) {
