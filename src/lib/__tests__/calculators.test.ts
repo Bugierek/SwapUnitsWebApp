@@ -13,6 +13,7 @@ import {
   type OhmsLawQuantity,
 } from '@/lib/calculators/electrical';
 import { formatWithPrefix, parseCalculatorNumber } from '@/lib/calculators/format';
+import { editLinkedField, linkedInputs, readLinkedField, type LinkedFields } from '@/lib/calculators/linked-fields';
 import { CALCULATORS, getCalculatorsForCategory } from '@/lib/calculators/registry';
 import {
   BAND_COUNTS,
@@ -97,7 +98,7 @@ describe('watts, amps and volts', () => {
     };
     expect(message({ system: 'ac-single', target: 'current', power: 100, voltage: 120, powerFactor: 1.2 })).toBe('A power factor is between 0 and 1.');
     expect(message({ system: 'ac-single', target: 'current', power: 100, voltage: 120, powerFactor: 0 })).toBe('A power factor is between 0 and 1.');
-    expect(message({ system: 'dc', target: 'current', power: 100 })).toBe('Enter positive numbers to see the result.');
+    expect(message({ system: 'dc', target: 'current', power: 100 })).toBe('Enter positive values for any two of power, voltage and current.');
   });
 
   it('works out the same load at the other common voltages', () => {
@@ -107,6 +108,42 @@ describe('watts, amps and volts', () => {
       { voltage: 230, current: expect.closeTo(1500 / 230, 12) },
       { voltage: 240, current: 6.25 },
     ]);
+  });
+});
+
+describe('linked fields (any two give the rest)', () => {
+  const units: Record<OhmsLawQuantity, string> = { voltage: 'V', current: 'A', resistance: 'Ω', power: 'W' };
+  const type = (state: LinkedFields<OhmsLawQuantity>, ...edits: Array<[OhmsLawQuantity, string]>) =>
+    edits.reduce((current, [key, text]) => editLinkedField(current, key, text, units), state);
+  const empty: LinkedFields<OhmsLawQuantity> = { order: [], texts: {} };
+
+  it('takes the two most recently typed fields as the inputs', () => {
+    const state = type(empty, ['voltage', '6'], ['current', '0.5']);
+    expect(linkedInputs(state, units)).toEqual(['current', 'voltage']);
+    expect(solveOhmsLaw({ voltage: 6, current: 0.5 })).toMatchObject({ values: { resistance: 12, power: 3 } });
+  });
+
+  it('typing into a calculated field makes it an input and the older input calculated', () => {
+    const state = type(empty, ['voltage', '6'], ['current', '0.5'], ['resistance', '24']);
+    expect(state).toEqual({ order: ['resistance', 'current'], texts: { resistance: '24', current: '0.5' } });
+  });
+
+  it("keeps the field being cleared or retyped as typed, so it isn't filled back in", () => {
+    const cleared = type(empty, ['voltage', '6'], ['current', '0.5'], ['voltage', '']);
+    expect(cleared.order).toEqual(['voltage', 'current']);
+    expect(linkedInputs(cleared, units)).toEqual(['current']);
+    expect(type(cleared, ['voltage', 'abc']).texts.voltage).toBe('abc');
+    // Typing into another field then takes that one and the last input; the empty field is calculated again.
+    expect(type(cleared, ['resistance', '10'])).toEqual({ order: ['resistance', 'current'], texts: { resistance: '10', current: '0.5' } });
+  });
+
+  it('reads calculated values back as written, with prefix and unit', () => {
+    const state = type(empty, ['resistance', formatWithPrefix(4700, 'Ω')], ['current', formatWithPrefix(0.5, 'A')]);
+    expect(state.texts).toEqual({ resistance: '4.7 kΩ', current: '500 mA' });
+    expect(linkedInputs(state, units)).toEqual(['current', 'resistance']);
+    for (const [value, unit] of [[4700, 'Ω'], [0.5, 'A'], [0.0005, 'A'], [1500, 'W'], [2.2e6, 'Ω'], [12, 'V']] as const) {
+      expect(readLinkedField(formatWithPrefix(value, unit), unit)).toBeCloseTo(value, 12);
+    }
   });
 });
 

@@ -47,7 +47,8 @@ export default function WattsToAmpsPage() {
       intro={
         <p>
           Watts measure power and amps measure current, so turning one into the other needs the voltage: amps = watts ÷ volts.
-          On AC the power factor comes in too, and three-phase circuits add √3. Pick what to find and the circuit type.
+          On AC the power factor comes in too, and three-phase circuits add √3. Type any two of power, voltage and current and the third
+          fills in.
         </p>
       }
       calculator={<WattsAmpsCalculator />}

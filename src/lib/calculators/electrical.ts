@@ -101,10 +101,10 @@ export const POWER_SYSTEMS: Array<{ key: PowerSystem; label: string }> = [
   { key: 'ac-three', label: 'AC three-phase' },
 ];
 
-export const POWER_TARGETS: Array<{ key: PowerTarget; label: string; name: string; unit: string }> = [
-  { key: 'current', label: 'Amps', name: 'Current', unit: 'A' },
-  { key: 'power', label: 'Watts', name: 'Power', unit: 'W' },
-  { key: 'voltage', label: 'Volts', name: 'Voltage', unit: 'V' },
+export const POWER_TARGETS: Array<{ key: PowerTarget; name: string; unit: string }> = [
+  { key: 'current', name: 'Current', unit: 'A' },
+  { key: 'power', name: 'Power', unit: 'W' },
+  { key: 'voltage', name: 'Voltage', unit: 'V' },
 ];
 
 // Three-phase voltages are measured between two lines.
@@ -169,7 +169,7 @@ export const solvePower = ({
   } else if (target === 'voltage' && isPositive(power) && isPositive(current)) {
     values = { power, current, voltage: power / (k * current * pf) };
   } else {
-    return refuse('Enter positive numbers to see the result.');
+    return refuse('Enter positive values for any two of power, voltage and current.');
   }
   return {
     ok: true,

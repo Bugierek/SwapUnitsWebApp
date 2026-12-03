@@ -4,6 +4,7 @@ import * as React from 'react';
 
 import { Input } from '@/components/ui/input';
 import { parseCalculatorNumber } from '@/lib/calculators/format';
+import { editLinkedField, linkedInputs, readLinkedField, type LinkedFields } from '@/lib/calculators/linked-fields';
 import { cn } from '@/lib/utils';
 
 // Form controls shared by the calculators: number fields that accept "1,500" or "4.7k", segmented
@@ -16,12 +17,36 @@ const SELECT_CLASS =
 
 // A field's text plus what it reads as; `invalid` only once something unreadable has been typed.
 // `unit` may be typed after the number ("12 V").
-export function useNumberField(initial: string, options: { allowPrefix?: boolean; unit?: string } = {}) {
+export type NumberFieldState = { text: string; setText: (text: string) => void; value: number | null; invalid: boolean };
+export function useNumberField(initial: string, options: { allowPrefix?: boolean; unit?: string } = {}): NumberFieldState {
   const [text, setText] = React.useState(initial);
   const value = parseCalculatorNumber(text, options);
   return { text, setText, value, invalid: text.trim() !== '' && value === null };
 }
-export type NumberFieldState = ReturnType<typeof useNumberField>;
+
+// Fields where any two give the rest (lib/calculators/linked-fields): `inputs` and `values` are the
+// two the result is worked out from; `field(key, calculatedText)` is a field's state, showing what
+// was typed or, for a calculated field, `calculatedText`.
+export function useLinkedFields<K extends string>(units: Record<K, string>, initial: Partial<Record<K, string>>) {
+  const [state, setState] = React.useState<LinkedFields<K>>(() => ({ order: Object.keys(initial) as K[], texts: initial }));
+  const inputs = linkedInputs(state, units);
+  const values = Object.fromEntries(inputs.map((key) => [key, readLinkedField(state.texts[key] ?? '', units[key])])) as Partial<
+    Record<K, number>
+  >;
+  const isCalculated = (key: K) => !state.order.includes(key);
+  const field = (key: K, calculatedText: string): NumberFieldState => {
+    const text = isCalculated(key) ? calculatedText : (state.texts[key] ?? '');
+    const value = readLinkedField(text, units[key]);
+    return {
+      text,
+      setText: (next: string) => setState((current) => editLinkedField(current, key, next, units)),
+      value,
+      invalid: text.trim() !== '' && value === null,
+    };
+  };
+  const clear = () => setState({ order: [], texts: {} });
+  return { inputs, values, isCalculated, field, clear };
+}
 
 export function NumberField({
   id,
@@ -29,16 +54,22 @@ export function NumberField({
   unit,
   field,
   hint,
+  calculated,
   placeholder,
 }: {
   id: string;
   label: string;
-  unit?: React.ReactNode;
+  unit?: string;
   field: NumberFieldState;
   hint?: React.ReactNode;
+  // For a field worked out from the others: what it was worked out from, shown in place of the hint.
+  calculated?: React.ReactNode;
   placeholder?: string;
 }) {
-  const hintId = hint ? `${id}-hint` : undefined;
+  const note = calculated ?? hint;
+  const hintId = note ? `${id}-hint` : undefined;
+  // A calculated value is written with its unit ("4.7 kΩ"), and someone may type it ("12 V").
+  const showUnit = unit && !field.text.trimEnd().endsWith(unit);
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
@@ -56,9 +87,13 @@ export function NumberField({
           placeholder={placeholder}
           aria-invalid={field.invalid || undefined}
           aria-describedby={hintId}
-          className={cn(unit && 'pr-14', field.invalid && 'border-destructive focus-visible:ring-destructive')}
+          className={cn(
+            unit && 'pr-14',
+            calculated && 'border-primary/40 bg-primary/5 font-semibold text-primary-text',
+            field.invalid && 'border-destructive focus-visible:ring-destructive',
+          )}
         />
-        {unit && (
+        {showUnit && (
           <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">
             {unit}
           </span>
@@ -67,9 +102,9 @@ export function NumberField({
       {field.invalid ? (
         <p className="text-xs text-destructive">Enter a number, such as 1500 or 1.5.</p>
       ) : (
-        hint && (
-          <p id={hintId} className="text-xs text-muted-foreground">
-            {hint}
+        note && (
+          <p id={hintId} className={cn('text-xs', calculated ? 'text-primary-text' : 'text-muted-foreground')}>
+            {note}
           </p>
         )
       )}
