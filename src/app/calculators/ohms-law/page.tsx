@@ -32,7 +32,8 @@ export default function OhmsLawPage() {
       intro={
         <p>
           Ohm&apos;s law ties voltage, current and resistance together: V = I × R. With power (P = V × I) that makes four
-          quantities, and any two give the other two. Fill in two fields and leave the others empty.
+          quantities, and any two give the other two. Type two values and the other two fill in; type into any field and the
+          rest update.
         </p>
       }
       calculator={<OhmsLawCalculator />}
