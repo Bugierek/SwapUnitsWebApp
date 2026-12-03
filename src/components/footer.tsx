@@ -8,6 +8,7 @@ import { CryptoTipDialog } from '@/components/crypto-tip-dialog';
 import { FeatureRequestDialog } from '@/components/feature-request-dialog';
 import { BrowserExtensionDialog } from '@/components/browser-extension-dialog';
 import { categoryDisplayOrder } from '@/lib/unit-data';
+import { CALCULATORS_PATH } from '@/lib/calculators/registry';
 
 const FOOTER_PILL_CLASS =
   'inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary';
@@ -90,6 +91,14 @@ export function Footer() {
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 Compound units
               </a>
+              <Link
+                href={CALCULATORS_PATH}
+                prefetch={false}
+                className={FOOTER_PILL_CLASS}
+              >
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                Calculators
+              </Link>
               <a
                 href="https://github.com/Bugierek/SwapUnitsWebApp"
                 target="_blank"

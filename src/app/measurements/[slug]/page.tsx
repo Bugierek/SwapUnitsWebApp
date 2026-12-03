@@ -23,6 +23,7 @@ import { DataStorageExplainer } from '@/components/data-storage-explainer';
 import { categoryHasNotations, describeUnitNotes, isRatioCategory } from '@/lib/unit-notations';
 import { COMPOUND_CONVERTER_PATH, isDerivedCategory } from '@/lib/compound-units';
 import { UNITS_PATH, getUnitPagePath } from '@/lib/unit-pages';
+import { getCalculatorsForCategory } from '@/lib/calculators/registry';
 import dynamic from 'next/dynamic';
 
 
@@ -309,6 +310,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
               categoryHasNotations(info.category) && { href: '/unit-notations', label: 'All unit notations' },
               // Units built from others (pressure is force per area): kN/cm² and the like.
               isDerivedCategory(info.category) && { href: COMPOUND_CONVERTER_PATH, label: 'Compound units' },
+              ...getCalculatorsForCategory(info.category).map((calculator) => ({ href: calculator.path, label: calculator.title })),
               { href: UNITS_PATH, label: 'All units A–Z' },
             ]
               .filter((link): link is { href: string; label: string } => Boolean(link))

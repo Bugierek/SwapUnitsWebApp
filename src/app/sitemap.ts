@@ -4,6 +4,7 @@ import { getCategorySlug } from "@/lib/category-slugs";
 import { listAllConversionPairs } from "@/lib/conversion-pairs";
 import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
 import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";
+import { CALCULATORS, CALCULATORS_PATH } from "@/lib/calculators/registry";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://swapunits.com";
 
@@ -19,6 +20,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/unit-notations` },
     { url: `${baseUrl}${COMPOUND_CONVERTER_PATH}` },
     { url: `${baseUrl}${UNITS_PATH}` },
+    { url: `${baseUrl}${CALCULATORS_PATH}` },
+    ...CALCULATORS.map((calculator) => ({ url: `${baseUrl}${calculator.path}` })),
   ];
 
   categoryDisplayOrder.forEach((category) => {
