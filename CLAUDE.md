@@ -16,7 +16,7 @@ Next.js 15 App Router, React 18, Tailwind + shadcn primitives (`src/components/u
 ### Surfaces
 | Surface | Entry | Converter UI |
 |---|---|---|
-| Homepage | `app/page.tsx` | `UnitConverter` (`components/unit-converter.tsx`, ~4k lines); below it category tiles and 36 popular pairs (`lib/popular-pairs.ts`, the most-searched, not all presets) |
+| Homepage | `app/page.tsx` | `UnitConverter` (`components/unit-converter.tsx`, ~4k lines); below it, in this order, the calculators, category tiles and 36 popular pairs (`lib/popular-pairs.ts`, the most-searched, not all presets) |
 | Category pages | `app/measurements/[slug]` | `UnitConverter` + category content |
 | Pair pages (SEO) | `app/conversions/[categorySlug]/[pairSlug]` | `PairConverter` |
 | Embeddable widget | `app/widget/page.tsx` | standalone; uses neither converter |
