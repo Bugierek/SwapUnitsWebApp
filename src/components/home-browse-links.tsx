@@ -2,7 +2,9 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
+import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
 import { UnitIcon } from '@/components/unit-icon';
+import { CALCULATORS } from '@/lib/calculators/registry';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
@@ -137,6 +139,32 @@ export function HomeBrowseLinks() {
               </Link>
             </li>
           ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="home-calculators" className={cardClassName}>
+        <SectionHeader
+          id="home-calculators"
+          title="Calculators"
+          description="Electrical calculators with the formula, a worked example and sources."
+          count={`${CALCULATORS.length} calculators`}
+        />
+        <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          {CALCULATORS.map((calculator) => {
+            const Icon = CALCULATOR_ICONS[calculator.slug];
+            return (
+              <li key={calculator.slug}>
+                <Link href={calculator.path} className={tileClassName}>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span className="text-sm font-semibold leading-tight text-foreground transition group-hover:text-primary">
+                    {calculator.title}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
     </div>

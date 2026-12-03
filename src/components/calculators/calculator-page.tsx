@@ -1,0 +1,181 @@
+import * as React from 'react';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Footer } from '@/components/footer';
+import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
+import { SiteBreadcrumb } from '@/components/site-breadcrumb';
+import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
+import { getCategoryPath } from '@/lib/category-slugs';
+import type { ConversionSource } from '@/lib/conversion-sources';
+import { CALCULATORS, CALCULATORS_PATH, getCalculator, type CalculatorSlug } from '@/lib/calculators/registry';
+import { pageMetadata } from '@/lib/page-metadata';
+import { unitData } from '@/lib/unit-data';
+
+// The frame the calculator pages share: breadcrumb, heading, the calculator, the explanation
+// sections, FAQ, sources and links to the other calculators. Server-rendered and static; only the
+// calculator itself is a client component.
+
+export const LINK_CLASS = 'font-semibold text-primary-text transition hover:text-primary-text/80';
+
+const HOME_CRUMB = { name: 'Home', url: '/' };
+const CALCULATORS_CRUMB = { name: 'Calculators', url: CALCULATORS_PATH };
+
+export const calculatorMetadata = (slug: CalculatorSlug, text: { title: string; description: string }) =>
+  pageMetadata(getCalculator(slug).path, text);
+
+export function PageSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="space-y-3">
+      <h2 id={id} className="text-xl font-semibold text-foreground">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+// A section whose content sits on a card.
+export function CalculatorSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+  return (
+    <PageSection id={id} title={title}>
+      <div className="space-y-3 rounded-2xl border border-border/60 bg-card px-4 py-4 text-sm text-muted-foreground sm:px-5">
+        {children}
+      </div>
+    </PageSection>
+  );
+}
+
+// Breadcrumb, badge, heading and intro, then the page's content and the footer: the index page
+// and every calculator page.
+function CalculatorShell({
+  badge,
+  title,
+  intro,
+  trail,
+  children,
+}: {
+  badge: string;
+  title: string;
+  intro: React.ReactNode;
+  trail: Array<{ name: string; url: string }>;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="min-h-screen bg-background">
+      <CategoryTopbarBridge />
+      <div className="mx-auto flex w-full max-w-4xl flex-col gap-10 px-4 pb-16 pt-12 sm:px-6 lg:px-8">
+        <SiteBreadcrumb trail={trail} />
+        <section className="space-y-3">
+          <Badge variant="outline" className="rounded-full border-border/60 bg-primary/5 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.25em] text-primary-text">
+            {badge}
+          </Badge>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{title}</h1>
+          <div className="space-y-2 text-base text-muted-foreground sm:text-lg">{intro}</div>
+        </section>
+        {children}
+      </div>
+      <Footer />
+    </div>
+  );
+}
+
+export function CalculatorsIndexShell({ title, intro, children }: { title: string; intro: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <CalculatorShell badge="Tools" title={title} intro={intro} trail={[HOME_CRUMB, CALCULATORS_CRUMB]}>
+      {children}
+    </CalculatorShell>
+  );
+}
+
+export function CalculatorPage({
+  slug,
+  intro,
+  calculator,
+  faq,
+  sources,
+  children,
+}: {
+  slug: CalculatorSlug;
+  intro: React.ReactNode;
+  calculator: React.ReactNode;
+  faq: Array<{ question: string; answer: React.ReactNode }>;
+  sources: ConversionSource[];
+  // The explanation sections between the calculator and the FAQ.
+  children?: React.ReactNode;
+}) {
+  const entry = getCalculator(slug);
+  const others = CALCULATORS.filter((item) => item.slug !== slug);
+
+  return (
+    <CalculatorShell
+      badge="Calculator"
+      title={entry.title}
+      intro={intro}
+      trail={[HOME_CRUMB, CALCULATORS_CRUMB, { name: entry.title, url: entry.path }]}
+    >
+      {calculator}
+
+      {children}
+
+      <PageSection id="calculator-faq" title="Frequently asked questions">
+        <div className="space-y-3">
+          {faq.map((item) => (
+            <details key={item.question} className="group rounded-2xl border border-border/60 bg-card px-4 py-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground">
+                <span>{item.question}</span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-90" aria-hidden="true" />
+              </summary>
+              <div className="mt-3 space-y-2 text-sm text-muted-foreground">{item.answer}</div>
+            </details>
+          ))}
+        </div>
+      </PageSection>
+
+      <CalculatorSection id="calculator-sources" title="Sources">
+        <ul className="space-y-3">
+          {sources.map((source) => (
+            <li key={source.id} className="leading-relaxed">
+              <p className="font-semibold text-foreground">{source.title}</p>
+              <p className="mt-1">
+                <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}{' '}
+                <a href={source.url} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
+                  View source
+                </a>
+              </p>
+            </li>
+          ))}
+        </ul>
+      </CalculatorSection>
+
+      <PageSection id="calculator-related" title="Related">
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {others.map((item) => {
+            const Icon = CALCULATOR_ICONS[item.slug];
+            return (
+              <li key={item.slug}>
+                <Link
+                  href={item.path}
+                  className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm transition hover:border-primary/60 hover:bg-primary/5"
+                >
+                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span className="font-medium text-foreground">{item.title}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        {/* No prefetch: a category page brings the full converter's JavaScript with it. */}
+        <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {entry.categories.map((category) => (
+            <Link key={category} href={getCategoryPath(category)} prefetch={false} className={`inline-flex items-center gap-1 ${LINK_CLASS}`}>
+              {unitData[category].name} converter
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          ))}
+        </p>
+      </PageSection>
+    </CalculatorShell>
+  );
+}
