@@ -4,18 +4,23 @@ import {
   COMPOUND_CATEGORIES,
   convertCompoundQuery,
   describeAnswer,
-  describeWorking,
+  describeWorkingSteps,
   formatCompoundNumber,
   listCategoryValues,
   listCompoundAtoms,
   renderDimensions,
   renderUnitTerms,
+  sayText,
   type CompoundResult,
 } from '@/lib/compound-units';
 import { convertNumericValue } from '@/lib/conversion-math';
 import { getCompoundHandoff } from '@/lib/compound-handoff';
 import { unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
+
+// The working as the English page shows it.
+const describeWorking = (answer: Parameters<typeof describeWorkingSteps>[0]) =>
+  describeWorkingSteps(answer).map((line) => (typeof line === 'string' ? line : sayText(line)));
 
 // Exact definitions, independent of unit-data.ts.
 const LB = 0.45359237; // kg
