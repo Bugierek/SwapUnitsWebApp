@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { isCurrencyCode } from '@/lib/unit-data';
+import { isRateHistoryPair } from '@/lib/unit-data';
 
 export type FxPoint = { date: string; value: number };
 
@@ -53,11 +53,11 @@ export function useFxHistory(from: string, to: string, days: number) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Only listed currency codes are fetched. FxSparkline calls the hook with empty codes when it
-    // has no pair to show, and a converter switching to Currency renders once with the previous
-    // category's units ("lb/ft³", "nm") before they update; that render used to fire a request
-    // /api/fx-history rejected with 400.
-    if (!isCurrencyCode(from) || !isCurrencyCode(to)) return;
+    // Only listed currency codes (and BTC or sat against one) are fetched. FxSparkline calls the
+    // hook with empty codes when it has no pair to show, and a converter switching to Currency
+    // renders once with the previous category's units ("lb/ft³", "nm") before they update; that
+    // render used to fire a request /api/fx-history rejected with 400.
+    if (!isRateHistoryPair(from, to)) return;
     let cancelled = false;
     setLoading(true);
     setError(null);

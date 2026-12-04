@@ -22,7 +22,7 @@ const CATEGORY_DEFAULT_PAIRS: Partial<Record<UnitCategory, CategoryDefaultPair>>
   'Fuel Economy': { fromUnit: 'km/L', toUnit: 'MPG (US)' },
   'Data Storage': { fromUnit: 'GB', toUnit: 'MB' },
   'Data Transfer Rate': { fromUnit: 'Mbps', toUnit: 'MB/s' },
-  Bitcoin: { fromUnit: 'BTC', toUnit: 'sat' },
+  Bitcoin: { fromUnit: 'BTC', toUnit: 'USD' },
   Currency: { fromUnit: 'EUR', toUnit: 'USD' },
   Angle: { fromUnit: '°', toUnit: 'rad' },
   Acceleration: { fromUnit: 'g₀', toUnit: 'm/s²' },

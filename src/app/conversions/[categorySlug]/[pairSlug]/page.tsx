@@ -6,11 +6,11 @@ import {
   resolveConversionPairPage,
   type ResolvedConversionPairPage,
 } from '@/lib/conversion-pairs';
-import { getUnitsForCategory, getPresetsForCategory } from '@/lib/unit-data';
+import { getUnitsForCategory, getPresetsForCategory, isCurrencyCode, pairUsesLiveRates } from '@/lib/unit-data';
 import { getCategoryInfo } from '@/lib/category-info';
 import { convertNumericValue } from '@/lib/conversion-math';
 import { type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
-import { getServerFxRates } from '@/lib/server-fx';
+import { getServerRatesForCategory } from '@/lib/server-fx';
 import { getConversionRelation, type FxContext } from '@/lib/conversion-formula';
 import {
   buildCurrencyRateMessages,
@@ -34,6 +34,11 @@ type PageParams = {
 const sampleMultipliers: number[] = [0.25, 0.5, 1, 2, 5, 10, 25, 100];
 const temperatureSampleSet: number[] = [-40, -10, 0, 32, 68, 100];
 const currencySampleSet: number[] = [1, 5, 10, 20, 50, 100, 500, 1000];
+// Amounts people hold or pay: fractions of a bitcoin, satoshis from a tip to a whole coin.
+const bitcoinSampleSets: Record<string, number[]> = {
+  BTC: [0.0001, 0.001, 0.01, 0.1, 0.5, 1, 5, 10],
+  sat: [100, 1000, 10_000, 50_000, 100_000, 1_000_000, 10_000_000, 100_000_000],
+};
 
 // Realistic values per Fuel Economy unit (EVs from about 20 to 50 kWh/100mi, gasoline cars from
 // about 15 to 50 MPG), so quick-table rows describe real vehicles rather than 2, 4, 6...
@@ -61,8 +66,11 @@ const buildSampleValues = (category: UnitCategory, unitSymbol: string): number[]
   if (category === 'Fuel Economy') {
     return fuelEconomySampleSets[unitSymbol] ?? fuelEconomyFallbackSampleSet;
   }
-  if (category === 'Currency') {
+  if (category === 'Currency' || (category === 'Bitcoin' && isCurrencyCode(unitSymbol))) {
     return currencySampleSet;
+  }
+  if (category === 'Bitcoin') {
+    return bitcoinSampleSets[unitSymbol] ?? sampleMultipliers;
   }
   return sampleMultipliers;
 };
@@ -72,7 +80,8 @@ const buildPairCopyInput = async (resolved: ResolvedConversionPairPage): Promise
   fxRates: FxRatesResponse | null;
 }> => {
   const { category, fromUnit, toUnit } = resolved;
-  const fxRates = category === 'Currency' ? await getServerFxRates() : null;
+  // Currency pages and Bitcoin's pairs with a currency (ECB rates and the BTC price); BTC to sat needs none.
+  const fxRates = pairUsesLiveRates(category, fromUnit.symbol, toUnit.symbol) ? await getServerRatesForCategory(category) : null;
   const fxContext: FxContext | null = fxRates
     ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
     : null;
@@ -86,6 +95,7 @@ const buildPairCopyInput = async (resolved: ResolvedConversionPairPage): Promise
       reverseRelation: getConversionRelation(category, toUnit.symbol, fromUnit.symbol, fxContext),
       fxContext,
       fxDate: fxRates?.date ?? null,
+      fxBtc: fxRates?.btc ?? null,
     },
   };
 };
@@ -210,7 +220,7 @@ export default async function ConversionPairPage({ params }: PageProps) {
 
   // Latest rates seed the live converter, so the HTML shows the converted value. Historical links
   // (?fxMode=historical&fxDate=...) switch to their date in the browser.
-  const initialFxRates = category === 'Currency' ? fxRates : null;
+  const initialFxRates = fxRates;
   // When this HTML was rendered. ISR serves a stale page once before regenerating it in the
   // background (and a cold-started server starts from the build-time HTML), so PairConverter
   // refetches rates when the page is older than the 1-hour revalidate window.
@@ -232,7 +242,7 @@ export default async function ConversionPairPage({ params }: PageProps) {
         toUnit={{ symbol: resolvedToSymbol, name: toUnitDetails.name }}
         formulaInsight={buildFormulaInsightMessages(copy)}
         quickTableHint={buildQuickTableHintMessages(copy)}
-        rateSummary={category === 'Currency' ? buildCurrencyRateMessages(copy) : null}
+        rateSummary={fxRates ? buildCurrencyRateMessages(copy) : null}
         titleAnswer={buildPairTitleAnswer(copy)}
         titleWithSymbols={buildPairTitle(copy).includes(`(${resolvedFromSymbol} to ${resolvedToSymbol})`)}
         exampleRows={exampleRows}

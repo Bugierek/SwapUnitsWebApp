@@ -290,7 +290,8 @@ export function buildFinderItems(): ConversionComboboxItem[] {
     const localeCategory = getFinderLocale()?.categoryLabels.get(category);
     return units.flatMap<ConversionComboboxItem>((fromUnit) =>
       units
-        .filter((toUnit) => toUnit.symbol !== fromUnit.symbol)
+        // Two currencies listed in Bitcoin are the Currency category's pair, listed there.
+        .filter((toUnit) => toUnit.symbol !== fromUnit.symbol && !(fromUnit.unitType === 'currency' && toUnit.unitType === 'currency'))
         .map((toUnit) => {
           const label = `${fromUnit.symbol} to ${toUnit.symbol}`;
           const pairUrl = buildConversionPairUrl(category, fromUnit.symbol, toUnit.symbol);

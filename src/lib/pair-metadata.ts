@@ -1,6 +1,8 @@
 import type { UnitCategory } from '@/types';
 import { interpolate, msg, type Vars } from '@/i18n/translate';
 import { convertNumericValue } from '@/lib/conversion-math';
+import type { FxRatesResponse } from '@/lib/fx';
+import { pairUsesBtcPrice } from '@/lib/unit-data';
 import {
   buildConversionFormula,
   formatFxDateLabel,
@@ -26,7 +28,12 @@ export type PairCopyInput = {
   fxContext?: FxContext | null;
   /** 'YYYY-MM-DD' date of the FX rates, when available. */
   fxDate?: string | null;
+  /** Where the BTC price of a Bitcoin pair with a currency is from (FxRatesResponse.btc). */
+  fxBtc?: FxRatesResponse['btc'] | null;
 };
+
+/** A Bitcoin pair with a currency: priced at the BTC price, not only ECB rates. */
+const isBtcPricePair = (input: PairCopyInput) => pairUsesBtcPrice(input.category, input.from.symbol, input.to.symbol);
 
 // Titles longer than this (before the "| SwapUnits" template) drop the "(kg to lb)" part.
 const MAX_TITLE_LENGTH = 65;
@@ -99,6 +106,11 @@ export const renderPairMessages = (segments: PairMessage[]): string =>
 export const buildCurrencyRateMessages = (input: PairCopyInput): PairMessage[] | null => {
   const rates = buildRatePairText(input);
   if (!rates) return null;
+  if (isBtcPricePair(input)) {
+    return input.fxBtc && input.fxDate
+      ? [{ message: msg('{rates} (bitcoin price from {source}, ECB rates from {date})'), vars: { rates, source: input.fxBtc.source, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
+      : null;
+  }
   return input.fxDate
     ? [{ message: msg('{rates} (ECB reference rate, {date})'), vars: { rates, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
     : [{ message: msg('{rates} (ECB reference rate)'), vars: { rates } }];
@@ -115,7 +127,7 @@ const titleAnswer = (input: PairCopyInput): string | null => {
   if (!relation) return null;
   switch (relation.kind) {
     case 'currency':
-      return 'Exchange Rate';
+      return isBtcPricePair(input) ? 'Live Price' : 'Exchange Rate';
     case 'proportional':
       return `1 ${from.symbol} = ${sig(relation.factor)} ${to.symbol}`;
     case 'temperature':
@@ -141,6 +153,14 @@ export const buildPairTitle = (input: PairCopyInput): string => {
 export const buildPairDescription = (input: PairCopyInput): string => {
   const { relation, from, to, category } = input;
   const names = `${from.name} to ${to.name}`;
+
+  if (isBtcPricePair(input)) {
+    const rates = buildRatePairText(input, ' and ');
+    if (rates && input.fxBtc) {
+      return `Convert ${names}: ${rates} (bitcoin price from ${input.fxBtc.source}). Live and historical prices, a quick conversion table and a free converter.`;
+    }
+    return `Convert ${names} (${from.symbol} to ${to.symbol}) at the live bitcoin price, with historical prices and a free converter.`;
+  }
 
   if (relation?.kind === 'currency') {
     const rates = buildRatePairText(input, ' and ');
@@ -238,6 +258,16 @@ export const buildFormulaInsightMessages = (input: PairCopyInput): PairMessage[]
           'One unit measures consumption (energy or fuel per distance) and the other efficiency (distance per unit of energy or fuel), so they are inversely related: {formula}.',
         ),
         vars,
+      },
+    ];
+  }
+
+  if (isBtcPricePair(input)) {
+    return [
+      {
+        message: msg(
+          "The bitcoin price is Coinbase's BTC to EUR spot price (Bitstamp's when Coinbase doesn't answer), and other currencies use the European Central Bank's daily reference rates against the euro. A past date uses that day's closing price.",
+        ),
       },
     ];
   }

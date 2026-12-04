@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 
+import { fetchLatestBtcEur, withBtcRate } from '@/lib/btc-price';
 import { fetchFxRates, type CurrencyCode } from '@/lib/fx';
 
 export async function GET(request: Request) {
@@ -10,8 +11,15 @@ export async function GET(request: Request) {
     ? (symbolsParam.split(',').map((s) => s.toUpperCase()) as CurrencyCode[])
     : undefined;
 
+  // btc=1 adds BTC (the Bitcoin category's rates). Without a BTC price the ECB rates still come back.
+  const withBtc = searchParams.get('btc') === '1';
+
   try {
-    const data = await fetchFxRates(base, symbols);
+    const [rates, btc] = await Promise.all([
+      fetchFxRates(base, symbols),
+      withBtc ? fetchLatestBtcEur() : Promise.resolve(null),
+    ]);
+    const data = withBtcRate(rates, btc);
 
     return NextResponse.json(data, {
       headers: {

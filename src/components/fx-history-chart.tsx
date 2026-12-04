@@ -28,6 +28,18 @@ const formatDate = (dateStr: string, days: number, intlLocale: string): string =
   }
 };
 
+// `decimals` fixed decimals, as currency rates always showed (1.0801), except where that fails:
+// from 10,000 whole numbers with grouping (BTC in USD, 50,397), and below 0.01 four significant
+// digits (1 USD = 0.00001984 BTC; fixed decimals showed 0.0000).
+export const formatChartValue = (value: number, decimals = 4): string => {
+  const abs = Math.abs(value);
+  if (!Number.isFinite(value)) return '—';
+  if (value === 0) return '0';
+  if (abs >= 10_000) return Math.round(value).toLocaleString('en-US');
+  if (abs > 0 && abs < 0.01) return value.toFixed(Math.min(20, Math.ceil(-Math.log10(abs)) + 3));
+  return value.toFixed(decimals);
+};
+
 type FxHistoryChartProps = {
   from: string;
   to: string;
@@ -88,7 +100,8 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
   const maxRaw = values.length ? Math.max(...values) : 1;
   const baseRange = maxRaw - minRaw || 1;
   const pad = baseRange * 0.08; // Slightly more padding
-  const min = minRaw - pad;
+  // Rates are positive: the padding never takes the scale below 0 (BTC's history starts near 200 EUR).
+  const min = minRaw >= 0 ? Math.max(0, minRaw - pad) : minRaw - pad;
   const max = maxRaw + pad;
   const range = max - min || 1;
   const width = 700;
@@ -283,7 +296,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                     transform: 'translateY(-50%)',
                   }}
                 >
-                  {numbers.text(value.toFixed(4))}
+                  {numbers.text(formatChartValue(value))}
                 </div>
               );
             })}
@@ -517,7 +530,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   zIndex: 40,
                 }}
               >
-                {numbers.text(activePoint.value.toFixed(4))}
+                {numbers.text(formatChartValue(activePoint.value))}
               </div>
             )}
 
@@ -532,7 +545,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   zIndex: 40,
                 }}
               >
-                {numbers.text(points[highlightIdx].value.toFixed(4))}
+                {numbers.text(formatChartValue(points[highlightIdx].value))}
               </div>
             )}
             
@@ -568,9 +581,9 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   zIndex: 50,
                 }}
               >
-                <span className="font-mono text-xs font-semibold">{numbers.text(activePoint.value.toFixed(6))}</span>
+                <span className="font-mono text-xs font-semibold">{numbers.text(formatChartValue(activePoint.value, 6))}</span>
                 <span className="font-mono text-xs text-muted-foreground">
-                  {numbers.text(`${inputValue.toFixed(2)} ${from} = ${(inputValue * activePoint.value).toFixed(2)} ${to}`)}
+                  {numbers.text(`${formatChartValue(inputValue, 2)} ${from} = ${formatChartValue(inputValue * activePoint.value, 2)} ${to}`)}
                 </span>
                 {onDateSelect && (
                   <span className="text-[10px] text-muted-foreground/70">{t('Click to copy & convert')}</span>

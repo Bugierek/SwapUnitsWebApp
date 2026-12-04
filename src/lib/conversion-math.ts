@@ -1,6 +1,6 @@
 import { getUnitsForCategory } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
-import { convertCurrency, type FxRatesResponse, type CurrencyCode } from '@/lib/fx';
+import { convertCurrency, type FxRatesResponse, type CurrencyCode, type RateCode } from '@/lib/fx';
 
 export function convertNumericValue(
   category: UnitCategory,
@@ -23,7 +23,24 @@ export function convertNumericValue(
 
   let resultValue: number;
 
-  if (category === 'Currency') {
+  if (fromUnitData.unitType === 'currency' || toUnitData.unitType === 'currency') {
+    // Bitcoin with a currency: BTC or sat as BTC (factor), priced with the BTC rate in fxContext
+    // (bitcoin per 1 EUR) crossed with the ECB rates. BTC to sat stays a plain factor below.
+    if (!fxContext) return null;
+    const asRateCode = (unit: typeof fromUnitData) => (unit.unitType === 'currency' ? (unit.symbol as CurrencyCode) : 'BTC');
+    try {
+      const converted = convertCurrency(
+        fromUnitData.unitType === 'currency' ? numericValue : numericValue * fromUnitData.factor,
+        asRateCode(fromUnitData) as RateCode,
+        asRateCode(toUnitData) as RateCode,
+        fxContext.base,
+        fxContext.rates,
+      );
+      resultValue = toUnitData.unitType === 'currency' ? converted : converted / toUnitData.factor;
+    } catch {
+      return null;
+    }
+  } else if (category === 'Currency') {
     if (!fxContext) return null;
     try {
       resultValue = convertCurrency(

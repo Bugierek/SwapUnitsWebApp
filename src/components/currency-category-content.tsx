@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { UnitConverter, type UnitConverterHandle } from '@/components/unit-converter';
 import { FxHistoryChart } from '@/components/fx-history-chart';
 import type { UnitCategory } from '@/types';
+import { pairUsesLiveRates } from '@/lib/unit-data';
 import { useT } from '@/i18n/hooks';
 
 type CurrencyCategoryContentProps = {
@@ -13,6 +14,9 @@ type CurrencyCategoryContentProps = {
   initialToUnit: string;
 };
 
+// The category page of a category with live rates (Currency, Bitcoin): the converter and, below it,
+// the rate history of the selected pair, linked both ways (a point on the chart sets the date). In
+// Bitcoin the chart shows for pairs with a currency only (BTC to sat is a fixed ratio).
 export function CurrencyCategoryContent({
   category,
   initialFromUnit,
@@ -23,6 +27,8 @@ export function CurrencyCategoryContent({
   const [selectedTo, setSelectedTo] = React.useState(initialToUnit);
   const [highlightDate, setHighlightDate] = React.useState<Date | null>(null);
   const converterRef = React.useRef<UnitConverterHandle>(null);
+  const isCurrency = category === 'Currency';
+  const showChart = pairUsesLiveRates(category, selectedFrom, selectedTo);
 
   const handleUnitsChange = React.useCallback(
     (from: string, to: string) => {
@@ -49,12 +55,16 @@ export function CurrencyCategoryContent({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-foreground">{t('Convert currencies instantly')}</h2>
+            <h2 className="text-xl font-semibold text-foreground">
+              {isCurrency ? t('Convert currencies instantly') : t('Convert bitcoin instantly')}
+            </h2>
             <p className="text-sm text-muted-foreground">
-              {t('This converter shows currencies only. Pick any two and get results immediately.')}
+              {isCurrency
+                ? t('This converter shows currencies only. Pick any two and get results immediately.')
+                : t('This converter shows bitcoin, satoshis and every currency, at the live bitcoin price. Pick any two and get results immediately.')}
             </p>
           </div>
-          <Link href="/#converter" className="text-sm font-semibold text-primary transition hover:text-primary/80">
+          <Link href="/#converter" className="text-sm font-semibold text-primary-text transition hover:text-primary-text/80">
             {t('Open full converter')}
           </Link>
         </div>
@@ -72,23 +82,29 @@ export function CurrencyCategoryContent({
         />
       </section>
 
-      <section className="-mx-6 scroll-mt-20 lg:mx-0">
-        <div className="space-y-4 rounded-3xl border border-border/60 bg-card px-4 py-5 shadow-sm sm:px-6">
-          <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-foreground">{t('Historical exchange rates')}</h2>
-            <p className="text-sm text-muted-foreground">
-              {t('Track how {from} to {to} rates have changed over time. Click on any point to select a historical date.', { from: selectedFrom, to: selectedTo })}
-            </p>
+      {showChart && (
+        <section className="-mx-6 scroll-mt-20 lg:mx-0">
+          <div className="space-y-4 rounded-3xl border border-border/60 bg-card px-4 py-5 shadow-sm sm:px-6">
+            <div className="space-y-1">
+              <h2 className="text-xl font-semibold text-foreground">
+                {isCurrency ? t('Historical exchange rates') : t('Historical bitcoin prices')}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {isCurrency
+                  ? t('Track how {from} to {to} rates have changed over time. Click on any point to select a historical date.', { from: selectedFrom, to: selectedTo })
+                  : t('Track how the {from} to {to} price has changed over time. Click on any point to select a historical date.', { from: selectedFrom, to: selectedTo })}
+              </p>
+            </div>
+            <FxHistoryChart
+              from={selectedFrom}
+              to={selectedTo}
+              className="mt-4"
+              highlightDate={highlightDate}
+              onDateSelect={handleDateSelect}
+            />
           </div>
-          <FxHistoryChart
-            from={selectedFrom}
-            to={selectedTo}
-            className="mt-4"
-            highlightDate={highlightDate}
-            onDateSelect={handleDateSelect}
-          />
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

@@ -17,7 +17,8 @@ export type Unit = {
   name: string;
   symbol: string;
   factor: number; // Factor to convert from this unit to the base unit of the category
-  unitType?: 'frequency' | 'wavelength' | 'direct_efficiency' | 'inverse_consumption';
+  /** 'currency': a fiat currency listed in another category (Bitcoin), converted at live rates. */
+  unitType?: 'frequency' | 'wavelength' | 'direct_efficiency' | 'inverse_consumption' | 'currency';
   /** Other exact notations for this unit; see UnitNotation. */
   alsoWrittenAs?: UnitNotation[];
 };

@@ -723,6 +723,10 @@ const UNIT_SPECIFIC_TARGETS: Partial<Record<UnitCategory, Record<string, string[
     'Kbps': ['KB/s'],
     'KB/s': ['Kbps'],
   },
+  // BTC to the category's default pair (USD); a satoshi amount to BTC, as before the currencies.
+  'Bitcoin': {
+    'sat': ['BTC'],
+  },
   'Angle': {
     'mrad': ['°'],
     'arcmin': ['°'],

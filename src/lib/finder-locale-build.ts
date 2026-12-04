@@ -5,6 +5,7 @@
 import type { LocaleBundle, UnitNameForms } from '@/i18n/locale-bundle';
 import { LOCALE_INFO } from '@/i18n/config';
 import { ALL_SI_PREFIXES } from '@/lib/si-prefixes';
+import { unitData } from '@/lib/unit-data';
 import { WORD_CHAR, escapeRegex, foldDiacritics, unitKey, type FinderLocale, type FinderLocaleAlias } from '@/lib/finder-locale';
 
 const lower = (text: string) => text.toLocaleLowerCase().replace(/\s+/g, ' ').trim();
@@ -79,6 +80,17 @@ export function buildFinderLocale(bundle: LocaleBundle): FinderLocale {
     const list = Array.from(set).filter(Boolean);
     formsByUnit.set(unitKey(category, symbol), list);
     list.forEach((alias) => aliases.push({ alias, symbol, category }));
+  });
+
+  // Bitcoin lists the currencies under Currency's names, so their forms read as Bitcoin's units too
+  // ("1 btc na złote"). After Currency's: a currency on its own stays Currency's.
+  Object.entries(unitData).forEach(([category, data]) => {
+    data.units.forEach((unit) => {
+      const list = unit.unitType === 'currency' ? formsByUnit.get(unitKey('Currency', unit.symbol)) : undefined;
+      if (!list) return;
+      formsByUnit.set(unitKey(category, unit.symbol), list);
+      list.forEach((alias) => aliases.push({ alias, symbol: unit.symbol, category }));
+    });
   });
 
   // SI prefixes by their names in the language ("mikro na nano"), except a name that is also another

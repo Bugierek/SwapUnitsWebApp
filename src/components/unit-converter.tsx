@@ -16,7 +16,7 @@ import {
 import type { MeasurementCategoryOption } from '@/components/measurement-category-dropdown';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
-import { unitData, getUnitsForCategory, categoryDisplayOrder, CATEGORY_SECTIONS } from '@/lib/unit-data';
+import { unitData, getUnitsForCategory, categoryDisplayOrder, CATEGORY_SECTIONS, isCurrencyCode, pairUsesBtcPrice, pairUsesLiveRates, usesLiveRates } from '@/lib/unit-data';
 import type { UnitCategory, ConversionResult, Preset, NumberFormat, ConversionHistoryItem, FavoriteItem, ConversionHistoryMeta } from '@/types';
 import {
   Copy,
@@ -55,6 +55,7 @@ import { convertNumericValue, convertUnitsDetailed } from '@/lib/conversion-math
 import {
   buildConversionFormula,
   buildWorkedFormula,
+  describeBtcRates,
   formatFormulaNumber,
   formatSignificant,
   getConversionRelation,
@@ -81,7 +82,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
+import { firstRateDate, type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
 import { AccordionTabs, type AccordionTabItem } from '@/components/accordion-tabs';
 import {
   formatConversionValue,
@@ -332,7 +333,7 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
     const formValues = getValues();
     const { category, fromUnit, toUnit, value } = formValues;
     if (
-      category !== 'Currency' ||
+      !pairUsesLiveRates(category as UnitCategory | '', fromUnit ?? '', toUnit ?? '') ||
       !fromUnit ||
       !toUnit ||
       value === undefined ||
@@ -344,7 +345,7 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
     const numericValue = Number(value);
     if (!Number.isFinite(numericValue)) return;
     const result = convertUnitsDetailed({
-      category: 'Currency',
+      category: category as UnitCategory,
       fromUnit,
       toUnit,
       value: numericValue,
@@ -355,8 +356,11 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
   const rhfCategory = watch("category") as UnitCategory | "";
   const rhfFromUnit = watch("fromUnit");
   const rhfToUnit = watch("toUnit");
+  // Currency pairs and Bitcoin's pairs with a currency (BTC price × ECB rates); BTC to sat needs no rates.
+  const pairNeedsRates = pairUsesLiveRates(rhfCategory, rhfFromUnit ?? '', rhfToUnit ?? '');
+  const isBtcRatesPair = pairUsesBtcPrice(rhfCategory, rhfFromUnit ?? '', rhfToUnit ?? '');
   const fxRateDateMessage = React.useMemo<React.ReactNode>(() => {
-    if (rhfCategory !== 'Currency') return null;
+    if (!pairNeedsRates) return null;
     if (fxErrorRef.current) return t(fxErrorRef.current);
     if (!fxRates) {
       return isHistoricalMode
@@ -371,6 +375,10 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
       month: 'long',
       day: 'numeric',
     });
+    if (isBtcRatesPair) {
+      const about = describeBtcRates(fxRates);
+      return t(about.text, { ...about.vars, date: formattedDate });
+    }
 
     return isHistoricalMode ? (
       <>
@@ -382,7 +390,7 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
     ) : (
       t('Using latest ECB rates ({date})', { date: formattedDate })
     );
-  }, [fxRates, rhfCategory, isHistoricalMode, t, locale, intlLocale]);
+  }, [fxRates, pairNeedsRates, isBtcRatesPair, isHistoricalMode, t, locale, intlLocale]);
   const updateMenuScrollState = React.useCallback((side: 'from' | 'to', target: HTMLElement) => {
     const atTop = target.scrollTop <= 1;
     const atBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 1;
@@ -550,7 +558,7 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
       return baseUrl;
     }
     const params = new URLSearchParams({ value: trimmedValue });
-    if (rhfCategory === 'Currency') {
+    if (pairNeedsRates) {
       if (selectedFxDate) {
         params.set('fxDate', selectedFxDate.toISOString().split('T')[0]);
         params.set('fxMode', isHistoricalMode ? 'historical' : 'latest');
@@ -559,7 +567,7 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
       }
     }
     return `${baseUrl}?${params.toString()}`;
-  }, [rhfCategory, rhfFromUnit, rhfToUnit, rhfValue, selectedFxDate, isHistoricalMode]);
+  }, [rhfCategory, rhfFromUnit, rhfToUnit, rhfValue, selectedFxDate, isHistoricalMode, pairNeedsRates]);
 
   React.useEffect(() => {
     if (!prefersTouch && ComboboxComponent && !finderAutoFocusRequestedRef.current) {
@@ -1374,7 +1382,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   // so the Formula tab matches convertNumericValue for every pair. Currency is handled separately
   // below with the live rate.
   const formulaRelation = React.useMemo(() => {
-    if (!rhfCategory || !currentFromUnit || !currentToUnit || rhfCategory === 'Currency') {
+    if (!rhfCategory || !currentFromUnit || !currentToUnit || pairNeedsRates) {
       return null;
     }
     return getConversionRelation(
@@ -1382,7 +1390,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       currentFromUnit.symbol,
       currentToUnit.symbol,
     );
-  }, [rhfCategory, currentFromUnit, currentToUnit]);
+  }, [rhfCategory, currentFromUnit, currentToUnit, pairNeedsRates]);
 
   const fetchFxRates = React.useCallback((date?: Date, force = false) => {
     if (isFetchingFx && !force) return;
@@ -1405,7 +1413,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const baseUrl = date 
       ? `/api/fx/historical?date=${date.toISOString().split('T')[0]}`
       : '/api/fx?base=EUR';
-    const url = `${baseUrl}${symbols ? `&symbols=${symbols}` : ''}`;
+    // With the BTC price (btc=1), so Bitcoin's currencies convert from the same rates as Currency.
+    const url = `${baseUrl}${symbols ? `&symbols=${symbols}` : ''}&btc=1`;
 
     fetch(url, {
       signal: controller.signal,
@@ -1443,7 +1452,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   }, [fxRates, fetchFxRates]);
 
   React.useEffect(() => {
-    if (rhfCategory !== 'Currency') {
+    if (!usesLiveRates(rhfCategory)) {
       fxLastAttemptRef.current = null;
       return;
     }
@@ -1460,32 +1469,32 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   // When rates arrive (or change) with currency selected and inputs present, apply conversion immediately.
   React.useEffect(() => {
     if (!fxRates) return;
-    if (rhfCategory !== 'Currency') return;
+    if (!pairNeedsRates) return;
     if (!rhfFromUnit || !rhfToUnit || rhfValue === undefined || rhfValue === null) return;
     maybeApplyCurrencyConversion(fxRates);
-  }, [fxRates, rhfCategory, rhfFromUnit, rhfToUnit, rhfValue, maybeApplyCurrencyConversion]);
+  }, [fxRates, pairNeedsRates, rhfFromUnit, rhfToUnit, rhfValue, maybeApplyCurrencyConversion]);
 
   // Ensure FX rates are fetched (or re-fetched for a chosen historical date) when needed.
   React.useEffect(() => {
-    if (rhfCategory !== 'Currency') return;
+    if (!pairNeedsRates) return;
     const targetDateKey = selectedFxDate ? selectedFxDate.toISOString().split('T')[0] : null;
     const currentDateKey = fxRates?.date ?? null;
     const needsFetch = !fxRates || (targetDateKey && currentDateKey !== targetDateKey);
     if (needsFetch && !isFetchingFx) {
       fetchFxRates(selectedFxDate, true);
     }
-  }, [rhfCategory, selectedFxDate, fxRates, isFetchingFx, fetchFxRates]);
+  }, [pairNeedsRates, selectedFxDate, fxRates, isFetchingFx, fetchFxRates]);
 
   // Safety net: if we have FX rates and the current currency conversion has no result yet, recompute once.
   React.useEffect(() => {
-    if (rhfCategory !== 'Currency') return;
+    if (!pairNeedsRates) return;
     if (!fxRates) return;
     if (conversionResult) return;
     if (!rhfFromUnit || !rhfToUnit) return;
     const numericValue = Number(rhfValue);
     if (!Number.isFinite(numericValue)) return;
     const result = convertUnitsDetailed({
-      category: 'Currency',
+      category: rhfCategory as UnitCategory,
       fromUnit: rhfFromUnit,
       toUnit: rhfToUnit,
       value: numericValue,
@@ -1494,24 +1503,24 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (result) {
       setConversionResult(result);
     }
-  }, [conversionResult, fxRates, rhfCategory, rhfFromUnit, rhfToUnit, rhfValue]);
+  }, [conversionResult, fxRates, pairNeedsRates, rhfCategory, rhfFromUnit, rhfToUnit, rhfValue]);
 
   // Always recompute currency conversions when any input changes and rates are ready.
   React.useEffect(() => {
-    if (rhfCategory !== 'Currency') return;
+    if (!pairNeedsRates) return;
     if (!fxRates) return;
     if (!rhfFromUnit || !rhfToUnit) return;
     const numericValue = Number(rhfValue);
     if (!Number.isFinite(numericValue)) return;
     const result = convertUnitsDetailed({
-      category: 'Currency',
+      category: rhfCategory as UnitCategory,
       fromUnit: rhfFromUnit,
       toUnit: rhfToUnit,
       value: numericValue,
       fxContext: { base: fxRates.base as CurrencyCode, rates: fxRates.rates },
     });
     setConversionResult(result);
-  }, [fxRates, rhfCategory, rhfFromUnit, rhfToUnit, rhfValue]);
+  }, [fxRates, pairNeedsRates, rhfCategory, rhfFromUnit, rhfToUnit, rhfValue]);
 
   const selectedConversionPairValue = React.useMemo(() => {
     if (!rhfCategory || !rhfFromUnit || !rhfToUnit) {
@@ -1533,14 +1542,12 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       return null;
     }
 
-    if (category === 'Currency' && !fxRates) {
+    if (pairUsesLiveRates(category as UnitCategory, fromUnit, toUnit) && !fxRates) {
       return null; // avoid spinning while rates are loading
     }
 
-    const fxContext =
-      category === 'Currency' && fxRates
-        ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
-        : undefined;
+    // Only pairs at live rates read it (conversion-math), so it's passed whenever rates are loaded.
+    const fxContext = fxRates ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates } : undefined;
 
     const result = convertUnitsDetailed({
       category: category as UnitCategory,
@@ -1555,7 +1562,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
 
   // Recompute currencies when fresh rates land
   React.useEffect(() => {
-    if (rhfCategory !== 'Currency') return;
+    if (!pairNeedsRates) return;
     if (!fxRates && !isFetchingFx) {
       fetchFxRatesForToday();
       return;
@@ -1579,6 +1586,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     rhfValue,
     convertUnits,
     isFetchingFx,
+    pairNeedsRates,
   ]);
 
   const applyCategoryDefaults = React.useCallback(
@@ -1599,8 +1607,12 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
 
       const fromValid = availableUnits.some((unit) => unit.symbol === newFromUnitSymbol);
       const toValid = availableUnits.some((unit) => unit.symbol === newToUnitSymbol);
+      // Two currencies are Currency's pair: switching from Currency to Bitcoin opens BTC to USD.
+      const onlyCurrencies = [newFromUnitSymbol, newToUnitSymbol].every(
+        (symbol) => availableUnits.find((unit) => unit.symbol === symbol)?.unitType === 'currency',
+      );
 
-      if (forceDefaults || !fromValid || !toValid) {
+      if (forceDefaults || !fromValid || !toValid || onlyCurrencies) {
         const defaultPair = getCategoryDefaultPair(targetCategory);
         if (defaultPair) {
           newFromUnitSymbol = defaultPair.fromUnit;
@@ -2442,7 +2454,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     event.preventDefault();
   };
 
-  const currencyRatesReady = rhfCategory !== 'Currency' || Boolean(fxRates) || Boolean(fxErrorRef.current);
+  const currencyRatesReady = !pairNeedsRates || Boolean(fxRates) || Boolean(fxErrorRef.current);
   const showPlaceholder = rhfValue === undefined || rhfFromUnit === '' || !conversionResult || String(rhfValue).trim() === '' || String(rhfValue) === '-' || !currencyRatesReady;
   const inputNumericValue = React.useMemo(() => {
     if (rhfValue === undefined || rhfValue === null) {
@@ -2511,37 +2523,25 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     prevCalculatorOpenRef.current = isCalculatorOpen;
   }, [isCalculatorOpen]);
 
+  // 1 from = rate × to, at the loaded rates (the cross through EUR, or the BTC price × the ECB rate).
   const resolveCurrencyPairRate = React.useCallback((): number | null => {
-    if (rhfCategory !== 'Currency') return null;
-    if (!fxRates || !rhfFromUnit || !rhfToUnit) return null;
-
-    const base = (fxRates.base ?? 'EUR') as CurrencyCode;
-    const getRate = (symbol: string): number | null => {
-      if (symbol === base) return 1;
-      const rate = fxRates.rates[symbol as CurrencyCode];
-      return typeof rate === 'number' ? rate : null;
-    };
-
+    if (!pairNeedsRates || !fxRates || !rhfFromUnit || !rhfToUnit) return null;
     if (rhfFromUnit === rhfToUnit) return 1;
-
-    const fromRate = getRate(rhfFromUnit);
-    const toRate = getRate(rhfToUnit);
-    if (fromRate === null || toRate === null || fromRate === 0) return null;
-
-    if (rhfFromUnit === base) return toRate;
-    if (rhfToUnit === base) return 1 / fromRate;
-    return toRate / fromRate;
-  }, [fxRates, rhfCategory, rhfFromUnit, rhfToUnit]);
+    return convertNumericValue(rhfCategory as UnitCategory, rhfFromUnit, rhfToUnit, 1, {
+      base: (fxRates.base ?? 'EUR') as CurrencyCode,
+      rates: fxRates.rates,
+    });
+  }, [fxRates, pairNeedsRates, rhfCategory, rhfFromUnit, rhfToUnit]);
 
   const generalFormula = React.useMemo(() => {
     if (!rhfCategory || !currentFromUnit || !currentToUnit) {
       return null;
     }
 
-    if (rhfCategory === 'Currency') {
+    if (pairNeedsRates) {
       const pairRate = resolveCurrencyPairRate();
       if (pairRate === null) return null;
-      const dateNote = fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
+      const dateNote = !isBtcRatesPair && fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
       return `${currentToUnit.symbol} = ${currentFromUnit.symbol} × ${formatFxRate(pairRate)}${dateNote}`;
     }
 
@@ -2553,7 +2553,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       formatFormulaValue,
       rhfCategory as UnitCategory,
     );
-  }, [rhfCategory, currentFromUnit, currentToUnit, formulaRelation, formatFormulaValue, formatFxRate, resolveCurrencyPairRate, fxRates?.date]);
+  }, [rhfCategory, currentFromUnit, currentToUnit, formulaRelation, formatFormulaValue, formatFxRate, resolveCurrencyPairRate, fxRates?.date, isBtcRatesPair, pairNeedsRates]);
 
   const dynamicFormula = React.useMemo(() => {
     if (
@@ -2567,9 +2567,9 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     }
 
     const inputFormatted = formatFromValue(inputNumericValue, precisionMode);
-    if (rhfCategory === 'Currency') {
+    if (pairNeedsRates) {
       const pairRate = resolveCurrencyPairRate();
-      const dateNote = fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
+      const dateNote = !isBtcRatesPair && fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
       if (pairRate !== null) {
         return `${inputFormatted} ${currentFromUnit.symbol} × ${formatFxRate(pairRate)} = ${formattedResultString} ${currentToUnit.symbol}${dateNote}`;
       }
@@ -2602,6 +2602,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     rhfCategory,
     resolveCurrencyPairRate,
     fxRates?.date,
+    isBtcRatesPair,
+    pairNeedsRates,
   ]);
 
   const handleCopyTextualResult = React.useCallback(async () => {
@@ -2631,7 +2633,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
           fromUnit: rhfFromUnit,
           toValue: conversionResult.value,
           toUnit: rhfToUnit,
-          meta: rhfCategory === 'Currency' && fxRates
+          meta: pairNeedsRates && fxRates
             ? { kind: 'currency-fx-date', fxDateKey: fxRates.date, isHistorical: isHistoricalMode }
             : undefined,
         });
@@ -2658,6 +2660,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     isHistoricalMode,
     t,
     numbers,
+    pairNeedsRates,
   ]);
 
   const formulaContentNode = React.useMemo(() => {
@@ -2680,7 +2683,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     );
   }, [generalFormula, dynamicFormula, t, numbers]);
   const formulaTabContent = React.useMemo(() => {
-    const isCurrencyLoading = rhfCategory === 'Currency' && (isFetchingFx || !fxRates);
+    const isCurrencyLoading = pairNeedsRates && (isFetchingFx || !fxRates);
 
     if (isCurrencyLoading) {
       return (
@@ -2711,7 +2714,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     }
 
     let rateLine: React.ReactNode = null;
-    if (rhfCategory === 'Currency' && currentFromUnit && currentToUnit) {
+    if (pairNeedsRates && currentFromUnit && currentToUnit) {
       const pairRate = resolveCurrencyPairRate();
       if (pairRate !== null) {
         const rateString = numbers.text(`1 ${currentFromUnit.symbol} = ${formatFxRate(pairRate)} ${currentToUnit.symbol}`);
@@ -2777,6 +2780,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     toast,
     t,
     numbers,
+    pairNeedsRates,
   ]);
 
   const sourcesTabContent = React.useMemo(() => {
@@ -2885,11 +2889,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   // A value in another unit of the category, formatted as the result box formats results.
   const convertForDisplay = React.useCallback(
     (category: UnitCategory, fromUnit: string, toUnit: string, value: number, precisionHint: number | null) => {
-      if (category === 'Currency' && !fxRates) return null;
-      const fxContext =
-        category === 'Currency' && fxRates
-          ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
-          : undefined;
+      if (pairUsesLiveRates(category, fromUnit, toUnit) && !fxRates) return null;
+      const fxContext = fxRates ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates } : undefined;
       const converted = convertUnitsDetailed({ category, fromUnit, toUnit, value, fxContext });
       if (!converted || !Number.isFinite(converted.value)) return null;
       return formatNumber(converted.value, numberFormat, precisionHint, precisionMode).formattedString;
@@ -3080,7 +3081,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 fromUnit: rhfFromUnit,
                 toValue: conversionResult.value,
                 toUnit: rhfToUnit,
-                meta: rhfCategory === 'Currency' && fxRates
+                meta: pairNeedsRates && fxRates
                   ? { kind: 'currency-fx-date', fxDateKey: fxRates.date, isHistorical: isHistoricalMode }
                   : undefined,
             });
@@ -3092,7 +3093,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             variant: "destructive",
         });
     }
-  }, [showPlaceholder, conversionResult, formattedResultString, rhfToUnit, toast, onResultCopied, rhfCategory, rhfFromUnit, getValues, fxRates, isHistoricalMode, t, numbers]);
+  }, [showPlaceholder, conversionResult, formattedResultString, rhfToUnit, toast, onResultCopied, rhfCategory, rhfFromUnit, getValues, fxRates, isHistoricalMode, t, numbers, pairNeedsRates]);
 
 
   const handleSaveToFavoritesInternal = React.useCallback(() => {
@@ -3153,7 +3154,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   }, [onToggleFavorite, rhfCategory, rhfFromUnit, rhfToUnit, handleSaveToFavoritesInternal, getUnitDisplayName]);
 
   const resultBanner = React.useMemo(() => {
-    const isCurrencyLoading = rhfCategory === 'Currency' && (isFetchingFx || !fxRates);
+    const isCurrencyLoading = pairNeedsRates && (isFetchingFx || !fxRates);
 
     if (isCurrencyLoading) {
       return (
@@ -3182,16 +3183,18 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const toUnitFull = getUnitDisplayName(rhfCategory, rhfToUnit) ?? rhfToUnit;
     const toTitleCase = (val: string) =>
       val.replace(/\b([a-z])/g, (match) => match.toUpperCase());
+    // Currency names as names ("US Dollar"), in Currency and among Bitcoin's currencies.
+    const isCurrencyName = (symbol: string) => rhfCategory === 'Currency' || (isBtcRatesPair && isCurrencyCode(symbol));
     const fromUnitDisplay =
-      rhfCategory === 'Currency' ? toTitleCase(fromUnitFull) : fromUnitFull;
+      isCurrencyName(rhfFromUnit) ? toTitleCase(fromUnitFull) : fromUnitFull;
     const toUnitDisplay =
-      rhfCategory === 'Currency' ? toTitleCase(toUnitFull) : toUnitFull;
+      isCurrencyName(rhfToUnit) ? toTitleCase(toUnitFull) : toUnitFull;
     const formatUnitLabel = (name: string, symbol: string, count: number) => {
       // Another language: the unit's own form for the amount ("5 kilogramów", "2 stopnie Celsjusza").
       if (locale !== 'en' && name !== symbol) {
         return names.unitForCount(rhfCategory, symbol, getUnitDisplayName(rhfCategory, symbol), count);
       }
-      if (rhfCategory === 'Currency') {
+      if (isCurrencyName(symbol)) {
         return toTitleCase(name);
       }
       // A symbol standing in for a unit without a name stays as it is.
@@ -3291,7 +3294,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 )}
               </button>
             </div>
-            {rhfCategory === 'Currency' && fxRateDateMessage && (
+            {pairNeedsRates && fxRateDateMessage && (
               <div className="flex flex-col gap-3 pb-2 text-xs font-normal text-muted-foreground">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-normal">{fxRateDateMessage}</span>
@@ -3322,7 +3325,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                         }
                       }
                     }}
-                    minDate={new Date('1999-01-04T00:00:00Z')}
+                    minDate={firstRateDate(isBtcRatesPair)}
                     maxDate={new Date()}
                     placeholder={t('Pick date')}
                     className="h-7 text-xs"
@@ -3384,6 +3387,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     names,
     numbers,
     locale,
+    isBtcRatesPair,
+    pairNeedsRates,
   ]);
 
   const screenReaderText = showPlaceholder

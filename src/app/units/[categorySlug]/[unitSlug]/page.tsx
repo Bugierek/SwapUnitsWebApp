@@ -4,10 +4,11 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-import { getPresetsForCategory, unitData } from '@/lib/unit-data';
+import { getPresetsForCategory, unitData, usesBtcPrice } from '@/lib/unit-data';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import { getServerFxRates } from '@/lib/server-fx';
+import { getServerRatesForCategory } from '@/lib/server-fx';
+import { describeBtcRates, formatFxDateLabel } from '@/lib/conversion-formula';
 import { getFuelEconomyDefaultValue } from '@/lib/ev-models';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
 import { describeEfficiency, getNotationWhyMessage, getSameUnits } from '@/lib/unit-notations';
@@ -37,8 +38,8 @@ type PageProps = {
 // One page per unit (SI prefixes aside), pre-built like the pair pages: force-static, and
 // dynamicParams = false, so a slug that isn't canonical (mass/KG) falls through to
 // ../[...slug]/page.tsx, which 308s it to the canonical page or 404s. Currency pages show the ECB
-// rates and revalidate hourly (fetchFxRates uses next.revalidate = 3600); the rest stay static
-// until the next deploy.
+// rates and revalidate hourly (fetchFxRates uses next.revalidate = 3600); BTC and sat's pages also
+// show the BTC price (cached for a minute, btc-price.ts); the rest stay static until the next deploy.
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 
@@ -51,7 +52,8 @@ const loadPage = React.cache(async (categorySlug: string, unitSlug: string) => {
   const resolved = resolveUnitPage(categorySlug, unitSlug);
   if (!resolved) return null;
   const { category, unit } = resolved;
-  const fxRates = category === 'Currency' ? await getServerFxRates() : null;
+  // ECB rates for currencies; for BTC and sat also the BTC price (their table lists every currency).
+  const fxRates = await getServerRatesForCategory(category);
   const definition = getUnitDefinition(category, unit, fxRates);
   return {
     ...resolved,
@@ -91,6 +93,8 @@ export default async function UnitPage({ params }: PageProps) {
   }
 
   const { category, unit, definition, lead, fxRates, target, canonicalPath } = page;
+  // BTC and sat: where the currency values' rates are from (or that the price is missing).
+  const btcRates = usesBtcPrice(category) ? describeBtcRates(fxRates) : null;
   const categoryName = unitData[category].name;
   const categoryPath = getCategoryPath(category);
   const notations = unit.alsoWrittenAs ?? [];
@@ -109,7 +113,8 @@ export default async function UnitPage({ params }: PageProps) {
     .map((other) => ({
       symbol: other.symbol,
       name: other.name,
-      href: getUnitPagePath(category, other.symbol),
+      // Bitcoin's currencies have their pages under Currency.
+      href: getUnitPagePath(other.unitType === 'currency' ? 'Currency' : category, other.symbol),
       pairHref: buildConversionPairUrl(category, unit.symbol, other.symbol),
     }));
   // Fuel economy starts from a realistic amount (a 30 MPG car, a 25 kWh/100mi EV) as its pair pages do.
@@ -296,6 +301,8 @@ export default async function UnitPage({ params }: PageProps) {
             <h2 id="unit-values" className="text-xl font-semibold text-foreground">
               {category === 'Currency' ? (
                 <T vars={{ symbol: unit.symbol }}>{'{symbol} in every other currency'}</T>
+              ) : btcRates ? (
+                <T vars={{ symbol: unit.symbol }}>{'{symbol} in other bitcoin units and every currency'}</T>
               ) : (
                 <T vars={{ symbol: unit.symbol, category: <CategoryInSentence category={category} name={categoryName} /> }}>
                   {'{symbol} in every other {category} unit'}
@@ -314,6 +321,12 @@ export default async function UnitPage({ params }: PageProps) {
                 <>
                   {' '}
                   <T text={note.text} vars={note.vars} />.
+                </>
+              )}
+              {btcRates && (
+                <>
+                  {' '}
+                  <T text={btcRates.text} vars={{ ...btcRates.vars, date: formatFxDateLabel(fxRates?.date ?? '') }} />.
                 </>
               )}
             </p>

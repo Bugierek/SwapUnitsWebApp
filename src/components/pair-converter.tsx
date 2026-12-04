@@ -11,12 +11,13 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { convertNumericValue } from '@/lib/conversion-math';
-import { type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
-import { getUnitsForCategory } from '@/lib/unit-data';
+import { firstRateDate, type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
+import { getUnitsForCategory, pairUsesBtcPrice, pairUsesLiveRates } from '@/lib/unit-data';
 import { getConversionSources } from '@/lib/conversion-sources';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import {
   buildConversionFormula,
+  describeBtcRates,
   formatFxDateLabel,
   formatSignificant,
   getConversionRelation,
@@ -134,7 +135,10 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   const [copyState, setCopyState] = React.useState<'idle' | 'success'>('idle');
   const [precisionMode, setPrecisionMode] = React.useState<PrecisionMode>('rounded');
   const todayKey = React.useMemo(() => toDateKey(new Date()), []);
-  const hasUsableInitialFxRates = category === 'Currency' && Boolean(initialFxRates);
+  // Currency pairs, and Bitcoin's pairs with a currency (their rates add the BTC price: isBtcPair).
+  const usesRates = pairUsesLiveRates(category, fromUnit.symbol, toUnit.symbol);
+  const isBtcPair = pairUsesBtcPrice(category, fromUnit.symbol, toUnit.symbol);
+  const hasUsableInitialFxRates = usesRates && Boolean(initialFxRates);
   const [fxRates, setFxRates] = React.useState<FxRatesResponse | null>(
     hasUsableInitialFxRates ? initialFxRates : null,
   );
@@ -165,7 +169,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
 
   const formatValue = React.useCallback(
     (value: number | null, extraOptions?: FormatConversionValueOptions): FormattedConversionValue => {
-      if (category === 'Currency') {
+      if (usesRates) {
         // Never scientific for currency. Fixed decimals alone would round small amounts to 0
         // (1 IDR = 0.0000513 EUR), so also keep at least 4 significant digits (10 in full precision).
         return formatConversionValue(value, {
@@ -176,7 +180,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       }
       return formatConversionValue(value, { precisionBoost, precisionMode, ...extraOptions });
     },
-    [precisionBoost, precisionMode, category],
+    [precisionBoost, precisionMode, usesRates],
   );
 
   const parsedInput = React.useMemo(() => {
@@ -189,7 +193,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   const result = React.useMemo(() => {
     if (parsedInput === null) return null;
     const fxContext =
-      category === 'Currency' && fxRates
+      usesRates && fxRates
         ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
         : undefined;
     return convertNumericValue(
@@ -199,7 +203,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       parsedInput,
       fxContext,
     );
-  }, [category, activeFrom.symbol, activeTo.symbol, parsedInput, fxRates]);
+  }, [category, activeFrom.symbol, activeTo.symbol, parsedInput, fxRates, usesRates]);
 
   // proportional / temperature / reciprocal / currency, shared with the page's title and table hint.
   const relation = React.useMemo(
@@ -208,11 +212,11 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         category,
         activeFrom.symbol,
         activeTo.symbol,
-        category === 'Currency' && fxRates
+        usesRates && fxRates
           ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
           : null,
       ),
-    [category, activeFrom.symbol, activeTo.symbol, fxRates],
+    [category, activeFrom.symbol, activeTo.symbol, fxRates, usesRates],
   );
 
   const handlePrecisionToggle = React.useCallback(() => {
@@ -225,7 +229,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   const precisionToggleDisabled = formattedResult?.usedScientificNotation ?? false;
   const precisionTooltip = isFullPrecision
     ? t('Full precision shows more decimal places using the exact unit factors from our standards-backed database (NIST Guide to SI, ASTM, IEC, etc.).')
-    : category === 'Currency'
+    : usesRates
       ? t('Rounded results show up to four digits after the decimal, and at least four significant digits for small amounts, for readability. Switch to full precision to inspect the raw calculation.')
       : t('Rounded results show up to four digits after the decimal for readability. Switch to full precision to inspect the raw calculation.');
 
@@ -243,7 +247,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         fromUnit: activeFrom.symbol,
         toValue: result,
         toUnit: activeTo.symbol,
-        meta: category === 'Currency' && fxRates
+        meta: usesRates && fxRates
           ? { kind: 'currency-fx-date', fxDateKey: fxRates.date, isHistorical: isHistoricalMode }
           : undefined,
       });
@@ -255,7 +259,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         duration: 2000, // Show for 2 seconds
       });
     }
-  }, [parsedInput, result, formattedResult, activeTo.symbol, activeFrom.symbol, category, onCopyResult, toast, fxRates, isHistoricalMode, numbers, t]);
+  }, [parsedInput, result, formattedResult, activeTo.symbol, activeFrom.symbol, category, onCopyResult, toast, fxRates, isHistoricalMode, numbers, t, usesRates]);
 
   // Loads latest rates (no date) or the rates for a historical date. Callers decide when a fetch
   // is needed. A request for the target already in flight is not repeated (the query params, the
@@ -282,7 +286,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       isHistoricalTarget
         ? `/api/fx/historical?date=${targetKey}`
         : '/api/fx?base=EUR';
-    const url = `${baseUrl}${symbols ? `&symbols=${symbols}` : ''}`;
+    const url = `${baseUrl}${symbols ? `&symbols=${symbols}` : ''}${isBtcPair ? '&btc=1' : ''}`;
 
     fetch(url, { cache: 'no-store' })
       .then(async (res) => {
@@ -306,21 +310,25 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         fxRequestRef.current = null;
         setIsFetchingFx(false);
       });
-  }, [todayKey]);
+  }, [todayKey, isBtcPair]);
 
   // Ensure currency formula/result renders once rates arrive without needing a swap.
   React.useEffect(() => {
-    if (category !== 'Currency') return;
+    if (!usesRates) return;
     if (!fxRates) return;
     if (parsedInput === null) return;
     // trigger formula refresh when rates arrive
     setInputValue((prev) => prev); // no-op to ensure downstream memo runs with latest fxRates
-  }, [category, fxRates, parsedInput]);
+  }, [category, fxRates, parsedInput, usesRates]);
 
   const fxRateDateMessage = React.useMemo<React.ReactNode>(() => {
-    if (category !== 'Currency' || !fxRates) return '';
+    if (!usesRates || !fxRates) return '';
     // Fixed locale + UTC: this now renders on the server too, so it must match on hydration.
     const dateLabel = formatFxDateLabel(fxRates.date, LOCALE_INFO[locale].intlLocale);
+    if (isBtcPair) {
+      const about = describeBtcRates(fxRates);
+      return t(about.text, { ...about.vars, date: dateLabel });
+    }
     const usingHistorical = isHistoricalMode;
     return usingHistorical ? (
       <T
@@ -334,7 +342,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
     ) : (
       t('Using latest ECB rates ({date})', { date: dateLabel })
     );
-  }, [category, fxRates, isHistoricalMode, locale, t]);
+  }, [fxRates, isHistoricalMode, locale, t, isBtcPair, usesRates]);
 
   React.useEffect(() => {
     setCopyState('idle');
@@ -365,7 +373,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   // one. Either order works: if it already requested historical rates, nothing is fetched here,
   // and a historical request started later makes fetchPairFxRates ignore this latest response.
   React.useEffect(() => {
-    if (category !== 'Currency' || fxRequestRef.current) return;
+    if (!usesRates || fxRequestRef.current) return;
     const isStale =
       initialFxRatesRenderedAt === null || Date.now() - initialFxRatesRenderedAt > FX_RATES_MAX_AGE_MS;
     if (!hasUsableInitialFxRates || isStale) {
@@ -386,7 +394,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         setInputValue(String(numericValue));
       }
 
-      if (category !== 'Currency') return;
+      if (!usesRates) return;
       const historicalDate =
         fxMode === 'historical' && fxDate && /^\d{4}-\d{2}-\d{2}$/.test(fxDate)
           ? new Date(`${fxDate}T00:00:00Z`)
@@ -401,7 +409,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         fetchPairFxRates();
       }
     },
-    [category, fetchPairFxRates, isHistoricalMode, todayKey],
+    [fetchPairFxRates, isHistoricalMode, todayKey, usesRates],
   );
 
   const handleCalculatorValueSent = React.useCallback((valueFromCalculator: string) => {
@@ -451,12 +459,12 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   // "lb = kg × 2.2046", "°F = °C × 9/5 + 32", "mi/kWh = 100 ÷ (kWh/100mi)" - built by the same
   // helper the page uses for its title and table hint.
   const generalFormula = React.useMemo(() => {
-    if (category === 'Currency') {
+    if (usesRates) {
       if (currencyRate === null) {
         if (fxError) return t(fxError);
         return fxRates ? t('Awaiting live FX rate…') : t('Loading live FX rate…');
       }
-      const dateNote = fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
+      const dateNote = !isBtcPair && fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
       return numbers.text(`${buildConversionFormula(relation, activeFrom.symbol, activeTo.symbol, formatRate)}${dateNote}`);
     }
 
@@ -480,6 +488,8 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
     activeTo.symbol,
     formatRate,
     formatValue,
+    isBtcPair,
+    usesRates,
   ]);
 
   const dynamicFormula = React.useMemo(() => {
@@ -488,14 +498,14 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
     }
 
     // Currency: the general formula already shows the rate being applied.
-    if (category === 'Currency') {
+    if (usesRates) {
       return null;
     }
 
     // The entered value and its result, e.g. "1 kg = 2.2046 lb" or "2 kWh/100mi = 50 mi/kWh".
     const inputFormatted = formatValue(parsedInput).formatted;
     return numbers.text(`${inputFormatted} ${activeFrom.symbol} = ${formattedResult?.formatted ?? '—'} ${activeTo.symbol}`);
-  }, [parsedInput, formattedResult, activeFrom.symbol, activeTo.symbol, formatValue, result, category, numbers]);
+  }, [parsedInput, formattedResult, activeFrom.symbol, activeTo.symbol, formatValue, result, numbers, usesRates]);
 
   // Shared by both FxHistoryChart instances (mobile and desktop layouts).
   const chartHighlightDate = React.useMemo(
@@ -536,7 +546,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       </div>
 
       {/* Chart: Mobile-only at top for currency */}
-      {category === 'Currency' && (
+      {usesRates && (
         <div className="sm:hidden -mx-6 scroll-mt-20">
           <FxHistoryChart
             from={activeFrom.symbol}
@@ -692,7 +702,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
             <span>
               {isFullPrecision
                 ? t('Full precision result')
-                : category === 'Currency'
+                : usesRates
                   ? t('Rounded result (4 decimals, at least 4 significant digits)')
                   : t('Rounded result (4 decimals max)')}
             </span>
@@ -711,7 +721,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       )}
 
       {/* Chart: Desktop version - shows after converter, before formula */}
-      {category === 'Currency' && (
+      {usesRates && (
         <div className="hidden sm:block -mx-6 scroll-mt-20 lg:mx-0">
           <FxHistoryChart
             from={activeFrom.symbol}
@@ -728,7 +738,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
           <p className="text-sm font-semibold text-foreground">{t('Formula')}</p>
           {generalFormula && <p className="mt-2">{generalFormula}</p>}
           {dynamicFormula && <p className="mt-1 text-muted-foreground">{dynamicFormula}</p>}
-          {category === 'Currency' && fxRates && (
+          {usesRates && fxRates && (
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>{fxRateDateMessage}</span>
               <DatePicker
@@ -755,14 +765,14 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                     }
                   }
                 }}
-                minDate={new Date('1999-01-04T00:00:00Z')}
+                minDate={firstRateDate(isBtcPair)}
                 maxDate={new Date()}
                 placeholder={t('Pick date')}
                 className="h-7 text-xs"
               />
             </div>
           )}
-          {category === 'Currency' && isFetchingFx && (
+          {usesRates && isFetchingFx && (
             <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
               <span>{t('Updating rates…')}</span>
               <div className="h-1 w-20 overflow-hidden rounded-full bg-border/60">
@@ -770,7 +780,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
               </div>
             </div>
           )}
-          {category === 'Currency' && fxRates && currencyRate !== null && (
+          {usesRates && fxRates && currencyRate !== null && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <span>{t('Rate:')}</span>
               <span className="font-semibold text-foreground">

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 
-import { fetchHistoricalFxRates, type CurrencyCode } from '@/lib/fx';
+import { fetchBtcEurCloseLookup, shiftDay, withBtcRate } from '@/lib/btc-price';
+import { BTC_FIRST_PRICE_DAY, fetchHistoricalFxRates, type CurrencyCode } from '@/lib/fx';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -27,12 +28,24 @@ export async function GET(request: Request) {
   }
 
   try {
-    const data = await fetchHistoricalFxRates(date, base, symbols);
+    // btc=1 adds BTC's closing price on the day the ECB rates are from (the last working day up to
+    // `date`), so both are from the day the converter shows. The closes of the week up to `date` are
+    // fetched alongside the ECB rates, which then name the day.
+    const wantsBtc = searchParams.get('btc') === '1' && date >= BTC_FIRST_PRICE_DAY;
+    const [rates, closeOn] = await Promise.all([
+      fetchHistoricalFxRates(date, base, symbols),
+      wantsBtc ? fetchBtcEurCloseLookup(shiftDay(date, -7), date) : null,
+    ]);
+    const data = closeOn ? withBtcRate(rates, closeOn(rates.date)) : rates;
 
+    // Cache historical rates aggressively (they never change), unless the BTC price asked for is
+    // missing (a day before bitcoin's first price has none to miss).
+    const complete = !wantsBtc || Boolean(data.btc);
     return NextResponse.json(data, {
       headers: {
-        // Cache historical rates aggressively (they never change)
-        'Cache-Control': 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800',
+        'Cache-Control': complete
+          ? 'public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800'
+          : 'public, max-age=60, s-maxage=60',
       },
     });
   } catch (error: unknown) {

@@ -30,10 +30,29 @@ export type CurrencyCode =
   | 'TRY'
   | 'ZAR';
 
+/** The first day of the ECB reference rates (Frankfurter's oldest): the date pickers' minimum for currencies. */
+export const ECB_FIRST_RATE_DAY = '1999-01-04';
+
+/** The first day with a daily BTC-EUR price (Coinbase's market opened then): the date pickers' minimum for bitcoin. */
+export const BTC_FIRST_PRICE_DAY = '2015-04-23';
+
+/** The date pickers' minimum: the first day with a price for bitcoin pairs, else the first ECB day. */
+export const firstRateDate = (btc: boolean): Date =>
+  new Date(`${btc ? BTC_FIRST_PRICE_DAY : ECB_FIRST_RATE_DAY}T00:00:00Z`);
+
+/** A currency code or BTC: what convertCurrency converts between. */
+export type RateCode = CurrencyCode | 'BTC';
+
 export type FxRatesResponse = {
   base: CurrencyCode;
   date: string; // YYYY-MM-DD in UTC
-  rates: Record<CurrencyCode, number>;
+  /**
+   * Units of each currency per 1 `base`. With `btc=1` (/api/fx, /api/fx/historical) also BTC: bitcoin
+   * per 1 EUR, from the BTC-EUR price (btc-price.ts), absent when that price couldn't be loaded.
+   */
+  rates: Record<CurrencyCode, number> & { BTC?: number };
+  /** Where and when the BTC price is from: the live price's time, or the day of a daily close. */
+  btc?: { source: string; at: string; daily: boolean };
 };
 
 const FRANKFURTER_BASE_URL = process.env.FRANKFURTER_BASE_URL?.trim()
@@ -73,14 +92,14 @@ export async function fetchHistoricalFxRates(
     ? date 
     : date.toISOString().split('T')[0];
   
-  // Validate date range (Frankfurter has data from 1999-01-04)
-  const minDate = new Date('1999-01-04');
+  // Validate date range (Frankfurter has data from ECB_FIRST_RATE_DAY)
+  const minDate = firstRateDate(false);
   const maxDate = new Date();
   maxDate.setHours(0, 0, 0, 0); // Today at midnight UTC
   
   const requestDate = new Date(dateStr + 'T00:00:00Z');
   if (requestDate < minDate || requestDate > maxDate) {
-    throw new Error(`Date must be between 1999-01-04 and today`);
+    throw new Error(`Date must be between ${ECB_FIRST_RATE_DAY} and today`);
   }
 
   const params = new URLSearchParams({ base });
@@ -106,8 +125,8 @@ export async function fetchHistoricalFxRates(
 
 export function convertCurrency(
   amount: number,
-  from: CurrencyCode,
-  to: CurrencyCode,
+  from: RateCode,
+  to: RateCode,
   base: CurrencyCode,
   rates: FxRatesResponse['rates'],
 ): number {

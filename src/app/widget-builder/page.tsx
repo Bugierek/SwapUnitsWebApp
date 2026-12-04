@@ -4,7 +4,7 @@ import * as React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { unitData, CATEGORY_ORDER, getFilteredAndSortedPresets } from "@/lib/unit-data";
+import { unitData, CATEGORY_ORDER, getFilteredAndSortedPresets, usesLiveRates } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { SiteTopbar } from "@/components/site-topbar";
 import { Footer } from "@/components/footer";
@@ -121,7 +121,10 @@ export default function WidgetBuilderPage() {
   // Calculate suggested height based on enabled features
   const suggestedHeight = React.useMemo(() => {
     let baseHeight = 550;
-    const isCurrencySelected = selectedCategories.Currency;
+    // Currency or Bitcoin (its currencies) can show the rate chart and sparkline.
+    const isCurrencySelected = (Object.keys(selectedCategories) as UnitCategory[]).some(
+      (cat) => selectedCategories[cat] && usesLiveRates(cat),
+    );
     if (isCurrencySelected) {
       if (fxChartEnabled) baseHeight += 400;
       if (fxSparklineEnabled) baseHeight += 80;
@@ -321,7 +324,8 @@ export default function WidgetBuilderPage() {
                           </label>
                         ))}
                     </div>
-                    {cat === 'Currency' && (
+                    {/* One options box: under Currency, or under Bitcoin when Currency isn't selected. */}
+                    {usesLiveRates(cat as UnitCategory) && (cat === 'Currency' || !selectedCategories.Currency) && (
                       <div className="mt-3 space-y-2 rounded border border-border/60 bg-card/70 px-2 py-2">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                           {t("Currency options")}
