@@ -241,7 +241,7 @@ export function SiteTopbar({
                             <SheetClose asChild>
                               <Button
                                 variant="ghost"
-                                className="flex flex-1 items-start gap-3 rounded-lg px-2 py-1.5 text-left text-sm font-semibold text-foreground transition group-hover/history-item:bg-primary/10 focus:outline-none focus-visible:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/40"
+                                className="flex h-auto min-w-0 flex-1 items-start gap-3 rounded-lg px-2 py-1.5 text-left text-sm font-semibold text-foreground transition group-hover/history-item:bg-primary/10 focus:outline-none focus-visible:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/40"
                                 onClick={() => onHistorySelect?.(item)}
                               >
                                 <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center text-primary">
