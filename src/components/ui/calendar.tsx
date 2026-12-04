@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
-import { DayPicker, DayPickerProps, CaptionProps, useNavigation } from "react-day-picker"
+import { DateLib, DayPicker, DayPickerProps, CaptionProps, useNavigation } from "react-day-picker"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
@@ -14,6 +14,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { useLocale } from "@/i18n/locale-provider"
+import { capitalize } from "@/i18n/unit-names"
 
 export type CalendarProps = DayPickerProps
 
@@ -25,13 +27,16 @@ interface CustomCaptionProps extends CaptionProps {
 function CustomCaption(props: CustomCaptionProps) {
   const { goToMonth, nextMonth, previousMonth } = useNavigation()
   const { fromYear, toYear, calendarMonth } = props
+  const { intlLocale } = useLocale()
   
   const currentMonth = calendarMonth.date
   
-  const months = [
-    "January", "February", "March", "April", "May", "June",
-    "July", "August", "September", "October", "November", "December"
-  ]
+  // Month names in the chosen language (en-US gives January … December), capitalized as menu
+  // items (Polish, French, Spanish and Italian write them in lowercase).
+  const months = React.useMemo(() => {
+    const monthName = new Intl.DateTimeFormat(intlLocale, { month: "long", timeZone: "UTC" })
+    return Array.from({ length: 12 }, (_, i) => capitalize(monthName.format(Date.UTC(2000, i, 1))))
+  }, [intlLocale])
   
   const years = Array.from(
     { length: toYear - fromYear + 1 },
@@ -59,7 +64,7 @@ function CustomCaption(props: CustomCaptionProps) {
           goToMonth(newDate)
         }}
       >
-        <SelectTrigger className="h-9 md:h-7 w-[110px] text-base md:text-sm">
+        <SelectTrigger className="h-9 md:h-7 w-[124px] text-base md:text-sm">
           <SelectValue />
         </SelectTrigger>
         <SelectContent position="popper">
@@ -113,9 +118,21 @@ function Calendar({
 }: CalendarProps) {
   const fromYear = 1999
   const toYear = new Date().getFullYear()
+  const { bundle, t } = useLocale()
   
   return (
     <DayPicker
+      // The chosen language's date-fns locale: weekday names, the first day of the week and the
+      // dates in screen-reader labels (undefined in English, react-day-picker's default).
+      locale={bundle?.dateLocale}
+      labels={{
+        labelDayButton: (date, modifiers, options, dateLib) => {
+          let label = (dateLib ?? new DateLib(options)).format(date, "PPPP")
+          if (modifiers.today) label = t("Today, {date}", { date: label })
+          if (modifiers.selected) label = t("{date}, selected", { date: label })
+          return label
+        },
+      }}
       showOutsideDays={showOutsideDays}
       fixedWeeks
       fromYear={fromYear}
