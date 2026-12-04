@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de débit massique et référence",
+  "heroTagline": "Convertissez des kg/h, kg/s, lb/h, tonnes par heure et grammes par seconde.",
+  "description": "Le débit massique est la masse de matière qui passe par unité de temps. Cette page met en relation les unités métriques et fondées sur la livre utilisées pour la vapeur, les carburants, l’air et les matériaux en vrac.",
+  "intro": "Les installations de process caractérisent la vapeur et les carburants en kg/h ou en lb/h, les convoyeurs et concasseurs en tonnes par heure, et les capteurs de débit d’air des moteurs en grammes par seconde. Toutes les unités ci-dessous se convertissent via le kilogramme par seconde (kg/s) ; 1 lb vaut exactement 0,45359237 kg.",
+  "quickTips": [
+    "1 kg/h ≈ 2,20462 lb/h, et 1 lb/h = 0,45359237 kg/h.",
+    "1 t/h = 1 000 kg/h ≈ 0,2778 kg/s.",
+    "Le débitmètre massique d’air d’une voiture lit des g/s : 20 g/s font 72 kg/h."
+  ],
+  "useCases": [
+    "Les ingénieurs de procédés qui convertissent des capacités de chaudière à vapeur entre kg/h et lb/h.",
+    "Les opérateurs d’usine qui lisent le débit d’un convoyeur en tonnes par heure.",
+    "Les mécaniciens qui interprètent des mesures de débit massique d’air en grammes par seconde."
+  ],
+  "seo": {
+    "title": "Convertisseur de débit massique (kg/h, lb/h, t/h, g/s)",
+    "description": "Convertissez le débit massique entre kilogrammes par heure, kilogrammes par seconde, livres par heure, tonnes par heure et grammes par seconde, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "En quoi le débit massique diffère-t-il du débit volumique ?",
+      "answer": "Le débit massique compte des kilogrammes par unité de temps ; le débit volumique, des mètres cubes ou des litres. Passer de l’un à l’autre exige la masse volumique du fluide, qui varie avec la température et la pression ; cette page ne convertit donc que des unités de débit massique."
+    },
+    {
+      "question": "Qu’est-ce qu’une tonne par heure ?",
+      "answer": "Une tonne métrique (1 000 kg) par heure, soit environ 0,2778 kg/s ou 2 204,6 lb/h. C’est l’unité habituelle pour les convoyeurs, les concasseurs et la manutention de vrac."
+    }
+  ]
+}

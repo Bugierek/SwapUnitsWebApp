@@ -1,0 +1,34 @@
+{
+  "title": "Référence de conversion du temps",
+  "heroTagline": "Synchronisez des plannings, des nanosecondes aux feuilles de route sur plusieurs années.",
+  "description": "Les conversions de temps interviennent partout, de l’électronique embarquée aux projets internationaux. Le tableau ci-dessous situe chaque unité par rapport à la seconde du SI.",
+  "intro": "Les systèmes modernes reposent sur une synchronisation précise. Que vous planifiiez des compilations, calculiez une latence ou résumiez des périodes historiques, des unités cohérentes évitent les malentendus.",
+  "quickTips": [
+    "Les millisecondes (ms) conviennent parfaitement aux objectifs de performance de l’expérience utilisateur ; tout ce qui est inférieur à 100 ms paraît instantané à la plupart des utilisateurs.",
+    "Utilisez des horodatages ISO 8601 pour éviter toute ambiguïté lorsque vous partagez des données entre fuseaux horaires.",
+    "Les années bissextiles ajoutent 86 400 secondes ; lorsque vous construisez des modèles financiers ou scientifiques, vérifiez si le jeu de données en tient compte."
+  ],
+  "useCases": [
+    "Les chefs de produit qui traduisent des sprints Scrum en plans trimestriels lisibles par la direction.",
+    "Les ingénieurs qui mesurent la latence des requêtes en millisecondes alors que les tableaux de bord affichent des secondes.",
+    "Les enseignants qui comparent des événements historiques sur plusieurs siècles avec la même base de temps."
+  ],
+  "seo": {
+    "title": "Convertisseur de temps et tableau des unités",
+    "description": "Convertissez entre secondes, minutes, heures, jours et unités de temps scientifiques, avec des conseils pratiques sur l’usage de chaque unité."
+  },
+  "faq": [
+    {
+      "question": "Quelle est l’unité de base du temps ?",
+      "answer": "La seconde (s) est l’unité de base du SI pour le temps. Toutes les autres durées (minutes, heures, jours) sont des multiples de la seconde."
+    },
+    {
+      "question": "Combien y a-t-il de secondes dans une année ?",
+      "answer": "Une approximation courante est 31 536 000 secondes (365 jours). Pour les années bissextiles, ajoutez 86 400 secondes à ce total."
+    },
+    {
+      "question": "Quand utiliser des millisecondes plutôt que des microsecondes ?",
+      "answer": "Les millisecondes sont idéales pour les mesures de performance au niveau applicatif. Les microsecondes sont réservées aux systèmes embarqués, aux algorithmes de trading ou à l’instrumentation scientifique."
+    }
+  ]
+}

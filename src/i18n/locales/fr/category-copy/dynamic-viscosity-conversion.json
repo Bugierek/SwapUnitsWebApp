@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de viscosité dynamique et référence",
+  "heroTagline": "Convertissez des centipoises, pascals-secondes, poises et mPa·s.",
+  "description": "La viscosité dynamique (absolue) mesure la résistance d’un fluide à l’écoulement sous cisaillement. Cette page met en relation le pascal-seconde SI, le poise et le centipoise du système CGS, et les unités fondées sur la livre utilisées dans l’ingénierie américaine.",
+  "intro": "Les fiches techniques de laboratoire et d’huiles donnent la viscosité en centipoises (cP) ou en millipascals-secondes (mPa·s), qui sont de même grandeur ; les formules d’ingénierie utilisent le pascal-seconde (Pa·s), et les ouvrages américains sur la lubrification le reyn (1 lbf·s/in²). Toutes les unités ci-dessous se convertissent via le pascal-seconde (Pa·s).",
+  "quickTips": [
+    "1 cP = 1 mPa·s = 0,001 Pa·s, et 1 P = 100 cP.",
+    "L’eau à 20 °C fait environ 1 cP ; le miel atteint des milliers de cP.",
+    "1 reyn = 6 894,757 Pa·s ; les viscosités de lubrifiants sont donc souvent exprimées en microreyns."
+  ],
+  "useCases": [
+    "Les formulateurs qui lisent des résultats de viscosimètre en cP ou en mPa·s.",
+    "Les ingénieurs qui expriment les viscosités en Pa·s pour des formules d’écoulement et de perte de charge.",
+    "Les concepteurs de paliers qui convertissent en SI des reyns issus de manuels américains."
+  ],
+  "seo": {
+    "title": "Convertisseur de viscosité dynamique (cP, Pa·s, P, mPa·s)",
+    "description": "Convertissez la viscosité dynamique entre centipoises, pascals-secondes, poises, millipascals-secondes, lb/(ft·s) et reyns, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "Un centipoise est-il identique à un millipascal-seconde ?",
+      "answer": "Oui. 1 cP = 1 mPa·s = 0,001 Pa·s exactement : les deux sont interchangeables. Le centipoise vient de l’ancien système CGS, le millipascal-seconde du SI."
+    },
+    {
+      "question": "En quoi la viscosité dynamique diffère-t-elle de la viscosité cinématique ?",
+      "answer": "La viscosité dynamique (cP, Pa·s) est la résistance au cisaillement ; la viscosité cinématique (cSt, mm²/s) est la viscosité dynamique divisée par la masse volumique. Pour un fluide de masse volumique 0,85 g/cm³, 10 cP font environ 11,8 cSt. Utilisez le convertisseur de viscosité cinématique pour les cSt et les mm²/s."
+    }
+  ]
+}

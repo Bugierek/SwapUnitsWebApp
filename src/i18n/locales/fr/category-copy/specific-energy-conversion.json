@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’énergie massique et référence",
+  "heroTagline": "Convertissez des MJ/kg, des BTU/lb, des Wh/kg et d’autres unités d’énergie par masse.",
+  "description": "L’énergie massique est l’énergie par unité de masse : le pouvoir calorifique d’un combustible, ou ce qu’une batterie stocke par kilogramme. Cette page relie le joule par kilogramme du SI aux unités en wattheure, en BTU et en kilocalorie.",
+  "intro": "Les pouvoirs calorifiques des combustibles sont donnés en MJ/kg ou en BTU/lb, les éléments de batterie en Wh/kg, et l’énergie des aliments pour animaux et de l’alimentation en kcal/kg. Toutes les unités ci-dessous se convertissent via le joule par kilogramme (J/kg) ; le BTU est le BTU des tables internationales (International Table) et la kilocalorie la kilocalorie thermochimique (4 184 J).",
+  "quickTips": [
+    "1 BTU/lb = 2,326 kJ/kg exactement, et 1 MJ/kg ≈ 429,92 BTU/lb.",
+    "1 kWh/kg = 3,6 MJ/kg ; un élément de batterie de 250 Wh/kg stocke 0,9 MJ/kg.",
+    "1 kcal/kg = 4,184 kJ/kg, soit la même chose que 1 cal/g."
+  ],
+  "useCases": [
+    "Comparer des pouvoirs calorifiques de combustibles entre MJ/kg et BTU/lb.",
+    "Les ingénieurs en batteries qui convertissent l’énergie d’un élément entre Wh/kg et MJ/kg.",
+    "Les nutritionnistes et les fabricants d’aliments pour animaux qui convertissent des kcal/kg en unités SI."
+  ],
+  "seo": {
+    "title": "Convertisseur d’énergie massique (MJ/kg, BTU/lb, Wh/kg)",
+    "description": "Convertissez l’énergie massique et les pouvoirs calorifiques entre J/kg, kJ/kg, MJ/kg, Wh/kg, kWh/kg, BTU/lb et kcal/kg, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "L’énergie massique est-elle la même chose que l’énergie volumique ?",
+      "answer": "Pas tout à fait. L’énergie massique est rapportée à la masse (MJ/kg, Wh/kg) ; l’énergie volumique désigne généralement l’énergie par volume (MJ/L, Wh/L). Les fabricants de batteries parlent parfois de densité d’énergie gravimétrique et volumétrique pour les deux. Le convertisseur d’énergie volumique traite les unités par volume."
+    },
+    {
+      "question": "Combien de BTU par livre font 1 MJ/kg ?",
+      "answer": "Environ 429,92 BTU/lb, car 1 BTU/lb vaut exactement 2 326 J/kg."
+    }
+  ]
+}

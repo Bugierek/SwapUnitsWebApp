@@ -1,0 +1,34 @@
+{
+  "title": "Référence des préfixes d’unités SI",
+  "heroTagline": "Changez l’échelle de toute grandeur SI avec des puissances de dix exactes.",
+  "description": "Le tableau des préfixes SI montre comment se déplacer par facteurs de 10, de yocto jusqu’à yotta. Utilisez-le pour garder exactes vos fiches techniques, notes de laboratoire et spécifications matérielles.",
+  "intro": "Quand vous convertissez « micro » en « méga », vous multipliez en réalité par 10¹². Les tableaux rapides ci-dessous, adaptés de la publication spéciale 330 du NIST, gardent ces écarts bien en ordre pour vous permettre de vérifier des relevés de capteurs ou de calculer des tolérances sans deviner.",
+  "quickTips": [
+    "Chaque préfixe change l’ordre de grandeur de 10³ ou d’une subdivision de celui-ci. Par exemple, milli → micro est un écart de 10³ car −3 − (−6) = 3.",
+    "Appliquez le même calcul d’exposants quelle que soit l’unité sous-jacente. Les conversions de préfixes valent pour les mètres, les grammes, les octets ou les volts.",
+    "µ (micro) peut apparaître sous la forme de la lettre latine « u » dans certains outils de CAO ou micrologiciels, mais l’exposant reste le même (10⁻⁶)."
+  ],
+  "useCases": [
+    "Les équipes matérielles qui mettent à l’échelle des valeurs de composants issues de fiches techniques (nF, µH, kΩ).",
+    "Les scientifiques qui comparent des mesures consignées avec des préfixes différents pendant des expériences.",
+    "Les enseignants qui montrent comment les préfixes SI s’appliquent de façon cohérente à la masse, à la longueur, au stockage numérique et à bien d’autres grandeurs."
+  ],
+  "seo": {
+    "title": "Convertisseur et tableau des préfixes SI (NIST SP 330)",
+    "description": "Convertissez entre préfixes SI comme micro, milli, kilo et giga grâce à des puissances de dix exactes. Comprend un tableau de référence rapide issu de la NIST SP 330."
+  },
+  "faq": [
+    {
+      "question": "Les préfixes SI changent-ils l’unité sous-jacente ?",
+      "answer": "Non. Les préfixes ne font que changer l’échelle. Le « milliwatt » mesure toujours une puissance en watts ; il vaut simplement 10⁻³ watt."
+    },
+    {
+      "question": "Comment convertir entre deux préfixes ?",
+      "answer": "Soustrayez les exposants. Par exemple, passer de milli (10⁻³) à nano (10⁻⁹) représente un écart d’exposant de −3 − (−9) = 6, donc vous multipliez par 10⁶, soit un million."
+    },
+    {
+      "question": "D’où viennent ces valeurs ?",
+      "answer": "Les valeurs sont normalisées par le Bureau international des poids et mesures (BIPM) et publiées dans le NIST Guide for the Use of the International System of Units (SP 330)."
+    }
+  ]
+}

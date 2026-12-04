@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur typographique (px, pt, pc, mm)",
+  "heroTagline": "Convertissez des pixels CSS, des points, des picas, des millimètres et des pouces pour l’impression et l’écran.",
+  "description": "La typographie a ses propres unités de longueur pour les corps de texte et les mises en page. Cette page convertit les pixels CSS, les points et les picas en millimètres et en pouces grâce aux rapports fixes de la norme CSS.",
+  "intro": "Les graphistes composent en points, les feuilles de style web utilisent des pixels CSS, les mises en page imprimées emploient des picas, des millimètres ou des pouces, et la composition japonaise utilise le Q (quart de millimètre). CSS fixe 1 in = 96 px = 72 pt = 6 pc = 25,4 mm, et toutes les unités ci-dessous se convertissent via le millimètre (mm).",
+  "quickTips": [
+    "12 pt = 16 px = 1 pc ≈ 4,233 mm.",
+    "1 px = 0,75 pt ≈ 0,2646 mm ; 1 pt ≈ 0,3528 mm.",
+    "Un pixel CSS est une longueur de référence, pas un pixel d’écran : sur un écran 2×, il recouvre quatre pixels physiques."
+  ],
+  "useCases": [
+    "Les web designers qui transforment des spécifications d’impression en points en pixels CSS.",
+    "Les graphistes d’impression qui convertissent corps de texte et marges entre points, picas et millimètres.",
+    "Les développeurs qui vérifient ce que mesure à l’impression une taille de police en px."
+  ],
+  "seo": {
+    "title": "Convertisseur typographique (px en pt, pt en mm, picas)",
+    "description": "Convertissez des pixels CSS, des points, des picas, des Q, des millimètres, des centimètres et des pouces avec la norme CSS : 1 in = 96 px = 72 pt."
+  },
+  "faq": [
+    {
+      "question": "Combien de pixels font 12 pt ?",
+      "answer": "16 px. CSS définit 1 pt comme 1/72 in et 1 px comme 1/96 in, donc 1 pt = 4/3 px."
+    },
+    {
+      "question": "Un pixel CSS est-il identique à un pixel d’écran ?",
+      "answer": "Non. Un pixel CSS vaut 1/96 de pouce à une distance de visualisation de référence ; les téléphones et les écrans haute densité associent un pixel CSS à deux ou trois pixels physiques dans chaque sens. À l’impression, 96 pixels CSS font un pouce."
+    },
+    {
+      "question": "S’agit-il du point typographique traditionnel ?",
+      "answer": "Non. C’est le point PAO utilisé par CSS et la plupart des logiciels, exactement 1/72 in. Le point typographique américain traditionnel était un peu plus petit, environ 0,3515 mm."
+    }
+  ]
+}

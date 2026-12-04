@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’inductance et référence",
+  "heroTagline": "Convertissez des henrys, millihenrys, microhenrys et nanohenrys.",
+  "description": "L’inductance est le flux magnétique qu’une bobine embrasse par ampère de courant. Cette page convertit entre le henry et les millihenrys, microhenrys et nanohenrys dans lesquels les inductances sont caractérisées.",
+  "intro": "Les inductances de puissance et les selfs sont caractérisées en microhenrys (µH) et millihenrys (mH), les bobines RF et les pistes de circuit imprimé en nanohenrys (nH), et les grosses selfs en henrys (H). Un henry est un weber par ampère. Toutes les unités ci-dessous se convertissent via le henry (H).",
+  "quickTips": [
+    "1 H = 1 000 mH, 1 mH = 1 000 µH et 1 µH = 1 000 nH.",
+    "Le pluriel est « henrys » : 5 henrys, 220 microhenrys.",
+    "Un H majuscule seul est le henry ; un h minuscule est l’heure."
+  ],
+  "useCases": [
+    "Faire correspondre des valeurs d’inductance entre H, mH, µH et nH.",
+    "Concevoir des filtres et des convertisseurs à découpage.",
+    "Estimer l’inductance de pistes et de bobines RF en nH."
+  ],
+  "seo": {
+    "title": "Convertisseur d’inductance (H, mH, µH, nH)",
+    "description": "Convertissez l’inductance entre henrys, millihenrys, microhenrys et nanohenrys, avec les facteurs exacts des préfixes SI."
+  },
+  "faq": [
+    {
+      "question": "Combien de microhenrys y a-t-il dans un millihenry ?",
+      "answer": "1 mH = 1 000 µH ; une self de 0,47 mH fait donc 470 µH, et 1 µH = 1 000 nH."
+    },
+    {
+      "question": "Qu’est-ce qu’un henry ?",
+      "answer": "L’unité SI d’inductance : un weber de flux magnétique par ampère (H = Wb/A). Un courant qui varie de 1 A par seconde dans une inductance de 1 H induit 1 V à ses bornes."
+    }
+  ]
+}

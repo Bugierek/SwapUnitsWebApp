@@ -1,0 +1,34 @@
+{
+  "title": "Synthèse de conversion des vitesses",
+  "heroTagline": "Passez des km/h aux mph, aux m/s et aux nœuds sans quitter le tableau de bord.",
+  "description": "Les conversions de vitesse aident à comparer des tableaux de bord, des fiches de véhicules et des données météo. Ce guide explique les différences et réunit les calculs au même endroit.",
+  "intro": "Chaque secteur préfère ses unités de vitesse : les tableaux de bord automobiles affichent des miles ou des kilomètres par heure, les pilotes se fient aux nœuds et les modèles de physique utilisent des mètres par seconde. Servez-vous de la référence ci-dessous pour les garder alignées.",
+  "quickTips": [
+    "Multipliez les mètres par seconde par 3,6 pour obtenir des kilomètres par heure. Multipliez par 2,23694 pour obtenir des miles par heure.",
+    "Les nœuds mesurent des milles marins par heure. 1 nœud équivaut à 1,15078 mph ou à 1,852 km/h.",
+    "Les tableaux d’allure de course inversent la vitesse ; une allure de 4:00 min/km équivaut à 15 km/h. Convertir d’abord la vitesse facilite le calcul d’allure."
+  ],
+  "useCases": [
+    "Les gestionnaires de flotte qui rapprochent des données de télématique en km/h avec des statistiques de carburant saisies en mph.",
+    "Les pilotes et les marins qui traduisent des avis météo dans l’unité des instruments de bord.",
+    "Les sportifs qui comparent leurs séances sur tapis de course (souvent en mph) avec leurs sorties GPS en extérieur (fréquemment en km/h)."
+  ],
+  "seo": {
+    "title": "Convertisseur de vitesse (mph, km/h, m/s, nœuds)",
+    "description": "Convertissez des vitesses entre miles par heure, kilomètres par heure, mètres par seconde et nœuds, avec des références prêtes à l’emploi."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi les pilotes utilisent-ils les nœuds ?",
+      "answer": "Les nœuds reposent sur les milles marins, directement liés à la latitude et à la longitude. L’emploi des nœuds garde les calculs de navigation cohérents dans le monde entier."
+    },
+    {
+      "question": "Comment convertir une allure en vitesse ?",
+      "answer": "Convertissez d’abord l’allure (minutes par distance) en secondes totales, divisez la distance par le temps pour obtenir la vitesse, puis convertissez dans l’unité de votre choix (km/h ou mph)."
+    },
+    {
+      "question": "À quoi sert couramment le mètre par seconde ?",
+      "answer": "Le mètre par seconde est l’unité de vitesse du SI et apparaît dans les problèmes de physique, les essais en soufflerie et l’instrumentation scientifique."
+    }
+  ]
+}

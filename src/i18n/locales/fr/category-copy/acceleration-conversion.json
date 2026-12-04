@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’accélération et référence",
+  "heroTagline": "Convertissez des m/s², des g, des ft/s² et les gains de vitesse par seconde utilisés pour les voitures.",
+  "description": "L’accélération est la vitesse à laquelle la vitesse change. Cette page met en relation l’unité SI, la gravité standard, les unités US et les unités utilisées pour les véhicules.",
+  "intro": "La physique et l’ingénierie utilisent le mètre par seconde carrée (m/s²), les essais de collision et l’aéronautique expriment les valeurs en g, les références américaines emploient les ft/s², et les performances d’une voiture se comparent plus facilement en km/h ou en mph gagnés par seconde. Toutes les unités ci-dessous se convertissent via le m/s² ; la gravité standard g₀ vaut exactement 9,80665 m/s².",
+  "quickTips": [
+    "1 g₀ = 9,80665 m/s² ≈ 32,174 ft/s², une valeur fixe et non la pesanteur locale.",
+    "Passer de 0 à 100 km/h en 5 s donne en moyenne 20 km/h/s, soit environ 5,56 m/s² ou 0,57 g₀.",
+    "1 cm/s² (le gal de la géophysique) = 0,01 m/s²."
+  ],
+  "useCases": [
+    "Les passionnés d’automobile qui convertissent des temps de 0 à 100 km/h ou de 0 à 60 mph en g.",
+    "Les ingénieurs qui convertissent des spécifications de vibration et de choc entre m/s² et g.",
+    "Les étudiants qui vérifient leurs résultats de physique en unités SI et US."
+  ],
+  "seo": {
+    "title": "Convertisseur d’accélération (m/s², g, ft/s², km/h/s)",
+    "description": "Convertissez l’accélération entre m/s², gravité standard (g), ft/s², cm/s² et km/h ou mph par seconde, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "g₀ est-il identique à la pesanteur de l’endroit où je me trouve ?",
+      "answer": "Non. La gravité standard est une valeur fixe, 9,80665 m/s², adoptée en 1901 pour définir des unités comme le kilogramme-force. La pesanteur réelle varie d’environ 9,78 m/s² à l’équateur à environ 9,83 m/s² aux pôles."
+    },
+    {
+      "question": "Comment convertir un temps de 0 à 60 mph en g ?",
+      "answer": "Divisez 60 mph par la durée pour obtenir des mph par seconde, puis convertissez : 60 mph en 4 s, c’est 15 mph/s, soit 6,7056 m/s² ou environ 0,68 g₀."
+    }
+  ]
+}

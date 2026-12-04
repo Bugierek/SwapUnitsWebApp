@@ -1,0 +1,38 @@
+{
+  "title": "Convertisseur de masses et référence",
+  "heroTagline": "Passez des grammes aux kilogrammes, aux onces et aux tonnes en toute confiance.",
+  "description": "Ce guide des masses réunit en un seul endroit les unités de poids métriques et usuelles, pour que vous puissiez vérifier recettes, notes de laboratoire et spécifications d’expédition en quelques secondes.",
+  "intro": "Les conversions de masse se rencontrent partout, de la pâtisserie au fret. Servez-vous de la référence ci-dessous pour voir comment chaque unité se rattache au kilogramme du SI et pour apprendre les raccourcis des professionnels.",
+  "quickTips": [
+    "Un kilogramme vaut 2,20462 livres avoirdupois, la norme utilisée dans la plupart des documents d’expédition américains.",
+    "Les milligrammes et les onces se marient rarement ; passez d’abord aux grammes pour éviter les erreurs d’arrondi en chimie ou en pharmacologie.",
+    "La tonne métrique (t) et la tonne américaine (tonne courte) diffèrent d’environ 9 % ; vérifiez l’unité chaque fois que vous voyez « tonne » dans un contrat."
+  ],
+  "useCases": [
+    "Les spécialistes de l’alimentaire qui adaptent des formulations entre lots de laboratoire métriques et recettes de production impériales.",
+    "Les équipes de fret qui rapprochent des limites de poids de conteneurs exprimées en kilogrammes et en livres.",
+    "Les sportifs qui suivent leurs progrès de force en kilogrammes alors que les compétitions listent les essais en livres."
+  ],
+  "seo": {
+    "title": "Tableau de conversion de masse et de poids",
+    "description": "Convertissez instantanément entre grammes, kilogrammes, livres, onces et tonnes. Découvrez des conseils rapides, des cas d’usage et des tableaux de masse détaillés."
+  },
+  "faq": [
+    {
+      "question": "Quelle est la différence entre masse et poids ?",
+      "answer": "La masse mesure la quantité de matière que contient un objet, tandis que le poids est la force exercée par la gravité sur cette masse. Les conversions courantes les traitent de la même façon, mais les calculs scientifiques distinguent les deux."
+    },
+    {
+      "question": "Pourquoi le kilogramme est-il l’unité de base du SI plutôt que le gramme ?",
+      "answer": "Le Système international d’unités a choisi le kilogramme comme unité de base pour que l’unité dérivée de force (le newton) garde des ordres de grandeur pratiques en physique et en ingénierie."
+    },
+    {
+      "question": "Quelle est la précision de la relation entre gramme et once ?",
+      "answer": "La conversion 1 once = 28,3495 grammes est assez exacte pour la pâtisserie gastronomique et les étiquettes nutritionnelles. Pour la précision pharmaceutique, convertissez en milligrammes et travaillez avec des balances de masse."
+    },
+    {
+      "question": "Combien de livres y a-t-il dans un stone ?",
+      "answer": "Un stone vaut exactement 14 livres, soit 6,35029 kg. Il est toujours employé pour le poids corporel au Royaume-Uni et en Irlande, souvent sous la forme stones plus livres (11 st 4 lb = 158 lb)."
+    }
+  ]
+}

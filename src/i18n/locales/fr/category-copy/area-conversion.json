@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de surfaces et référence",
+  "heroTagline": "Passez des millimètres carrés aux acres sans vous tromper de zéros.",
+  "description": "Les conversions de surfaces élèvent au carré les rapports linéaires, ce qui les rend faciles à mal calculer. Ce guide rend les relations visibles et pratiques.",
+  "intro": "Que vous dimensionniez des plans d’étage, des terres agricoles ou des tuiles de carte, des unités de surface cohérentes évitent des matériaux mal chiffrés et des périmètres mal représentés. Reportez-vous au tableau pour comparer chaque unité au mètre carré, l’unité de base.",
+  "quickTips": [
+    "Pour convertir des pieds carrés en mètres carrés, retenez que 1 ft² ≈ 0,092903 m².",
+    "Un hectare vaut exactement 10 000 m². Un acre est plus petit (environ 4 046,86 m²) : ne les considérez pas comme interchangeables.",
+    "Lorsque vous changez l’échelle d’un dessin, élevez au carré le facteur d’échelle des longueurs. Doubler une dimension linéaire multiplie la surface par quatre."
+  ],
+  "useCases": [
+    "Les professionnels de l’immobilier qui rapprochent des tailles de terrain annoncées en acres et des documents d’urbanisme en mètres carrés.",
+    "Les fabricants qui estiment la consommation de matériaux lorsque des fichiers de CAO mêlent données impériales et métriques.",
+    "Les analystes SIG qui traduisent des pixels d’images satellites en surfaces de régions."
+  ],
+  "seo": {
+    "title": "Tableau de conversion des surfaces",
+    "description": "Convertissez des mètres carrés, des pieds carrés, des hectares, des acres et plus encore. Découvrez les raccourcis qui évitent les erreurs d’échelle."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi la conversion de surfaces est-elle plus délicate que celle de longueurs ?",
+      "answer": "La surface amplifie le facteur d’échelle, car la largeur et la hauteur changent toutes deux. Doubler la longueur multiplie la surface par quatre. Gardez les unités au carré en tête pour ne pas sous-estimer les matériaux."
+    },
+    {
+      "question": "Quand un hectare est-il plus utile qu’un acre ?",
+      "answer": "Les hectares s’intègrent au système métrique et constituent la norme agricole hors des États-Unis. Ils simplifient les calculs de pourcentage pour la planification et le suivi des cultures."
+    },
+    {
+      "question": "À quoi sert un kilomètre carré ?",
+      "answer": "Les kilomètres carrés conviennent pour cartographier des territoires, l’emprise de villes et de grands projets d’infrastructure. Un kilomètre carré équivaut à 100 hectares."
+    }
+  ]
+}

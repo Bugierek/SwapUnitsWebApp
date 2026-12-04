@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de masse linéique (denier, tex, décitex)",
+  "heroTagline": "Convertissez des deniers, tex, décitex, g/m et lb/ft.",
+  "description": "La masse linéique est la masse par unité de longueur. Le textile l’emploie pour la finesse des fibres et des fils ; l’ingénierie, pour la masse linéique des rails, câbles, tuyaux et barres.",
+  "intro": "Les fils et les fibres sont classés en tex (grammes par kilomètre), en décitex et en deniers (grammes pour 9 000 mètres) ; la bonneterie et les tissus sont souvent étiquetés en deniers. Les rails, barres et câbles se pèsent en kg/m ou en lb/ft. Toutes les unités ci-dessous se convertissent via le kilogramme par mètre (kg/m).",
+  "quickTips": [
+    "1 tex = 10 dtex = 9 deniers, et 1 denier ≈ 1,111 dtex.",
+    "Des collants de 15 deniers contiennent 15 g de fil pour 9 km, soit environ 16,7 dtex.",
+    "1 lb/ft ≈ 1,4882 kg/m, et 1 kg/m ≈ 0,67197 lb/ft."
+  ],
+  "useCases": [
+    "Les acheteurs de textile qui convertissent des spécifications de fil entre deniers et dtex.",
+    "Les fabricants de cordes et de fil de pêche qui comparent des valeurs en tex et en deniers.",
+    "Les ingénieurs qui convertissent la masse linéique de rails, câbles et barres entre kg/m et lb/ft."
+  ],
+  "seo": {
+    "title": "Convertisseur denier en dtex (tex, masse linéique)",
+    "description": "Convertissez la masse linéique entre deniers, tex, décitex, g/m, kg/m, lb/ft et lb/in : 1 tex = 10 dtex = 9 deniers."
+  },
+  "faq": [
+    {
+      "question": "Comment convertir des deniers en dtex ?",
+      "answer": "Multipliez par 10/9 (environ 1,111) : 20 deniers font 22,2 dtex, 70 deniers font 77,8 dtex. Pour revenir en arrière, multipliez les dtex par 0,9."
+    },
+    {
+      "question": "Que mesurent le tex et le denier ?",
+      "answer": "Les deux expriment la masse par longueur d’une fibre ou d’un fil. Le tex correspond à des grammes pour 1 000 mètres, le décitex à des grammes pour 10 000 mètres et le denier à des grammes pour 9 000 mètres. Un nombre plus élevé signifie un fil plus lourd et plus épais."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de couple et référence",
+  "heroTagline": "Passez des newtons-mètres aux livres-force pied et aux kilogrammes-force mètre, pour toute fiche technique.",
+  "description": "Le couple est une force de rotation : une force appliquée à distance d’un pivot. Cette page met en regard les unités de couple métriques et impériales utilisées pour les moteurs, les boulons et les moteurs électriques.",
+  "intro": "Les brochures automobiles donnent le couple en N·m ou en lb-ft, les anciennes spécifications japonaises et coréennes utilisent le kgf·m, et les petits moteurs et servomoteurs emploient les N·cm, les kgf·cm ou les oz-in. Toutes les unités ci-dessous se convertissent via le newton-mètre (N·m).",
+  "quickTips": [
+    "1 lbf·ft (livre-force pied) vaut 1,35582 N·m, et 1 N·m vaut 0,737562 lbf·ft.",
+    "Les livres-force pouce sont 12 fois plus petites que les livres-force pied : 120 lbf·in = 10 lbf·ft.",
+    "Multipliez les kgf·m par 9,80665 pour obtenir des N·m : 25 kgf·m font environ 245 N·m."
+  ],
+  "useCases": [
+    "Les mécaniciens qui règlent une clé dynamométrique sur une valeur imprimée dans l’autre système d’unités.",
+    "Les acheteurs de voitures thermiques et électriques qui comparent le couple des moteurs dans des brochures américaines, européennes et asiatiques.",
+    "Les amateurs de robotique qui rapprochent des caractéristiques de servomoteurs en kgf·cm ou en oz-in de calculs en N·m."
+  ],
+  "seo": {
+    "title": "Convertisseur de couple (N·m, lb-ft, kgf·m, in-lb)",
+    "description": "Convertissez le couple entre newtons-mètres, livres-force pied, livres-force pouce, kilogrammes-force mètre et onces-force pouce, avec des facteurs exacts et des conseils sur les clés dynamométriques."
+  },
+  "faq": [
+    {
+      "question": "Lb-ft est-il identique à ft-lb ?",
+      "answer": "Pour le couple, oui : les deux désignent une livre-force appliquée à un pied du pivot, soit 1,35582 N·m. Les ingénieurs écrivent souvent lbf·ft pour le couple et ft·lbf pour le travail ou l’énergie, mais la valeur est la même."
+    },
+    {
+      "question": "Pourquoi le couple ne se mesure-t-il pas en joules ?",
+      "answer": "Le couple et l’énergie ont la même dimension, un newton multiplié par un mètre, mais le couple est un effet de rotation, non un travail effectué. La brochure du SI donne le newton-mètre comme unité de couple et précise que le joule n’est pas utilisé pour cela."
+    },
+    {
+      "question": "Qu’est-ce que le kgf·m ?",
+      "answer": "Un kilogramme-force mètre est le couple d’un kilogramme-force (9,80665 N) appliqué à un mètre du pivot : 1 kgf·m = 9,80665 N·m. On le trouve dans d’anciennes spécifications automobiles japonaises et coréennes, souvent écrit « kgm »."
+    }
+  ]
+}

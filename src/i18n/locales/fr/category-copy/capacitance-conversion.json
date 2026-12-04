@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de capacité électrique et référence",
+  "heroTagline": "Convertissez des microfarads, des nanofarads, des picofarads et des farads.",
+  "description": "La capacité électrique est la charge qu’un composant stocke par volt. Cette page convertit entre le farad et les microfarads, nanofarads et picofarads dans lesquels les condensateurs sont marqués.",
+  "intro": "Les condensateurs électrolytiques sont marqués en microfarads (µF), les condensateurs céramique et à film en nanofarads (nF) et en picofarads (pF), et les supercondensateurs en farads (F). Un farad stocke un coulomb par volt. Toutes les unités ci-dessous se convertissent via le farad (F).",
+  "quickTips": [
+    "1 µF = 1 000 nF, et 1 nF = 1 000 pF.",
+    "Le code à trois chiffres est en picofarads : 104 vaut 10 × 10⁴ pF = 100 nF = 0,1 µF.",
+    "Tapez uF pour µF si votre clavier n’a pas de µ."
+  ],
+  "useCases": [
+    "Faire correspondre des valeurs de condensateurs marquées en µF, nF et pF.",
+    "Lire les codes à trois chiffres des condensateurs céramique.",
+    "Dimensionner des supercondensateurs en farads."
+  ],
+  "seo": {
+    "title": "Convertisseur de capacité électrique (µF, nF, pF, F)",
+    "description": "Convertissez la capacité électrique entre farads, millifarads, microfarads, nanofarads et picofarads, avec les facteurs exacts des préfixes SI."
+  },
+  "faq": [
+    {
+      "question": "Combien y a-t-il de nanofarads dans un microfarad ?",
+      "answer": "1 µF = 1 000 nF = 1 000 000 pF, donc 0,1 µF valent 100 nF."
+    },
+    {
+      "question": "Que signifie le code 104 sur un condensateur ?",
+      "answer": "Les deux premiers chiffres donnent la valeur et le troisième le nombre de zéros, en picofarads : 104 est 10 suivi de quatre zéros, soit 100 000 pF = 100 nF = 0,1 µF."
+    }
+  ]
+}

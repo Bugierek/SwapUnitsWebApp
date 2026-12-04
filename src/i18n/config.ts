@@ -3,7 +3,7 @@
 // URLs, chosen with the language menu, stored in localStorage). Adding a language: see
 // docs/translations.md (`node scripts/i18n/language.mjs add <code>` adds the entry here and its folder).
 
-export const LOCALES = ['en', 'pl'] as const;
+export const LOCALES = ['en', 'pl', 'fr'] as const;
 export type Locale = (typeof LOCALES)[number];
 export type TranslatedLocale = Exclude<Locale, 'en'>;
 
@@ -22,6 +22,7 @@ export type LocaleInfo = {
 export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   en: { name: 'English', intlLocale: 'en-US', decimalComma: false },
   pl: { name: 'Polski', intlLocale: 'pl-PL', decimalComma: true },
+  fr: { name: 'Français', intlLocale: 'fr-FR', decimalComma: true },
 };
 
 export const isLocale = (value: unknown): value is Locale =>

@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de conductivité thermique et référence",
+  "heroTagline": "Convertissez des W/(m·K), BTU/(h·ft·°F) et les valeurs k des isolants.",
+  "description": "La conductivité thermique (k ou λ) indique la capacité d’un matériau à conduire la chaleur : le flux de chaleur traversant une épaisseur unitaire, par unité de surface et de différence de température. Cette page met en relation le watt par mètre et kelvin SI et les unités fondées sur le BTU et la calorie.",
+  "intro": "Les isolants européens sont étiquetés avec une valeur lambda en W/(m·K) ou mW/(m·K) ; les fiches techniques américaines donnent une valeur k en BTU·in/(h·ft²·°F), la conductivité d’une couche de 1 pouce. Toutes les unités ci-dessous se convertissent via le watt par mètre et kelvin (W/(m·K)) ; les °F et °C employés ici sont des écarts de température.",
+  "quickTips": [
+    "1 W/(m·K) ≈ 6,9335 BTU·in/(h·ft²·°F) ≈ 0,5779 BTU/(h·ft·°F).",
+    "Une laine minérale à 0,035 W/(m·K) (35 mW/(m·K)) a une valeur k d’environ 0,24.",
+    "La valeur R par pouce est 1 ÷ valeur k : k = 0,24 donne environ R-4,2 par pouce."
+  ],
+  "useCases": [
+    "Les constructeurs qui comparent des valeurs lambda européennes et des valeurs k américaines.",
+    "Les ingénieurs qui expriment des données de matériaux en W/(m·K) pour des calculs de déperdition thermique.",
+    "Les étudiants qui convertissent des valeurs de manuels entre BTU et unités SI."
+  ],
+  "seo": {
+    "title": "Convertisseur de conductivité thermique (W/mK, BTU/hr·ft·°F)",
+    "description": "Convertissez la conductivité thermique entre W/(m·K), mW/(m·K), BTU/(h·ft·°F), BTU·in/(h·ft²·°F), kcal/(h·m·°C) et cal/(s·cm·°C)."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi le °F de ces unités est-il un écart ?",
+      "answer": "La conductivité thermique relie un flux de chaleur à un écart de température de part et d’autre d’un matériau ; °F et °C représentent donc des tailles de degré : un écart de 1 °C vaut 1 K, un écart de 1 °F vaut 5/9 K. Aucun décalage n’intervient."
+    },
+    {
+      "question": "Quelle est la différence entre BTU/(h·ft·°F) et BTU·in/(h·ft²·°F) ?",
+      "answer": "Les deux sont une conductivité thermique. La première utilise une épaisseur en pieds, la seconde en pouces : 1 BTU/(h·ft·°F) = 12 BTU·in/(h·ft²·°F). Les valeurs k des isolants américains utilisent la forme en pouces."
+    }
+  ]
+}

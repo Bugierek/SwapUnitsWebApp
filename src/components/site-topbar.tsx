@@ -150,7 +150,7 @@ export function SiteTopbar({
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="w-full max-w-[360px] border-r border-border/60 bg-background/95 p-0 sm:max-w-[400px]"
+              className="flex w-full max-w-[360px] flex-col border-r border-border/60 bg-background/95 p-0 sm:max-w-[400px]"
               onInteractOutside={() => setIsSheetOpen(false)}
               onEscapeKeyDown={() => setIsSheetOpen(false)}
               onTouchStart={(e) => {
@@ -168,7 +168,7 @@ export function SiteTopbar({
                 touchStartXRef.current = null;
               }}
             >
-              <ScrollArea className="h-full">
+              <ScrollArea className="min-h-0 flex-1">
                 <SheetHeader className="border-b border-border/60 px-5 py-4">
                   <SheetTitle className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                     <List className="h-4 w-4" aria-hidden="true" />
@@ -394,12 +394,24 @@ export function SiteTopbar({
                   </section>
                 </div>
               </ScrollArea>
+              {/* On phones the top bar has no room for these, so they sit here, under the lists that matter more. */}
+              <div className="flex items-center justify-between gap-3 border-t border-border/60 px-5 py-3 sm:hidden">
+                <span className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                  {t('Settings')}
+                </span>
+                <div className="flex items-center gap-2">
+                  <LanguageSwitcher />
+                  <ThemeToggle />
+                  <BookmarkButton />
+                </div>
+              </div>
             </SheetContent>
           </Sheet>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="hidden text-right lg:block">
+        {/* Right of the centered logo: the tagline only on wide screens, where it can't reach the logo in any language. */}
+        <div className="hidden items-center gap-3 sm:flex">
+          <div className="hidden text-right 2xl:block">
             <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">{t('Built for accuracy')}</p>
             <p className="text-sm font-medium text-foreground">{t('History & favorites stay local')}</p>
           </div>

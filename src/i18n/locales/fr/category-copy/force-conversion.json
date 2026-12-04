@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de force et référence",
+  "heroTagline": "Convertissez newtons, kilonewtons, livres-force et kilogrammes-force au même endroit.",
+  "description": "La force est le produit d’une masse par une accélération. Cette page aligne le newton SI et les unités fondées sur la gravité, encore employées pour les charges, la poussée et les engins de levage.",
+  "intro": "Les charges de structure sont exprimées en kN ou en kips, les engins de levage et les anciennes spécifications en kilogrammes-force, et les valeurs américaines de poussée et de tension en livres-force. Toutes les unités ci-dessous se convertissent via le newton (1 kg·m/s²).",
+  "quickTips": [
+    "1 kilogramme-force (kgf) vaut exactement 9,80665 N, le poids d’1 kg sous gravité standard.",
+    "1 livre-force (lbf) vaut 4,44822 N ; 1 kN fait donc environ 224,81 lbf.",
+    "Un kip vaut 1 000 lbf (4,44822 kN), une unité courante en ingénierie des structures aux États-Unis."
+  ],
+  "useCases": [
+    "Les ingénieurs de structure qui convertissent des charges de calcul entre kN et kips.",
+    "Les grimpeurs et gréeurs qui comparent des résistances en kN avec des kgf ou des lbf.",
+    "Les étudiants qui vérifient des problèmes de physique mêlant dynes, newtons et livres-force."
+  ],
+  "seo": {
+    "title": "Convertisseur de force (N, kN, lbf, kgf, kip)",
+    "description": "Convertissez la force entre newtons, kilonewtons, livres-force, kilogrammes-force, kips et dynes, avec des définitions exactes et des tableaux de référence rapides."
+  },
+  "faq": [
+    {
+      "question": "Le kilogramme est-il une unité de force ?",
+      "answer": "Non, le kilogramme mesure une masse. Le kilogramme-force (kgf) est la force que la pesanteur exerce sur 1 kg sous gravité standard (9,80665 m/s²) : 1 kgf = 9,80665 N. Les pèse-personnes affichent des kilogrammes parce qu’ils supposent la gravité standard."
+    },
+    {
+      "question": "Que signifie une valeur de 22 kN sur un mousqueton ?",
+      "answer": "C’est la résistance à la rupture mesurée en laboratoire : 22 kN font environ 2 243 kgf ou 4 946 lbf. Ce n’est pas la charge que l’équipement doit supporter en usage normal."
+    },
+    {
+      "question": "Qu’est-ce qu’une dyne ?",
+      "answer": "La dyne est l’unité de force du système CGS : 1 dyn = 1 g·cm/s² = 0,00001 N. Elle apparaît encore dans les valeurs de tension superficielle données en dyn/cm."
+    }
+  ]
+}

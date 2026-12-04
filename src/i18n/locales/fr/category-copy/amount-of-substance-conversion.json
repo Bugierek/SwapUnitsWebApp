@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de moles (mol, mmol, µmol, lb-mol)",
+  "heroTagline": "Convertissez des moles, millimoles, micromoles, kilomoles et livres-moles.",
+  "description": "La mole compte des entités élémentaires (atomes, molécules, ions) : exactement 6,022 140 76 × 10²³. Cette page convertit entre la mole, ses multiples SI et la livre-mole du génie chimique américain.",
+  "intro": "La chimie de laboratoire travaille en moles (mol), millimoles (mmol), micromoles (µmol) et nanomoles (nmol) ; le génie des procédés utilise les kilomoles (kmol) et, aux États-Unis, les livres-moles (lb-mol). Une livre-mole vaut 453,592 37 mol, la livre valant 453,592 37 g. Toutes les unités ci-dessous se convertissent via la mole (mol).",
+  "quickTips": [
+    "1 mol = 1 000 mmol = 1 000 000 µmol.",
+    "1 lb-mol = 453,59237 mol, et 1 kmol ≈ 2,2046 lb-mol.",
+    "Pour convertir des moles en grammes, il faut connaître la masse molaire de la substance."
+  ],
+  "useCases": [
+    "Ajuster des quantités de réactifs entre mol, mmol et µmol.",
+    "Convertir des débits de procédé entre kmol et lb-mol.",
+    "Vérifier le nombre d’entités que représente une mole (nombre d’Avogadro)."
+  ],
+  "seo": {
+    "title": "Convertisseur de moles (mol en mmol, kmol en lb-mol)",
+    "description": "Convertissez la quantité de matière entre moles, millimoles, micromoles, nanomoles, kilomoles et livres-moles, avec 1 lb-mol = 453,59237 mol."
+  },
+  "faq": [
+    {
+      "question": "Combien de millimoles y a-t-il dans une mole ?",
+      "answer": "1 mol = 1 000 mmol, donc 0,25 mol font 250 mmol, et 1 mmol = 1 000 µmol."
+    },
+    {
+      "question": "Comment convertir des moles en grammes ?",
+      "answer": "Multipliez par la masse molaire de la substance en g/mol : 2 mol d’eau (18,015 g/mol) font environ 36,03 g. Cela dépend de la substance ; ce n’est donc pas une conversion d’unités à facteur fixe."
+    }
+  ]
+}

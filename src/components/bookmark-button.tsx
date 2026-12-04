@@ -108,7 +108,7 @@ export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
         // Add group class for coordinated hover effects
         className={cn(
             "group", // Add group class here
-            "inline-flex items-stretch h-9 w-9 md:w-auto overflow-hidden rounded-md border border-input bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+            "inline-flex items-stretch h-9 w-9 lg:w-auto overflow-hidden rounded-md border border-input bg-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
             "hover:bg-background" // Prevent background change on hover for the whole button itself
             )}
     >
@@ -122,9 +122,9 @@ export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
             <Bookmark className="h-4 w-4" />
         </span>
 
-        {/* Text Span - Hidden on mobile, shown on md+, specific padding */}
+        {/* Text Span - shown from lg: below that the top bar has no room for it beside the centered logo */}
         <span className={cn(
-            "hidden md:flex items-center px-1.5 text-sm text-foreground transition-colors", // hidden by default, flex on md, adjust padding
+            "hidden lg:flex items-center px-1.5 text-sm text-foreground transition-colors",
             // Ensure text color doesn't change unexpectedly on hover
             "hover:text-foreground group-hover:text-foreground"
             )}>

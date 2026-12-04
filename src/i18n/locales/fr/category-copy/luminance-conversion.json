@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de luminance (nits, cd/m², pieds-lamberts)",
+  "heroTagline": "Convertissez des nits (cd/m²), pieds-lamberts, candelas par pied carré et stilbs.",
+  "description": "La luminance est l’éclat apparent d’une surface : la lumière qu’elle émet ou réfléchit par unité de surface dans une direction. Les écrans sont caractérisés en nits (cd/m²), les écrans de cinéma en pieds-lamberts ; cette page convertit entre les deux.",
+  "intro": "La luminosité des téléphones, moniteurs et téléviseurs est indiquée en nits, le nom courant de la candela par mètre carré (cd/m²) ; la projection cinématographique utilise les pieds-lamberts (fL) ; les textes américains d’éclairage emploient la candela par pied carré ou par pouce carré ; le stilb et le lambert sont d’anciennes unités du système CGS. Toutes les unités ci-dessous se convertissent via la candela par mètre carré (cd/m²).",
+  "quickTips": [
+    "1 nit = 1 cd/m², et 1 fL ≈ 3,426 cd/m².",
+    "Un pied-lambert vaut 1/π candela par pied carré ; 14 fL font donc environ 48 cd/m².",
+    "1 stilb = 10 000 cd/m², et 1 lambert = 10⁴/π ≈ 3 183 cd/m²."
+  ],
+  "useCases": [
+    "Comparer les caractéristiques de luminosité d’écrans en nits.",
+    "Convertir la luminance d’écrans de cinéma entre fL et cd/m².",
+    "Lire des données de photométrie en cd/ft², cd/in² ou en stilbs."
+  ],
+  "seo": {
+    "title": "Convertisseur de nits en pieds-lamberts (luminance)",
+    "description": "Convertissez la luminance entre nits (cd/m²), pieds-lamberts, candelas par pied carré et par pouce carré, lamberts et stilbs."
+  },
+  "faq": [
+    {
+      "question": "Qu’est-ce qu’un nit ?",
+      "answer": "Le nom courant de la candela par mètre carré (cd/m²), l’unité SI de luminance. Un écran de 1 000 nits a une luminance maximale de 1 000 cd/m²."
+    },
+    {
+      "question": "Combien de nits fait un pied-lambert ?",
+      "answer": "Environ 3,426 cd/m² : un pied-lambert vaut 1/π candela par pied carré, et un pied carré fait 0,3048² m². Ainsi, 14 fL font environ 48 nits."
+    }
+  ]
+}

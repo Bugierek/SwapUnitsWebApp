@@ -1,0 +1,34 @@
+{
+  "title": "Guide de conversion de l’énergie",
+  "heroTagline": "Suivez joules, calories, BTU et kWh dans un même tableau de bord.",
+  "description": "Les unités d’énergie apparaissent sur les trackers de fitness, les factures d’électricité et le chauffage industriel. Ce guide clarifie leurs relations pour que vous puissiez rapprocher des relevés dans n’importe quel système.",
+  "intro": "L’énergie couvrant à la fois le travail mécanique et la chaleur, des unités anciennes et modernes coexistent. Servez-vous du tableau pour les ramener toutes au joule, puis vérifiez les conversions les plus courantes dans votre domaine.",
+  "quickTips": [
+    "1 kilowattheure équivaut à 3,6 millions de joules (3,6 MJ). Retenez-le pour comparer une consommation d’électricité avec le gaz naturel ou le fioul.",
+    "Les calories des étiquettes alimentaires sont en réalité des kilocalories. Multipliez la valeur nutritionnelle en « Calories » par 4,184 pour obtenir des kilojoules.",
+    "Le BTU (British Thermal Unit) sert encore au dimensionnement du chauffage et de la climatisation : 12 000 BTU par heure équivalent à une tonne de froid."
+  ],
+  "useCases": [
+    "Les analystes en développement durable qui traduisent des factures d’énergie en un indicateur d’empreinte carbone unique.",
+    "Les sportifs qui comparent les affichages des appareils de salle de sport (souvent en calories) avec des objectifs scientifiques en joules.",
+    "Les ingénieurs en mécanique qui concilient des radiateurs donnés en BTU avec des installations électriques conçues en kWh."
+  ],
+  "seo": {
+    "title": "Convertisseur d’énergie (joules, calories, BTU, kWh)",
+    "description": "Convertissez l’énergie entre joules, calories, BTU et kilowattheures. Comprenez quand chaque unité s’applique et comment les comparer."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi les étiquettes nutritionnelles utilisent-elles des Calories avec une majuscule ?",
+      "answer": "Une « Calorie » nutritionnelle est une kilocalorie : l’énergie nécessaire pour élever de 1 °C la température de 1 kilogramme d’eau. Les scientifiques écrivent souvent kcal, tandis que les emballages grand public simplifient en Calorie."
+    },
+    {
+      "question": "Combien y a-t-il de BTU dans un kilowattheure ?",
+      "answer": "Un kilowattheure équivaut à environ 3 412 BTU. Les concepteurs de systèmes de chauffage et de climatisation utilisent cette conversion pour comparer le rendement du chauffage électrique et du chauffage au gaz."
+    },
+    {
+      "question": "Un joule est-il la même chose qu’un newton-mètre ?",
+      "answer": "Oui. Un joule équivaut au travail d’une force d’un newton qui s’exerce sur un mètre. C’est l’unité d’énergie du SI."
+    }
+  ]
+}

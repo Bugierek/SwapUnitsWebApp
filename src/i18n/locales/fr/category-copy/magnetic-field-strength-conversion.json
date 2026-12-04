@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’intensité du champ magnétique (Oe, A/m, kA/m)",
+  "heroTagline": "Convertissez des œrsteds, des ampères par mètre et des kiloampères par mètre.",
+  "description": "L’intensité du champ magnétique (le champ H) est déterminée par les courants qui produisent un champ. Les fiches techniques d’aimants donnent la coercivité en œrsteds ou en kA/m ; cette page convertit entre ces unités et l’ampère par mètre du SI.",
+  "intro": "La coercivité des aimants permanents est donnée en kilo-œrsteds (kOe) ou en kiloampères par mètre (kA/m), et les champs des électroaimants et des bobines en ampères par mètre (A/m), l’unité du SI. Un œrsted vaut 1 000/(4π) A/m, soit environ 79,577 A/m. Toutes les unités ci-dessous se convertissent via l’ampère par mètre (A/m).",
+  "quickTips": [
+    "1 Oe = 1 000/(4π) A/m ≈ 79,577 A/m.",
+    "1 kA/m ≈ 12,566 Oe (4π), donc 1 kOe ≈ 79,577 kA/m.",
+    "Dans l’air, un champ de 1 Oe correspond à une densité de flux très proche de 1 G (0,1 mT)."
+  ],
+  "useCases": [
+    "Comparer la coercivité d’aimants en kOe et en kA/m.",
+    "Convertir des calculs de champ de bobine entre A/m et Oe.",
+    "Lire d’anciens ouvrages de magnétisme exprimés en œrsteds."
+  ],
+  "seo": {
+    "title": "Convertisseur œrsted en A/m (intensité du champ magnétique)",
+    "description": "Convertissez l’intensité du champ magnétique entre œrsteds, ampères par mètre et kiloampères par mètre, avec 1 Oe = 1 000/(4π) A/m."
+  },
+  "faq": [
+    {
+      "question": "Combien d’ampères par mètre vaut un œrsted ?",
+      "answer": "Exactement 1 000/(4π) A/m, soit environ 79,577 A/m. Ainsi, une coercivité de 10 kOe vaut environ 795,8 kA/m."
+    },
+    {
+      "question": "Quelle est la différence entre l’œrsted et le gauss ?",
+      "answer": "L’œrsted mesure l’intensité de champ H et le gauss la densité de flux B. Dans l’air, leurs valeurs numériques sont presque égales (1 Oe correspond à environ 1 G) ; à l’intérieur des matériaux magnétiques, elles diffèrent."
+    }
+  ]
+}

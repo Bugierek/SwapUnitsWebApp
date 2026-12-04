@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de densité de flux thermique et référence",
+  "heroTagline": "Convertissez des W/m², kW/m², BTU/(h·ft²) et d’autres unités de densité de flux thermique.",
+  "description": "La densité de flux thermique est le débit de chaleur par unité de surface, et l’éclairement énergétique est la même grandeur pour la lumière et le rayonnement solaire. Cette page met en relation le watt par mètre carré et les unités fondées sur le BTU et la calorie.",
+  "intro": "Les valeurs solaires et de sécurité incendie utilisent les W/m² et kW/m², les charges de chauffage et de climatisation américaines le BTU par heure et par pied carré, et la littérature européenne plus ancienne les kcal/(h·m²). Toutes les unités ci-dessous se convertissent via le watt par mètre carré (W/m²) ; le BTU est le BTU International Table, la calorie est la calorie thermochimique (4,184 J).",
+  "quickTips": [
+    "1 BTU/(h·ft²) ≈ 3,1546 W/m², et 1 W/m² ≈ 0,3170 BTU/(h·ft²).",
+    "Les panneaux solaires sont caractérisés à 1 000 W/m² d’éclairement énergétique, soit environ 317 BTU/(h·ft²).",
+    "1 kcal/(h·m²) ≈ 1,1622 W/m²."
+  ],
+  "useCases": [
+    "Les concepteurs solaires qui convertissent l’éclairement énergétique entre W/m² et BTU/(h·ft²).",
+    "Les ingénieurs en sécurité incendie qui lisent des limites de chaleur rayonnée en kW/m².",
+    "Les ingénieurs CVC qui comparent des charges thermiques par surface de plancher."
+  ],
+  "seo": {
+    "title": "Convertisseur de densité de flux thermique (W/m², BTU/(h·ft²), kW/m²)",
+    "description": "Convertissez la densité de flux thermique et l’éclairement énergétique entre W/m², kW/m², W/cm², BTU par heure et pied carré, kcal/(h·m²) et cal/(s·cm²)."
+  },
+  "faq": [
+    {
+      "question": "L’éclairement énergétique est-il identique à la densité de flux thermique ?",
+      "answer": "Ils ont la même unité, une puissance par surface. L’éclairement énergétique désigne la lumière et le rayonnement solaire reçus par une surface ; la densité de flux thermique couvre tout transfert de chaleur, quel qu’en soit le mode. Les deux se convertissent de la même façon."
+    },
+    {
+      "question": "Combien de W/m² font 1 BTU par heure et par pied carré ?",
+      "answer": "Environ 3,1546 W/m² : un BTU International Table (1 055,05585262 J) par heure (3 600 s) à travers un pied carré (0,09290304 m²)."
+    }
+  ]
+}

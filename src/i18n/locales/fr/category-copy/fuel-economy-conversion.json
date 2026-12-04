@@ -1,0 +1,50 @@
+{
+  "title": "Référence de consommation de carburant et d’efficacité",
+  "heroTagline": "Comparez MPG, L/100 km et efficacité des véhicules électriques sans fausser les formules.",
+  "description": "Les unités de consommation alternent entre « distance par unité de carburant » et « carburant par unité de distance ». Ce guide explique la différence et vous montre comment passer de l’une à l’autre.",
+  "intro": "Servez-vous des tableaux pour comparer les valeurs des véhicules thermiques avec les indicateurs d’efficacité des véhicules électriques. Vérifiez si une unité récompense les valeurs élevées ou basses et convertissez en conséquence.",
+  "quickTips": [
+    "Plus c’est haut, mieux c’est pour les km/L ou les MPG. Plus c’est bas, mieux c’est pour les L/100 km ou les kWh/100 km. Les tableaux de conversion indiquent dans quel sens va le gain d’efficacité.",
+    "Pour convertir des MPG (US) en L/100 km, divisez 235,214 par la valeur en MPG.",
+    "Les conducteurs de véhicules électriques comparent souvent en mi/kWh ; multipliez par 0,621371 pour passer des kilomètres aux miles dans les statistiques d’efficacité."
+  ],
+  "useCases": [
+    "Les analystes de l’automobile qui comparent des objectifs d’efficacité de flotte sur des marchés qui expriment la consommation en MPG, en km/L ou en L/100 km.",
+    "Les propriétaires de véhicules électriques qui examinent des factures en kWh alors que les planificateurs de trajet affichent la consommation en mi/kWh.",
+    "Les équipes développement durable qui rassemblent des données de carburant de plusieurs marques dans un seul rapport mondial."
+  ],
+  "seo": {
+    "title": "Convertisseur de consommation (MPG ⇄ L/100 km ⇄ km/L)",
+    "description": "Comprenez l’efficacité des véhicules thermiques et électriques grâce à des conversions côte à côte entre MPG, L/100 km, km/L et kWh/100 km."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi certaines valeurs de consommation sont-elles meilleures quand elles sont basses ?",
+      "answer": "Des unités comme L/100 km ou kWh/100 km mesurent une consommation par distance : plus la valeur est basse, moins on utilise d’énergie. Des unités comme MPG ou km/L mesurent une distance par quantité de carburant : plus la valeur est haute, mieux c’est."
+    },
+    {
+      "question": "Comment comparer les MPG américains et britanniques ?",
+      "answer": "Les gallons britanniques (impériaux) sont plus grands. Pour convertir des MPG américains en MPG britanniques, multipliez par 1,20095. La conversion inverse divise par le même facteur."
+    },
+    {
+      "question": "Que doivent surveiller les conducteurs de véhicules électriques en plus des mi/kWh ?",
+      "answer": "Tenez compte du rendement de charge et de la température extérieure. Le froid et la conduite à haute vitesse réduisent les mi/kWh même si la consommation annoncée reste la même."
+    },
+    {
+      "question": "Qu’est-ce qu’une bonne valeur en kWh/100km ou en mi/kWh pour un véhicule électrique ?",
+      "answer": "En gros : les berlines efficaces et les petits crossovers consomment 14 à 18 kWh/100km (environ 3,7 à 4,6 mi/kWh), les SUV intermédiaires 18 à 24 kWh/100km (2,7 à 3,7 mi/kWh), et les gros SUV ou camionnettes dépassent souvent 24 kWh/100km (moins de 2,7 mi/kWh). Un kWh/100km plus bas et un mi/kWh plus haut signifient tous deux une meilleure efficacité."
+    },
+    {
+      "question": "Pourquoi l’efficacité réelle de mon véhicule électrique diffère-t-elle de la valeur annoncée ?",
+      "answer": "Le froid, les vitesses d’autoroute, l’usage du chauffage et de la climatisation et le vieillissement de la batterie augmentent tous la consommation réelle au-delà de la valeur annoncée (mesurée en général par temps doux et à vitesse modérée). Un écart de 20 à 30 % par temps froid est courant."
+    },
+    {
+      "question": "Comment estimer l’autonomie à partir d’une valeur d’efficacité ?",
+      "answer": "Divisez la capacité utile de la batterie (kWh) par la consommation aux 100 km ou aux 100 mi, puis multipliez par 100. Par exemple, une batterie de 60 kWh à 18 kWh/100km donne environ 333 km d’autonomie."
+    },
+    {
+      "question": "Pourquoi une conversion essence vers électrique ici ne correspond-elle pas au MPGe d’une étiquette de l’EPA ?",
+      "answer": "L’étiquette MPGe grand public de l’EPA utilise une constante d’équivalence énergétique fixe (33 705 Wh par gallon d’essence) issue d’essais au banc à cinq cycles. Un autre chiffre, sans rapport, le Petroleum Equivalency Factor, utilisé uniquement pour les crédits de conformité de consommation des constructeurs, est progressivement abaissé de 82 049 Wh/gallon vers 28 996 Wh/gallon d’ici l’année modèle 2030. Ces deux constantes ont des usages différents et sont souvent confondues."
+    }
+  ]
+}

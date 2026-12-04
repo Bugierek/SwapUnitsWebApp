@@ -80,7 +80,9 @@ function tElements(source, file) {
     if (literal) found.push(decodeJsString(literal[2]));
     else if (/[{}<]/.test(children)) throw new Error(`${file}: <T> children must be one string literal: ${children.trim().slice(0, 80)}`);
     else found.push(jsxText(children));
-    from = end + 4;
+    // Go on from inside the opening tag: a <T> can sit in another's vars ({ link: <Link><T>…</T></Link> }).
+    // The children are one literal, so nothing in them is read twice.
+    from = start + 2;
   }
   return found;
 }
