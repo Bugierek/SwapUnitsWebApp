@@ -46,19 +46,20 @@ export const metadata: Metadata = {
 };
 
 
-const EXAMPLES = [
-  '3 kN/cm² to MPa',
-  '250 N/mm² to psi',
-  '1 kgf/cm² to bar',
-  '50 ft·lbf to N·m',
-  '10 L/min to gal/h',
-  '1 BTU/(h·ft²) to W/m²',
-  '9.81 m/s² to ft/s²',
-  '1 t/m³ to lb/ft³',
-  '0.2 kWh/km to Wh/mi',
-  '1 mPa·s to lb/(ft·s)',
-  '5 V/mA to kΩ',
-  '1 Wb/m² to G',
+// [from, to]: shown with the language's connector ("3 kN/cm² en MPa"); the link and the result use the English query.
+const EXAMPLES: Array<[string, string]> = [
+  ['3 kN/cm²', 'MPa'],
+  ['250 N/mm²', 'psi'],
+  ['1 kgf/cm²', 'bar'],
+  ['50 ft·lbf', 'N·m'],
+  ['10 L/min', 'gal/h'],
+  ['1 BTU/(h·ft²)', 'W/m²'],
+  ['9.81 m/s²', 'ft/s²'],
+  ['1 t/m³', 'lb/ft³'],
+  ['0.2 kWh/km', 'Wh/mi'],
+  ['1 mPa·s', 'lb/(ft·s)'],
+  ['5 V/mA', 'kΩ'],
+  ['1 Wb/m²', 'G'],
 ];
 
 const SYNTAX: Array<{ what: string; examples: string[]; text: string; vars?: Record<string, React.ReactNode> }> = [
@@ -127,10 +128,10 @@ export default function CompoundUnitConverterPage() {
             <T>Examples</T>
           </h2>
           <ul className="grid gap-2 sm:grid-cols-2">
-            {EXAMPLES.map((example) => {
+            {EXAMPLES.map(([from, to]) => {
+              const example = `${from} to ${to}`;
               const result = convertCompoundQuery(example);
               const right = result.ok ? describeAnswerParts(result.answers[0]).right : null;
-              const [fromPart, toPart] = example.split(' to ');
               return (
                 <li key={example}>
                   <Link
@@ -139,7 +140,7 @@ export default function CompoundUnitConverterPage() {
                     className="flex flex-col rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm transition hover:border-primary/60 hover:bg-primary/5"
                   >
                     <span className="font-medium text-foreground">
-                      <T vars={{ from: <N>{fromPart}</N>, to: toPart }}>{'{from} to {to}'}</T>
+                      <T vars={{ from: <N>{from}</N>, to }}>{'{from} to {to}'}</T>
                     </span>
                     {right && <span className="text-muted-foreground">
                       = <N>{right}</N>

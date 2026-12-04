@@ -132,6 +132,15 @@ export function SiteTopbar({
     [names],
   );
 
+  // Language, theme and bookmark: in the bar from sm, in the navigation sheet's settings row on phones.
+  const settingsControls = (
+    <>
+      <LanguageSwitcher />
+      <ThemeToggle />
+      <BookmarkButton />
+    </>
+  );
+
   return (
     <header className="sticky top-0 z-[60] border-b border-border/50 bg-background/85 backdrop-blur supports-[backdrop-filter]:bg-background/75">
       <div className="relative mx-auto flex w-full max-w-[1480px] items-center justify-between gap-2 px-4 py-3 sm:px-6 lg:px-10">
@@ -399,11 +408,7 @@ export function SiteTopbar({
                 <span className="text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   {t('Settings')}
                 </span>
-                <div className="flex items-center gap-2">
-                  <LanguageSwitcher />
-                  <ThemeToggle />
-                  <BookmarkButton />
-                </div>
+                <div className="flex items-center gap-2">{settingsControls}</div>
               </div>
             </SheetContent>
           </Sheet>
@@ -415,9 +420,7 @@ export function SiteTopbar({
             <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">{t('Built for accuracy')}</p>
             <p className="text-sm font-medium text-foreground">{t('History & favorites stay local')}</p>
           </div>
-          <LanguageSwitcher />
-          <ThemeToggle />
-          <BookmarkButton />
+          {settingsControls}
         </div>
 
         <Link

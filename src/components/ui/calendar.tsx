@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { format } from "date-fns"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { DateLib, DayPicker, DayPickerProps, CaptionProps, useNavigation } from "react-day-picker"
 
@@ -27,16 +28,17 @@ interface CustomCaptionProps extends CaptionProps {
 function CustomCaption(props: CustomCaptionProps) {
   const { goToMonth, nextMonth, previousMonth } = useNavigation()
   const { fromYear, toYear, calendarMonth } = props
-  const { intlLocale } = useLocale()
+  const { bundle } = useLocale()
   
   const currentMonth = calendarMonth.date
   
-  // Month names in the chosen language (en-US gives January … December), capitalized as menu
-  // items (Polish, French, Spanish and Italian write them in lowercase).
-  const months = React.useMemo(() => {
-    const monthName = new Intl.DateTimeFormat(intlLocale, { month: "long", timeZone: "UTC" })
-    return Array.from({ length: 12 }, (_, i) => capitalize(monthName.format(Date.UTC(2000, i, 1))))
-  }, [intlLocale])
+  // Month names from the same date-fns locale as the weekdays (English: January … December),
+  // standalone and capitalized as menu items (Polish, French, Spanish and Italian write them in lowercase).
+  const dateLocale = bundle?.dateLocale
+  const months = React.useMemo(
+    () => Array.from({ length: 12 }, (_, i) => capitalize(format(new Date(2000, i, 1), "LLLL", { locale: dateLocale }))),
+    [dateLocale]
+  )
   
   const years = Array.from(
     { length: toYear - fromYear + 1 },

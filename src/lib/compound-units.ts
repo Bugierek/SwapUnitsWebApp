@@ -1609,9 +1609,6 @@ export function describeWorkingSteps(answer: CompoundAnswer): Array<string | Say
   return lines;
 }
 
-/** The working in English. */
-export const describeWorking = (answer: CompoundAnswer): string[] =>
-  describeWorkingSteps(answer).map((line) => (typeof line === 'string' ? line : sayText(line)));
 
 const displaySides = new Map<string, CompoundSide | null>();
 
