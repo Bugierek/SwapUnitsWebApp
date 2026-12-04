@@ -1,6 +1,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 
+import { T } from '@/i18n/components';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
 
 // The breadcrumb trail and its JSON-LD from one list, so the two can't disagree. The last item is
@@ -17,10 +18,10 @@ export function SiteBreadcrumb({ trail }: { trail: Array<{ name: string; url: st
               <li>
                 {index < trail.length - 1 ? (
                   <Link href={item.url} className="transition hover:text-primary-text">
-                    {item.name}
+                    <T text={item.name} />
                   </Link>
                 ) : (
-                  <span className="text-foreground">{item.name}</span>
+                  <span className="text-foreground"><T text={item.name} /></span>
                 )}
               </li>
             </React.Fragment>

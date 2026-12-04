@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik moli (mol, mmol, µmol, lb-mol)",
+  "heroTagline": "Przeliczaj mole, milimole, mikromole, kilomole i funty-mole.",
+  "description": "Mol zlicza obiekty elementarne (atomy, cząsteczki, jony): dokładnie 6,022 140 76 × 10²³ sztuk. Ta strona przelicza mol, jego wielokrotności SI i funt-mol używany w amerykańskiej inżynierii chemicznej.",
+  "intro": "Chemia laboratoryjna posługuje się molami (mol), milimolami (mmol), mikromolami (µmol) i nanomolami (nmol); inżynieria procesowa używa kilomoli (kmol), a w USA funtów-moli (lb-mol). Funt-mol to 453,592 37 mol, ponieważ funt wynosi 453,592 37 g. Wszystkie poniższe jednostki przeliczane są przez mol (mol).",
+  "quickTips": [
+    "1 mol = 1000 mmol = 1\u00a0000\u00a0000 µmol.",
+    "1 lb-mol = 453,59237 mol, a 1 kmol ≈ 2,2046 lb-mol.",
+    "Przeliczenie moli na gramy wymaga masy molowej substancji."
+  ],
+  "useCases": [
+    "Skalowanie ilości odczynników między mol, mmol i µmol.",
+    "Przeliczanie przepływów procesowych między kmol i lb-mol.",
+    "Sprawdzanie, ile obiektów liczy mol (liczba Avogadra)."
+  ],
+  "seo": {
+    "title": "Przelicznik moli (mol na mmol, kmol na lb-mol)",
+    "description": "Przeliczaj liczność materii między molami, milimolami, mikromolami, nanomolami, kilomolami i funtami-molami, z 1 lb-mol = 453,59237 mol."
+  },
+  "faq": [
+    {
+      "question": "Ile milimoli jest w molu?",
+      "answer": "1 mol = 1000 mmol, więc 0,25 mol to 250 mmol, a 1 mmol = 1000 µmol."
+    },
+    {
+      "question": "Jak zamienić mole na gramy?",
+      "answer": "Pomnóż przez masę molową substancji w g/mol: 2 mol wody (18,015 g/mol) to około 36,03 g. Zależy to od substancji, więc nie jest to stałe przeliczenie jednostek."
+    }
+  ]
+}

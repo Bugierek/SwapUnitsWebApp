@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile'; // Import useIsMobile
 import { Bookmark } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useT } from '@/i18n/hooks';
 
 type BookmarkCapableWindow = Window & {
   sidebar?: {
@@ -20,6 +21,7 @@ type BookmarkCapableWindow = Window & {
 // Memoize the component
 export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
   const { toast } = useToast();
+  const t = useT();
   const isMobile = useIsMobile(); // Use the hook
   const [isMac, setIsMac] = React.useState(false);
 
@@ -50,8 +52,8 @@ export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
     const keyCombination = isMac ? 'Cmd+D' : 'Ctrl+D';
     // Conditionally set the description based on isMobile
     const toastDescription = isMobile
-      ? "Click your browser's menu (often three dots/lines) and look for a star icon or 'Add to Bookmarks/Favorites'."
-      : `Press ${keyCombination} to bookmark this page.`;
+      ? t("Click your browser's menu (often three dots/lines) and look for a star icon or 'Add to Bookmarks/Favorites'.")
+      : t('Press {keys} to bookmark this page.', { keys: keyCombination });
 
 
     // Show toast notification first
@@ -61,7 +63,7 @@ export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
       title: (
         <div className="flex items-center justify-center gap-2"> {/* Use flex container */}
             <Bookmark className="h-4 w-4" aria-hidden="true" />
-            Add to Bookmarks
+            {t('Add to Bookmarks')}
         </div>
       ),
       description: toastDescription, // Use the conditional description
@@ -93,14 +95,14 @@ export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
       console.error("Error attempting to trigger bookmark dialog:", error);
       // The toast message providing instructions is already displayed.
     }
-  }, [isMac, isMobile, toast]);
+  }, [isMac, isMobile, toast, t]);
 
   return (
     <Button
         variant="outline"
         size="icon" // Default to icon size, text revealed on wider screens via className logic
         onClick={handleBookmarkClick}
-        aria-label="Add this page to your bookmarks"
+        aria-label={t('Add this page to your bookmarks')}
         // Combined styles for button structure and hover effects
         // Ensure height matches header height for consistency (h-9)
         // Add group class for coordinated hover effects
@@ -126,7 +128,7 @@ export const BookmarkButton = React.memo(function BookmarkButtonComponent() {
             // Ensure text color doesn't change unexpectedly on hover
             "hover:text-foreground group-hover:text-foreground"
             )}>
-            Add to Bookmarks
+            {t('Add to Bookmarks')}
         </span>
     </Button>
   );

@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik momentu obrotowego i tabela jednostek",
+  "heroTagline": "Przechodź między niutonometrami, funtostopami i kilogramometrami-siły dla dowolnej karty katalogowej.",
+  "description": "Moment obrotowy to siła obrotowa: siła przyłożona w pewnej odległości od osi obrotu. Ta strona zestawia metryczne i imperialne jednostki momentu obrotowego używane dla silników, śrub i motorów.",
+  "intro": "Broszury samochodowe podają moment obrotowy w N·m lub lb-ft, starsze japońskie i koreańskie specyfikacje używają kgf·m, a małe silniki i serwomechanizmy N·cm, kgf·cm lub oz-in. Wszystkie poniższe jednostki przelicza się przez niutonometr (N·m).",
+  "quickTips": [
+    "1 lbf·ft (funtostopa) to 1,35582 N·m, a 1 N·m to 0,737562 lbf·ft.",
+    "Funtocale są 12 razy mniejsze od funtostóp: 120 lbf·in = 10 lbf·ft.",
+    "Pomnóż kgf·m przez 9,80665, aby otrzymać N·m, więc 25 kgf·m to około 245 N·m."
+  ],
+  "useCases": [
+    "Mechanicy ustawiający klucz dynamometryczny według specyfikacji podanej w drugim systemie jednostek.",
+    "Kupujący samochody i pojazdy elektryczne porównujący moment obrotowy silników w broszurach amerykańskich, europejskich i azjatyckich.",
+    "Hobbyści robotyki dopasowujący parametry serwomechanizmów w kgf·cm lub oz-in do obliczeń w N·m."
+  ],
+  "seo": {
+    "title": "Przelicznik momentu obrotowego (N·m, lb-ft, kgf·m, in-lb)",
+    "description": "Przeliczaj moment obrotowy między niutonometrami, funtostopami, funtocalami, kilogramometrami-siły i uncjocalami, z dokładnymi współczynnikami i wskazówkami dla kluczy dynamometrycznych."
+  },
+  "faq": [
+    {
+      "question": "Czy lb-ft to to samo co ft-lb?",
+      "answer": "W przypadku momentu obrotowego tak: oba oznaczają jeden funt-siły działający w odległości jednej stopy od osi obrotu, czyli 1,35582 N·m. Inżynierowie często piszą lbf·ft dla momentu obrotowego, a ft·lbf dla pracy lub energii, ale liczba jest ta sama."
+    },
+    {
+      "question": "Dlaczego moment obrotowy nie jest mierzony w dżulach?",
+      "answer": "Moment obrotowy i energia mają ten sam wymiar, niuton razy metr, ale moment obrotowy to efekt obrotowy, a nie wykonana praca. Broszura SI podaje niutonometr jako jednostkę momentu obrotowego i zaznacza, że dżul się do niego nie stosuje."
+    },
+    {
+      "question": "Czym jest kgf·m?",
+      "answer": "Kilogramometr-siły to moment obrotowy jednego kilograma-siły (9,80665 N) działającego w odległości jednego metra od osi obrotu, więc 1 kgf·m = 9,80665 N·m. Pojawia się w starszych japońskich i koreańskich specyfikacjach samochodów, często zapisywany jako „kgm”."
+    }
+  ]
+}

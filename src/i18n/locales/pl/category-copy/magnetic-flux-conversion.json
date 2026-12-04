@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik strumienia magnetycznego (weber, maksuel)",
+  "heroTagline": "Przeliczaj webery, miliwebery, mikrowebery i maksuele.",
+  "description": "Strumień magnetyczny to indukcja magnetyczna pomnożona przez pole powierzchni: całkowite pole przechodzące przez powierzchnię, na przykład cewki. Ta strona przelicza weber z układu SI na maksuel z układu CGS.",
+  "intro": "Projektowanie transformatorów i silników odbywa się w weberach (Wb) i miliweberach (mWb), fluksometry i badania magnesów używają mikroweberów (µWb) lub maksueli (Mx). Jeden weber to jeden woltosekunda, a jeden tesla to jeden weber na metr kwadratowy. Wszystkie poniższe jednostki przeliczane są przez weber (Wb).",
+  "quickTips": [
+    "1 Wb = 10⁸ Mx, a 1 µWb = 100 Mx.",
+    "1 Wb = 1 V·s; 1 Wb rozłożony na 1 m² to 1 T.",
+    "Mx to maksuel; M nie oznacza tu mega."
+  ],
+  "useCases": [
+    "Przeliczanie odczytów fluksometru między µWb i Mx.",
+    "Praca ze strumieniem w obliczeniach transformatorów i silników.",
+    "Czytanie starszej literatury o magnetyzmie, w której używa się maksueli."
+  ],
+  "seo": {
+    "title": "Przelicznik webera na maksuele (strumień)",
+    "description": "Przeliczaj strumień magnetyczny między weberami, miliweberami, mikroweberami i maksuelami, z dokładnym 1 Wb = 10⁸ Mx."
+  },
+  "faq": [
+    {
+      "question": "Ile maksueli jest w weberze?",
+      "answer": "Dokładnie 10⁸ (100\u00a0000\u00a0000): NIST podaje 1 Mx = 10⁻⁸ Wb. Zatem 1 µWb to 100 Mx."
+    },
+    {
+      "question": "Jak strumień magnetyczny wiąże się z indukcją?",
+      "answer": "Strumień to indukcja pomnożona przez pole powierzchni, przez którą przechodzi: 1 T na 1 m² to 1 Wb, a 1 G na 1 cm² to 1 Mx."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik częstotliwości i tabela jednostek",
+  "heroTagline": "Przeliczaj herce, kiloherce, megaherce, gigaherce i obr/min.",
+  "description": "Częstotliwość to liczba cykli na sekundę. Ta strona zestawia herc, jego wielokrotności dziesiętne i obroty na minutę.",
+  "intro": "Dźwięk podaje się w Hz i kHz, radio w kHz i MHz, procesory i Wi-Fi w GHz, a maszyny wirujące w obr/min. Wszystkie poniższe jednostki przelicza się przez herc (Hz), czyli jeden cykl na sekundę.",
+  "quickTips": [
+    "1 kHz = 1000 Hz, 1 MHz = 1000 kHz, 1 GHz = 1000 MHz.",
+    "Podziel obr/min przez 60, by otrzymać Hz: 3000 obr/min to 50 Hz.",
+    "Radio FM nadaje w zakresie około 88–108 MHz; Wi-Fi korzysta z pasm w pobliżu 2,4 GHz i 5 GHz."
+  ],
+  "useCases": [
+    "Muzycy i inżynierowie dźwięku przeliczający Hz na kHz.",
+    "Krótkofalowcy odczytujący częstotliwości w kHz, MHz lub GHz.",
+    "Technicy dopasowujący obr/min silnika do częstotliwości sieci (50 lub 60 Hz)."
+  ],
+  "seo": {
+    "title": "Przelicznik częstotliwości (Hz, kHz, MHz, GHz, obr/min)",
+    "description": "Przeliczaj częstotliwość między hercami, kiloherami, megaherami, gigaherami, teraherami i obr/min, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Jak przeliczyć obr/min na Hz?",
+      "answer": "Podziel przez 60: jeden obrót na minutę to 1/60 cyklu na sekundę. 1500 obr/min to 25 Hz, a 50 Hz to 3000 obr/min."
+    },
+    {
+      "question": "Jaka jest różnica między częstotliwością a prędkością kątową?",
+      "answer": "Częstotliwość zlicza cykle na sekundę (Hz). Prędkość kątowa mierzy kąt obrotu na sekundę (rad/s); jeden cykl to 2π rad, więc 1 Hz odpowiada 2π rad/s."
+    }
+  ]
+}

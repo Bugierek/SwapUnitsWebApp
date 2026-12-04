@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik procentów i ppm",
+  "heroTagline": "Przeliczaj procenty, promile, punkty bazowe, ppm i ppb.",
+  "description": "Te jednostki wyrażają stosunek dwóch wielkości tego samego rodzaju. Ta strona przelicza procenty, promile, punkty bazowe oraz części na milion i na miliard.",
+  "intro": "Finanse podają zmiany stóp w punktach bazowych, chemia i limity środowiskowe używają ppm i ppb, a codzienne udziały wyraża się w procentach. Wszystkie to czyste stosunki: 1% to jedna część na 100, 1 ppm – jedna część na milion. Wszystkie poniższe jednostki przelicza się przez procent (%).",
+  "quickTips": [
+    "1% = 10 ‰ = 100 punktów bazowych = 10 000 ppm.",
+    "1 ppm = 1000 ppb = 0,0001%.",
+    "Podwyżka stóp o 0,25 punktu procentowego to 25 punktów bazowych."
+  ],
+  "useCases": [
+    "Inwestorzy i analitycy przeliczający zmiany stóp między punktami procentowymi a punktami bazowymi.",
+    "Chemicy i inżynierowie środowiska przeliczający między ppm, ppb i procentami.",
+    "Każdy, kto sprawdza stężenie lub udział zapisany w innej postaci."
+  ],
+  "seo": {
+    "title": "Przelicznik procentów, ppm i punktów bazowych",
+    "description": "Przeliczaj stosunki między procentami, promilami, punktami bazowymi, częściami na milion i częściami na miliard, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Czy ppm to to samo co mg/L?",
+      "answer": "Tylko w przybliżeniu i tylko dla rozcieńczonych roztworów w wodzie, w których litr waży około jednego kilograma. ppm to czysty stosunek (na przykład mg na kg), a mg/L to masa na objętość. Ta strona przelicza wyłącznie stosunki."
+    },
+    {
+      "question": "Co to jest punkt bazowy?",
+      "answer": "Jedna setna punktu procentowego, 0,01%. Stopy procentowe i rentowności obligacji zmieniają się w punktach bazowych: zmiana z 4,00% na 4,25% to 25 punktów bazowych. SwapUnits zapisuje go jako bp, ponieważ bps oznacza bity na sekundę."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 import type { UnitCategory } from '@/types';
+import { interpolate, msg, type Vars } from '@/i18n/translate';
 import { convertNumericValue } from '@/lib/conversion-math';
 import {
   buildConversionFormula,
@@ -82,13 +83,31 @@ export const buildRatePairText = (input: PairCopyInput, separator = ' · '): str
   return `1 ${input.from.symbol} = ${sig(forward)} ${input.to.symbol}${separator}1 ${input.to.symbol} = ${sig(reverse)} ${input.from.symbol}`;
 };
 
-/** Server-rendered answer line for currency pages; null when no rate is available. */
-export const buildCurrencyRateSentence = (input: PairCopyInput): string | null => {
+/**
+ * A sentence of a pair page as a message template plus its values, so the page can show it in the
+ * chosen language. `fromName`/`toName` are the units' names (the page swaps in translated ones) and
+ * `dateKey` is the FX date behind the `date` value (the page writes it in the chosen language).
+ * Several segments read as one text, joined by a space.
+ */
+export type PairMessage = { message: string; vars?: Vars; dateKey?: string };
+
+/** The English text of message segments. */
+export const renderPairMessages = (segments: PairMessage[]): string =>
+  segments.map((segment) => interpolate(segment.message, segment.vars)).join(' ');
+
+/** Rate line for currency pages as message segments; null when no rate is available. */
+export const buildCurrencyRateMessages = (input: PairCopyInput): PairMessage[] | null => {
   const rates = buildRatePairText(input);
   if (!rates) return null;
   return input.fxDate
-    ? `${rates} (ECB reference rate, ${formatFxDateLabel(input.fxDate)})`
-    : `${rates} (ECB reference rate)`;
+    ? [{ message: msg('{rates} (ECB reference rate, {date})'), vars: { rates, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
+    : [{ message: msg('{rates} (ECB reference rate)'), vars: { rates } }];
+};
+
+/** Server-rendered answer line for currency pages; null when no rate is available. */
+export const buildCurrencyRateSentence = (input: PairCopyInput): string | null => {
+  const messages = buildCurrencyRateMessages(input);
+  return messages ? renderPairMessages(messages) : null;
 };
 
 const titleAnswer = (input: PairCopyInput): string | null => {
@@ -154,35 +173,83 @@ export const buildPairDescription = (input: PairCopyInput): string => {
   return `Convert ${names} (${from.symbol} to ${to.symbol}) with the exact formula, a quick conversion table and a free live converter.`;
 };
 
-export const buildQuickTableHint = (input: PairCopyInput): string => {
+export const buildQuickTableHintMessages = (input: PairCopyInput): PairMessage[] => {
   const { relation, from, to, category } = input;
-  const formula = formatPairFormula(relation, from.symbol, to.symbol, category);
+  const formula = String(formatPairFormula(relation, from.symbol, to.symbol, category));
+  const names = { fromName: from.name, toName: to.name, fromSymbol: from.symbol, toSymbol: to.symbol, formula };
 
   if (relation?.kind === 'temperature') {
-    return `${from.name} and ${to.name} have different zero points, so rows don't scale by a single factor (doubling ${from.symbol} doesn't double ${to.symbol}). Use the formula ${formula}, or the converter above for exact values.`;
+    return [
+      {
+        message: msg(
+          "{fromName} and {toName} have different zero points, so rows don't scale by a single factor (doubling {fromSymbol} doesn't double {toSymbol}). Use the formula {formula}, or the converter above for exact values.",
+        ),
+        vars: names,
+      },
+    ];
   }
 
   if (relation?.kind === 'reciprocal') {
-    return `${from.symbol} and ${to.symbol} are inversely related (${formula}), so doubling one halves the other instead of doubling it. Use the converter above for exact values.`;
+    return [
+      {
+        message: msg(
+          '{fromSymbol} and {toSymbol} are inversely related ({formula}), so doubling one halves the other instead of doubling it. Use the converter above for exact values.',
+        ),
+        vars: names,
+      },
+    ];
   }
 
-  return 'Multiply any row by the same factor to scale results. Use the converter above to enter exact values with your own units.';
+  return [
+    {
+      message: msg(
+        'Multiply any row by the same factor to scale results. Use the converter above to enter exact values with your own units.',
+      ),
+    },
+  ];
 };
 
-export const buildFormulaInsight = (input: PairCopyInput): string => {
+export const buildQuickTableHint = (input: PairCopyInput): string =>
+  renderPairMessages(buildQuickTableHintMessages(input));
+
+export const buildFormulaInsightMessages = (input: PairCopyInput): PairMessage[] => {
   const { relation, from, to, category } = input;
-  const formula = formatPairFormula(relation, from.symbol, to.symbol, category);
+  const formulaText = formatPairFormula(relation, from.symbol, to.symbol, category);
+  const formula = String(formulaText);
+  const vars = { formula };
+  const formulaSentence = (): PairMessage[] =>
+    formulaText ? [{ message: msg('Formula: {formula}.'), vars }] : [];
 
   if (relation?.kind === 'temperature') {
-    return `Use the formula: ${formula}. The two scales have different zero points, so the conversion needs an offset as well as a multiplication.`;
+    return [
+      {
+        message: msg(
+          'Use the formula: {formula}. The two scales have different zero points, so the conversion needs an offset as well as a multiplication.',
+        ),
+        vars,
+      },
+    ];
   }
 
   if (relation?.kind === 'reciprocal') {
-    return `One unit measures consumption (energy or fuel per distance) and the other efficiency (distance per unit of energy or fuel), so they are inversely related: ${formula}.`;
+    return [
+      {
+        message: msg(
+          'One unit measures consumption (energy or fuel per distance) and the other efficiency (distance per unit of energy or fuel), so they are inversely related: {formula}.',
+        ),
+        vars,
+      },
+    ];
   }
 
   if (relation?.kind === 'currency') {
-    return 'Rates are the European Central Bank\'s daily reference rates (via Frankfurter), published every working day. Cross rates between two non-euro currencies are calculated through the euro.';
+    return [
+      {
+        message: msg(
+          "Rates are the European Central Bank's daily reference rates (via Frankfurter), published every working day. Cross rates between two non-euro currencies are calculated through the euro.",
+        ),
+      },
+    ];
   }
 
   if (category === 'Data Storage') {
@@ -190,11 +257,15 @@ export const buildFormulaInsight = (input: PairCopyInput): string => {
     const kinds = [from.symbol, to.symbol].filter((symbol) => symbol !== 'B').map(isBinary);
     const note =
       kinds.length === 2 && kinds[0] !== kinds[1]
-        ? 'One unit is decimal (KB, MB, GB, TB step by 1,000, as drive makers and the SI define them) and the other binary (KiB, MiB, GiB, TiB step by 1,024), which is why the factor is not a round number.'
+        ? msg(
+            'One unit is decimal (KB, MB, GB, TB step by 1,000, as drive makers and the SI define them) and the other binary (KiB, MiB, GiB, TiB step by 1,024), which is why the factor is not a round number.',
+          )
         : kinds.some(Boolean)
-          ? 'KiB, MiB, GiB and TiB are binary units: each step is 1,024 of the one below (1 KiB = 1,024 bytes).'
-          : 'KB, MB, GB and TB are decimal units: each step is 1,000 of the one below (1 KB = 1,000 bytes), as drive makers and the SI define them. The binary KiB, MiB and GiB step by 1,024.';
-    return `${note}${formula ? ` Formula: ${formula}.` : ''}`;
+          ? msg('KiB, MiB, GiB and TiB are binary units: each step is 1,024 of the one below (1 KiB = 1,024 bytes).')
+          : msg(
+              'KB, MB, GB and TB are decimal units: each step is 1,000 of the one below (1 KB = 1,000 bytes), as drive makers and the SI define them. The binary KiB, MiB and GiB step by 1,024.',
+            );
+    return [{ message: note }, ...formulaSentence()];
   }
 
   if (
@@ -202,25 +273,57 @@ export const buildFormulaInsight = (input: PairCopyInput): string => {
     ((from.symbol.includes('bps') && to.symbol.includes('/s')) ||
       (from.symbol.includes('/s') && to.symbol.includes('bps')))
   ) {
-    return `When converting between bits (b) and bytes (B), remember that 1 byte = 8 bits.${formula ? ` Formula: ${formula}.` : ''}`;
+    return [
+      { message: msg('When converting between bits (b) and bytes (B), remember that 1 byte = 8 bits.') },
+      ...formulaSentence(),
+    ];
   }
 
   if (
     category === 'Fuel Economy' &&
-    formula &&
+    formulaText &&
     relation?.kind === 'proportional' &&
     relation.factor === 1 &&
     [from.symbol, to.symbol].includes('MPGe') &&
     [from.symbol, to.symbol].includes('MPG (US)')
   ) {
-    return `MPGe is the EPA's miles per 33.705 kWh, the energy in one US gallon of gasoline, so it equals MPG (US) one to one: ${formula}.`;
+    return [
+      {
+        message: msg(
+          "MPGe is the EPA's miles per 33.705 kWh, the energy in one US gallon of gasoline, so it equals MPG (US) one to one: {formula}.",
+        ),
+        vars,
+      },
+    ];
   }
 
-  if (category === 'Fuel Economy' && formula) {
-    return `Both units measure fuel economy the same way round, so the conversion is a plain multiplication: ${formula}.`;
+  if (category === 'Fuel Economy' && formulaText) {
+    return [
+      {
+        message: msg('Both units measure fuel economy the same way round, so the conversion is a plain multiplication: {formula}.'),
+        vars,
+      },
+    ];
   }
 
-  return formula
-    ? `This conversion uses a single multiplication or division by a conversion factor: ${formula}.`
-    : 'Most unit conversions use a simple multiplication or division by a conversion factor. The calculator shows the exact formula used.';
+  return formulaText
+    ? [
+        {
+          message: msg('This conversion uses a single multiplication or division by a conversion factor: {formula}.'),
+          vars,
+        },
+      ]
+    : [
+        {
+          message: msg(
+            'Most unit conversions use a simple multiplication or division by a conversion factor. The calculator shows the exact formula used.',
+          ),
+        },
+      ];
 };
+
+export const buildFormulaInsight = (input: PairCopyInput): string =>
+  renderPairMessages(buildFormulaInsightMessages(input));
+
+/** The answer part of the page title ("1 kg = 2.20462 lb"), or null; the page writes the rest in the chosen language. */
+export const buildPairTitleAnswer = (input: PairCopyInput): string | null => titleAnswer(input);

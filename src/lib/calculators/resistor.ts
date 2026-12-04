@@ -1,3 +1,4 @@
+import { interpolate, msg } from '@/i18n/translate';
 import type { Refusal } from './electrical';
 import { formatPlain, formatWithPrefix } from './format';
 
@@ -21,19 +22,19 @@ export type BandColorInfo = {
 };
 
 export const BAND_COLORS: Record<BandColor, BandColorInfo> = {
-  black: { name: 'Black', swatch: '#111111', darkText: false, digit: 0, multiplierExponent: 0 },
-  brown: { name: 'Brown', swatch: '#7c4a21', darkText: false, digit: 1, multiplierExponent: 1, tolerancePercent: 1, tcrPpm: 100 },
-  red: { name: 'Red', swatch: '#d62828', darkText: false, digit: 2, multiplierExponent: 2, tolerancePercent: 2, tcrPpm: 50 },
-  orange: { name: 'Orange', swatch: '#f77f00', darkText: true, digit: 3, multiplierExponent: 3, tcrPpm: 15 },
-  yellow: { name: 'Yellow', swatch: '#f6d32d', darkText: true, digit: 4, multiplierExponent: 4, tcrPpm: 25 },
-  green: { name: 'Green', swatch: '#2a9d4b', darkText: false, digit: 5, multiplierExponent: 5, tolerancePercent: 0.5 },
-  blue: { name: 'Blue', swatch: '#1d63d8', darkText: false, digit: 6, multiplierExponent: 6, tolerancePercent: 0.25 },
-  violet: { name: 'Violet', swatch: '#7b3fc4', darkText: false, digit: 7, multiplierExponent: 7, tolerancePercent: 0.1 },
-  gray: { name: 'Gray', swatch: '#8d8d8d', darkText: true, digit: 8, multiplierExponent: 8, tolerancePercent: 0.05 },
-  white: { name: 'White', swatch: '#f5f5f5', darkText: true, digit: 9, multiplierExponent: 9 },
-  gold: { name: 'Gold', swatch: '#c9a227', darkText: true, multiplierExponent: -1, tolerancePercent: 5 },
-  silver: { name: 'Silver', swatch: '#c0c0c0', darkText: true, multiplierExponent: -2, tolerancePercent: 10 },
-  pink: { name: 'Pink', swatch: '#f4a6c6', darkText: true, multiplierExponent: -3 },
+  black: { name: msg('Black'), swatch: '#111111', darkText: false, digit: 0, multiplierExponent: 0 },
+  brown: { name: msg('Brown'), swatch: '#7c4a21', darkText: false, digit: 1, multiplierExponent: 1, tolerancePercent: 1, tcrPpm: 100 },
+  red: { name: msg('Red'), swatch: '#d62828', darkText: false, digit: 2, multiplierExponent: 2, tolerancePercent: 2, tcrPpm: 50 },
+  orange: { name: msg('Orange'), swatch: '#f77f00', darkText: true, digit: 3, multiplierExponent: 3, tcrPpm: 15 },
+  yellow: { name: msg('Yellow'), swatch: '#f6d32d', darkText: true, digit: 4, multiplierExponent: 4, tcrPpm: 25 },
+  green: { name: msg('Green'), swatch: '#2a9d4b', darkText: false, digit: 5, multiplierExponent: 5, tolerancePercent: 0.5 },
+  blue: { name: msg('Blue'), swatch: '#1d63d8', darkText: false, digit: 6, multiplierExponent: 6, tolerancePercent: 0.25 },
+  violet: { name: msg('Violet'), swatch: '#7b3fc4', darkText: false, digit: 7, multiplierExponent: 7, tolerancePercent: 0.1 },
+  gray: { name: msg('Gray'), swatch: '#8d8d8d', darkText: true, digit: 8, multiplierExponent: 8, tolerancePercent: 0.05 },
+  white: { name: msg('White'), swatch: '#f5f5f5', darkText: true, digit: 9, multiplierExponent: 9 },
+  gold: { name: msg('Gold'), swatch: '#c9a227', darkText: true, multiplierExponent: -1, tolerancePercent: 5 },
+  silver: { name: msg('Silver'), swatch: '#c0c0c0', darkText: true, multiplierExponent: -2, tolerancePercent: 10 },
+  pink: { name: msg('Pink'), swatch: '#f4a6c6', darkText: true, multiplierExponent: -3 },
 };
 
 export const BAND_COLOR_LIST = Object.keys(BAND_COLORS) as BandColor[];
@@ -122,6 +123,9 @@ const multiplierColor = (exponent: number): BandColor | undefined =>
 // Resistances as they are marked: 0.47 Ω rather than 470 mΩ, then kΩ, MΩ and GΩ.
 export const formatOhms = (ohms: number): string => formatWithPrefix(ohms, 'Ω', { prefixes: OHM_PREFIXES });
 
+// With {ohms} and {count} filled in, this is the refusal's message.
+export const NO_MULTIPLIER = msg('No multiplier band reaches {ohms} with {count} bands.');
+
 export type EncodedResistor = { ok: true; colors: BandColor[]; ohms: number; exact: boolean };
 
 // Every band for a resistance, its value rounded to the bands' significant digits (`exact` is
@@ -133,7 +137,7 @@ export const encodeResistance = (
   count: BandCount,
   { tolerance = 'gold', tcr = 'brown' }: { tolerance?: BandColor; tcr?: BandColor } = {},
 ): EncodedResistor | Refusal => {
-  if (ohms === null || !Number.isFinite(ohms) || ohms <= 0) return { ok: false, message: 'Enter a resistance, such as 4.7k.' };
+  if (ohms === null || !Number.isFinite(ohms) || ohms <= 0) return { ok: false, message: msg('Enter a resistance, such as 4.7k.') };
   const digits = significantDigits(count);
   let exponent = Math.floor(Math.log10(ohms)) - (digits - 1);
   let mantissa = Math.round(scale(ohms, -exponent));
@@ -143,7 +147,7 @@ export const encodeResistance = (
     exponent += 1;
   }
   const multiplier = multiplierColor(exponent);
-  if (!multiplier) return { ok: false, message: `No multiplier band reaches ${formatOhms(ohms)} with ${count} bands.` };
+  if (!multiplier) return { ok: false, message: interpolate(NO_MULTIPLIER, { ohms: formatOhms(ohms), count }) };
   const extra: Partial<Record<BandRole, BandColor>> = { tolerance, tcr };
   const colors = [
     ...String(mantissa).padStart(digits, '0').split('').map((digit) => DIGIT_COLORS[Number(digit)]),

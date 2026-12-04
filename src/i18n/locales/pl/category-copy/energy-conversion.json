@@ -1,0 +1,34 @@
+{
+  "title": "Przewodnik po przeliczaniu energii",
+  "heroTagline": "Śledź dżule, kalorie, BTU i kWh na jednym pulpicie.",
+  "description": "Jednostki energii pojawiają się w opaskach fitness, rachunkach za prąd i przemysłowym ogrzewaniu. Ten przewodnik porządkuje zależności, abyś mógł uzgadniać raporty w dowolnym systemie.",
+  "intro": "Ponieważ energia obejmuje pracę mechaniczną i ciepło, jednostki dawne i nowoczesne istnieją obok siebie. Skorzystaj z tabeli, aby odnieść je wszystkie do dżula, a następnie sprawdź najczęstsze przeliczenia w swojej dziedzinie.",
+  "quickTips": [
+    "1 kilowatogodzina to 3,6 miliona dżuli (3,6 MJ). Pamiętaj o tym, porównując zużycie prądu z gazem ziemnym lub olejem opałowym.",
+    "Kalorie podawane na etykietach żywności to w rzeczywistości kilokalorie. Pomnóż wartość „Calorie” z etykiety przez 4,184, aby otrzymać kilodżule.",
+    "BTU (brytyjska jednostka cieplna) wciąż służy do doboru instalacji HVAC: 12 000 BTU na godzinę to jedna tona chłodzenia."
+  ],
+  "useCases": [
+    "Analitycy zrównoważonego rozwoju przekładający rachunki za media na jednolitą miarę śladu węglowego.",
+    "Sportowcy porównujący odczyty sprzętu na siłowni (często w kaloriach) z naukowymi celami w dżulach.",
+    "Inżynierowie mechanicy bilansujący specyfikacje grzejników podane w BTU z układami elektrycznymi projektowanymi w kWh."
+  ],
+  "seo": {
+    "title": "Przelicznik energii (dżule, kalorie, BTU, kWh)",
+    "description": "Przeliczaj energię między dżulami, kaloriami, BTU i kilowatogodzinami. Dowiedz się, kiedy stosuje się każdą jednostkę i jak je porównywać."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego na etykietach żywieniowych jest „Calorie” pisane wielką literą C?",
+      "answer": "Żywieniowa „Calorie” to kilokaloria, czyli energia potrzebna do ogrzania 1 kilograma wody o 1 °C. Naukowcy często piszą kcal, a opakowania konsumenckie upraszczają to do Calorie."
+    },
+    {
+      "question": "Ile BTU ma kilowatogodzina?",
+      "answer": "Jedna kilowatogodzina to około 3412 BTU. Projektanci HVAC używają tego przeliczenia, porównując sprawność ogrzewania elektrycznego i gazowego."
+    },
+    {
+      "question": "Czy dżul to to samo co niutonometr?",
+      "answer": "Tak. Jeden dżul to praca wykonana przez siłę jednego niutona na drodze jednego metra. To jednostka energii w układzie SI."
+    }
+  ]
+}

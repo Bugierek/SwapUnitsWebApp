@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik współczynnika U i przejmowania ciepła",
+  "heroTagline": "Przeliczaj wartości U między W/(m²·K) a BTU/(h·ft²·°F).",
+  "description": "Współczynnik przejmowania ciepła to przepływ ciepła na jednostkę powierzchni na stopień różnicy temperatur. Dla ścian, dachów i okien nazywa się go współczynnikiem przenikania ciepła U; im niższy, tym lepsza izolacja.",
+  "intro": "Europejskie przepisy budowlane podają współczynnik U w W/(m²·K); amerykańskie etykiety okien – U-factor w BTU/(h·ft²·°F). Te same jednostki opisują współczynniki konwekcji i wrzenia. Wszystkie jednostki poniżej są przeliczane przez wat na metr kwadratowy kelwin (W/(m²·K)); współczynnik U jest odwrotnością oporu cieplnego R.",
+  "quickTips": [
+    "1 BTU/(h·ft²·°F) ≈ 5,6783 W/(m²·K), a 1 W/(m²·K) ≈ 0,1761 BTU/(h·ft²·°F).",
+    "Amerykański U-factor okna 0,30 to około 1,70 W/(m²·K).",
+    "U = 1 ÷ R: RSI równe 4 m²·K/W to współczynnik U 0,25 W/(m²·K)."
+  ],
+  "useCases": [
+    "Porównywanie amerykańskich U-factor okien z europejskimi wartościami W/(m²·K).",
+    "Sprawdzanie współczynników U ścian i dachów względem przepisów budowlanych.",
+    "Inżynierowie przeliczający współczynniki konwekcji przy projektowaniu wymienników ciepła."
+  ],
+  "seo": {
+    "title": "Przelicznik U (W/m²K na BTU/h·ft²·°F)",
+    "description": "Przeliczaj współczynniki U i przejmowania ciepła między W/(m²·K), BTU/(h·ft²·°F), kcal/(h·m²·°C) i cal/(s·cm²·°C)."
+  },
+  "faq": [
+    {
+      "question": "Czy U-factor to to samo co współczynnik U?",
+      "answer": "Tak, oba oznaczają współczynnik przenikania ciepła. Amerykańskie etykiety okien używają określenia U-factor i BTU/(h·ft²·°F); europejskie przepisy – współczynnika U i W/(m²·K). Pomnóż U-factor przez około 5,678, aby otrzymać W/(m²·K)."
+    },
+    {
+      "question": "Jak współczynnik U wiąże się z wartością R?",
+      "answer": "Są wzajemnie odwrotne: U = 1/R w odpowiadających sobie jednostkach. Wartość R równa 20 ft²·°F·h/BTU to U-factor 0,05 BTU/(h·ft²·°F), czyli około 0,284 W/(m²·K). Wartości R przelicza przelicznik oporu cieplnego."
+    }
+  ]
+}

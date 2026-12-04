@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik gęstości liniowej (denier, tex, decitex)",
+  "heroTagline": "Przeliczaj denier, tex, decitex, g/m i lb/ft.",
+  "description": "Gęstość liniowa to masa na jednostkę długości. W tekstyliach opisuje się nią cienkość włókien i przędz, a w inżynierii masę szyn, kabli, rur i prętów na długość.",
+  "intro": "Przędze i włókna klasyfikuje się w tex (gramy na kilometr), decitex i denier (gramy na 9000 metrów); rajstopy i tkaniny często oznacza się w denier. Szyny, pręty i kable waży się w kg/m lub lb/ft. Wszystkie jednostki poniżej są przeliczane przez kilogram na metr (kg/m).",
+  "quickTips": [
+    "1 tex = 10 dtex = 9 denier, a 1 denier ≈ 1,111 dtex.",
+    "Rajstopy 15 denier powstają z 15 g przędzy na 9 km, czyli około 16,7 dtex.",
+    "1 lb/ft ≈ 1,4882 kg/m, a 1 kg/m ≈ 0,67197 lb/ft."
+  ],
+  "useCases": [
+    "Kupcy tekstylni przeliczający specyfikacje przędz między denier a dtex.",
+    "Producenci lin i żyłek wędkarskich porównujący parametry w tex i denier.",
+    "Inżynierowie przeliczający masę szyn, kabli i prętów między kg/m a lb/ft."
+  ],
+  "seo": {
+    "title": "Przelicznik denier na dtex (tex, gęstość liniowa)",
+    "description": "Przeliczaj gęstość liniową między denier, tex, decitex, g/m, kg/m, lb/ft i lb/in: 1 tex = 10 dtex = 9 denier."
+  },
+  "faq": [
+    {
+      "question": "Jak przeliczyć denier na dtex?",
+      "answer": "Pomnóż przez 10/9 (około 1,111): 20 denier to 22,2 dtex, 70 denier to 77,8 dtex. Aby wrócić, pomnóż dtex przez 0,9."
+    },
+    {
+      "question": "Co mierzą tex i denier?",
+      "answer": "Obie jednostki opisują masę na długość włókna lub przędzy. Tex to gramy na 1000 metrów, decitex – gramy na 10 000 metrów, a denier – gramy na 9000 metrów. Wyższa liczba oznacza cięższą, grubszą przędzę."
+    }
+  ]
+}

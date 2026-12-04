@@ -3,6 +3,8 @@
 import * as React from 'react';
 
 import { Input } from '@/components/ui/input';
+import { useLocale, useNumbers, useT } from '@/i18n/hooks';
+import { toDisplayInput, toInputValue } from '@/i18n/numbers';
 import { parseCalculatorNumber } from '@/lib/calculators/format';
 import { editLinkedField, linkedInputs, readLinkedField, type LinkedFields } from '@/lib/calculators/linked-fields';
 import { cn } from '@/lib/utils';
@@ -48,6 +50,12 @@ export function useLinkedFields<K extends string>(units: Record<K, string>, init
   return { inputs, values, isCalculated, field, clear };
 }
 
+// A message in lower case, for a name in the middle of a sentence.
+export function Lower({ text }: { text: string }) {
+  const t = useT();
+  return <>{t(text).toLowerCase()}</>;
+}
+
 export function NumberField({
   id,
   label,
@@ -66,14 +74,18 @@ export function NumberField({
   calculated?: React.ReactNode;
   placeholder?: string;
 }) {
-  const note = calculated ?? hint;
+  const t = useT();
+  const numbers = useNumbers();
+  const { locale } = useLocale();
+  const translated = (text: React.ReactNode) => (typeof text === 'string' ? t(text) : text);
+  const note = translated(calculated ?? hint);
   const hintId = note ? `${id}-hint` : undefined;
   // A calculated value is written with its unit ("4.7 kΩ"), and someone may type it ("12 V").
   const showUnit = unit && !field.text.trimEnd().endsWith(unit);
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
+        {t(label)}
       </label>
       <div className="relative">
         <Input
@@ -82,9 +94,9 @@ export function NumberField({
           inputMode="decimal"
           autoComplete="off"
           spellCheck={false}
-          value={field.text}
-          onChange={(event) => field.setText(event.target.value)}
-          placeholder={placeholder}
+          value={calculated ? numbers.text(field.text) : toDisplayInput(field.text, locale)}
+          onChange={(event) => field.setText(toInputValue(event.target.value, locale))}
+          placeholder={placeholder === undefined ? undefined : t(placeholder)}
           aria-invalid={field.invalid || undefined}
           aria-describedby={hintId}
           className={cn(
@@ -100,7 +112,7 @@ export function NumberField({
         )}
       </div>
       {field.invalid ? (
-        <p className="text-xs text-destructive">Enter a number, such as 1500 or 1.5.</p>
+        <p className="text-xs text-destructive">{t('Enter a number, such as 1500 or 1.5.')}</p>
       ) : (
         note && (
           <p id={hintId} className={cn('text-xs', calculated ? 'text-primary-text' : 'text-muted-foreground')}>
@@ -127,10 +139,11 @@ export function Toggle<T extends string | number>({
   onChange: (value: T) => void;
   hideLabel?: boolean;
 }) {
+  const t = useT();
   return (
     <div className="space-y-1.5">
-      {!hideLabel && <span className="block text-sm font-medium text-foreground">{label}</span>}
-      <div role="group" aria-label={label} className="inline-flex flex-wrap rounded-lg border border-border/60 bg-background p-0.5">
+      {!hideLabel && <span className="block text-sm font-medium text-foreground">{t(label)}</span>}
+      <div role="group" aria-label={t(label)} className="inline-flex flex-wrap rounded-lg border border-border/60 bg-background p-0.5">
         {options.map((option) => (
           <button
             key={String(option.key)}
@@ -142,7 +155,7 @@ export function Toggle<T extends string | number>({
               value === option.key ? 'bg-primary/10 text-primary-text' : 'text-muted-foreground hover:text-primary-text',
             )}
           >
-            {option.label}
+            {typeof option.label === 'string' ? t(option.label) : option.label}
           </button>
         ))}
       </div>
@@ -163,15 +176,16 @@ export function SelectField<T extends string>({
   onChange: (value: T) => void;
   options: ReadonlyArray<{ key: T; label: string }>;
 }) {
+  const t = useT();
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
-        {label}
+        {t(label)}
       </label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value as T)} className={SELECT_CLASS}>
         {options.map((option) => (
           <option key={option.key} value={option.key}>
-            {option.label}
+            {t(option.label)}
           </option>
         ))}
       </select>
@@ -181,19 +195,22 @@ export function SelectField<T extends string>({
 
 // The answer, or why there isn't one, read out to screen readers as it changes.
 export function ResultPanel({ children, empty }: { children?: React.ReactNode; empty?: string }) {
+  const t = useT();
   return (
     <div aria-live="polite" className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-4">
       {/* Callers pass `result.ok && (...)`, so no answer arrives as false. */}
-      {children || <p className="text-sm text-muted-foreground">{empty}</p>}
+      {children || <p className="text-sm text-muted-foreground">{empty === undefined ? undefined : t(empty)}</p>}
     </div>
   );
 }
 
 export function ResultHeadline({ label, value }: { label: string; value: string }) {
+  const t = useT();
+  const numbers = useNumbers();
   return (
     <div>
-      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{label}</p>
-      <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{value}</p>
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t(label)}</p>
+      <p className="text-3xl font-semibold tracking-tight text-foreground tabular-nums">{numbers.text(value)}</p>
     </div>
   );
 }
@@ -202,13 +219,14 @@ type ResultRow = { label: string; value: React.ReactNode };
 
 // Rows that don't apply can be passed as false or null.
 export function ResultRows({ rows }: { rows: ReadonlyArray<ResultRow | null | false> }) {
+  const t = useT();
   return (
     <dl className="grid gap-x-6 gap-y-1.5 text-sm sm:grid-cols-[auto_1fr]">
       {rows
         .filter((row): row is ResultRow => Boolean(row))
         .map(({ label, value }) => (
           <React.Fragment key={label}>
-            <dt className="text-muted-foreground">{label}</dt>
+            <dt className="text-muted-foreground">{t(label)}</dt>
             <dd className="font-medium text-foreground tabular-nums">{value}</dd>
           </React.Fragment>
         ))}

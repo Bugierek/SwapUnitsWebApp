@@ -8,7 +8,11 @@ import { unitData, CATEGORY_ORDER } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
 import { formatConversionValue } from "@/lib/number-format";
-import { unitNameForCount } from "@/lib/unit-label";
+import { useT, useNames, useNumbers, useLocale } from "@/i18n/hooks";
+import { msg } from "@/i18n/translate";
+import { renderTemplate } from "@/i18n/render-template";
+import { isLocale, LOCALE_INFO, type Locale } from "@/i18n/config";
+import { toDisplayInput, toInputValue } from "@/i18n/numbers";
 import type { FxRatesResponse, CurrencyCode } from "@/lib/fx";
 import { Copy as CopyIcon, Check as CheckIcon, RefreshCw, ChevronDown } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -121,7 +125,9 @@ const parseDimension = (input: string) => {
 };
 
 // The widget's result formatting (module level so hooks can use it without it as a dependency).
-function formatWidgetNumber(num: number | null, category: UnitCategory | "" | null | undefined): string {
+// In another language the number is written in English here and rewritten by numbers.text, so it
+// mustn't come out in the browser's own format first.
+function formatWidgetNumber(num: number | null, category: UnitCategory | "" | null | undefined, locale: Locale): string {
   if (num === null) return "";
   // Very small or very large results in scientific notation, decided by the formatter the rest
   // of the site uses (1 eV = 1.60218E-19 J; fixed decimals showed 0). Never for currency, like
@@ -134,7 +140,7 @@ function formatWidgetNumber(num: number | null, category: UnitCategory | "" | nu
   // Two decimals for values >= 1, and at least two significant digits below 1 (down to the
   // formatter's scientific bound, 1e-7, which needs 9 decimals; the cap of 6 rounded 1e-7 to 0).
   const maximumFractionDigits = abs >= 1 ? 2 : Math.min(9, Math.max(3, Math.ceil(-Math.log10(abs)) + 2));
-  return num.toLocaleString(undefined, {
+  return num.toLocaleString(locale === 'en' ? undefined : 'en-US', {
     minimumFractionDigits: 0,
     maximumFractionDigits,
   });
@@ -145,6 +151,16 @@ const displayedWidgetCount = (value: number) => (Math.abs(value) >= 1 ? Math.rou
 
 export default function WidgetPage() {
   const search = useSearchParams();
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
+  const { locale, setLocale } = useLocale();
+  // The embed's language comes from its lang= parameter, not the visitor's stored choice.
+  const langParam = search.get("lang");
+  React.useEffect(() => {
+    if (isLocale(langParam)) setLocale(langParam, { persist: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const parsedParams = React.useMemo(() => parseParams(search), [search]);
   const {
     categories,
@@ -228,7 +244,7 @@ export default function WidgetPage() {
       const isHistoricalTarget = Boolean(date) && nextKey !== todayKey;
 
       setFxLoading(true);
-      setFxStatus(isHistoricalTarget ? "Loading historical FX rates…" : "Loading live FX rates…");
+      setFxStatus(isHistoricalTarget ? msg("Loading historical FX rates…") : msg("Loading live FX rates…"));
       const symbolsList = allowedUnits["Currency"]?.map((u) => u.symbol).filter((s) => s !== "EUR") ?? [];
       const symbolsParam = symbolsList.length ? `&symbols=${symbolsList.join(",")}` : "";
       const url = isHistoricalTarget
@@ -247,7 +263,7 @@ export default function WidgetPage() {
         setFxStatus(null);
       } catch (err) {
         console.error("FX fetch error (widget):", err);
-        setFxStatus(isHistoricalTarget ? "Historical FX rates unavailable" : "Live FX rates unavailable");
+        setFxStatus(isHistoricalTarget ? msg("Historical FX rates unavailable") : msg("Live FX rates unavailable"));
       } finally {
         setFxLoading(false);
       }
@@ -307,25 +323,24 @@ export default function WidgetPage() {
 
   const fxRateDateMessage = React.useMemo<React.ReactNode>(() => {
     if (category !== "Currency" || !fxRates) return null;
-    const dateLabel = new Date(`${fxRates.date}T00:00:00Z`).toLocaleDateString(undefined, {
+    const dateLabel = new Date(`${fxRates.date}T00:00:00Z`).toLocaleDateString(locale === "en" ? undefined : LOCALE_INFO[locale].intlLocale, {
       day: "numeric",
       month: "long",
       year: "numeric",
     });
     const usingHistorical = isHistoricalMode;
-    return usingHistorical ? (
-      <>
-        Using <span className="font-semibold text-foreground">historical</span> ECB rates ({dateLabel})
-      </>
-    ) : (
-      `Using latest ECB rates (${dateLabel})`
-    );
-  }, [category, fxRates, isHistoricalMode]);
+    return usingHistorical
+      ? renderTemplate(t("Using {historical} ECB rates ({date})"), {
+          historical: <span className="font-semibold text-foreground">{t("historical")}</span>,
+          date: dateLabel,
+        })
+      : t("Using latest ECB rates ({date})", { date: dateLabel });
+  }, [category, fxRates, isHistoricalMode, locale, t]);
 
   const handleCopyValue = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(`${formatWidgetNumber(result.value, category)} ${toUnit}`);
+      await navigator.clipboard.writeText(`${numbers.text(formatWidgetNumber(result.value, category, locale))} ${toUnit}`);
       setCopyStateValue("success");
       setTimeout(() => setCopyStateValue("idle"), 1200);
     } catch {
@@ -370,17 +385,19 @@ export default function WidgetPage() {
   }, [category, allowedUnits, toUnit, unitLookup]);
   const fromValueDisplay = React.useMemo(() => {
     const n = Number(value);
-    return Number.isFinite(n) ? formatWidgetNumber(n, category) : "";
-  }, [value, category]);
+    return Number.isFinite(n) ? formatWidgetNumber(n, category, locale) : "";
+  }, [value, category, locale]);
 
   // "1 Joule = 6.24151E+18 Electronvolts": unit names in the number form of their amount
   // (currencies and temperatures read as they are, as in the main converter).
   const nameForCount = (name: string, symbol: string, count: number) =>
     category && category !== "Currency" && category !== "Temperature" && name !== symbol
-      ? unitNameForCount(name, count)
-      : name;
+      ? names.unitForCount(category, symbol, name, count)
+      : category
+        ? names.unit(category, symbol, name)
+        : name;
   const resultSentence = result
-    ? `${fromValueDisplay} ${nameForCount(fromUnitName, fromUnit, Number(value))} = ${formatWidgetNumber(result.value, category)} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}`
+    ? `${numbers.text(fromValueDisplay)} ${nameForCount(fromUnitName, fromUnit, Number(value))} = ${numbers.text(formatWidgetNumber(result.value, category, locale))} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}`
     : "";
 
   return (
@@ -402,7 +419,7 @@ export default function WidgetPage() {
             rel="noreferrer"
             className="text-xs font-semibold text-primary hover:underline"
           >
-            Powered by SwapUnits
+            {t("Powered by SwapUnits")}
           </a>
         </div>
 
@@ -439,7 +456,7 @@ export default function WidgetPage() {
         <div className="space-y-4 rounded-xl border border-border/60 bg-[hsl(var(--control-background))] px-4 py-4">
           {availableCategories.length > 1 && (
             <div className="flex flex-col gap-1">
-              <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Category</label>
+              <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{t("Category")}</label>
               <div className="relative">
                 <div className="flex items-center gap-2 rounded-md border border-border/60 bg-card px-3 pr-10">
                   <UnitIcon category={(category ?? availableCategories[0]) as UnitCategory} className="h-4 w-4 text-muted-foreground" />
@@ -450,7 +467,7 @@ export default function WidgetPage() {
                   >
                     {availableCategories.map((cat) => (
                       <option key={cat} value={cat}>
-                        {unitData[cat].name}
+                        {names.category(cat, unitData[cat].name)}
                       </option>
                     ))}
                   </select>
@@ -461,13 +478,13 @@ export default function WidgetPage() {
           )}
 
           <div className="space-y-1">
-            <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">From</label>
+            <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{t("From")}</label>
             <div className="flex overflow-hidden rounded-xl border border-border/60 bg-card pr-1">
               <Input
-                value={value}
-                onChange={(e) => setValue(e.target.value)}
+                value={toDisplayInput(value, locale)}
+                onChange={(e) => setValue(toInputValue(e.target.value, locale))}
                 className="h-11 flex-1 rounded-none border-0 bg-transparent px-4 text-base focus-visible:ring-0 focus-visible:ring-offset-0"
-                placeholder="Value"
+                placeholder={t("Value")}
               />
               <select
                 value={fromUnit}
@@ -492,27 +509,27 @@ export default function WidgetPage() {
                 setFromUnit(toUnit);
                 setToUnit(fromUnit);
               }}
-              aria-label="Swap units"
+              aria-label={t("Swap units")}
             >
               <RefreshCw className="h-4 w-4 transition-transform duration-400" aria-hidden="true" />
             </Button>
           </div>
 
           <div className="space-y-1">
-            <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">To</label>
+            <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{t("To")}</label>
             <div className="flex overflow-hidden rounded-xl border border-border/60 bg-card pr-1">
               <Input
-                value={result ? formatWidgetNumber(result.value, category) : ""}
+                value={result ? numbers.text(formatWidgetNumber(result.value, category, locale)) : ""}
                 readOnly
                 className="h-11 flex-1 rounded-none border-0 bg-transparent px-4 text-base font-semibold text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
-                placeholder="Result"
+                placeholder={t("Result")}
               />
               <button
                 type="button"
                 onClick={handleCopyValue}
                 disabled={!result}
                 className="flex h-11 items-center border-l border-border/60 px-3 text-primary transition hover:bg-primary/10 disabled:opacity-50"
-                aria-label="Copy result value"
+                aria-label={t("Copy result value")}
               >
                 {copyStateValue === "success" ? (
                   <CheckIcon className="h-4 w-4 text-emerald-500" aria-hidden="true" />
@@ -541,7 +558,7 @@ export default function WidgetPage() {
               {resultSentence}
             </span>
           ) : (
-            <span className="text-muted-foreground">Enter a value to see the full result.</span>
+            <span className="text-muted-foreground">{t("Enter a value to see the full result.")}</span>
           )}
           {category === "Currency" && fxRateDateMessage && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
@@ -570,7 +587,7 @@ export default function WidgetPage() {
                   }}
                   minDate={new Date("1999-01-04T00:00:00Z")}
                   maxDate={new Date()}
-                  placeholder="Pick date"
+                  placeholder={t("Pick date")}
                   className="h-6 text-[11px]"
                 />
               )}
@@ -616,15 +633,15 @@ export default function WidgetPage() {
         >
           {copyStateFull === "success" ? (
             <>
-              <CheckIcon className="h-4 w-4 text-emerald-500" /> Copied!
+              <CheckIcon className="h-4 w-4 text-emerald-500" /> {t("Copied!")}
             </>
           ) : (
             <>
-              <CopyIcon className="h-4 w-4" /> Copy
+              <CopyIcon className="h-4 w-4" /> {t("Copy")}
             </>
           )}
         </Button>
-        {fxStatus && <div className="text-center text-xs text-muted-foreground">{fxStatus}</div>}
+        {fxStatus && <div className="text-center text-xs text-muted-foreground">{t(fxStatus)}</div>}
       </div>
     </div>
   );

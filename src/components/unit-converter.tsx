@@ -60,7 +60,12 @@ import {
   getConversionRelation,
 } from '@/lib/conversion-formula';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
-import { parseConversionQuery } from '@/lib/conversion-query-parser';
+import { describeUnlistedExactSymbol, parseConversionQuery } from '@/lib/conversion-query-parser';
+import { foldDiacritics } from '@/lib/finder-locale';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
+import { msg, type Translator } from '@/i18n/translate';
+import { toDisplayInput, toInputValue } from '@/i18n/numbers';
+import { renderTemplate } from '@/i18n/render-template';
 import type { ParsedConversionPayload } from '@/lib/conversion-query-parser';
 import { ALL_SI_PREFIXES } from '@/lib/si-prefixes';
 import { getConversionSources } from '@/lib/conversion-sources';
@@ -170,19 +175,37 @@ const shouldAbbreviateUnit = (unit: { name: string; symbol: string }) => {
   );
 };
 
-const FINDER_VALUE_EXAMPLES = ['12 kg in mg', '5 kPa to atm', '100 L in mL', '3 h in s', '110 USD to EUR'];
+// Queries the finder's tooltip offers, translated as queries the finder reads in that language.
+const FINDER_VALUE_EXAMPLES = [msg('12 kg in mg'), msg('5 kPa to atm'), msg('100 L in mL'), msg('3 h in s'), msg('110 USD to EUR')];
 
 const FINDER_UNIT_EXAMPLES = [
-  'mile to meter',
-  'cm to ft',
-  'psi to kPa',
-  '°C to °F',
-  'micro to milli',
-  'mph to km/h',
-  'EUR to GBP',
+  msg('mile to meter'),
+  msg('cm to ft'),
+  msg('psi to kPa'),
+  msg('°C to °F'),
+  msg('micro to milli'),
+  msg('mph to km/h'),
+  msg('EUR to GBP'),
 ];
 
-const FINDER_CATEGORY_EXAMPLES = ['energy', 'pressure', 'length', 'bitcoin', 'bandwidth', 'speed', 'currency'];
+const FINDER_CATEGORY_EXAMPLES = [msg('energy'), msg('pressure'), msg('length'), msg('bitcoin'), msg('bandwidth'), msg('speed'), msg('currency')];
+
+const FX_LATEST_UNAVAILABLE = msg('Live FX rates unavailable');
+const FX_HISTORICAL_UNAVAILABLE = msg('Historical FX rates unavailable for this date');
+
+/** The finder's parse error in the chosen language (the parser writes English). */
+function translateParseError(message: string, t: Translator, unitInSentence: (category: string, symbol: string, name: string) => string): string {
+  if (t.locale === 'en') return message;
+  const unlisted = describeUnlistedExactSymbol(message);
+  if (unlisted) {
+    const vars = { typed: unlisted.typed, symbol: unlisted.symbol, unit: unitInSentence(unlisted.category, unlisted.symbol, unlisted.name) };
+    return unlisted.prefix === 'M'
+      ? t('{typed} would be mega (a capital M is 10⁶), a unit SwapUnits doesn’t list. {symbol} is {unit}.', vars)
+      : t('{typed} would be milli (a lowercase m is 10⁻³), a unit SwapUnits doesn’t list. {symbol} is {unit}.', vars);
+  }
+  if (message === 'Empty query') return t('Type a conversion first.');
+  return t('Try a value and two units, such as “5 kg to lb”.');
+}
 
 function pickRandom<T>(arr: readonly T[]): T {
   return arr[Math.floor(Math.random() * arr.length)];
@@ -288,6 +311,10 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
   const [isSwapped, setIsSwapped] = React.useState(false);
   const [isCalculatorOpen, setIsCalculatorOpen] = React.useState(false);
   const { toast } = useToast();
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
+  const { locale, intlLocale } = useLocale();
   const [showQuickstart, setShowQuickstart] = React.useState(false);
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema) as Resolver<FormData>,
@@ -330,16 +357,16 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
   const rhfToUnit = watch("toUnit");
   const fxRateDateMessage = React.useMemo<React.ReactNode>(() => {
     if (rhfCategory !== 'Currency') return null;
-    if (fxErrorRef.current) return fxErrorRef.current;
+    if (fxErrorRef.current) return t(fxErrorRef.current);
     if (!fxRates) {
       return isHistoricalMode
-        ? 'Select a date to load historical rates...'
-        : 'Loading latest FX rates (Frankfurter, updated daily ~16:00 CET)...';
+        ? t('Select a date to load historical rates...')
+        : t('Loading latest FX rates (Frankfurter, updated daily ~16:00 CET)...');
     }
 
     const rateDate = fxRates.date;
     if (!rateDate) return null;
-    const formattedDate = new Date(rateDate + 'T00:00:00Z').toLocaleDateString('en-US', {
+    const formattedDate = new Date(rateDate + 'T00:00:00Z').toLocaleDateString(locale === 'en' ? 'en-US' : intlLocale, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
@@ -347,12 +374,15 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
 
     return isHistoricalMode ? (
       <>
-        Using <span className="font-semibold text-foreground">historical</span> rates from {formattedDate}
+        {renderTemplate(t('Using {historical} rates from {date}'), {
+          historical: <span className="font-semibold text-foreground">{t('historical')}</span>,
+          date: formattedDate,
+        })}
       </>
     ) : (
-      `Using latest ECB rates (${formattedDate})`
+      t('Using latest ECB rates ({date})', { date: formattedDate })
     );
-  }, [fxRates, rhfCategory, isHistoricalMode]);
+  }, [fxRates, rhfCategory, isHistoricalMode, t, locale, intlLocale]);
   const updateMenuScrollState = React.useCallback((side: 'from' | 'to', target: HTMLElement) => {
     const atTop = target.scrollTop <= 1;
     const atBottom = target.scrollTop + target.clientHeight >= target.scrollHeight - 1;
@@ -413,9 +443,9 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
   const finalSaveDisabled = hasToggleFavorites ? baseSaveDisabled : baseSaveDisabled || disableAddFavoriteButton;
   const favoriteButtonLabel = hasToggleFavorites
     ? activeFavorite
-      ? 'Remove from favorites'
-      : 'Save conversion to favorites'
-    : 'Save conversion to favorites';
+      ? t('Remove from favorites')
+      : t('Save conversion to favorites')
+    : t('Save conversion to favorites');
   const rhfValue = watch("value");
   const inputPrecisionHint = React.useMemo(
     () => getDecimalPrecisionFromInput(rhfValue),
@@ -589,22 +619,26 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         }
         const href = getCategoryPath(category);
         const kind = category === 'SI Prefixes' ? 'si-prefix' : 'default';
+        // Another language names every category by its own name (the tiles' English alternatives
+        // are English words); the English keywords above still match.
         const title =
-          category === 'SI Prefixes'
-            ? 'SI Unit Prefixes'
-            : CATEGORY_TILE_TITLES[category] ?? unitData[category].name;
+          locale !== 'en'
+            ? names.category(category, unitData[category].name)
+            : category === 'SI Prefixes'
+              ? 'SI Unit Prefixes'
+              : CATEGORY_TILE_TITLES[category] ?? unitData[category].name;
 
         return {
           value: category,
           title,
           slug,
           href,
-          topUnits: category === 'SI Prefixes' ? 'Decimal multiples & submultiples' : topUnits,
+          topUnits: category === 'SI Prefixes' ? t('Decimal multiples & submultiples') : topUnits,
           keywords: Array.from(keywords),
           kind,
         };
       });
-  }, [lockedCategory]);
+  }, [lockedCategory, locale, names, t]);
 
   const menuCategoryOptions = React.useMemo(() => {
     if (!rhfCategory) {
@@ -628,7 +662,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const setFilter = side === 'from' ? setFromUnitFilter : setToUnitFilter;
     const menuCategory = side === 'from' ? fromMenuCategory : toMenuCategory;
     const setMenuCategory = side === 'from' ? setFromMenuCategory : setToMenuCategory;
-    const label = side === 'from' ? 'From unit' : 'To unit';
+    const label = side === 'from' ? t('From unit') : t('To unit');
     const onUnitSelect =
       side === 'from' ? handleFromUnitMenuSelect : handleToUnitMenuSelect;
     const listRef = side === 'from' ? fromMenuListRef : toMenuListRef;
@@ -732,8 +766,11 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const compactFilter = normalizeSearchString(filter, { compact: true });
     const filterVariants = buildFilterVariants(filter);
 
-    const unitMatchesFilter = (unit: { symbol: string; name: string; keywords?: string[] }) => {
+    // In another language a unit is also found by its name there, with or without diacritics.
+    const foldedFilter = foldDiacritics(normalizedFilter);
+    const unitMatchesFilter = (unit: { symbol: string; name: string; keywords?: string[] }, category: UnitCategory) => {
       if (!normalizedFilter) return true;
+      if (locale !== 'en' && foldDiacritics(names.unit(category, unit.symbol, unit.name).toLowerCase()).includes(foldedFilter)) return true;
       const symbol = unit.symbol.toLowerCase();
       const name = unit.name.toLowerCase();
       const symbolPlain = normalizeSearchString(symbol, { compact: true });
@@ -765,7 +802,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
 
     let filteredCategories = menuCategoryOptions
       .map((option) => {
-        const units = getUnitsForCategory(option.value).filter((unit) => unitMatchesFilter(unit));
+        const units = getUnitsForCategory(option.value).filter((unit) => unitMatchesFilter(unit, option.value));
         return { option, units };
       })
       .filter(({ units }) => units.length > 0);
@@ -879,13 +916,13 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     } else {
       const byValue = new Map(filteredCategories.map((entry) => [entry.option.value, entry]));
       const current = rhfCategory ? byValue.get(rhfCategory) : undefined;
-      if (current) categoryGroups.push({ heading: 'Current', entries: [current] });
+      if (current) categoryGroups.push({ heading: t.context('category menu', 'Current'), entries: [current] });
       CATEGORY_SECTIONS.forEach((section) => {
         const entries = section.categories.flatMap((category) => {
           const entry = category === current?.option.value ? undefined : byValue.get(category);
           return entry ? [entry] : [];
         });
-        if (entries.length > 0) categoryGroups.push({ heading: section.name, entries });
+        if (entries.length > 0) categoryGroups.push({ heading: names.section(section.name), entries });
       });
     }
 
@@ -902,14 +939,14 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         <div className="px-1 pb-1">
           <Input
             autoFocus={!isTouch}
-            placeholder="Search units…"
+            placeholder={t('Search units…')}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
             className="h-8 w-full rounded-md border border-border/60 bg-[hsl(var(--control-background))] px-2 text-xs"
           />
         </div>
-        <div className="px-3 py-2 text-xs text-muted-foreground">No units found.</div>
+        <div className="px-3 py-2 text-xs text-muted-foreground">{t('No units found.')}</div>
       </DropdownMenuContent>
     );
 
@@ -940,7 +977,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                   unit.symbol === selectedUnitSymbol && 'bg-primary/10 text-primary-text font-semibold'
                 )}
               >
-                <span className="whitespace-normal break-words leading-snug">{unit.name}</span>
+                <span className="whitespace-normal break-words leading-snug">{names.unit(lockedCategory, unit.symbol, unit.name)}</span>
                 <span className="ml-2 shrink-0 text-muted-foreground">({unit.symbol})</span>
               </DropdownMenuItem>
             ))}
@@ -968,7 +1005,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         <div className="px-1 pb-1">
           <Input
             autoFocus={!isTouch}
-            placeholder="Search units…"
+            placeholder={t('Search units…')}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
@@ -994,7 +1031,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                       groupIndex > 0 && 'pt-3',
                     )}
                   >
-                    {group.heading ?? 'Category'}
+                    {group.heading ?? t('Category')}
                   </div>
                 {group.entries.map(({ option }) => {
                   const isActiveCategory = option.value === (menuCategory ?? defaultOpenCategory);
@@ -1048,7 +1085,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 style={{ scrollbarWidth: 'thin', direction: 'ltr' }}
               >
                 <div className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground mb-2">
-                  Units
+                  {t('Units')}
                 </div>
                 {displayUnits.length > 0 ? (
                   displayUnits.map((unit) => (
@@ -1071,12 +1108,14 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                           : undefined,
                       )}
                     >
-                      <span className="whitespace-normal break-words leading-snug">{unit.name}</span>
+                      <span className="whitespace-normal break-words leading-snug">
+                        {effectiveCategory ? names.unit(effectiveCategory, unit.symbol, unit.name) : unit.name}
+                      </span>
                       <span className="ml-2 shrink-0 text-muted-foreground">({unit.symbol})</span>
                     </button>
                   ))
                 ) : (
-                  <div className="text-xs text-muted-foreground">No units found.</div>
+                  <div className="text-xs text-muted-foreground">{t('No units found.')}</div>
                 )}
               </div>
             </div>
@@ -1123,7 +1162,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         <div className="px-1 pb-1">
           <Input
             autoFocus={!isTouch}
-            placeholder="Search units…"
+            placeholder={t('Search units…')}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
             onKeyDown={(event) => event.stopPropagation()}
@@ -1199,7 +1238,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                             unit.symbol === selectedUnitSymbol && "bg-primary/10 text-primary-text font-semibold",
                           )}
                         >
-                          {unit.name} ({unit.symbol})
+                          {names.unit(option.value, unit.symbol, unit.name)} ({unit.symbol})
                         </DropdownMenuItem>
                       ))}
                     </div>
@@ -1391,9 +1430,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       .catch((error) => {
         if (error?.name === 'AbortError') return;
         console.error('FX fetch error', error);
-        fxErrorRef.current = date 
-          ? 'Historical FX rates unavailable for this date'
-          : 'Live FX rates unavailable';
+        fxErrorRef.current = date ? FX_HISTORICAL_UNAVAILABLE : FX_LATEST_UNAVAILABLE;
       })
       .finally(() => setIsFetchingFx(false));
 
@@ -2082,12 +2119,12 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   const handleParseError = React.useCallback(
     (message: string) => {
       toast({
-        title: 'Could not parse that conversion',
-        description: message,
+        title: t('Could not parse that conversion'),
+        description: translateParseError(message, t, names.unitInSentence),
         variant: 'destructive',
       });
     },
-    [toast],
+    [toast, t, names],
   );
 
   const handleFinderExampleSelect = React.useCallback(
@@ -2573,7 +2610,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
 
     const textToCopy = showPlaceholder || !conversionResult
       ? ''
-      : `${formatFromValue(numericFromValue, precisionMode)} ${rhfFromUnit} = ${formattedResultString} ${rhfToUnit}`;
+      : numbers.text(`${formatFromValue(numericFromValue, precisionMode)} ${rhfFromUnit} = ${formattedResultString} ${rhfToUnit}`);
 
     if (!textToCopy) return;
 
@@ -2601,8 +2638,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       }
     } else {
       toast({
-        title: "Copy Failed",
-        description: "Clipboard access is blocked. Please copy the text manually.",
+        title: t('Copy Failed'),
+        description: t('Clipboard access is blocked. Please copy the text manually.'),
         variant: "destructive",
       });
     }
@@ -2619,27 +2656,29 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     precisionMode,
     fxRates,
     isHistoricalMode,
+    t,
+    numbers,
   ]);
 
   const formulaContentNode = React.useMemo(() => {
     if (!generalFormula && !dynamicFormula) {
       return (
         <p className="text-xs text-muted-foreground">
-          Formula is not available for this conversion.
+          {t('Formula is not available for this conversion.')}
         </p>
       );
     }
     return (
       <div className="space-y-2 text-xs text-muted-foreground">
         {generalFormula && (
-          <p className="text-sm font-semibold text-foreground">{generalFormula}</p>
+          <p className="text-sm font-semibold text-foreground">{numbers.text(generalFormula)}</p>
         )}
         {dynamicFormula && (
-          <p>{dynamicFormula}</p>
+          <p>{numbers.text(dynamicFormula)}</p>
         )}
       </div>
     );
-  }, [generalFormula, dynamicFormula]);
+  }, [generalFormula, dynamicFormula, t, numbers]);
   const formulaTabContent = React.useMemo(() => {
     const isCurrencyLoading = rhfCategory === 'Currency' && (isFetchingFx || !fxRates);
 
@@ -2647,10 +2686,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       return (
         <div className="rounded-xl border border-border/60 bg-[hsl(var(--control-background))] px-3 py-3 md:px-2.5 md:py-2.5">
           <div className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-            Formula
+            {t('Formula')}
           </div>
           <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-            <span>Updating FX rates…</span>
+            <span>{t('Updating FX rates…')}</span>
             <div className="h-1 w-20 overflow-hidden rounded-full bg-border/60">
               <div className="h-full w-1/2 animate-pulse bg-primary/70" />
             </div>
@@ -2666,7 +2705,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (showPlaceholder || !conversionResult || !rhfCategory || !rhfFromUnit || !rhfToUnit) {
       return (
         <p className="text-sm text-muted-foreground">
-          Enter a value and pick both units to see the formula.
+          {t('Enter a value and pick both units to see the formula.')}
         </p>
       );
     }
@@ -2675,10 +2714,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (rhfCategory === 'Currency' && currentFromUnit && currentToUnit) {
       const pairRate = resolveCurrencyPairRate();
       if (pairRate !== null) {
-        const rateString = `1 ${currentFromUnit.symbol} = ${formatFxRate(pairRate)} ${currentToUnit.symbol}`;
+        const rateString = numbers.text(`1 ${currentFromUnit.symbol} = ${formatFxRate(pairRate)} ${currentToUnit.symbol}`);
         rateLine = (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm text-foreground">
-            <span className="text-muted-foreground">Rate:</span>
+            <span className="text-muted-foreground">{t('Rate:')}</span>
             <span className="font-semibold">{rateString}</span>
             <button
               type="button"
@@ -2692,14 +2731,14 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                   rateCopyResetRef.current = setTimeout(() => setRateCopyState('idle'), 1000);
                 } else {
                   toast({
-                    title: "Copy Failed",
-                    description: "Clipboard access is blocked. Please copy the text manually.",
+                    title: t('Copy Failed'),
+                    description: t('Clipboard access is blocked. Please copy the text manually.'),
                     variant: "destructive",
                   });
                 }
               }}
               className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-              aria-label="Copy FX rate"
+              aria-label={t('Copy FX rate')}
             >
               {rateCopyState === 'success' ? (
                 <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
@@ -2715,7 +2754,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     return (
       <div className="rounded-xl border border-border/60 bg-[hsl(var(--control-background))] px-3 py-3 md:px-2.5 md:py-2.5">
         <div className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-          Formula
+          {t('Formula')}
         </div>
         {formulaContentNode}
         {rateLine}
@@ -2736,6 +2775,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     isFetchingFx,
     fxRates,
     toast,
+    t,
+    numbers,
   ]);
 
   const sourcesTabContent = React.useMemo(() => {
@@ -2754,7 +2795,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 rel="noreferrer noopener"
                 className="font-semibold text-primary-text underline-offset-2 hover:underline"
               >
-                View source
+                {t('View source')}
               </a>
               {source.id === 'nist-guide-si' && (
                 <>
@@ -2763,7 +2804,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                     href="/standards/nist-si-tenfold"
                     className="font-semibold text-primary-text underline-offset-2 hover:underline"
                   >
-                    View SI table
+                    {t('View SI table')}
                   </Link>
                 </>
               )}
@@ -2772,12 +2813,12 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         ))}
       </ul>
     );
-  }, [conversionSources]);
+  }, [conversionSources, t]);
 
   const formattingTabContent = React.useMemo(() => (
     <div className="space-y-6 text-sm text-foreground">
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Result format</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t('Result format')}</p>
         <RadioGroup
           name="result-format"
           // While a result needs scientific notation, show that option as the one in use.
@@ -2787,7 +2828,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             handleActualFormatChange(value as NumberFormat, 'user_choice');
           }}
           className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-start"
-          aria-label="Choose number format for the result"
+          aria-label={t('Choose number format for the result')}
         >
           <div className="flex items-center gap-2">
             <RadioGroupItem
@@ -2802,44 +2843,44 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                 isNormalFormatDisabled ? 'cursor-not-allowed text-muted-foreground' : 'hover:text-primary-text',
               )}
             >
-              Normal (e.g., 1,234.56)
+              {t('Normal (e.g., 1,234.56)')}
             </Label>
           </div>
           <div className="flex items-center gap-2">
             <RadioGroupItem value="scientific" id="format-scientific" />
-            <Label htmlFor="format-scientific" className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium transition hover:text-primary-text">Scientific (e.g., 1.23E+6)</Label>
+            <Label htmlFor="format-scientific" className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium transition hover:text-primary-text">{t('Scientific (e.g., 1.23E+6)')}</Label>
           </div>
         </RadioGroup>
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Precision</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t('Precision')}</p>
         <RadioGroup
           name="precision-mode"
           value={precisionMode}
           onValueChange={(value: string) => setPrecisionMode(value as PrecisionMode)}
           className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-start"
-          aria-label="Choose precision mode"
+          aria-label={t('Choose precision mode')}
         >
           <div className="flex items-center gap-2">
             <RadioGroupItem value="rounded" id="precision-rounded" />
             <Label htmlFor="precision-rounded" className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium transition hover:text-primary-text">
-              Rounded (readable)
+              {t('Rounded (readable)')}
             </Label>
           </div>
           <div className="flex items-center gap-2">
             <RadioGroupItem value="full" id="precision-full" />
             <Label htmlFor="precision-full" className="cursor-pointer rounded-md px-2 py-1 text-sm font-medium transition hover:text-primary-text">
-              Full precision
+              {t('Full precision')}
             </Label>
           </div>
         </RadioGroup>
         <p className="text-xs text-muted-foreground">
-          Rounded shows up to four decimals for clarity; Full precision shows the raw computed value when available.
+          {t('Rounded shows up to four decimals for clarity; Full precision shows the raw computed value when available.')}
         </p>
       </div>
     </div>
-  ), [numberFormat, precisionMode, isNormalFormatDisabled, handleActualFormatChange]);
+  ), [numberFormat, precisionMode, isNormalFormatDisabled, handleActualFormatChange, t]);
 
   // A value in another unit of the category, formatted as the result box formats results.
   const convertForDisplay = React.useCallback(
@@ -2875,7 +2916,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     return (
       <div className="space-y-3">
         <p className="text-xs text-muted-foreground">
-          {formatFromValue(value, precisionMode)} {rhfFromUnit} in every other unit. Pick one to convert to it.
+          {t('{value} {unit} in every other unit. Pick one to convert to it.', {
+            value: numbers.text(formatFromValue(value, precisionMode)),
+            unit: rhfFromUnit,
+          })}
         </p>
         <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
           {rows.map(({ unit, text }) => (
@@ -2890,10 +2934,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
               )}
             >
               <span className="min-w-0 truncate">
-                <span className="font-semibold tabular-nums text-foreground">{text}</span>{' '}
+                <span className="font-semibold tabular-nums text-foreground">{numbers.text(text)}</span>{' '}
                 <span className="text-muted-foreground">{unit.symbol}</span>
               </span>
-              <span className="shrink-0 truncate text-xs text-muted-foreground">{unit.name}</span>
+              <span className="shrink-0 truncate text-xs text-muted-foreground">{names.unit(rhfCategory, unit.symbol, unit.name)}</span>
             </button>
           ))}
         </div>
@@ -2910,13 +2954,16 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     inputPrecisionHint,
     precisionMode,
     handleToUnitMenuSelect,
+    t,
+    names,
+    numbers,
   ]);
 
   const resultTabs = React.useMemo<AccordionTabItem[]>(() => {
     const tabs: AccordionTabItem[] = [
       {
         id: 'formula',
-        label: 'Formula',
+        label: t('Formula'),
         content: formulaTabContent,
       },
     ];
@@ -2924,7 +2971,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (allUnitsTabContent) {
       tabs.push({
         id: 'all-units',
-        label: 'All units',
+        label: t('All units'),
         content: allUnitsTabContent,
       });
     }
@@ -2932,19 +2979,19 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (sourcesTabContent) {
       tabs.push({
         id: 'sources',
-        label: 'Sources',
+        label: t('Sources'),
         content: sourcesTabContent,
       });
     }
 
     tabs.push({
       id: 'formatting',
-      label: 'Formatting',
+      label: t('Formatting'),
       content: formattingTabContent,
     });
 
     return tabs;
-  }, [formulaTabContent, allUnitsTabContent, sourcesTabContent, formattingTabContent]);
+  }, [formulaTabContent, allUnitsTabContent, sourcesTabContent, formattingTabContent, t]);
 
  const handleSwapClick = React.useCallback(() => {
     const currentFromUnit = getValues("fromUnit");
@@ -3014,7 +3061,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const currentRawFormValue = getValues("value");
     const numericFromValue = Number(currentRawFormValue);
 
-    const textToCopy = showPlaceholder || !conversionResult ? '' : `${formattedResultString} ${rhfToUnit}`;
+    const textToCopy = showPlaceholder || !conversionResult ? '' : numbers.text(`${formattedResultString} ${rhfToUnit}`);
     if (!textToCopy) return;
 
     const copied = await copyTextToClipboard(textToCopy);
@@ -3040,19 +3087,19 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         }
     } else {
         toast({
-            title: "Copy Failed",
-            description: "Clipboard access is blocked. Please copy the text manually.",
+            title: t('Copy Failed'),
+            description: t('Clipboard access is blocked. Please copy the text manually.'),
             variant: "destructive",
         });
     }
-  }, [showPlaceholder, conversionResult, formattedResultString, rhfToUnit, toast, onResultCopied, rhfCategory, rhfFromUnit, getValues, fxRates, isHistoricalMode]);
+  }, [showPlaceholder, conversionResult, formattedResultString, rhfToUnit, toast, onResultCopied, rhfCategory, rhfFromUnit, getValues, fxRates, isHistoricalMode, t, numbers]);
 
 
   const handleSaveToFavoritesInternal = React.useCallback(() => {
     if (!rhfCategory || !rhfFromUnit || !rhfToUnit) {
       toast({
-        title: "Cannot Save Favorite",
-        description: "Please select a category and both units before saving.",
+        title: t('Cannot Save Favorite'),
+        description: t('Please select a category and both units before saving.'),
         variant: "destructive",
         duration: 2000,
       });
@@ -3075,13 +3122,18 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         name: favoriteName,
       });
       toast({
-        title: "Favorite Saved!",
-        description: `"${favoriteName}" added to your favorites.`,
+        title: t('Favorite Saved!'),
+        description: t('"{name}" added to your favorites.', {
+          name: t('{from} to {to}', {
+            from: names.unit(rhfCategory, rhfFromUnit, fromUnitName),
+            to: names.unit(rhfCategory, rhfToUnit, toUnitName),
+          }),
+        }),
         variant: "success",
         duration: 2000,
       });
     }
-  }, [rhfCategory, rhfFromUnit, rhfToUnit, onSaveFavoriteProp, toast]);
+  }, [rhfCategory, rhfFromUnit, rhfToUnit, onSaveFavoriteProp, toast, t, names]);
 
   const handleToggleFavoriteInternal = React.useCallback(() => {
     if (!onToggleFavorite || !rhfCategory || !rhfFromUnit || !rhfToUnit) {
@@ -3109,7 +3161,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
           <div className="mb-3 h-3 w-28 animate-pulse rounded bg-border/60" />
           <div className="mb-4 h-6 w-48 animate-pulse rounded bg-border/60" />
           <div className="flex items-center gap-2 text-[11px]">
-            <span>Updating FX rates…</span>
+            <span>{t('Updating FX rates…')}</span>
             <div className="h-1 w-20 overflow-hidden rounded-full bg-border/60">
               <div className="h-full w-1/2 animate-pulse bg-primary/70" />
             </div>
@@ -3121,7 +3173,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (showPlaceholder || !conversionResult || !rhfCategory || !rhfFromUnit || !rhfToUnit) {
       return (
         <div className="rounded-xl border border-dashed border-border/60 bg-[hsl(var(--control-background))] px-3 py-3 text-sm text-muted-foreground">
-          Enter a value and pick both units to see the result.
+          {t('Enter a value and pick both units to see the result.')}
         </div>
       );
     }
@@ -3135,6 +3187,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const toUnitDisplay =
       rhfCategory === 'Currency' ? toTitleCase(toUnitFull) : toUnitFull;
     const formatUnitLabel = (name: string, symbol: string, count: number) => {
+      // Another language: the unit's own form for the amount ("5 kilogramów", "2 stopnie Celsjusza").
+      if (locale !== 'en' && name !== symbol) {
+        return names.unitForCount(rhfCategory, symbol, getUnitDisplayName(rhfCategory, symbol), count);
+      }
       if (rhfCategory === 'Currency') {
         return toTitleCase(name);
       }
@@ -3194,12 +3250,12 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
           <Link
             href={currentConversionPairUrl}
             className="group/details absolute right-3 bottom-4 flex h-8 flex-row-reverse items-center gap-1.5 rounded-full px-2 text-[11px] font-medium text-primary-text transition-all duration-400 hover:text-primary-text/80"
-            aria-label="Open detailed conversion page"
+            aria-label={t('Open detailed conversion page')}
             style={{ zIndex: 2 }}
           >
             <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             <span className="hidden max-w-0 overflow-hidden whitespace-nowrap text-[11px] text-muted-foreground transition-all duration-400 ease-out group-hover/details:max-w-[72px] group-hover/details:pr-1 md:inline">
-              Details
+              {t('Details')}
             </span>
           </Link>
         )}
@@ -3213,19 +3269,19 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         >
           <div className="flex flex-1 flex-col gap-1 text-left">
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              {formatFromValue(Number(rhfValue), precisionMode)} {fromUnitLabel}
-              <span> equals</span>
+              {numbers.text(formatFromValue(Number(rhfValue), precisionMode))} {fromUnitLabel}
+              <span> {t('equals')}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-2xl font-semibold leading-tight text-primary">
               <span className="text-primary">
-                {formattedResultString}
+                {numbers.text(formattedResultString)}
                 <span className="ml-2 text-lg text-foreground">{toUnitLabel}</span>
               </span>
               <button
                 type="button"
                 onClick={handleCopyTextualResult}
                 className="inline-flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition hover:text-primary disabled:text-muted-foreground disabled:hover:bg-transparent"
-                aria-label="Copy textual result to clipboard"
+                aria-label={t('Copy textual result to clipboard')}
                 disabled={!textualResultString}
               >
                 {textCopyState === 'success' ? (
@@ -3268,13 +3324,13 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
                     }}
                     minDate={new Date('1999-01-04T00:00:00Z')}
                     maxDate={new Date()}
-                    placeholder="Pick date"
+                    placeholder={t('Pick date')}
                     className="h-7 text-xs"
                   />
                 </div>
                 {isFetchingFx && (
                   <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-                    <span>Updating rates…</span>
+                    <span>{t('Updating rates…')}</span>
                     <div className="h-1 w-20 overflow-hidden rounded-full bg-border/60">
                       <div className="h-full w-1/2 animate-pulse bg-primary/70" />
                     </div>
@@ -3324,11 +3380,17 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     isFetchingFx,
     onDateChange,
     selectedFxDate,
+    t,
+    names,
+    numbers,
+    locale,
   ]);
 
   const screenReaderText = showPlaceholder
-    ? (rhfValue !== undefined && rhfFromUnit ? `Waiting for conversion of ${formatFromValue(Number(rhfValue), precisionMode)} ${rhfFromUnit}` : 'Enter a value and select units to convert')
-    : `${formatFromValue(Number(rhfValue), precisionMode)} ${rhfFromUnit} = ${formattedResultString} ${rhfToUnit}`;
+    ? (rhfValue !== undefined && rhfFromUnit
+        ? t('Waiting for conversion of {value} {unit}', { value: numbers.text(formatFromValue(Number(rhfValue), precisionMode)), unit: rhfFromUnit })
+        : t('Enter a value and select units to convert'))
+    : numbers.text(`${formatFromValue(Number(rhfValue), precisionMode)} ${rhfFromUnit} = ${formattedResultString} ${rhfToUnit}`);
 
   const handleCalculatorValueSent = (valueFromCalculator: string) => {
     const numericValue = parseFloat(valueFromCalculator);
@@ -3368,27 +3430,31 @@ return (
                     <div className="rounded-2xl border border-primary/30 bg-primary/5 px-3 py-3 sm:px-4 sm:py-4">
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-2">
-                          <p className="text-sm font-semibold text-foreground">Quick start</p>
+                          <p className="text-sm font-semibold text-foreground">{t('Quick start')}</p>
                           <ul className="space-y-1 text-xs text-muted-foreground list-disc pl-4">
-                            <li>Type a query like <span className="font-semibold text-foreground">“100 kg to g”</span> in the finder.</li>
-                            <li>Pick units from the dropdowns to refine the result.</li>
-                            <li>Copy results — your history/favorites stay private in your browser.</li>
-                            <li>Try the browser extension — select any text on any website to convert units instantly.</li>
-                            <li>Want this on your site? Use the widget builder to embed it.</li>
+                            <li>
+                              {renderTemplate(t('Type a query like {example} in the finder.'), {
+                                example: <span className="font-semibold text-foreground">{t('“100 kg to g”')}</span>,
+                              })}
+                            </li>
+                            <li>{t('Pick units from the dropdowns to refine the result.')}</li>
+                            <li>{t('Copy results — your history/favorites stay private in your browser.')}</li>
+                            <li>{t('Try the browser extension — select any text on any website to convert units instantly.')}</li>
+                            <li>{t('Want this on your site? Use the widget builder to embed it.')}</li>
                           </ul>
                         </div>
                         <button
                           type="button"
                           onClick={() => setShowQuickstart(false)}
                           className="text-xs text-muted-foreground transition hover:text-foreground"
-                          aria-label="Dismiss quick start"
+                          aria-label={t('Dismiss quick start')}
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
                       <div className="mt-3">
                         <Button size="sm" variant="outline" onClick={() => setShowQuickstart(false)}>
-                          Got it
+                          {t('Got it')}
                         </Button>
                       </div>
                     </div>
@@ -3408,7 +3474,7 @@ return (
                                 htmlFor="conversion-search"
                                 className="text-xs font-semibold uppercase tracking-[0.25em] text-primary-text"
                               >
-                                Conversion finder
+                                {t('Conversion finder')}
                               </Label>
                               <TooltipProvider delayDuration={150}>
                                 <Tooltip>
@@ -3416,7 +3482,7 @@ return (
                                     <button
                                       type="button"
                                       className="hidden h-5 w-5 items-center justify-center rounded-full border border-primary/50 text-primary transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 lg:inline-flex"
-                                      aria-label="How the conversion finder understands your input"
+                                      aria-label={t('How the conversion finder understands your input')}
                                     >
                                       <Info className="h-3.5 w-3.5" aria-hidden="true" />
                                     </button>
@@ -3431,39 +3497,39 @@ return (
                                     <div className="space-y-2">
                                       <div>
                                         <p className="mb-1 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                                          Try conversions eg.
+                                          {t('Try conversions eg.')}
                                         </p>
                                         <div className="flex flex-wrap gap-1.5">
                                           <button
                                             type="button"
-                                            onClick={() => handleFinderExampleSelect(finderExamples.value)}
+                                            onClick={() => handleFinderExampleSelect(t(finderExamples.value))}
                                             className="rounded-full bg-border/70 px-2 py-0.5 text-[12px] font-medium text-foreground transition hover:bg-primary/10 hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                                            aria-label={`Use ${finderExamples.value} in the conversion finder`}
+                                            aria-label={t('Use {example} in the conversion finder', { example: t(finderExamples.value) })}
                                           >
-                                            {finderExamples.value}
+                                            {t(finderExamples.value)}
                                           </button>
                                           <button
                                             type="button"
-                                            onClick={() => handleFinderExampleSelect(finderExamples.units)}
+                                            onClick={() => handleFinderExampleSelect(t(finderExamples.units))}
                                             className="rounded-full bg-border/70 px-2 py-0.5 text-[12px] font-medium text-foreground transition hover:bg-primary/10 hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                                            aria-label={`Use ${finderExamples.units} in the conversion finder`}
+                                            aria-label={t('Use {example} in the conversion finder', { example: t(finderExamples.units) })}
                                           >
-                                            {finderExamples.units}
+                                            {t(finderExamples.units)}
                                           </button>
                                         </div>
                                       </div>
                                       <div>
                                         <p className="mb-1 text-[11px] uppercase tracking-[0.2em] text-muted-foreground">
-                                          Or find category eg.
+                                          {t('Or find category eg.')}
                                         </p>
                                         <div className="flex flex-wrap gap-1.5">
                                           <button
                                             type="button"
-                                            onClick={() => handleFinderExampleSelect(finderExamples.category)}
+                                            onClick={() => handleFinderExampleSelect(t(finderExamples.category))}
                                             className="rounded-full bg-border/70 px-2 py-0.5 text-[12px] font-medium text-foreground transition hover:bg-primary/10 hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                                            aria-label={`Use ${finderExamples.category} as the category`}
+                                            aria-label={t('Use {example} as the category', { example: t(finderExamples.category) })}
                                           >
-                                            {finderExamples.category}
+                                            {t(finderExamples.category)}
                                           </button>
                                         </div>
                                       </div>
@@ -3480,7 +3546,7 @@ return (
                                   onChange={() => {
                                     // Selection is handled via onParsedConversion; no-op here.
                                   }}
-                                  placeholder={"Type '100 kg to g', unit(s), or a category"}
+                                  placeholder={t("Type '100 kg to g', unit(s), or a category")}
                                   inputId="conversion-search"
                                   onParsedConversion={handleParsedConversion}
                                   onParseError={handleParseError}
@@ -3500,7 +3566,7 @@ return (
                                   className="h-11 w-full justify-between rounded-xl border border-border/60 bg-muted px-3 text-left text-sm font-medium text-muted-foreground"
                                   aria-busy="true"
                                 >
-                                  Loading conversions…
+                                  {t('Loading conversions…')}
                                   <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-40" aria-hidden="true" />
                                 </Button>
                               )}
@@ -3513,10 +3579,10 @@ return (
 
                     <div className="rounded-2xl border border-border/40 bg-transparent px-2 py-2 text-center sm:px-4 sm:py-3">
                       <div className="mb-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                        OR
+                        {t('OR')}
                       </div>
                       <p className="text-[13px] text-muted-foreground">
-                        Enter a value, choose your units, and copy the result instantly.
+                        {t('Enter a value, choose your units, and copy the result instantly.')}
                       </p>
                     </div>
                   </>
@@ -3527,7 +3593,7 @@ return (
                 <div className="order-2 grid w-full gap-3 sm:grid-cols-[minmax(0,2fr)_auto_minmax(0,2fr)] xl:grid-cols-[minmax(0,2.5fr)_auto_minmax(0,2.5fr)]">
                       <div className="space-y-2">
                         <div className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                          From
+                          {t('From')}
                         </div>
                         <div
                           ref={fromFieldRef}
@@ -3546,11 +3612,11 @@ return (
                                   <FormControl>
                                     <Input
                                       id="value-input"
-                                      aria-label="Value to convert"
+                                      aria-label={t('Value to convert')}
                                       type="text"
                                       inputMode="decimal"
                                       enterKeyHint="done"
-                                      placeholder="Enter value"
+                                      placeholder={t('Enter value')}
                                       {...field}
                                       onFocus={() => setFromFieldFocused(true)}
                                       onBlur={() => setFromFieldFocused(false)}
@@ -3561,7 +3627,8 @@ return (
                                         }
                                       }}
                                       onChange={(e) => {
-                                        const rawValue = e.target.value;
+                                        // Typed with the language's decimal comma ("1,5"), stored with a dot.
+                                        const rawValue = toInputValue(e.target.value, locale);
                                         if (
                                           rawValue === '' ||
                                           rawValue === '-' ||
@@ -3583,7 +3650,7 @@ return (
                                           }
                                         }
                                       }}
-                                      value={field.value === undefined ? '' : String(field.value)}
+                                      value={toDisplayInput(field.value === undefined ? '' : String(field.value), locale)}
                                       disabled={!rhfFromUnit || !rhfToUnit}
                                       aria-required="true"
                               className="h-11 w-full rounded-none border-0 bg-transparent px-3 text-[1rem] font-semibold text-foreground shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
@@ -3603,7 +3670,7 @@ return (
                                 onFocus={() => setFromCalcButtonFocused(true)}
                                 onBlur={() => setFromCalcButtonFocused(false)}
                                 className="h-11 w-9 shrink-0 rounded-none text-foreground transition hover:bg-primary/10 hover:text-primary focus-visible:outline-none disabled:text-muted-foreground disabled:hover:bg-transparent"
-                                aria-label="Open calculator"
+                                aria-label={t('Open calculator')}
                               >
                                 <Calculator className="h-4 w-4" />
                               </Button>
@@ -3654,14 +3721,14 @@ return (
                                               fromUnitHighlight &&
                                                 'rounded-md bg-primary/10 px-1 py-0.5 text-primary-text',
                                             )}
-                                            title={`${currentFromUnit.name} (${currentFromUnit.symbol})`}
+                                            title={`${names.unit(rhfCategory, currentFromUnit.symbol, currentFromUnit.name)} (${currentFromUnit.symbol})`}
                                           >
                                             {abbreviateFromTrigger
                                               ? currentFromUnit.symbol
-                                              : `${currentFromUnit.name} (${currentFromUnit.symbol})`}
+                                              : `${names.unit(rhfCategory, currentFromUnit.symbol, currentFromUnit.name)} (${currentFromUnit.symbol})`}
                                           </span>
                                         ) : (
-                                          <span className="text-muted-foreground">Unit</span>
+                                          <span className="text-muted-foreground">{t('Unit')}</span>
                                         )}
                                         <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
                                       </button>
@@ -3681,7 +3748,7 @@ return (
                           onClick={handleSwapClick}
                           disabled={!rhfFromUnit || !rhfToUnit}
                           className="h-12 w-full rounded-[1.75rem] border-0 p-0 text-primary text-base font-semibold transition hover:bg-primary/5 sm:w-14"
-                          aria-label="Swap units"
+                          aria-label={t('Swap units')}
                         >
                           <svg
                             width="18"
@@ -3703,7 +3770,7 @@ return (
                       </div>
                       <div className="space-y-2">
                         <div className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                          To
+                          {t('To')}
                         </div>
                         <div
                           ref={toFieldRef}
@@ -3719,14 +3786,14 @@ return (
                               name="conversion-result"
                               ref={resultInputRef}
                               readOnly
-                              value={showPlaceholder ? '-' : formattedResultString}
+                              value={showPlaceholder ? '-' : numbers.text(formattedResultString)}
                               className={cn(
                                 'h-12 w-full rounded-none border-0 bg-transparent px-4 text-lg font-semibold text-foreground shadow-none focus-visible:ring-0 focus-visible:ring-offset-0',
                                 showPlaceholder && 'text-muted-foreground',
                               )}
                               onFocus={() => setToFieldFocused(true)}
                               onBlur={() => setToFieldFocused(false)}
-                              aria-label="Conversion result"
+                              aria-label={t('Conversion result')}
                             />
                             {(toFieldFocused || toCopyHover) && (
                               <Button
@@ -3735,7 +3802,7 @@ return (
                                 onClick={handleCopy}
                                 disabled={showPlaceholder}
                                 className="h-12 w-10 shrink-0 rounded-none text-muted-foreground transition hover:bg-primary/10 hover:text-primary disabled:text-muted-foreground disabled:hover:bg-transparent"
-                                aria-label="Copy numeric result to clipboard"
+                                aria-label={t('Copy numeric result to clipboard')}
                               >
                                 {resultCopyState === 'success' ? (
                                   <Check className="h-4 w-4 text-emerald-500" />
@@ -3790,14 +3857,14 @@ return (
                                               toUnitHighlight &&
                                                 'rounded-md bg-primary/10 px-1 py-0.5 text-primary-text',
                                             )}
-                                            title={`${currentToUnit.name} (${currentToUnit.symbol})`}
+                                            title={`${names.unit(rhfCategory, currentToUnit.symbol, currentToUnit.name)} (${currentToUnit.symbol})`}
                                           >
                                             {abbreviateToTrigger
                                               ? currentToUnit.symbol
-                                              : `${currentToUnit.name} (${currentToUnit.symbol})`}
+                                              : `${names.unit(rhfCategory, currentToUnit.symbol, currentToUnit.name)} (${currentToUnit.symbol})`}
                                           </span>
                                         ) : (
-                                          <span className="text-muted-foreground">Unit</span>
+                                          <span className="text-muted-foreground">{t('Unit')}</span>
                                         )}
                                         <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
                                       </button>
@@ -3820,7 +3887,7 @@ return (
                  {/* Textual Conversion Result Display */}
                 <div className="mt-6">
                   <div className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                    Result
+                    {t('Result')}
                   </div>
                   {resultBanner}
                 </div>
@@ -3844,7 +3911,7 @@ return (
                 <Dialog open={isCalculatorOpen} onOpenChange={setIsCalculatorOpen}>
                   <DialogContent className="sm:max-w-xs overflow-hidden rounded-2xl border border-border/60 bg-card p-0 shadow-xl">
                     <DialogHeader className="sr-only">
-                      <DialogTitle>Calculator</DialogTitle>
+                      <DialogTitle>{t('Calculator')}</DialogTitle>
                     </DialogHeader>
                     <SimpleCalculator onSendValue={handleCalculatorValueSent} onClose={() => setIsCalculatorOpen(false)} />
                   </DialogContent>

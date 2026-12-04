@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik gęstości energii i tabela jednostek",
+  "heroTagline": "Przeliczaj MJ/m³, BTU/ft³, MJ/L i BTU/gal.",
+  "description": "Gęstość energii oznacza tu energię na jednostkę objętości: wartość opałową paliwa gazowego lub ciekłego albo ilość energii magazynowanej w akumulatorze na litr. Ta strona łączy dżul na metr sześcienny z jednostkami opartymi na kilowatogodzinie i BTU.",
+  "intro": "Wartości opałowe gazu ziemnego podaje się w MJ/m³ lub BTU/ft³ (często zapisywanych jako BTU/scf), paliw ciekłych w MJ/L lub BTU na galon amerykański, a akumulatorów w Wh/L. Wszystkie jednostki poniżej są przeliczane przez dżul na metr sześcienny (J/m³); BTU to BTU wg tablic międzynarodowych (International Table).",
+  "quickTips": [
+    "1 MJ/m³ ≈ 26,839 BTU/ft³, a 1 BTU/ft³ ≈ 0,037259 MJ/m³.",
+    "1 MJ/L ≈ 3587,9 BTU/gal (USA).",
+    "1 kWh/m³ = 1 Wh/L = 3,6 MJ/m³."
+  ],
+  "useCases": [
+    "Zakłady gazownicze przeliczające wartości opałowe między MJ/m³ a BTU/ft³.",
+    "Porównywanie paliw ciekłych w MJ/L i BTU na galon.",
+    "Inżynierowie akumulatorów przeliczający wolumetryczną gęstość energii z Wh/L."
+  ],
+  "seo": {
+    "title": "Przelicznik gęstości energii (MJ/m³, BTU/ft³, MJ/L)",
+    "description": "Przeliczaj gęstość energii i wartości opałowe paliw między J/m³, MJ/m³, kWh/m³, MJ/L, kWh/L, BTU/ft³ i BTU na galon amerykański."
+  },
+  "faq": [
+    {
+      "question": "Czy energia na objętość to ta sama wielkość co ciśnienie?",
+      "answer": "Ma tę samą jednostkę SI: 1 J/m³ = 1 Pa. Są to jednak różne wielkości, dlatego SwapUnits rozdziela je; przelicznik jednostek złożonych pokazuje uwagę, gdy przelicza jedną na drugą."
+    },
+    {
+      "question": "Czy wartość opałowa gazu zależy od warunków?",
+      "answer": "Tak. Objętość gazu zależy od temperatury i ciśnienia, dlatego wartości opałowe podaje się dla warunków odniesienia (metry sześcienne normalne lub standardowe, stopy sześcienne standardowe). Przeliczaj wartości podane w tych samych warunkach."
+    }
+  ]
+}

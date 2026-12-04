@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik szybkości transmisji danych",
+  "heroTagline": "Oceniaj przepustowość od bitów na sekundę po gigabajty na sekundę.",
+  "description": "Sieci, magistrale pamięci masowej i kodeki używają własnych jednostek szybkości transmisji. Ten przewodnik zestawia je ze sobą i pokazuje, jak uczciwie porównywać przepustowość.",
+  "intro": "W sieciach króluje bit na sekundę, natomiast w pamięciach masowych i narzędziach systemowych popularny jest bajt na sekundę. Miej oba na oku, by nie przeszacować czasu pobierania ani nie zaniżyć wymaganej przepustowości łącza.",
+  "quickTips": [
+    "Podziel Mbps przez 8, by oszacować MB/s. Pomnóż MB/s przez 8, by wrócić do bitów na sekundę.",
+    "Reklamowane prędkości łączy szerokopasmowych podaje się w megabitach. Programy do przesyłania plików zwykle pokazują megabajty na sekundę.",
+    "Opóźnienie (ms) i przepustowość (Mbps) to wielkości niezależne; duża przepustowość nie gwarantuje szybkiej odpowiedzi."
+  ],
+  "useCases": [
+    "Inżynierowie sieciowi porównujący umowy na łącza WAN podane w Mbps z wymaganiami aplikacji wyrażonymi w MB/s.",
+    "Zespoły tworzące treści, które szacują czas wysyłania dużych plików multimedialnych.",
+    "Działy IT sprawdzające, czy okna kopii zapasowych mieszczą się w dostępnej przepustowości."
+  ],
+  "seo": {
+    "title": "Przelicznik szybkości transmisji (bps, Mbps, MB/s)",
+    "description": "Przeliczaj szybkość transmisji między bitami i bajtami na sekundę, od Kbps po Gbps. Zobacz, jak reklamowana przepustowość ma się do rzeczywistej."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego pobieranie jest wolniejsze niż w moim abonamencie?",
+      "answer": "Abonamenty reklamują megabity na sekundę, a pobierane pliki często pokazują megabajty na sekundę. Podziel prędkość z abonamentu przez 8, by oszacować maksymalną prędkość pobierania przed uwzględnieniem narzutu protokołów."
+    },
+    {
+      "question": "Jaka jest praktyczna różnica między Mbps a MB/s?",
+      "answer": "Megabity na sekundę (Mbps) zliczają bity, a megabajty na sekundę (MB/s) – bajty. Ponieważ bajt to osiem bitów, wartość w MB/s jest liczbowo mniejsza, ale odpowiada rzeczywistej ilości przesyłanych danych."
+    },
+    {
+      "question": "Kiedy warto monitorować Gbps zamiast Mbps?",
+      "answer": "Gbps stosuj dla łączy szkieletowych w centrach danych, szybkich pamięci masowych i łączy backbone. Mbps pozostaje normą w sieciach LAN biurowych i połączeniach domowych."
+    }
+  ]
+}

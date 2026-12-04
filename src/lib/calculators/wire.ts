@@ -1,3 +1,4 @@
+import { interpolate, msg } from '@/i18n/translate';
 import { formatPlain, isPositive } from './format';
 import { phaseFactor, type PowerSystem, type Refusal } from './electrical';
 
@@ -60,8 +61,8 @@ export const REFERENCE_TEMPERATURE_C = 20;
 // EC-H19, the hard-drawn electrical grade of 61.0 % IACS conductivity, 0.028264 Ω·mm²/m, α 0.00403
 // (HB109's resistivity table).
 export const CONDUCTORS: Record<ConductorMaterial, { name: string; resistivity20: number; alpha20: number }> = {
-  copper: { name: 'Copper (annealed)', resistivity20: 0.017241, alpha20: 0.00393 },
-  aluminum: { name: 'Aluminum (EC-H19)', resistivity20: 0.028264, alpha20: 0.00403 },
+  copper: { name: msg('Copper (annealed)'), resistivity20: 0.017241, alpha20: 0.00393 },
+  aluminum: { name: msg('Aluminum (EC-H19)'), resistivity20: 0.028264, alpha20: 0.00403 },
 };
 
 // R_T ÷ R_20 = 1 + α_20 × (T − 20 °C).
@@ -75,8 +76,13 @@ export const resistancePerMeter = (material: ConductorMaterial, areaMm2: number,
 export const ohmsPer1000Ft = (perMeter: number): number => perMeter * 1000 * METERS_PER_FOOT;
 
 // "5.212 Ω/km (1.589 Ω per 1,000 ft)".
+export const RESISTANCE_PER_LENGTH = msg('{perKm} Ω/km ({perFt} Ω per 1,000 ft)');
+export const resistancePerLengthValues = (perMeter: number): { perKm: string; perFt: string } => ({
+  perKm: formatPlain(perMeter * 1000),
+  perFt: formatPlain(ohmsPer1000Ft(perMeter)),
+});
 export const formatResistancePerLength = (perMeter: number): string =>
-  `${formatPlain(perMeter * 1000)} Ω/km (${formatPlain(ohmsPer1000Ft(perMeter))} Ω per 1,000 ft)`;
+  interpolate(RESISTANCE_PER_LENGTH, resistancePerLengthValues(perMeter));
 
 // The AWG size whose cross-section is nearest (on the gauge's geometric scale) and the smallest
 // one at least as large, for a metric cable given in mm².
@@ -129,11 +135,11 @@ export const voltageDrop = ({
   temperatureC?: number;
 }): VoltageDropResult | Refusal => {
   if (!isPositive(areaMm2) || !isPositive(lengthM) || !isPositive(current) || !isPositive(voltage)) {
-    return { ok: false, message: 'Enter the wire size, length, current and voltage as positive numbers.' };
+    return { ok: false, message: msg('Enter the wire size, length, current and voltage as positive numbers.') };
   }
   const resistancePerM = resistancePerMeter(material, areaMm2, temperatureC);
   // The straight-line temperature rule stops making sense where it reaches zero resistance.
-  if (!isPositive(resistancePerM)) return { ok: false, message: 'Enter a conductor temperature the wire can have.' };
+  if (!isPositive(resistancePerM)) return { ok: false, message: msg('Enter a conductor temperature the wire can have.') };
   const factor = lengthFactor(system);
   const loopResistance = resistancePerM * factor.value * lengthM;
   const drop = current * loopResistance;

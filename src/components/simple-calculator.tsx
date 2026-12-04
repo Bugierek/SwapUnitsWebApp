@@ -8,6 +8,8 @@ import { cn } from '@/lib/utils';
 import { SendHorizonal } from 'lucide-react'; // Removed X icon import
 // Removed: import { DialogClose } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
+import { useT } from '@/i18n/hooks';
+import { msg } from '@/i18n/translate';
 
 interface SimpleCalculatorProps {
   onSendValue: (value: string) => void; // Callback to send value to parent
@@ -15,6 +17,7 @@ interface SimpleCalculatorProps {
 }
 
 const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ onSendValue, onClose }) => {
+  const t = useT();
   const [displayValue, setDisplayValue] = React.useState<string>('0');
   const [firstOperand, setFirstOperand] = React.useState<number | null>(null);
   const [operator, setOperator] = React.useState<string | null>(null);
@@ -240,17 +243,17 @@ const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ onSendValue, onClos
   );
 
   const buttons = [
-    { label: 'AC', action: clearDisplay, className: 'col-span-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground', ariaLabel: "All Clear" },
-    { label: '÷', action: () => performOperation('/'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: "Divide" },
-    { label: '×', action: () => performOperation('*'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: "Multiply" },
+    { label: 'AC', action: clearDisplay, className: 'col-span-2 bg-destructive hover:bg-destructive/90 text-destructive-foreground', ariaLabel: msg('All Clear') },
+    { label: '÷', action: () => performOperation('/'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: msg('Divide') },
+    { label: '×', action: () => performOperation('*'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: msg('Multiply') },
     { label: '7', action: () => inputDigit('7') },
     { label: '8', action: () => inputDigit('8') },
     { label: '9', action: () => inputDigit('9') },
-    { label: '-', action: () => performOperation('-'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: "Subtract" },
+    { label: '-', action: () => performOperation('-'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: msg('Subtract') },
     { label: '4', action: () => inputDigit('4') },
     { label: '5', action: () => inputDigit('5') },
     { label: '6', action: () => inputDigit('6') },
-    { label: '+', action: () => performOperation('+'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: "Add" },
+    { label: '+', action: () => performOperation('+'), className: 'bg-accent hover:bg-accent/90 text-accent-foreground', ariaLabel: msg('Add') },
     { label: '1', action: () => inputDigit('1') },
     { label: '2', action: () => inputDigit('2') },
     { label: '3', action: () => inputDigit('3') },
@@ -266,15 +269,15 @@ const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ onSendValue, onClos
         }
       },
       className: 'bg-primary hover:bg-primary/90 text-primary-foreground',
-      ariaLabel: "Equals"
+      ariaLabel: msg('Equals')
     },
     { label: '0', action: () => inputDigit('0'), className: 'col-span-2' },
-    { label: '.', action: inputDecimal, ariaLabel: "Decimal" },
+    { label: '.', action: inputDecimal, ariaLabel: msg('Decimal') },
     {
       label: <SendHorizonal className="h-5 w-5" />,
       action: () => handleSendValue(),
       className: 'bg-secondary hover:bg-secondary/90 text-secondary-foreground',
-      ariaLabel: 'Send value to converter'
+      ariaLabel: msg('Send value to converter')
     },
   ];
 
@@ -283,7 +286,7 @@ const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ onSendValue, onClos
       className="relative mx-auto w-full max-w-xs rounded-xl border border-border/60 bg-card/95 px-5 pb-5 pt-7 shadow-xl"
       onKeyDown={handleKeyboardInput}
       tabIndex={-1}
-      aria-label="Calculator dialog"
+      aria-label={t('Calculator dialog')}
     >
       {/* Removed DialogClose and X icon button from here */}
       <Separator className="mb-3 mt-1" /> {/* Slightly increased spacing so divider clears close button */}
@@ -294,11 +297,11 @@ const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ onSendValue, onClos
         value={displayValue}
         readOnly
         className="w-full h-16 text-3xl sm:text-4xl text-right pr-4 mb-4 bg-muted text-foreground rounded-md"
-        aria-label="Calculator display"
+        aria-label={t('Calculator display')}
         tabIndex={-1}
         autoFocus
       />
-      <div className="grid grid-cols-4 gap-2" role="group" aria-label="Calculator keypad">
+      <div className="grid grid-cols-4 gap-2" role="group" aria-label={t('Calculator keypad')}>
         {buttons.map((btn, index) => (
           <Button
             key={typeof btn.label === 'string' ? btn.label : btn.ariaLabel || `calc-btn-${index}`}
@@ -308,7 +311,7 @@ const SimpleCalculator: React.FC<SimpleCalculatorProps> = ({ onSendValue, onClos
               "h-14 sm:h-16 text-xl sm:text-2xl focus:ring-2 focus:ring-ring shadow-sm",
               btn.className
             )}
-            aria-label={typeof btn.label === 'string' ? btn.label : btn.ariaLabel}
+            aria-label={typeof btn.label === 'string' ? btn.label : btn.ariaLabel ? t(btn.ariaLabel) : undefined}
           >
             {btn.label}
           </Button>

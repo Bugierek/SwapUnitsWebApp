@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik różnicy temperatur i tabela jednostek",
+  "heroTagline": "Przeliczaj zmianę temperatury między °C, °F, K i °R.",
+  "description": "Różnica temperatur to wielkość zmiany lub odstępu między dwiema temperaturami, a nie odczyt. Przeliczenie różnicy uwzględnia wyłącznie wielkość stopnia, bez przesunięć zer skal temperatury.",
+  "intro": "Wzrost o 10 °C to wzrost o 18 °F, choć odczyt 10 °C to 50 °F: różnice pomijają przesunięcie o 32 stopnie. Stopnie kelwina i Celsjusza mają tę samą wielkość, podobnie jak stopnie Fahrenheita i Rankine'a. Wszystkie jednostki poniżej są przeliczane przez kelwin (ΔK); do odczytów użyj przelicznika temperatury.",
+  "quickTips": [
+    "Zmiana o 1 °C = zmiana o 1 K = zmiana o 1,8 °F.",
+    "Zmiana o 1 °F = 5/9 °C ≈ 0,5556 °C.",
+    "Wahanie o 20 °F to około 11,1 °C; wzrost o 5 K to 9 °F."
+  ],
+  "useCases": [
+    "Inżynierowie HVAC przeliczający projektowe różnice temperatur między °F a K.",
+    "Odczytywanie danych klimatycznych, np. ocieplenia o 1,5 °C jako 2,7 °F.",
+    "Prace laboratoryjne podające szybkości nagrzewania i tolerancje w dowolnej skali."
+  ],
+  "seo": {
+    "title": "Przelicznik różnicy temperatur (Δ°C, Δ°F, K)",
+    "description": "Przeliczaj zmianę lub przedział temperatury między stopniami Celsjusza, Fahrenheita, kelwinami i stopniami Rankine'a: wzrost o 10 °C to wzrost o 18 °F."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego wzrost o 10 °C to 18 °F, a nie 50 °F?",
+      "answer": "Przeliczenie odczytu dodaje przesunięcie o 32 stopnie: 10 °C to 50 °F. Różnica nie ma przesunięcia, liczy się tylko wielkość stopnia: jeden stopień Celsjusza to 1,8 stopnia Fahrenheita, więc wzrost o 10 °C to wzrost o 18 °F."
+    },
+    {
+      "question": "Czy różnice w kelwinach i stopniach Celsjusza są takie same?",
+      "answer": "Tak. Kelwin i stopień Celsjusza mają tę samą wielkość, więc zmiana o 1 K to zmiana o 1 °C. Różnią się tylko punkty zerowe (0 °C = 273,15 K), a różnice ich nie wykorzystują."
+    }
+  ]
+}

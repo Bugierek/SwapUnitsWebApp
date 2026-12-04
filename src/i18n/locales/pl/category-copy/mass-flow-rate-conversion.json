@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik masowego natężenia przepływu i tabela jednostek",
+  "heroTagline": "Przeliczaj kg/h, kg/s, lb/h, tony na godzinę i gramy na sekundę.",
+  "description": "Masowe natężenie przepływu to masa materiału przepływającego w jednostce czasu. Ta strona zestawia jednostki metryczne i oparte na funcie, stosowane dla pary, paliwa, powietrza i materiałów sypkich.",
+  "intro": "W zakładach przemysłowych parę i paliwo określa się w kg/h lub lb/h, przenośniki i kruszarki w tonach na godzinę, a czujniki przepływu powietrza w silnikach w gramach na sekundę. Wszystkie poniższe jednostki przelicza się przez kilogram na sekundę (kg/s); 1 lb to dokładnie 0,45359237 kg.",
+  "quickTips": [
+    "1 kg/h ≈ 2,20462 lb/h, a 1 lb/h = 0,45359237 kg/h.",
+    "1 t/h = 1000 kg/h ≈ 0,2778 kg/s.",
+    "Czujnik masowego przepływu powietrza w samochodzie odczytuje w g/s: 20 g/s to 72 kg/h."
+  ],
+  "useCases": [
+    "Inżynierowie procesowi przeliczający wydajność kotłów parowych między kg/h a lb/h.",
+    "Operatorzy zakładów odczytujący przepustowość przenośników w tonach na godzinę.",
+    "Mechanicy interpretujący odczyty masowego przepływu powietrza w gramach na sekundę."
+  ],
+  "seo": {
+    "title": "Przelicznik masowego przepływu (kg/h, lb/h, t/h, g/s)",
+    "description": "Przeliczaj przepływ masowy między kilogramami na godzinę, kilogramami na sekundę, funtami na godzinę, tonami na godzinę i gramami na sekundę, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Czym różni się przepływ masowy od objętościowego?",
+      "answer": "Przepływ masowy zlicza kilogramy w jednostce czasu, a objętościowy – metry sześcienne lub litry. Aby przejść z jednego na drugi, potrzebna jest gęstość płynu, która zmienia się z temperaturą i ciśnieniem, dlatego ta strona przelicza wyłącznie jednostki przepływu masowego."
+    },
+    {
+      "question": "Co to jest tona na godzinę?",
+      "answer": "Jedna tona metryczna (1000 kg) na godzinę, czyli około 0,2778 kg/s lub 2204,6 lb/h. To zwykła jednostka dla przenośników, kruszarek i transportu materiałów sypkich."
+    }
+  ]
+}

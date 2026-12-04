@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik napięcia i tabela jednostek",
+  "heroTagline": "Przeliczaj wolty, kilowolty, miliwolty i mikrowolty.",
+  "description": "Napięcie (różnica potencjałów elektrycznych) wymusza przepływ prądu w obwodzie. Ta strona przelicza wolt i jego dziesiętne wielokrotności, od sygnałów rzędu mikrowoltów po megawoltowe linie przesyłowe i wyładowania atmosferyczne.",
+  "intro": "Elektronika posługuje się woltami (V) i miliwoltami (mV), czujniki i biosygnały – mikrowoltami (µV), a sieci energetyczne – kilowoltami (kV). Wolt to jeden wat na amper. Wszystkie jednostki poniżej są przeliczane przez wolt (V).",
+  "quickTips": [
+    "1 kV = 1000 V, a 1 V = 1000 mV.",
+    "mV to miliwolt, a MV megawolt: wielkość litery m ma znaczenie.",
+    "Moc to napięcie razy natężenie prądu: 230 V przy 10 A to 2300 W."
+  ],
+  "useCases": [
+    "Przeliczanie parametrów linii energetycznych i stacji między kV a V.",
+    "Odczytywanie sygnałów czujników i termopar w mV lub µV.",
+    "Porównywanie napięć akumulatorów i zasilaczy."
+  ],
+  "seo": {
+    "title": "Przelicznik napięcia (V, kV, mV, µV, MV)",
+    "description": "Przeliczaj napięcie między woltami, kilowoltami, miliwoltami, mikrowoltami i megawoltami, z dokładnymi współczynnikami przedrostków SI."
+  },
+  "faq": [
+    {
+      "question": "Ile woltów to kilowolt?",
+      "answer": "1 kV = 1000 V, więc linia dystrybucyjna 11 kV ma napięcie 11 000 V."
+    },
+    {
+      "question": "Czym jest wolt?",
+      "answer": "Jednostką różnicy potencjałów elektrycznych w układzie SI: jeden wat na amper (V = W/A). Różnica potencjałów 1 V wymusza przepływ 1 A przez rezystancję 1 Ω."
+    }
+  ]
+}

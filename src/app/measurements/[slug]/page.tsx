@@ -20,11 +20,14 @@ import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { getEvModels } from '@/lib/ev-models';
 import { ScrollIntoViewOnMount } from '@/components/scroll-into-view-on-mount';
 import { DataStorageExplainer } from '@/components/data-storage-explainer';
-import { categoryHasNotations, describeUnitNotes, isRatioCategory } from '@/lib/unit-notations';
+import { categoryHasNotations, describeUnitNoteMessages, isRatioCategory } from '@/lib/unit-notations';
+import { UnitNotesCell } from '@/components/unit-notes-cell';
 import { COMPOUND_CONVERTER_PATH, isDerivedCategory } from '@/lib/compound-units';
 import { UNITS_PATH, getUnitPagePath } from '@/lib/unit-pages';
+import { msg } from '@/i18n/translate';
 import { getCalculatorsForCategory } from '@/lib/calculators/registry';
 import dynamic from 'next/dynamic';
+import { T, N, UnitName, CategoryName, CategoryText, CategoryDocumentTitle, PairName } from '@/i18n/components';
 
 
 const CurrencyCategoryContent = dynamic(
@@ -137,6 +140,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   // instantly". (info.title is the page title, "Torque Converter & Reference", which reads wrong
   // inside a sentence.)
   const categoryName = unitNameInSentence(unitEntry.name);
+  const categoryNameNode = <CategoryName category={info.category} name={categoryName} />;
   const defaultPair = getCategoryDefaultPair(info.category);
   const initialFromUnit = defaultPair?.fromUnit ?? units[0]?.symbol ?? '';
   const initialToUnit =
@@ -158,6 +162,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
   return (
     <div className="min-h-screen bg-background">
+      <CategoryDocumentTitle slug={info.slug} />
       <ScrollIntoViewOnMount targetId="category-locked-converter" offset={140} />
       <CategoryTopbarBridge presets={topbarPresets} />
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-12 px-4 pb-16 pt-12 sm:px-6 lg:px-8">
@@ -165,12 +170,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <ol className="flex items-center gap-2">
           <li>
             <Link href="/" className="transition hover:text-primary-text">
-              Home
+              <T>Home</T>
             </Link>
           </li>
           <li aria-hidden="true">/</li>
           <li>
-            <span className="text-foreground">{info.title}</span>
+            <span className="text-foreground"><CategoryText slug={info.slug} field="title">{info.title}</CategoryText></span>
           </li>
         </ol>
       </nav>
@@ -178,40 +183,42 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <section className="space-y-6 rounded-3xl border border-border/60 bg-card px-6 py-8 shadow-lg">
         <div className="space-y-3">
           <Badge variant="outline" className="rounded-full border-border/60 bg-primary/5 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.25em] text-primary-text">
-            {info.heroTagline}
+            <CategoryText slug={info.slug} field="heroTagline">{info.heroTagline}</CategoryText>
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {info.title}
+            <CategoryText slug={info.slug} field="title">{info.title}</CategoryText>
           </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">{info.description}</p>
-          <p className="text-sm text-muted-foreground">{info.intro}</p>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            <CategoryText slug={info.slug} field="description">{info.description}</CategoryText>
+          </p>
+          <p className="text-sm text-muted-foreground"><CategoryText slug={info.slug} field="intro">{info.intro}</CategoryText></p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-5 py-4">
-            <p className="text-xs tracking-[0.2em] text-primary-text">Base unit</p>
+            <p className="text-xs tracking-[0.2em] text-primary-text"><T>Base unit</T></p>
             <p className="mt-2 text-xl font-semibold text-foreground">
-              {baseUnit?.name ?? '—'}{' '}
+              {baseUnit ? <UnitName category={info.category} symbol={baseUnit.symbol} name={baseUnit.name} /> : '—'}{' '}
               {baseUnit?.symbol && (
                 <span className="text-sm font-medium text-muted-foreground">({baseUnit.symbol})</span>
               )}
             </p>
           </div>
           <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-5 py-4">
-            <p className="text-xs tracking-[0.2em] text-primary-text">Units covered</p>
+            <p className="text-xs tracking-[0.2em] text-primary-text"><T>Units covered</T></p>
             <p className="mt-2 text-xl font-semibold text-foreground">{units.length}</p>
           </div>
           <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-5 py-4">
-            <p className="text-xs tracking-[0.2em] text-primary-text">Popular conversions</p>
+            <p className="text-xs tracking-[0.2em] text-primary-text"><T>Popular conversions</T></p>
             <p className="mt-2 text-xl font-semibold text-foreground">{topPresets.length}</p>
           </div>
           <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-5 py-4">
-            <p className="text-xs tracking-[0.2em] text-primary-text">Ready to convert</p>
+            <p className="text-xs tracking-[0.2em] text-primary-text"><T>Ready to convert</T></p>
             <Link
               href="/#converter"
               className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-primary-text transition hover:text-primary-text/80"
             >
-              Open live converter
+              <T>Open live converter</T>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -231,13 +238,17 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="space-y-1">
-              <h2 className="text-xl font-semibold text-foreground">Convert {categoryName} units instantly</h2>
+              <h2 className="text-xl font-semibold text-foreground">
+                <T vars={{ category: categoryNameNode }}>{'Convert {category} units instantly'}</T>
+              </h2>
               <p className="text-sm text-muted-foreground">
-                This converter shows {categoryName} units only. Pick any two and get results immediately.
+                <T vars={{ category: categoryNameNode }}>
+                  {'This converter shows {category} units only. Pick any two and get results immediately.'}
+                </T>
               </p>
             </div>
             <Link href="/#converter" className="text-sm font-semibold text-primary-text transition hover:text-primary-text/80">
-              Open full converter
+              <T>Open full converter</T>
             </Link>
           </div>
           <UnitConverter
@@ -257,7 +268,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           href="/"
           className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:text-primary-text"
         >
-          Back to main converter
+          <T>Back to main converter</T>
         </Link>
       </div>
 
@@ -265,13 +276,13 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <section className="space-y-4 rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold text-foreground">Conversion pair tiles</h2>
+              <h2 className="text-xl font-semibold text-foreground"><T>Conversion pair tiles</T></h2>
               <p className="text-sm text-muted-foreground">
-                Jump directly to any {categoryName} conversion.
+                <T vars={{ category: categoryNameNode }}>{'Jump directly to any {category} conversion.'}</T>
               </p>
             </div>
             <span className="text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">
-              {conversionPairs.length} options
+              <T vars={{ count: conversionPairs.length }}>{'{count} options'}</T>
             </span>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -285,10 +296,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   {pair.from.symbol} → {pair.to.symbol}
                 </span>
                 <span className="text-xs text-muted-foreground">
-                  {pair.from.name} to {pair.to.name}
+                  <PairName category={info.category} from={pair.from.symbol} to={pair.to.symbol}>
+                    {`${pair.from.name} to ${pair.to.name}`}
+                  </PairName>
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-[0.25em] text-primary-text transition group-hover:text-primary-text/80">
-                  View details
+                  <T>View details</T>
                   <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
                 </span>
               </Link>
@@ -300,18 +313,18 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-xl font-semibold text-foreground">Unit breakdown</h2>
+            <h2 className="text-xl font-semibold text-foreground"><T>Unit breakdown</T></h2>
             <p className="text-sm text-muted-foreground">
-              Every unit below references the SI base value so you can compare readings quickly.
+              <T>Every unit below references the SI base value so you can compare readings quickly.</T>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             {[
-              categoryHasNotations(info.category) && { href: '/unit-notations', label: 'All unit notations' },
+              categoryHasNotations(info.category) && { href: '/unit-notations', label: msg('All unit notations') },
               // Units built from others (pressure is force per area): kN/cm² and the like.
-              isDerivedCategory(info.category) && { href: COMPOUND_CONVERTER_PATH, label: 'Compound units' },
+              isDerivedCategory(info.category) && { href: COMPOUND_CONVERTER_PATH, label: msg('Compound units') },
               ...getCalculatorsForCategory(info.category).map((calculator) => ({ href: calculator.path, label: calculator.title })),
-              { href: UNITS_PATH, label: 'All units A–Z' },
+              { href: UNITS_PATH, label: msg('All units A–Z') },
             ]
               .filter((link): link is { href: string; label: string } => Boolean(link))
               .map((link) => (
@@ -320,7 +333,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                   href={link.href}
                   className="inline-flex items-center gap-1 text-sm font-semibold text-primary-text transition hover:text-primary-text/80"
                 >
-                  {link.label}
+                  <T text={link.label} />
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               ))}
@@ -330,10 +343,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Unit</TableHead>
-              <TableHead>Symbol</TableHead>
-              <TableHead>1 unit in {baseUnit?.symbol ?? baseUnit?.name ?? 'base'}</TableHead>
-              <TableHead>Notes</TableHead>
+              <TableHead><T>Unit</T></TableHead>
+              <TableHead><T>Symbol</T></TableHead>
+              <TableHead>
+                <T vars={{ unit: baseUnit?.symbol ?? baseUnit?.name ?? 'base' }}>{'1 unit in {unit}'}</T>
+              </TableHead>
+              <TableHead><T>Notes</T></TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -346,25 +361,25 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 <TableRow key={unit.symbol}>
                   <TableCell className="font-medium text-foreground">
                     <Link href={getUnitPagePath(info.category, unit.symbol)} prefetch={false} className="transition hover:text-primary-text">
-                      {unit.name}
+                      <UnitName category={info.category} symbol={unit.symbol} name={unit.name} />
                     </Link>
                   </TableCell>
                   <TableCell className="font-mono text-sm text-muted-foreground">{unit.symbol}</TableCell>
                   <TableCell className="text-sm text-muted-foreground">
                     {isRatioCategory(info.category) ? (
                       isBase ? (
-                        `Reference unit`
+                        <T>Reference unit</T>
                       ) : (
                         <>
-                          {`1 ${unit.symbol} = ${decimalFormatter(relative)} ${baseUnit?.symbol ?? baseUnit?.name}`}
+                          <N>{`1 ${unit.symbol} = ${decimalFormatter(relative)} ${baseUnit?.symbol ?? baseUnit?.name}`}</N>
                         </>
                       )
                     ) : (
-                      'See formulas below'
+                      <T>See formulas below</T>
                     )}
                   </TableCell>
                   <TableCell className="text-sm text-muted-foreground">
-                    {describeUnitNotes(info.category, unit) ?? '—'}
+                    <UnitNotesCell messages={describeUnitNoteMessages(info.category, unit)} />
                   </TableCell>
                 </TableRow>
               );
@@ -379,14 +394,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="text-xl font-semibold text-foreground">Popular conversions</h2>
+              <h2 className="text-xl font-semibold text-foreground"><T>Popular conversions</T></h2>
               <p className="text-sm text-muted-foreground">
-                These presets mirror the quick actions available inside the SwapUnits converter.
+                <T>These presets mirror the quick actions available inside the SwapUnits converter.</T>
               </p>
             </div>
             <Button asChild variant="outline">
               <Link href="/#converter">
-                Launch converter
+                <T>Launch converter</T>
                 <ArrowUpRight className="ml-2 h-4 w-4" aria-hidden="true" />
               </Link>
             </Button>
@@ -395,33 +410,35 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Conversion</TableHead>
-                <TableHead>Example</TableHead>
-                <TableHead>Reference page</TableHead>
-                <TableHead>Why it matters</TableHead>
+                <TableHead><T>Conversion</T></TableHead>
+                <TableHead><T>Example</T></TableHead>
+                <TableHead><T>Reference page</T></TableHead>
+                <TableHead><T>Why it matters</T></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {topPresets.map((preset) => {
                 const exampleValue = convertValue(info.category, 1, preset.fromUnit, preset.toUnit);
                 const exampleText = exampleValue !== null
-                  ? `1 ${preset.fromUnit} = ${decimalFormatter(exampleValue)} ${preset.toUnit}`
-                  : 'Uses a dedicated formula—open the converter to calculate.';
+                  ? <N>{`1 ${preset.fromUnit} = ${decimalFormatter(exampleValue)} ${preset.toUnit}`}</N>
+                  : <T>Uses a dedicated formula—open the converter to calculate.</T>;
                 const pairUrl = buildConversionPairUrl(preset.category, preset.fromUnit, preset.toUnit);
                 return (
                   <TableRow key={`${preset.category}-${preset.fromUnit}-${preset.toUnit}`}>
-                    <TableCell className="font-medium text-foreground">{preset.name}</TableCell>
+                    <TableCell className="font-medium text-foreground">
+                      <PairName category={preset.category} from={preset.fromUnit} to={preset.toUnit}>{preset.name}</PairName>
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground">{exampleText}</TableCell>
                     <TableCell>
                       <Button asChild variant="outline" size="sm" className="rounded-full border-border/60">
                         <Link href={pairUrl} className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.2em]">
-                          Open
+                          <T>Open</T>
                           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                         </Link>
                       </Button>
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      Ideal for quick checks inside the live converter.
+                      <T>Ideal for quick checks inside the live converter.</T>
                     </TableCell>
                   </TableRow>
                 );
@@ -433,7 +450,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
 
       {info.faq.length > 0 && (
         <section className="space-y-4 rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
-          <h2 className="text-xl font-semibold text-foreground">Frequently asked questions</h2>
+          <h2 className="text-xl font-semibold text-foreground"><T>Frequently asked questions</T></h2>
           <div className="space-y-4">
             {info.faq.map((item, index) => (
               <details
@@ -441,10 +458,12 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 className="group rounded-2xl border border-border/60 bg-background/80 px-4 py-3 transition"
               >
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground">
-                  <span>{item.question}</span>
+                  <span><CategoryText slug={info.slug} field="faqQuestion" index={index}>{item.question}</CategoryText></span>
                   <ArrowRight className="h-4 w-4 text-muted-foreground transition group-open:rotate-90" />
                 </summary>
-                <p className="mt-3 text-sm text-muted-foreground">{item.answer}</p>
+                <p className="mt-3 text-sm text-muted-foreground">
+                  <CategoryText slug={info.slug} field="faqAnswer" index={index}>{item.answer}</CategoryText>
+                </p>
               </details>
             ))}
           </div>
@@ -456,14 +475,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       <section className="rounded-3xl border border-primary/40 bg-primary/5 px-6 py-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <h2 className="text-lg font-semibold text-foreground">Ready to convert right now?</h2>
+            <h2 className="text-lg font-semibold text-foreground"><T>Ready to convert right now?</T></h2>
             <p className="text-sm text-muted-foreground">
-              Head back to the SwapUnits converter to crunch numbers instantly and save your favorite presets.
+              <T>Head back to the SwapUnits converter to crunch numbers instantly and save your favorite presets.</T>
             </p>
           </div>
           <Button asChild>
             <Link href="/#converter">
-              Open the converter
+              <T>Open the converter</T>
               <ArrowUpRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </Link>
           </Button>

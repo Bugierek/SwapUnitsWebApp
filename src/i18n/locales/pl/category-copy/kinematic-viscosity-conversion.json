@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik lepkości kinematycznej i tabela jednostek",
+  "heroTagline": "Przeliczaj centystoksy, mm²/s, stoksy i m²/s.",
+  "description": "Lepkość kinematyczna to lepkość dynamiczna płynu podzielona przez jego gęstość: opisuje, jak szybko płyn płynie pod własnym ciężarem. Ta strona łączy metr kwadratowy na sekundę z układu SI, stokes i centystokes z układu CGS oraz jednostki oparte na stopie i calu.",
+  "intro": "Specyfikacje olejów i paliw podają lepkość kinematyczną w centystoksach (cSt) lub milimetrach kwadratowych na sekundę (mm²/s), które są tej samej wielkości; klasy lepkości ISO noszą nazwę od wartości w cSt w temperaturze 40 °C. Wszystkie jednostki poniżej są przeliczane przez metr kwadratowy na sekundę (m²/s).",
+  "quickTips": [
+    "1 cSt = 1 mm²/s = 10⁻⁶ m²/s, a 1 St = 1 cm²/s = 100 cSt.",
+    "Olej hydrauliczny ISO VG 46 ma około 46 cSt w temperaturze 40 °C.",
+    "1 ft²/s = 92 903,04 cSt dokładnie."
+  ],
+  "useCases": [
+    "Służby utrzymania ruchu dobierające smary według klasy lepkości ISO.",
+    "Inżynierowie przeliczający lepkość paliw i olejów między cSt a m²/s.",
+    "Studenci zestawiający amerykańskie dane w ft²/s z SI."
+  ],
+  "seo": {
+    "title": "Przelicznik lepkości kinematycznej (cSt, mm²/s, St, m²/s)",
+    "description": "Przeliczaj lepkość kinematyczną między centystoksami, mm²/s, stoksami, m²/s, ft²/s i in²/s, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Czy centystokes to to samo co mm²/s?",
+      "answer": "Tak. 1 cSt = 1 mm²/s = 10⁻⁶ m²/s dokładnie. Centystokes to nazwa z układu CGS, a mm²/s to zapis tej samej jednostki w układzie SI."
+    },
+    {
+      "question": "Jak przeliczyć centypuazy na centystoksy?",
+      "answer": "Podziel przez gęstość w g/cm³: cSt = cP ÷ gęstość. Woda w temperaturze 20 °C (około 1,0 cP, 0,998 g/cm³) ma około 1,0 cSt. Gęstość zależy od płynu i jego temperatury, dlatego ta strona przelicza tylko jednostki kinematyczne."
+    }
+  ]
+}

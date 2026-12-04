@@ -5,24 +5,26 @@ import { Check } from 'lucide-react';
 import { useFxHistory } from '@/hooks/use-fx-history';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import { useT, useNumbers, useLocale } from '@/i18n/hooks';
+import { msg } from '@/i18n/translate';
 
 const TIMEFRAMES = [
-  { label: '7D', days: 7 },
-  { label: '1M', days: 30 },
-  { label: '3M', days: 90 },
-  { label: '1Y', days: 365 },
-  { label: '5Y', days: 365 * 5 },
-  { label: 'All', days: 365 * 8 }, // fallback when date is older than 5y
+  { label: msg('7D'), days: 7 },
+  { label: msg('1M'), days: 30 },
+  { label: msg('3M'), days: 90 },
+  { label: msg('1Y'), days: 365 },
+  { label: msg('5Y'), days: 365 * 5 },
+  { label: msg('All'), days: 365 * 8 }, // fallback when date is older than 5y
 ];
 
-const formatDate = (dateStr: string, days: number): string => {
+const formatDate = (dateStr: string, days: number, intlLocale: string): string => {
   const date = new Date(dateStr + 'T00:00:00Z');
   if (days <= 7) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString(intlLocale, { month: 'short', day: 'numeric' });
   } else if (days <= 90) {
-    return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return date.toLocaleDateString(intlLocale, { month: 'short', day: 'numeric' });
   } else {
-    return date.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+    return date.toLocaleDateString(intlLocale, { month: 'short', year: 'numeric' });
   }
 };
 
@@ -37,6 +39,11 @@ type FxHistoryChartProps = {
 
 export function FxHistoryChart({ from, to, className, highlightDate, onDateSelect, inputValue = 1 }: FxHistoryChartProps) {
   const { toast } = useToast();
+  const t = useT();
+  const numbers = useNumbers();
+  const { locale, intlLocale } = useLocale();
+  // English keeps the day-month order it has always used here (en-GB).
+  const longDateLocale = locale === 'en' ? 'en-GB' : intlLocale;
   const [days, setDays] = React.useState(365);
   const userSelectedRangeRef = React.useRef(false);
   const lastHighlightDateRef = React.useRef<Date | null>(null);
@@ -153,7 +160,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
       minimumFractionDigits: 2, 
       maximumFractionDigits: 2 
     });
-    const fullResult = `${fromValue} ${from} = ${toValue} ${to}`;
+    const fullResult = numbers.text(`${fromValue} ${from} = ${toValue} ${to}`);
     
     // Detect mobile: check explicit flag OR screen width (< 1024px = mobile/tablet)
     const isSmallScreen = typeof window !== 'undefined' && window.innerWidth < 1024;
@@ -173,7 +180,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
             description: (
               <div className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-500" />
-                <span>Copied &quot;{fullResult}&quot;</span>
+                <span>{t('Copied "{result}"', { result: fullResult })}</span>
               </div>
             ), 
             duration: 2500,
@@ -181,7 +188,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
           });
         } catch {
           toast({ 
-            description: `Could not copy to clipboard`, 
+            description: t('Could not copy to clipboard'), 
             duration: 2000 
           });
         }
@@ -199,7 +206,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
           description: (
             <div className="flex items-center gap-2">
               <Check className="h-4 w-4 text-emerald-500" />
-              <span>Copied &quot;{fullResult}&quot; • Converting at rate from {point.date}</span>
+              <span>{t('Copied "{result}" • Converting at rate from {date}', { result: fullResult, date: point.date })}</span>
             </div>
           ), 
           duration: 2500,
@@ -207,13 +214,13 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
         });
       } catch {
         toast({ 
-          description: `Converting at rate from ${point.date}`, 
+          description: t('Converting at rate from {date}', { date: point.date }), 
           duration: 2000 
         });
       }
       onDateSelect(selectedDate);
     }
-  }, [onDateSelect, toast, inputValue, from, to]);
+  }, [onDateSelect, toast, inputValue, from, to, t, numbers]);
 
   // When data loads, select the nearest point to the highlighted date (or the last point)
   React.useEffect(() => {
@@ -245,7 +252,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                 : 'border-border/60 text-muted-foreground hover:text-foreground'
             )}
           >
-            {tf.label}
+            {t(tf.label)}
           </button>
         ))}
       </div>
@@ -258,7 +265,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
           </div>
         </div>
       )}
-      {error && <div className="text-sm text-destructive">{error}</div>}
+      {error && <div className="text-sm text-destructive">{locale === 'en' ? error : t('Couldn’t load the rate history.')}</div>}
 
       {!loading && !error && data.length > 1 && (
         <div className="overflow-hidden rounded-xl border border-border/50 bg-zinc-50 dark:bg-black shadow-sm">
@@ -276,7 +283,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                     transform: 'translateY(-50%)',
                   }}
                 >
-                  {value.toFixed(4)}
+                  {numbers.text(value.toFixed(4))}
                 </div>
               );
             })}
@@ -510,7 +517,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   zIndex: 40,
                 }}
               >
-                {activePoint.value.toFixed(4)}
+                {numbers.text(activePoint.value.toFixed(4))}
               </div>
             )}
 
@@ -525,13 +532,13 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   zIndex: 40,
                 }}
               >
-                {points[highlightIdx].value.toFixed(4)}
+                {numbers.text(points[highlightIdx].value.toFixed(4))}
               </div>
             )}
             
             {/* Green date indicator on X-axis for highlighted date (HTML overlay) */}
             {highlightIdx !== null && points[highlightIdx] && (() => {
-              const dateText = new Date(points[highlightIdx].date + 'T00:00:00Z').toLocaleDateString('en-GB', { 
+              const dateText = new Date(points[highlightIdx].date + 'T00:00:00Z').toLocaleDateString(longDateLocale, { 
                 day: 'numeric', 
                 month: 'short',
                 year: days > 365 ? 'numeric' : undefined
@@ -561,21 +568,21 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   zIndex: 50,
                 }}
               >
-                <span className="font-mono text-xs font-semibold">{activePoint.value.toFixed(6)}</span>
+                <span className="font-mono text-xs font-semibold">{numbers.text(activePoint.value.toFixed(6))}</span>
                 <span className="font-mono text-xs text-muted-foreground">
-                  {inputValue.toFixed(2)} {from} = {(inputValue * activePoint.value).toFixed(2)} {to}
+                  {numbers.text(`${inputValue.toFixed(2)} ${from} = ${(inputValue * activePoint.value).toFixed(2)} ${to}`)}
                 </span>
                 {onDateSelect && (
-                  <span className="text-[10px] text-muted-foreground/70">Click to copy & convert</span>
+                  <span className="text-[10px] text-muted-foreground/70">{t('Click to copy & convert')}</span>
                 )}
               </div>
             )}
           </div>
           {/* Date labels at bottom */}
           <div className="relative flex justify-between border-t border-border/30 px-3 py-2 text-xs text-muted-foreground">
-            <span className="min-w-[80px]">{formatDate(data[0]?.date || '', days)}</span>
+            <span className="min-w-[80px]">{formatDate(data[0]?.date || '', days, intlLocale)}</span>
             <span className="text-center text-[10px] min-w-[60px]">{from}/{to}</span>
-            <span className="min-w-[80px] text-right">{formatDate(data[data.length - 1]?.date || '', days)}</span>
+            <span className="min-w-[80px] text-right">{formatDate(data[data.length - 1]?.date || '', days, intlLocale)}</span>
             
             {/* X-axis date tooltip (TradingView style) */}
             {activePoint && hoverIndex !== null && mouseX !== null && (
@@ -588,7 +595,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
                   whiteSpace: 'nowrap',
                 }}
               >
-                {new Date(activePoint.date + 'T00:00:00Z').toLocaleDateString('en-GB', { 
+                {new Date(activePoint.date + 'T00:00:00Z').toLocaleDateString(longDateLocale, { 
                   day: 'numeric', 
                   month: 'short', 
                   year: 'numeric' 
@@ -600,7 +607,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
       )}
 
       {!loading && !error && data.length <= 1 && (
-        <div className="text-sm text-muted-foreground">Not enough data for this range.</div>
+        <div className="text-sm text-muted-foreground">{t('Not enough data for this range.')}</div>
       )}
     </div>
   );

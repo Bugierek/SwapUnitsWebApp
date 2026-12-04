@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik siły i tabela jednostek",
+  "heroTagline": "Przeliczaj niutony, kiloniutony, funty-siły i kilogramy-siły w jednym miejscu.",
+  "description": "Siła to masa razy przyspieszenie. Ta strona zestawia niuton z układu SI z jednostkami opartymi na grawitacji, wciąż używanymi dla obciążeń, ciągu i sprzętu dźwigowego.",
+  "intro": "Obciążenia konstrukcji podaje się w kN lub kipach, sprzęt dźwigowy i starsze specyfikacje w kilogramach-siły, a amerykańskie wartości ciągu i naciągu w funtach-siły. Wszystkie poniższe jednostki przelicza się przez niuton (1 kg·m/s²).",
+  "quickTips": [
+    "1 kilogram-siła (kgf) to dokładnie 9,80665 N, czyli ciężar 1 kg przy normalnym przyspieszeniu ziemskim.",
+    "1 funt-siła (lbf) to 4,44822 N, więc 1 kN to około 224,81 lbf.",
+    "Kip to 1000 lbf (4,44822 kN), częsta jednostka w amerykańskiej inżynierii konstrukcyjnej."
+  ],
+  "useCases": [
+    "Inżynierowie konstruktorzy przeliczający obciążenia projektowe między kN a kipami.",
+    "Wspinacze i riggerzy porównujący wytrzymałość w kN z kgf lub lbf.",
+    "Studenci sprawdzający zadania z fizyki, w których mieszają się dyny, niutony i funty-siły."
+  ],
+  "seo": {
+    "title": "Przelicznik siły (N, kN, lbf, kgf, kip)",
+    "description": "Przeliczaj siłę między niutonami, kiloniutonami, funtami-siły, kilogramami-siły, kipami i dynami, z dokładnymi definicjami i tabelami przeliczeń."
+  },
+  "faq": [
+    {
+      "question": "Czy kilogram jest jednostką siły?",
+      "answer": "Nie, kilogram mierzy masę. Kilogram-siła (kgf) to siła, z jaką grawitacja działa na 1 kg przy normalnym przyspieszeniu ziemskim (9,80665 m/s²), więc 1 kgf = 9,80665 N. Wagi łazienkowe pokazują kilogramy, bo zakładają normalne przyspieszenie ziemskie."
+    },
+    {
+      "question": "Co oznacza wytrzymałość 22 kN na karabinku?",
+      "answer": "To wytrzymałość na zerwanie zmierzona w laboratorium: 22 kN to około 2243 kgf lub 4946 lbf. Nie jest to obciążenie, jakie sprzęt powinien utrzymywać podczas zwykłego użytkowania."
+    },
+    {
+      "question": "Czym jest dyna?",
+      "answer": "Dyna to jednostka siły w układzie CGS: 1 dyn = 1 g·cm/s² = 0,00001 N. Wciąż pojawia się w wartościach napięcia powierzchniowego podawanych w dyn/cm."
+    }
+  ]
+}

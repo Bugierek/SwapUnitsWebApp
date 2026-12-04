@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik aktywności promieniotwórczej (Bq, Ci, dpm)",
+  "heroTagline": "Przeliczaj bekerele, kiury, milikiury i rozpady na minutę.",
+  "description": "Aktywność promieniotwórcza to liczba rozpadów jąder w źródle promieniotwórczym na sekundę. Ta strona przelicza bekerel z układu SI, kiur wraz z jego ułamkami oraz rozpady na minutę.",
+  "intro": "Dawki w medycynie nuklearnej i źródła laboratoryjne podaje się w milikiurach (mCi) lub megabekerelach (MBq), źródła zamknięte w kiurach (Ci) lub gigabekerelach (GBq), próbki środowiskowe w bekerelach (Bq) lub pikokiurach (pCi), a zliczenia laboratoryjne w rozpadach na minutę (dpm). Jeden bekerel to jeden rozpad na sekundę. Wszystkie poniższe jednostki przeliczane są przez bekerel (Bq).",
+  "quickTips": [
+    "1 Ci = 3,7 × 10¹⁰ Bq = 37 GBq dokładnie.",
+    "1 mCi = 37 MBq, więc dawka 10 mCi to 370 MBq.",
+    "1 Bq = 60 dpm, a 1 pCi = 0,037 Bq = 2,22 dpm."
+  ],
+  "useCases": [
+    "Przeliczanie dawek w medycynie nuklearnej między mCi i MBq.",
+    "Odczytywanie aktywności źródeł w Ci, GBq i TBq.",
+    "Zamiana zliczeń laboratoryjnych w dpm na bekerele."
+  ],
+  "seo": {
+    "title": "Przelicznik bekereli i kiurów (Bq, Ci, mCi)",
+    "description": "Przeliczaj aktywność promieniotwórczą między bekerelami, od kilo- do terabekereli, kiurami, od mili- do pikokiurów i rozpadami na minutę, z dokładnym 1 Ci = 3,7 × 10¹⁰ Bq."
+  },
+  "faq": [
+    {
+      "question": "Ile bekereli jest w kiurze?",
+      "answer": "Dokładnie 3,7 × 10¹⁰ (37 miliardów): 1 Ci = 37 GBq, 1 mCi = 37 MBq, a 1 µCi = 37 kBq."
+    },
+    {
+      "question": "Czym jest bekerel?",
+      "answer": "Jednostką aktywności w układzie SI: jeden rozpad promieniotwórczy na sekundę (Bq = s⁻¹). W rozpadach na minutę to 60 dpm."
+    }
+  ]
+}

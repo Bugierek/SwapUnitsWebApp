@@ -1,3 +1,4 @@
+import { msg } from '@/i18n/translate';
 import { isPositive } from './format';
 
 // Ohm's law and electrical power. The ohm is a volt per ampere and the watt a volt times an ampere
@@ -6,6 +7,7 @@ import { isPositive } from './format';
 
 // What a calculator shows when it can't give an answer.
 export type Refusal = { ok: false; message: string };
+// The message is a msg() literal: the calculators show it translated.
 const refuse = (message: string): Refusal => ({ ok: false, message });
 
 // For inputs known to be valid (the pages' worked examples, tests): the answer, or a thrown error.
@@ -18,10 +20,10 @@ export type OhmsLawQuantity = 'voltage' | 'current' | 'resistance' | 'power';
 export type OhmsLawValues = Record<OhmsLawQuantity, number>;
 
 export const OHMS_LAW_QUANTITIES: Array<{ key: OhmsLawQuantity; name: string; symbol: string; unit: string }> = [
-  { key: 'voltage', name: 'Voltage', symbol: 'V', unit: 'V' },
-  { key: 'current', name: 'Current', symbol: 'I', unit: 'A' },
-  { key: 'resistance', name: 'Resistance', symbol: 'R', unit: 'Ω' },
-  { key: 'power', name: 'Power', symbol: 'P', unit: 'W' },
+  { key: 'voltage', name: msg('Voltage'), symbol: 'V', unit: 'V' },
+  { key: 'current', name: msg('Current'), symbol: 'I', unit: 'A' },
+  { key: 'resistance', name: msg('Resistance'), symbol: 'R', unit: 'Ω' },
+  { key: 'power', name: msg('Power'), symbol: 'P', unit: 'W' },
 ];
 
 type OhmsLawFormulas = Partial<Record<OhmsLawQuantity, string>>;
@@ -80,9 +82,9 @@ export type OhmsLawSolution = {
 // Exactly two values in (null for an empty field), all four out.
 export const solveOhmsLaw = (known: Partial<Record<OhmsLawQuantity, number | null>>): OhmsLawSolution | Refusal => {
   const given = OHMS_LAW_QUANTITIES.map(({ key }) => key).filter((key) => known[key] != null);
-  if (given.length < 2) return refuse('Enter any two of the four values.');
-  if (given.length > 2) return refuse('Enter exactly two values: clear the ones you want worked out.');
-  if (!given.every((key) => isPositive(known[key]))) return refuse('Enter positive numbers.');
+  if (given.length < 2) return refuse(msg('Enter any two of the four values.'));
+  if (given.length > 2) return refuse(msg('Enter exactly two values: clear the ones you want worked out.'));
+  if (!given.every((key) => isPositive(known[key]))) return refuse(msg('Enter positive numbers.'));
   const solver = OHMS_LAW_SOLVERS.find(({ known: pair }) => pair[0] === given[0] && pair[1] === given[1])!;
   return {
     ok: true,
@@ -97,18 +99,18 @@ export type PowerTarget = 'current' | 'power' | 'voltage';
 
 export const POWER_SYSTEMS: Array<{ key: PowerSystem; label: string }> = [
   { key: 'dc', label: 'DC' },
-  { key: 'ac-single', label: 'AC single-phase' },
-  { key: 'ac-three', label: 'AC three-phase' },
+  { key: 'ac-single', label: msg('AC single-phase') },
+  { key: 'ac-three', label: msg('AC three-phase') },
 ];
 
 export const POWER_TARGETS: Array<{ key: PowerTarget; name: string; unit: string }> = [
-  { key: 'current', name: 'Current', unit: 'A' },
-  { key: 'power', name: 'Power', unit: 'W' },
-  { key: 'voltage', name: 'Voltage', unit: 'V' },
+  { key: 'current', name: msg('Current'), unit: 'A' },
+  { key: 'power', name: msg('Power'), unit: 'W' },
+  { key: 'voltage', name: msg('Voltage'), unit: 'V' },
 ];
 
 // Three-phase voltages are measured between two lines.
-export const voltageLabel = (system: PowerSystem): string => (system === 'ac-three' ? 'Voltage (line to line)' : 'Voltage');
+export const voltageLabel = (system: PowerSystem): string => (system === 'ac-three' ? msg('Voltage (line to line)') : msg('Voltage'));
 
 // The factor between volts × amps and apparent power: √3 for three-phase with line-to-line volts.
 export const phaseFactor = (system: PowerSystem): number => (system === 'ac-three' ? Math.sqrt(3) : 1);
@@ -159,7 +161,7 @@ export const solvePower = ({
   powerFactor?: number | null;
 }): PowerResult | Refusal => {
   const pf = system === 'dc' ? 1 : powerFactor;
-  if (!isPositive(pf) || pf > 1) return refuse('A power factor is between 0 and 1.');
+  if (!isPositive(pf) || pf > 1) return refuse(msg('A power factor is between 0 and 1.'));
   const k = phaseFactor(system);
   let values: { power: number; current: number; voltage: number };
   if (target === 'current' && isPositive(power) && isPositive(voltage)) {
@@ -169,7 +171,7 @@ export const solvePower = ({
   } else if (target === 'voltage' && isPositive(power) && isPositive(current)) {
     values = { power, current, voltage: power / (k * current * pf) };
   } else {
-    return refuse('Enter positive values for any two of power, voltage and current.');
+    return refuse(msg('Enter positive values for any two of power, voltage and current.'));
   }
   return {
     ok: true,

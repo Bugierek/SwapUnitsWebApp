@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik prędkości kątowej i tabela jednostek",
+  "heroTagline": "Przeliczaj obr/min, rad/s, stopnie na sekundę i obroty na sekundę.",
+  "description": "Prędkość kątowa mówi, jak szybko coś się obraca. Ta strona zestawia obroty na minutę z radianem na sekundę, czyli jednostką SI, oraz ze stopniami na sekundę.",
+  "intro": "Silniki, napędy i maszyny określa się w obr/min, fizyka i oprogramowanie sterujące używają rad/s, a żyroskopy i czujniki ruchu podają stopnie na sekundę. Wszystkie poniższe jednostki przelicza się przez radian na sekundę (rad/s); jeden obrót to 2π rad.",
+  "quickTips": [
+    "1 obr/min = 2π/60 ≈ 0,10472 rad/s, a 1 rad/s ≈ 9,5493 obr/min.",
+    "1 obr/min = 6 °/s, więc płyta kręcąca się z prędkością 33⅓ obr/min obraca się o 200° na sekundę.",
+    "1 obr/s = 60 obr/min."
+  ],
+  "useCases": [
+    "Inżynierowie przeliczający obr/min silnika na rad/s we wzorach na moment i moc (P = T × ω).",
+    "Konstruktorzy dronów i robotów odczytujący z żyroskopów prędkości w stopniach na sekundę.",
+    "Studenci przechodzący między obr/min a rad/s w dynamice ruchu obrotowego."
+  ],
+  "seo": {
+    "title": "Przelicznik prędkości kątowej (obr/min, rad/s, °/s)",
+    "description": "Przeliczaj prędkość kątową między obr/min, radianami na sekundę, stopniami na sekundę i obrotami na sekundę, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Jak obliczyć moc z momentu obrotowego i obr/min?",
+      "answer": "Moc to moment obrotowy razy prędkość kątowa w rad/s: P (W) = T (N·m) × obr/min × 2π/60. 200 N·m przy 3000 obr/min to 200 × 314,16 rad/s ≈ 62,8 kW."
+    },
+    {
+      "question": "Czy obr/min to to samo co herc?",
+      "answer": "Jako tempo obracania, 60 obr/min to jeden obrót na sekundę, czyli 1 Hz jako częstotliwość. W rad/s ten sam obrót to 2π rad/s, więc herc i rad/s nie są wymienne; kategoria Częstotliwość przelicza obr/min na Hz."
+    }
+  ]
+}

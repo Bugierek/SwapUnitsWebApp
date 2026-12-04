@@ -20,7 +20,7 @@ import {
   filterFinderItems,
   getFinderItemNote,
   getFinderReadings,
-  getSameUnitMessage,
+  getSameUnitParts,
   isPureNumericQuery,
   isSameUnitPairQuery,
   normalizeFinderInput,
@@ -28,13 +28,19 @@ import {
   sortFinderItems,
   type ConversionComboboxItem,
 } from '@/lib/finder-suggestions';
-import { getCompoundHandoff } from '@/lib/compound-handoff';
+import { getCompoundHandoff, type CompoundHandoff } from '@/lib/compound-handoff';
+import { describeAnswer, renderSay } from '@/lib/compound-units';
+import { EVERYDAY_NAME_HINTS } from '@/lib/conversion-query-parser';
+import type { Translator } from '@/i18n/translate';
 import { getFinderAnswer } from '@/lib/finder-answer';
-import { getUnitsForCategory, unitData } from '@/lib/unit-data';
+import { getUnitsForCategory } from '@/lib/unit-data';
+import { getFinderLocale, getFinderLocaleVersion, normalizeLocaleQuery } from '@/lib/finder-locale';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
 
 const LEXER_NUMBER_RE = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/;
 const findLeadingNumericValue = (value: string): number => {
-  const sanitized = value.replace(/,/g, '').replace(/\s+/g, ' ').trim();
+  // A decimal comma ("1,5" in Polish) is read as the parser reads it, before commas are dropped.
+  const sanitized = normalizeLocaleQuery(value).replace(/,/g, '').replace(/\s+/g, ' ').trim();
   const match = sanitized.match(LEXER_NUMBER_RE);
   return match ? Number(match[0]) : NaN;
 };
@@ -42,9 +48,47 @@ const findLeadingNumericValue = (value: string): number => {
 export type { ConversionComboboxItem } from '@/lib/finder-suggestions';
 
 // Every suggestion, built once when this lazy chunk first renders rather than while the converter
-// hydrates (about 3,000 items, tens of milliseconds).
-let finderItems: ConversionComboboxItem[] | null = null;
-const getFinderItems = () => (finderItems ??= buildFinderItems());
+// hydrates (about 3,000 items, tens of milliseconds), and again when the language changes (the
+// items carry its names and category labels).
+let finderItems: { version: number; items: ConversionComboboxItem[] } | null = null;
+const getFinderItems = () => {
+  const version = getFinderLocaleVersion();
+  if (finderItems?.version !== version) finderItems = { version, items: buildFinderItems() };
+  return finderItems.items;
+};
+
+// The word between the two units of a row and of a query the finder writes ("kg to lb"; Polish
+// "kg na lb"): the chosen language's first connector, so what it writes reads back the same.
+const connectorWord = () => getFinderLocale()?.connectors[0] ?? 'to';
+
+// The hand-off row in another language, from the result its English text was written from
+// (summarizeCompoundResult).
+function translateHandoff(handoff: CompoundHandoff, t: Translator, number: (text: string) => string) {
+  const { result } = handoff;
+  if (result.ok && result.answers.length > 1) {
+    return {
+      title: result.ambiguitySay ? renderSay(result.ambiguitySay, t, number) : t('More than one reading'),
+      detail: t.plural(result.answers.length, '{count} answer in the compound unit converter', '{count} answers in the compound unit converter'),
+    };
+  }
+  if (result.ok) {
+    const [answer] = result.answers;
+    const quantity = answer.quantity ? t(answer.quantity.name).replace(/ \(.*\)$/, '') : null;
+    const capitalized = quantity ? quantity.charAt(0).toUpperCase() + quantity.slice(1) : null;
+    return {
+      title: number(describeAnswer(answer)),
+      detail: capitalized ? t('{quantity} · compound unit converter', { quantity: capitalized }) : t('Compound unit converter'),
+    };
+  }
+  const { suggestion } = result.error;
+  return suggestion
+    ? { title: t('Did you mean {preview}?', { preview: number(suggestion.preview) }), detail: renderSay(suggestion.reasonSay, t, number) }
+    : { title: number(handoff.title), detail: handoff.detail };
+}
+
+// A row's note is symbols ("N/mm² = MPa") and sometimes an everyday-name hint, the only words in it.
+const translateEverydayHints = (note: string, t: Translator) =>
+  EVERYDAY_NAME_HINTS.reduce((text, hint) => text.replace(hint, t(hint)), note);
 
 export interface ConversionComboboxProps {
   value?: string;
@@ -81,7 +125,7 @@ const LOAD_INCREMENT = 50;
 export function ConversionCombobox({
   value,
   onChange,
-  placeholder = 'Type a phrase like "100 kg in g" to get a conversion',
+  placeholder,
   inputId,
   disabled = false,
   triggerClassName,
@@ -94,7 +138,13 @@ export function ConversionCombobox({
   prefixIcon,
   previewConversion,
 }: ConversionComboboxProps) {
-  const items = getFinderItems();
+  // The language is read for its re-render: getFinderItems and the parser follow the finder locale,
+  // which the provider sets before it re-renders.
+  const { locale } = useLocale();
+  const items = React.useMemo(() => getFinderItems(), [locale]); // eslint-disable-line react-hooks/exhaustive-deps
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
@@ -262,6 +312,20 @@ export function ConversionCombobox({
 
   const displayValue = open ? search : committedInput;
 
+  // A row's label in the chosen language ("kg na lb"); English rows keep their own.
+  const labelOf = React.useCallback(
+    (item: ConversionComboboxItem) => {
+      if (locale === 'en') return item.label;
+      if (item.kind === 'si-prefix') {
+        const from = names.unitInSentence('SI Prefixes', item.fromSymbol, item.fromName);
+        const to = names.unitInSentence('SI Prefixes', item.toSymbol, item.toName);
+        return `${from} ${connectorWord()} ${to}`;
+      }
+      return `${item.fromSymbol} ${connectorWord()} ${item.toSymbol}`;
+    },
+    [locale, names],
+  );
+
   const closeDropdown = React.useCallback(() => {
     setOpen(false);
     setHighlightedIndex(-1);
@@ -272,6 +336,16 @@ export function ConversionCombobox({
   const compoundHandoff = React.useMemo(
     () => (displayItems.length === 0 ? getCompoundHandoff(trimmedSearch) : null),
     [displayItems.length, trimmedSearch],
+  );
+
+  const handoffText = React.useMemo(
+    () =>
+      !compoundHandoff
+        ? null
+        : locale === 'en'
+          ? { title: compoundHandoff.title, detail: compoundHandoff.detail }
+          : translateHandoff(compoundHandoff, t, numbers.text),
+    [compoundHandoff, locale, t, numbers],
   );
 
   const openCompoundHandoff = React.useCallback(() => {
@@ -290,15 +364,16 @@ export function ConversionCombobox({
     const result = previewConversion(reading.category, reading.fromUnit, reading.toUnit, reading.value, reading.precisionHint);
     if (result === null) return null;
     const units = getUnitsForCategory(reading.category);
-    const nameOf = (symbol: string) => units.find((unit) => unit.symbol === symbol)?.name ?? symbol;
+    const nameOf = (symbol: string) =>
+      names.unit(reading.category, symbol, units.find((unit) => unit.symbol === symbol)?.name ?? symbol);
     return {
       ...reading,
       result,
       fromName: nameOf(reading.fromUnit),
       toName: nameOf(reading.toUnit),
-      categoryLabel: unitData[reading.category]?.name ?? reading.category,
+      categoryLabel: names.category(reading.category, reading.category),
     };
-  }, [compoundHandoff, previewConversion, trimmedSearch]);
+  }, [compoundHandoff, previewConversion, trimmedSearch, names]);
   const optionOffset = answer ? 1 : 0;
   const optionCount = optionOffset + displayItems.length;
 
@@ -314,11 +389,11 @@ export function ConversionCombobox({
       .filter((unit) => unit.symbol !== answer.fromUnit)
       .map((unit) => ({
         symbol: unit.symbol,
-        name: unit.name,
+        name: names.unit(answer.category, unit.symbol, unit.name),
         result: previewConversion(answer.category, answer.fromUnit, unit.symbol, answer.value, answer.precisionHint),
       }))
       .filter((unit): unit is { symbol: string; name: string; result: string } => unit.result !== null);
-  }, [answer, previewConversion]);
+  }, [answer, previewConversion, names]);
 
   const handleSelect = React.useCallback(
     (selectedValue: string) => {
@@ -337,11 +412,11 @@ export function ConversionCombobox({
           value: 1,
           fromPrefixSymbol: match.siPrefixMeta.fromSymbol,
           toPrefixSymbol: match.siPrefixMeta.toSymbol,
-          inputText: match.label,
+          inputText: labelOf(match),
           valueStrategy: 'force-default',
         });
-        setCommittedInput(match.label);
-        setSearch(match.label);
+        setCommittedInput(labelOf(match));
+        setSearch(labelOf(match));
         closeDropdown();
         return;
       }
@@ -355,10 +430,11 @@ export function ConversionCombobox({
       }
       // If there's a numeric value, construct full query with the selected conversion pair
       const hasNumeric = Number.isFinite(numericCandidate);
-      const displayText = hasNumeric && match.label
-        ? `${numericCandidate} ${match.label}`.trim()
-        : (sanitizedInput !== '' && isPureNumericQuery(sanitizedInput) && match.label
-          ? `${sanitizedInput} ${match.label}`.trim()
+      const label = labelOf(match);
+      const displayText = hasNumeric && label
+        ? `${numbers.text(String(numericCandidate))} ${label}`.trim()
+        : (sanitizedInput !== '' && isPureNumericQuery(sanitizedInput) && label
+          ? `${sanitizedInput} ${label}`.trim()
           : rawInput);
       setCommittedInput(displayText);
       setSearch(displayText);
@@ -378,6 +454,8 @@ export function ConversionCombobox({
       committedInput,
       handleNumericCommit,
       items,
+      labelOf,
+      numbers,
       onChange,
       onParsedConversion,
       search,
@@ -388,7 +466,8 @@ export function ConversionCombobox({
     (parsed: ParsedConversionPayload, typedQuery: string) => {
       onParsedConversion?.(parsed);
 
-      const trimmed = typedQuery.trim();
+      // The query as the finder keeps it, normalized (decimal point); in the language's number format.
+      const trimmed = numbers.text(typedQuery.trim());
       setCommittedInput(trimmed);
       setSearch(trimmed);
 
@@ -418,7 +497,7 @@ export function ConversionCombobox({
 
       closeDropdown();
     },
-    [closeDropdown, items, onParsedConversion],
+    [closeDropdown, items, numbers, onParsedConversion],
   );
 
   // Applies the answer card, or the same amount converted to another unit from "All units".
@@ -431,10 +510,10 @@ export function ConversionCombobox({
       }
       handleParsedSelection(
         { ...answer.parsed, toUnit },
-        `${formatTypedValue(answer.value)} ${answer.fromUnit} to ${toUnit}`,
+        `${numbers.text(formatTypedValue(answer.value))} ${answer.fromUnit} ${connectorWord()} ${toUnit}`,
       );
     },
-    [answer, handleParsedSelection],
+    [answer, handleParsedSelection, numbers],
   );
 
   React.useEffect(() => {
@@ -658,6 +737,12 @@ export function ConversionCombobox({
   // counts as an expanded listbox while it actually renders options, so aria-controls never
   // points at a missing element ("No conversion found." is announced as a status instead).
   const optionId = (index: number) => `${listId}-option-${index}`;
+  const sameUnitParts = optionCount === 0 ? getSameUnitParts(normalizedSearch) : null;
+  const sameUnitMessage = sameUnitParts
+    ? sameUnitParts.identical
+      ? t('Both sides are the same unit. Press Enter to convert.')
+      : t('{a} and {b} are the same unit (1 {a} = 1 {b}). Press Enter to convert.', { a: sameUnitParts.a, b: sameUnitParts.b })
+    : null;
   const isHandoffShown = open && compoundHandoff !== null;
   const isListboxShown = open && (optionCount > 0 || isHandoffShown);
   const activeDescendant = isHandoffShown
@@ -685,7 +770,7 @@ export function ConversionCombobox({
           id={resolvedInputId}
           name={resolvedInputId}
           value={displayValue}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t('Type a phrase like "100 kg in g" to get a conversion')}
           disabled={disabled}
           onFocus={() => {
             setSearch(committedInput);
@@ -719,7 +804,7 @@ export function ConversionCombobox({
       {open && (
         <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-border/60 bg-[hsl(var(--control-background))] shadow-xl">
           {compoundHandoff ? (
-            <ul id={listId} role="listbox" aria-label="Conversion results">
+            <ul id={listId} role="listbox" aria-label={t('Conversion results')}>
               <li
                 role="presentation"
                 className="flex w-full cursor-pointer items-center gap-3 bg-primary/10 px-4 py-3 text-sm text-foreground transition"
@@ -728,8 +813,8 @@ export function ConversionCombobox({
                 <div id={optionId(0)} role="option" aria-selected="true" className="flex min-w-0 items-center gap-3">
                   <Calculator className="h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
                   <div className="flex min-w-0 flex-col">
-                    <span className="font-medium text-foreground">{compoundHandoff.title}</span>
-                    <span className="text-xs text-muted-foreground">{compoundHandoff.detail}</span>
+                    <span className="font-medium text-foreground">{handoffText?.title}</span>
+                    <span className="text-xs text-muted-foreground">{handoffText?.detail}</span>
                   </div>
                 </div>
                 <ArrowUpRight className="ml-auto h-4 w-4 flex-shrink-0 text-muted-foreground" aria-hidden="true" />
@@ -737,7 +822,7 @@ export function ConversionCombobox({
             </ul>
           ) : optionCount === 0 ? (
             <p role="status" className="px-4 py-6 text-sm text-muted-foreground">
-              {getSameUnitMessage(normalizedSearch) ?? 'No conversion found.'}
+              {sameUnitMessage ?? t('No conversion found.')}
             </p>
           ) : (
             // The listbox scrolls itself (no wrapper div). Its options aren't focusable - arrow
@@ -749,7 +834,7 @@ export function ConversionCombobox({
               className="max-h-80 divide-y divide-border/60 overflow-y-auto"
               onScroll={handleScroll}
               role="listbox"
-              aria-label="Conversion results"
+              aria-label={t('Conversion results')}
             >
               {answer && (
                 // The answer card. Its "All units" controls sit outside the option, like the rows'
@@ -782,9 +867,9 @@ export function ConversionCombobox({
                     />
                     <div className="flex min-w-0 flex-col">
                       <span className="truncate text-base font-semibold text-foreground">
-                        {formatTypedValue(answer.value)} {answer.fromUnit} ={' '}
+                        {numbers.text(formatTypedValue(answer.value))} {answer.fromUnit} ={' '}
                         <span className="text-primary-text">
-                          {answer.result} {answer.toUnit}
+                          {numbers.text(answer.result)} {answer.toUnit}
                         </span>
                       </span>
                       <span className="truncate text-xs text-muted-foreground">
@@ -808,7 +893,7 @@ export function ConversionCombobox({
                         className={cn('h-3.5 w-3.5 transition-transform', allUnitsOpen && 'rotate-180')}
                         aria-hidden="true"
                       />
-                      All units ({allUnits.length})
+                      {t('All units ({count})', { count: allUnits.length })}
                     </button>
                   )}
                   {allUnitsOpen && (
@@ -818,7 +903,7 @@ export function ConversionCombobox({
                           key={unit.symbol}
                           type="button"
                           tabIndex={-1}
-                          title={`Convert to ${unit.name}`}
+                          title={t('Convert to {unit}', { unit: unit.name })}
                           onMouseDown={(event) => event.preventDefault()}
                           onClick={(event) => {
                             event.stopPropagation();
@@ -829,7 +914,7 @@ export function ConversionCombobox({
                             unit.symbol === answer.toUnit && 'font-semibold text-primary-text',
                           )}
                         >
-                          <span className="truncate tabular-nums text-foreground">{unit.result}</span>
+                          <span className="truncate tabular-nums text-foreground">{numbers.text(unit.result)}</span>
                           <span className="shrink-0 text-xs text-muted-foreground">{unit.symbol}</span>
                         </button>
                       ))}
@@ -842,6 +927,14 @@ export function ConversionCombobox({
                 const isHighlighted = highlightedIndex === optionIndex;
                 const isSelected = value === item.value;
                 const note = getFinderItemNote(item, finderReadings);
+                const fromName =
+                  item.kind === 'si-prefix'
+                    ? names.unit('SI Prefixes', item.fromSymbol, item.fromName)
+                    : names.unit(item.category, item.fromSymbol, item.fromName);
+                const toName =
+                  item.kind === 'si-prefix'
+                    ? names.unit('SI Prefixes', item.toSymbol, item.toName)
+                    : names.unit(item.category, item.toSymbol, item.toName);
 
                 return (
                   // The row is a presentational wrapper so the reference link can sit next to
@@ -880,13 +973,13 @@ export function ConversionCombobox({
                       )}
                       <div className="flex min-w-0 flex-col">
                         <span className="truncate font-medium text-foreground">
-                          {item.label}
+                          {labelOf(item)}
                         </span>
                         <span className="truncate text-xs text-muted-foreground">
-                          {item.fromName} → {item.toName} · {item.categoryLabel}
+                          {fromName} → {toName} · {item.kind === 'si-prefix' ? t(item.categoryLabel) : item.categoryLabel}
                         </span>
                         {note && (
-                          <span className="truncate text-xs font-medium text-primary-text">{note}</span>
+                          <span className="truncate text-xs font-medium text-primary-text">{translateEverydayHints(note, t)}</span>
                         )}
                       </div>
                     </div>
@@ -894,7 +987,7 @@ export function ConversionCombobox({
                       <Link
                         href={item.pairUrl}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:border-primary/70 hover:text-primary"
-                        aria-label={`Open ${item.fromName} to ${item.toName} reference`}
+                        aria-label={t('Open {from} to {to} reference', { from: fromName, to: toName })}
                         aria-hidden="true"
                         tabIndex={-1}
                         onClick={() => closeDropdown()}

@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik pojemności elektrycznej i tabela jednostek",
+  "heroTagline": "Przeliczaj mikrofarady, nanofarady, pikofarady i farady.",
+  "description": "Pojemność elektryczna to ładunek, który element magazynuje na każdy wolt. Ta strona przelicza farady na mikrofarady, nanofarady i pikofarady, w których oznacza się kondensatory.",
+  "intro": "Kondensatory elektrolityczne oznacza się w mikrofaradach (µF), ceramiczne i foliowe w nanofaradach (nF) i pikofaradach (pF), a superkondensatory w faradach (F). Jeden farad magazynuje jeden kulomb na wolt. Wszystkie poniższe jednostki przeliczane są przez farad (F).",
+  "quickTips": [
+    "1 µF = 1000 nF, a 1 nF = 1000 pF.",
+    "Trzycyfrowy kod oznacza pikofarady: 104 to 10 × 10⁴ pF = 100 nF = 0,1 µF.",
+    "Wpisz uF zamiast µF, jeśli klawiatura nie ma µ."
+  ],
+  "useCases": [
+    "Dopasowywanie wartości kondensatorów między oznaczeniami µF, nF i pF.",
+    "Odczytywanie trzycyfrowych kodów kondensatorów ceramicznych.",
+    "Dobieranie superkondensatorów w faradach."
+  ],
+  "seo": {
+    "title": "Przelicznik pojemności (µF, nF, pF, F)",
+    "description": "Przeliczaj pojemność elektryczną między faradami, milifaradami, mikrofaradami, nanofaradami i pikofaradami, z dokładnymi współczynnikami przedrostków SI."
+  },
+  "faq": [
+    {
+      "question": "Ile nanofaradów jest w mikrofaradzie?",
+      "answer": "1 µF = 1000 nF = 1\u00a0000\u00a0000 pF, więc 0,1 µF to 100 nF."
+    },
+    {
+      "question": "Co oznacza kod 104 na kondensatorze?",
+      "answer": "Pierwsze dwie cyfry to wartość, a trzecia liczba zer, w pikofaradach: 104 to 10 z czterema zerami, 100\u00a0000 pF = 100 nF = 0,1 µF."
+    }
+  ]
+}

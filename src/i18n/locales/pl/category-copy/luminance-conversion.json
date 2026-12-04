@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik luminancji (nity, cd/m², stopolamberty)",
+  "heroTagline": "Przeliczaj nity (cd/m²), stopolamberty, kandele na stopę kwadratową i stilby.",
+  "description": "Luminancja mówi, jak jasna wydaje się powierzchnia: ile światła emituje lub odbija na jednostkę pola w danym kierunku. Ekrany podaje się w nitach (cd/m²), ekrany kinowe w stopolambertach; ta strona przelicza je między sobą.",
+  "intro": "Jasność telefonów, monitorów i telewizorów podaje się w nitach, potocznej nazwie kandeli na metr kwadratowy (cd/m²); projekcja kinowa używa stopolambertów (fL); amerykańskie teksty o oświetleniu używają kandeli na stopę kwadratową lub cal kwadratowy; stilb i lambert to starsze jednostki CGS. Wszystkie poniższe jednostki przeliczane są przez kandelę na metr kwadratowy (cd/m²).",
+  "quickTips": [
+    "1 nit = 1 cd/m², a 1 fL ≈ 3,426 cd/m².",
+    "Stopolambert to 1/π kandeli na stopę kwadratową, więc 14 fL to około 48 cd/m².",
+    "1 stilb = 10\u00a0000 cd/m², a 1 lambert = 10⁴/π ≈ 3183 cd/m²."
+  ],
+  "useCases": [
+    "Porównywanie jasności ekranów podanej w nitach.",
+    "Przeliczanie luminancji ekranów kinowych między fL i cd/m².",
+    "Czytanie danych fotometrycznych w cd/ft², cd/in² lub stilbach."
+  ],
+  "seo": {
+    "title": "Przelicznik nitów i stopolambertów (luminancja)",
+    "description": "Przeliczaj luminancję między nitami (cd/m²), stopolambertami, kandelami na stopę i cal kwadratowy, lambertami i stilbami."
+  },
+  "faq": [
+    {
+      "question": "Czym jest nit?",
+      "answer": "Potoczną nazwą kandeli na metr kwadratowy (cd/m²), jednostki luminancji w układzie SI. Wyświetlacz 1000 nitów ma luminancję szczytową 1000 cd/m²."
+    },
+    {
+      "question": "Ile nitów to stopolambert?",
+      "answer": "Około 3,426 cd/m²: stopolambert to 1/π kandeli na stopę kwadratową, a stopa kwadratowa to 0,3048² m². Zatem 14 fL to około 48 nitów."
+    }
+  ]
+}

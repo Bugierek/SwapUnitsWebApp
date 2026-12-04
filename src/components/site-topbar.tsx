@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import Link from 'next/link';
-import { format } from 'date-fns';
+import { format, type Locale } from 'date-fns';
 import {
   Menu,
   RefreshCw,
@@ -21,8 +21,10 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { BookmarkButton } from '@/components/bookmark-button';
 import { UnitIcon } from '@/components/unit-icon';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { LanguageSwitcher } from '@/components/language-switcher';
 import { ResponsiveFavoriteLabel } from '@/components/responsive-favorite-label';
 import { useToast } from '@/hooks/use-toast';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -51,22 +53,12 @@ type SiteTopbarProps = {
   onPresetSelect?: (preset: Preset | FavoriteItem) => void;
 };
 
-const getHistoryCategoryLabel = (item: ConversionHistoryItem): string => {
-  if (item.meta?.kind === 'si-prefix') {
-    return 'SI prefix scaling';
-  }
-  if (item.category === 'SI Prefixes') {
-    return 'SI prefix scaling';
-  }
-  return item.category;
-};
-
 // Constructs the date from local-timezone components (not a UTC anchor) so the calendar date
 // ('YYYY-MM-DD') never shifts when formatted, regardless of the viewer's timezone.
-const getHistoryFxDateLabel = (item: ConversionHistoryItem): string | null => {
+const getHistoryFxDate = (item: ConversionHistoryItem, dateLocale: Locale | undefined): string | null => {
   if (item.meta?.kind !== 'currency-fx-date') return null;
   const [year, month, day] = item.meta.fxDateKey.split('-').map(Number);
-  return `FX rate: ${format(new Date(year, month - 1, day), 'MMM d, yyyy')}`;
+  return format(new Date(year, month - 1, day), 'MMM d, yyyy', { locale: dateLocale });
 };
 
 export function SiteTopbar({
@@ -85,6 +77,11 @@ export function SiteTopbar({
   onPresetSelect,
 }: SiteTopbarProps) {
   const { toast } = useToast();
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
+  const { bundle } = useLocale();
+  const dateLocale = bundle?.dateLocale;
   const [isSheetOpen, setIsSheetOpen] = React.useState(false);
   const [isHistoryConfirmOpen, setIsHistoryConfirmOpen] = React.useState(false);
   const [isFavoritesConfirmOpen, setIsFavoritesConfirmOpen] = React.useState(false);
@@ -97,41 +94,42 @@ export function SiteTopbar({
     setIsHistoryConfirmOpen(false);
     setIsSheetOpen(false);
     toast({
-      title: 'History cleared',
-      description: 'Your recent conversions were removed.',
+      title: t('History cleared'),
+      description: t('Your recent conversions were removed.'),
       variant: 'success',
       duration: 3000,
     });
-  }, [clearHistory, toast]);
+  }, [clearHistory, toast, t]);
 
   const handleConfirmClearFavorites = React.useCallback(() => {
     onClearAllFavorites?.();
     setIsFavoritesConfirmOpen(false);
     setIsSheetOpen(false);
     toast({
-      title: 'Favorites cleared',
-      description: 'Your saved favorites were removed.',
+      title: t('Favorites cleared'),
+      description: t('Your saved favorites were removed.'),
       variant: 'success',
       duration: 3000,
     });
-  }, [onClearAllFavorites, toast]);
+  }, [onClearAllFavorites, toast, t]);
 
   const getFavoriteLabels = React.useCallback((fav: FavoriteItem) => {
-    const trimmed = fav.name?.trim() ?? '';
+    // The saved name is English ("Kilogram to Pound"); another language names the pair itself.
+    const trimmed = names.pair(fav.category, fav.fromUnit, fav.toUnit, fav.name?.trim() ?? '');
     const full = trimmed.length > 0 ? trimmed : `${fav.fromUnit} → ${fav.toUnit}`;
     const compact = `${fav.fromUnit} → ${fav.toUnit}`;
     return { full, compact };
-  }, []);
+  }, [names]);
 
   const formatPresetLabel = React.useCallback(
     (preset: Preset) => {
-      const trimmed = preset.name?.trim() ?? '';
+      const trimmed = names.pair(preset.category, preset.fromUnit, preset.toUnit, preset.name?.trim() ?? '');
       if (trimmed.length > 0 && trimmed.length <= LABEL_CHAR_LIMIT) {
         return trimmed;
       }
       return `${preset.fromUnit} → ${preset.toUnit}`;
     },
-    [],
+    [names],
   );
 
   return (
@@ -143,7 +141,7 @@ export function SiteTopbar({
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={isSheetOpen ? "Close navigation" : "Open navigation"}
+                aria-label={isSheetOpen ? t('Close navigation') : t('Open navigation')}
                 className="xl:hidden rounded-full border border-border/60 bg-[hsl(var(--card))]/90 text-foreground transition hover:bg-[hsl(var(--card))] dark:bg-[hsl(var(--card))]/70 dark:hover:bg-[hsl(var(--card))]/90"
                 onClick={() => setIsSheetOpen((prev) => !prev)}
               >
@@ -174,7 +172,7 @@ export function SiteTopbar({
                 <SheetHeader className="border-b border-border/60 px-5 py-4">
                   <SheetTitle className="flex items-center gap-2 text-[0.65rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                     <List className="h-4 w-4" aria-hidden="true" />
-                    Quick Access
+                    {t('Quick Access')}
                   </SheetTitle>
                 </SheetHeader>
 
@@ -183,7 +181,7 @@ export function SiteTopbar({
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 font-semibold text-foreground">
                         <HistoryIcon className="h-5 w-5 text-primary" aria-hidden="true" />
-                        Recent history
+                        {t('Recent history')}
                       </span>
                       {history.length > 0 && clearHistory && (
                         <AlertDialog open={isHistoryConfirmOpen} onOpenChange={setIsHistoryConfirmOpen}>
@@ -191,37 +189,41 @@ export function SiteTopbar({
                             <Button
                               variant="ghost"
                               size="sm"
-                              aria-label="Clear history"
+                              aria-label={t('Clear history')}
                               className="h-8 px-3 text-xs font-semibold"
                             >
-                              Clear
+                              {t('Clear')}
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Clear conversion history?</AlertDialogTitle>
+                              <AlertDialogTitle>{t('Clear conversion history?')}</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This will remove all saved conversions from your device. This action cannot be undone.
+                                {t('This will remove all saved conversions from your device. This action cannot be undone.')}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={handleConfirmClearHistory}>Yes, clear</AlertDialogAction>
+                              <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleConfirmClearHistory}>{t('Yes, clear')}</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
                       )}
                     </div>
                     {isLoadingHistory ? (
-                      <p className="text-muted-foreground">Loading history…</p>
+                      <p className="text-muted-foreground">{t('Loading history…')}</p>
                     ) : history.length === 0 ? (
-                      <p className="text-muted-foreground">Copy a result to store it here.</p>
+                      <p className="text-muted-foreground">{t('Copy a result to store it here.')}</p>
                     ) : (
                       <ul className="space-y-1.5">
                         {history.map((item) => {
                           const isSiPrefix = item.meta?.kind === 'si-prefix';
-                          const categoryLabel = getHistoryCategoryLabel(item);
-                          const fxDateLabel = getHistoryFxDateLabel(item);
+                          const categoryLabel =
+                            isSiPrefix || item.category === 'SI Prefixes'
+                              ? t('SI prefix scaling')
+                              : names.category(item.category);
+                          const fxDate = getHistoryFxDate(item, dateLocale);
+                          const fxDateLabel = fxDate ? t('FX rate: {date}', { date: fxDate }) : null;
                           return (
                           <li
                             key={item.id}
@@ -242,10 +244,10 @@ export function SiteTopbar({
                                 </span>
                                 <span className="min-w-0 flex-1 space-y-1 whitespace-normal break-words">
                                   <span className="block text-sm font-semibold leading-snug text-foreground">
-                                    {item.fromValue.toLocaleString()} {item.fromUnit} → {item.toValue.toLocaleString()} {item.toUnit}
+                                    {numbers.count(item.fromValue)} {item.fromUnit} → {numbers.count(item.toValue)} {item.toUnit}
                                   </span>
                                   <span className="block text-xs leading-tight text-muted-foreground">
-                                    {categoryLabel} · {format(new Date(item.timestamp), 'MMM d, p')}
+                                    {categoryLabel} · {format(new Date(item.timestamp), 'MMM d, p', { locale: dateLocale })}
                                   </span>
                                   {fxDateLabel && (
                                     <span className="block text-xs leading-tight text-muted-foreground">
@@ -263,7 +265,7 @@ export function SiteTopbar({
                                 e.stopPropagation();
                                 onCopyHistoryItem?.(item);
                               }}
-                              aria-label={`Copy result ${item.fromValue} ${item.fromUnit} to ${item.toUnit}`}
+                              aria-label={t('Copy result {value} {fromUnit} to {toUnit}', { value: item.fromValue, fromUnit: item.fromUnit, toUnit: item.toUnit })}
                             >
                               <Copy className="h-4 w-4" />
                             </Button>
@@ -277,7 +279,7 @@ export function SiteTopbar({
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-2 font-semibold text-foreground">
                         <Star className="h-5 w-5 text-amber-500" aria-hidden="true" />
-                        Favorites
+                        {t('Favorites')}
                       </span>
                       {favorites.length > 0 && onClearAllFavorites && (
                         <AlertDialog open={isFavoritesConfirmOpen} onOpenChange={setIsFavoritesConfirmOpen}>
@@ -285,31 +287,31 @@ export function SiteTopbar({
                             <Button
                               variant="ghost"
                               size="sm"
-                              aria-label="Clear favorites"
+                              aria-label={t('Clear favorites')}
                               className="h-8 px-3 text-xs font-semibold"
                             >
-                              Clear
+                              {t('Clear')}
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>
                             <AlertDialogHeader>
-                              <AlertDialogTitle>Clear favorites?</AlertDialogTitle>
+                              <AlertDialogTitle>{t('Clear favorites?')}</AlertDialogTitle>
                               <AlertDialogDescription>
-                                This will remove all saved conversions from your favorites list. This action cannot be undone.
+                                {t('This will remove all saved conversions from your favorites list. This action cannot be undone.')}
                               </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={handleConfirmClearFavorites}>Yes, clear</AlertDialogAction>
+                              <AlertDialogCancel>{t('Cancel')}</AlertDialogCancel>
+                              <AlertDialogAction onClick={handleConfirmClearFavorites}>{t('Yes, clear')}</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
                       )}
                     </div>
                     {isLoadingFavorites ? (
-                      <p className="text-muted-foreground">Loading favorites…</p>
+                      <p className="text-muted-foreground">{t('Loading favorites…')}</p>
                     ) : favorites.length === 0 ? (
-                      <p className="text-muted-foreground">Save a conversion to reuse it quickly.</p>
+                      <p className="text-muted-foreground">{t('Save a conversion to reuse it quickly.')}</p>
                     ) : (
                       <ul className="space-y-1.5">
                         {favorites.map((fav) => {
@@ -325,7 +327,7 @@ export function SiteTopbar({
                                 variant="ghost"
                                 className="flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-left text-sm font-semibold text-foreground transition hover:bg-primary/10 group-hover/fav-item:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/40"
                                 onClick={() => onFavoriteSelect?.(fav)}
-                                aria-label={`Select favorite: ${labels.full}`}
+                                aria-label={t('Select favorite: {label}', { label: labels.full })}
                                 title={labels.full}
                               >
                                 <span className="flex h-7 w-7 items-center justify-center text-primary">
@@ -347,8 +349,8 @@ export function SiteTopbar({
                                 e.stopPropagation();
                                 onRemoveFavorite?.(fav.id);
                               }}
-                              aria-label={`Remove favorite ${labels.full}`}
-                              title={`Remove ${labels.full}`}
+                              aria-label={t('Remove favorite {label}', { label: labels.full })}
+                              title={t('Remove {label}', { label: labels.full })}
                             >
                               <X className="h-4 w-4" />
                             </Button>
@@ -361,10 +363,10 @@ export function SiteTopbar({
                   <section className="space-y-2">
                     <span className="flex items-center gap-2 font-semibold text-foreground">
                       <List className="h-5 w-5 text-primary" aria-hidden="true" />
-                      Common conversions
+                      {t('Common conversions')}
                     </span>
                     {presets.length === 0 ? (
-                      <p className="text-muted-foreground">No suggestions at the moment.</p>
+                      <p className="text-muted-foreground">{t('No suggestions at the moment.')}</p>
                     ) : (
                       <ul className="space-y-1.5 pb-10">
                         {presets.map((preset, index) => {
@@ -398,9 +400,10 @@ export function SiteTopbar({
 
         <div className="flex items-center gap-3">
           <div className="hidden text-right lg:block">
-            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">Built for accuracy</p>
-            <p className="text-sm font-medium text-foreground">History & favorites stay local</p>
+            <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">{t('Built for accuracy')}</p>
+            <p className="text-sm font-medium text-foreground">{t('History & favorites stay local')}</p>
           </div>
+          <LanguageSwitcher />
           <ThemeToggle />
           <BookmarkButton />
         </div>
@@ -409,7 +412,7 @@ export function SiteTopbar({
           href="/"
           onClick={handleLogoClick}
           className="group absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-3 text-sm font-semibold uppercase tracking-[0.3em] text-foreground"
-          aria-label="SwapUnits – reset the converter"
+          aria-label={t('SwapUnits – reset the converter')}
         >
           <RefreshCw className="h-5 w-5 text-primary transition-transform duration-300 group-hover:rotate-180" aria-hidden="true" />
           <span className="font-semibold">SwapUnits</span>

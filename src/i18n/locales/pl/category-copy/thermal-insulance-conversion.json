@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik oporu cieplnego (wartość R)",
+  "heroTagline": "Przeliczaj amerykańskie wartości R, RSI, tog i clo.",
+  "description": "Opór cieplny, w USA zwykle nazywany wartością R, określa, jak silnie warstwa opiera się przepływowi ciepła: różnica temperatur na niej przypadająca na jednostkę gęstości strumienia ciepła. Im wyższy, tym lepsza izolacja.",
+  "intro": "Izolację w USA sprzedaje się według wartości R w ft²·°F·h/BTU; Kanada, Australia i układ SI używają RSI w m²·K/W. Kołdry i śpiworki dla niemowląt oznacza się w tog, a odzież w clo. Wszystkie jednostki poniżej są przeliczane przez metr kwadratowy kelwin na wat (m²·K/W).",
+  "quickTips": [
+    "R-13 (USA) ≈ RSI 2,29, a RSI 1 ≈ R-5,678.",
+    "1 tog = 0,1 m²·K/W, więc kołdra 13,5 tog to 1,35 m²·K/W.",
+    "1 clo = 0,155 m²·K/W = 1,55 tog."
+  ],
+  "useCases": [
+    "Porównywanie amerykańskiej izolacji o wartości R z wartościami RSI.",
+    "Przeliczanie parametrów tog kołder i śpiworów na clo lub SI.",
+    "Projektanci zestawiający izolacyjność odzieży w clo z oporem cieplnym."
+  ],
+  "seo": {
+    "title": "Przelicznik wartości R (R na RSI, tog, clo)",
+    "description": "Przeliczaj opór cieplny między amerykańskimi wartościami R (ft²·°F·h/BTU), RSI (m²·K/W), tog i clo, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Jak przeliczyć amerykańską wartość R na RSI?",
+      "answer": "Pomnóż przez około 0,17611: R-19 to RSI 3,35, a R-30 to RSI 5,28. Aby wrócić, pomnóż RSI przez około 5,678."
+    },
+    {
+      "question": "Czym jest tog?",
+      "answer": "Brytyjską jednostką ciepłochronności kołder, śpiworów i tkanin: 1 tog = 0,1 m²·K/W. Kołdry letnie mają około 4,5 tog, zimowe od 10,5 do 13,5 tog."
+    }
+  ]
+}

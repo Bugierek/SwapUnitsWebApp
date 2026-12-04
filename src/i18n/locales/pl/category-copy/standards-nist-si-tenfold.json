@@ -1,0 +1,34 @@
+{
+  "title": "Tabela przedrostków SI",
+  "heroTagline": "Skaluj dowolną wielkość SI dokładnymi potęgami dziesiątki.",
+  "description": "Tabela przedrostków SI pokazuje, jak przechodzić o czynniki 10 od yokto aż po jotta. Dzięki niej karty katalogowe, notatki laboratoryjne i specyfikacje sprzętu pozostaną dokładne.",
+  "intro": "Gdy przeliczasz „mikro” na „mega”, w rzeczywistości mnożysz przez 10¹². Poniższe krótkie tabele, opracowane na podstawie publikacji NIST Special Publication 330, pomagają uporządkować te przeskoki, żebyś mógł sprawdzić odczyty czujników lub obliczyć tolerancje bez zgadywania.",
+  "quickTips": [
+    "Każdy przedrostek zmienia rząd wielkości o 10³ lub jego podwielokrotność. Na przykład milli → mikro to przesunięcie o 10³, ponieważ −3 − (−6) = 3.",
+    "Stosuj te same rachunki na wykładnikach niezależnie od jednostki bazowej. Przeliczanie przedrostków działa dla metrów, gramów, bajtów i woltów.",
+    "µ (mikro) bywa zapisywane w niektórych programach CAD lub w firmware jako łacińskie „u”, ale wykładnik pozostaje ten sam (10⁻⁶)."
+  ],
+  "useCases": [
+    "Zespoły sprzętowe przeliczające wartości podzespołów z zapisu z kart katalogowych (nF, µH, kΩ).",
+    "Naukowcy porównujący pomiary zapisane w różnych przedrostkach podczas eksperymentów.",
+    "Nauczyciele pokazujący, że przedrostki SI stosuje się jednolicie do masy, długości, danych cyfrowych i innych wielkości."
+  ],
+  "seo": {
+    "title": "Przedrostki SI – przelicznik i tabela (NIST SP 330)",
+    "description": "Przeliczaj przedrostki SI, takie jak mikro, milli, kilo i giga, dokładnymi potęgami dziesiątki. Zawiera tabelę przeliczeń opartą na NIST SP 330."
+  },
+  "faq": [
+    {
+      "question": "Czy przedrostki SI zmieniają jednostkę bazową?",
+      "answer": "Nie. Przedrostki tylko skalują wielkość. „Miliwat” nadal mierzy moc w watach; to po prostu 10⁻³ wata."
+    },
+    {
+      "question": "Jak przeliczyć jeden przedrostek na drugi?",
+      "answer": "Odejmij wykładniki. Na przykład przeliczenie z milli (10⁻³) na nano (10⁻⁹) oznacza przesunięcie o 10⁻³ − (10⁻⁹) = 10⁶, więc mnożysz przez milion."
+    },
+    {
+      "question": "Skąd pochodzą te wartości?",
+      "answer": "Wartości są ustalane przez Międzynarodowe Biuro Miar (BIPM) i publikowane w przewodniku NIST dotyczącym stosowania Międzynarodowego Układu Jednostek Miar (SP 330)."
+    }
+  ]
+}

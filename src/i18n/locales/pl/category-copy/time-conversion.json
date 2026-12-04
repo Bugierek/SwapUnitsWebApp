@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik czasu i tabela jednostek",
+  "heroTagline": "Synchronizuj harmonogramy od nanosekund po wieloletnie plany.",
+  "description": "Przeliczanie czasu napędza wszystko, od elektroniki wbudowanej po projekty międzynarodowe. Poniższa tabela ustawia każdą jednostkę względem sekundy SI.",
+  "intro": "Nowoczesne systemy opierają się na precyzyjnym pomiarze czasu. Niezależnie od tego, czy planujesz kompilacje, liczysz opóźnienia, czy podsumowujesz okresy historyczne, spójne jednostki zapobiegają nieporozumieniom.",
+  "quickTips": [
+    "Milisekundy (ms) są idealne do celów wydajnościowych UX: wszystko poniżej 100 ms większość użytkowników odbiera jako natychmiastowe.",
+    "Używaj znaczników czasu ISO 8601, aby uniknąć niejednoznaczności przy wymianie danych między strefami czasowymi.",
+    "Rok przestępny dodaje 86 400 sekund. Budując modele finansowe lub naukowe, sprawdź, czy zbiór danych je uwzględnia."
+  ],
+  "useCases": [
+    "Product managerowie przekładający sprinty scrumowe na kwartalne plany zrozumiałe dla zarządu.",
+    "Inżynierowie mierzący opóźnienia żądań w milisekundach, gdy pulpity pokazują sekundy.",
+    "Nauczyciele porównujący wydarzenia historyczne na przestrzeni wieków w tej samej podstawie czasu."
+  ],
+  "seo": {
+    "title": "Przelicznik czasu i tabela jednostek",
+    "description": "Przeliczaj sekundy, minuty, godziny, dni i naukowe jednostki czasu. Praktyczne wskazówki, gdzie która jednostka sprawdza się najlepiej."
+  },
+  "faq": [
+    {
+      "question": "Jaka jest jednostka podstawowa czasu?",
+      "answer": "Sekunda (s) to jednostka podstawowa SI dla czasu. Wszystkie pozostałe okresy, czyli minuty, godziny i dni, są wielokrotnościami sekundy."
+    },
+    {
+      "question": "Ile sekund ma rok?",
+      "answer": "Jednym z powszechnych przybliżeń jest 31 536 000 sekund (365 dni). W roku przestępnym dodaj do tej sumy 86 400 sekund."
+    },
+    {
+      "question": "Kiedy używać milisekund, a kiedy mikrosekund?",
+      "answer": "Milisekundy to złoty środek dla metryk wydajności na poziomie aplikacji. Mikrosekundy zarezerwowane są dla systemów wbudowanych, algorytmów handlowych i aparatury naukowej."
+    }
+  ]
+}

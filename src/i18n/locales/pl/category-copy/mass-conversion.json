@@ -1,0 +1,38 @@
+{
+  "title": "Przelicznik masy i tabela jednostek",
+  "heroTagline": "Przechodź między gramami, kilogramami, uncjami i tonami z pewnością.",
+  "description": "Ten przewodnik po jednostkach masy zbiera w jednym miejscu miary metryczne i amerykańskie, więc w kilka sekund sprawdzisz przepisy, notatki laboratoryjne i dane przesyłek.",
+  "intro": "Przeliczanie masy przydaje się wszędzie, od pieczenia po spedycję. Skorzystaj z poniższej tabeli, aby zobaczyć, jak każda jednostka odnosi się do kilograma SI, i poznać skróty, którymi posługują się profesjonaliści.",
+  "quickTips": [
+    "Jeden kilogram to 2,20462 funta (avoirdupois), czyli standard używany w większości amerykańskich dokumentów przewozowych.",
+    "Miligramy i uncje rzadko się mieszają. Aby uniknąć błędów zaokrągleń w chemii i farmakologii, najpierw przejdź na gramy.",
+    "Tona metryczna (t) i tona amerykańska (krótka) różnią się o około 9%, więc zawsze sprawdzaj jednostkę, gdy w umowie pojawia się słowo „tona”."
+  ],
+  "useCases": [
+    "Technolodzy żywności przeliczający receptury między metrycznymi partiami laboratoryjnymi a produkcyjnymi recepturami imperialnymi.",
+    "Spedytorzy uzgadniający limity masy kontenerów podane w kilogramach i funtach.",
+    "Sportowcy śledzący przyrost siły w kilogramach, gdy zawody podają próby w funtach."
+  ],
+  "seo": {
+    "title": "Tabela przeliczeń masy i wagi",
+    "description": "Błyskawicznie przeliczaj gramy, kilogramy, funty, uncje i tony. Poznaj wskazówki, zastosowania i szczegółowe tabele jednostek masy."
+  },
+  "faq": [
+    {
+      "question": "Czym różni się masa od ciężaru?",
+      "answer": "Masa mówi, ile materii zawiera ciało, a ciężar to siła, z jaką grawitacja działa na tę masę. W codziennych przeliczeniach traktuje się je podobnie, ale w obliczeniach naukowych rozróżnia się oba pojęcia."
+    },
+    {
+      "question": "Dlaczego jednostką podstawową SI jest kilogram, a nie gram?",
+      "answer": "Międzynarodowy Układ Jednostek przyjął kilogram jako jednostkę podstawową, aby pochodna jednostka siły (niuton) miała w fizyce i inżynierii praktyczną wielkość."
+    },
+    {
+      "question": "Jak dokładna jest zależność między gramem a uncją?",
+      "answer": "Przelicznik 1 uncja = 28,3495 grama jest wystarczająco dokładny do wykwintnego pieczenia i etykiet żywieniowych. Przy precyzji farmaceutycznej przelicz na miligramy i pracuj z wagami analitycznymi."
+    },
+    {
+      "question": "Ile funtów ma kamień?",
+      "answer": "Kamień (stone) to dokładnie 14 funtów, czyli 6,35029 kg. W Wielkiej Brytanii i Irlandii wciąż podaje się nim masę ciała, często jako kamienie plus funty (11 st 4 lb = 158 lb)."
+    }
+  ]
+}

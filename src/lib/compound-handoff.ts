@@ -3,18 +3,27 @@
 // (finder-suggestions.ts is imported statically by unit-converter.tsx).
 import { parseConversionQuery, stripConnectorWords } from '@/lib/conversion-query-parser';
 import { LETTER_REGEX, normalizeFinderInput } from '@/lib/finder-suggestions';
+import { getFinderLocale } from '@/lib/finder-locale';
 import {
   compoundConverterHref,
   convertCompoundQuery,
   summarizeCompoundResult,
   type CompoundAnswer,
+  type CompoundResult,
 } from '@/lib/compound-units';
 
-export type CompoundHandoff = { href: string; title: string; detail: string };
+/** `title` and `detail` are English; `result` is what they were written from, for another language. */
+export type CompoundHandoff = { href: string; title: string; detail: string; result: CompoundResult };
 
 // Without a target, only a quantity with a name: "5 square kilo" (kg²) is someone typing.
 const isDoubtful = (answer: CompoundAnswer) =>
   answer.from.rank > 0 || (answer.to ? answer.to.rank > 0 : answer.quantity === null);
+
+// The chosen language's connectors, likewise ("5 nm n" on the way to Polish "5 nm na ft").
+function endsInHalfTypedLocaleConnector(text: string): boolean {
+  const last = text.match(/\s(\S+)$/)?.[1];
+  return Boolean(last && getFinderLocale()?.connectors.some((connector) => connector.startsWith(last)));
+}
 
 /**
  * The row shown instead of "No conversion found." when the finder can't read a query but the
@@ -29,7 +38,7 @@ const isDoubtful = (answer: CompoundAnswer) =>
  */
 export function getCompoundHandoff(rawQuery: string): CompoundHandoff | null {
   const trimmed = rawQuery.trim();
-  if (!trimmed || /\s(?:t|to|i|in|int|into)$/i.test(trimmed)) return null;
+  if (!trimmed || /\s(?:t|to|i|in|int|into)$/i.test(trimmed) || endsInHalfTypedLocaleConnector(trimmed)) return null;
   const normalized = normalizeFinderInput(trimmed);
   if (!LETTER_REGEX.test(stripConnectorWords(normalized))) return null;
   if (parseConversionQuery(normalized).ok) return null;
@@ -39,5 +48,5 @@ export function getCompoundHandoff(rawQuery: string): CompoundHandoff | null {
   // would be s·K).
   if (!result.ok && result.error.suggestion && isDoubtful(result.error.suggestion.answer)) return null;
   const summary = summarizeCompoundResult(result);
-  return summary ? { href: compoundConverterHref(trimmed), ...summary } : null;
+  return summary ? { href: compoundConverterHref(trimmed), ...summary, result } : null;
 }

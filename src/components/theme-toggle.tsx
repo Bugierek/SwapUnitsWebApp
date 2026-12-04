@@ -4,9 +4,11 @@ import { Moon, Sun } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { useTheme, type ThemePreference } from '@/components/theme-provider';
+import { useT } from '@/i18n/hooks';
 
 export function ThemeToggle() {
   const { preference, theme, setPreference } = useTheme();
+  const t = useT();
   const Icon = theme === 'dark' ? Moon : Sun;
 
   const computeNextPreference = (): ThemePreference => {
@@ -17,7 +19,7 @@ export function ThemeToggle() {
   };
 
   const nextPreference = computeNextPreference();
-  const nextLabel = nextPreference === 'dark' ? 'Switch to dark mode' : 'Switch to light mode';
+  const nextLabel = nextPreference === 'dark' ? t('Switch to dark mode') : t('Switch to light mode');
 
   const handleToggle = () => {
     setPreference(nextPreference);
@@ -33,7 +35,7 @@ export function ThemeToggle() {
       onClick={handleToggle}
     >
       <Icon className="h-4 w-4" aria-hidden="true" />
-      <span className="sr-only">Toggle theme</span>
+      <span className="sr-only">{t('Toggle theme')}</span>
     </Button>
   );
 }

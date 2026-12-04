@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik stężenia molowego (mol/L, mmol/L, µmol/L)",
+  "heroTagline": "Przeliczaj mol/L, mmol/L, µmol/L, nmol/L i mol/m³.",
+  "description": "Stężenie molowe (molowość) to liczność rozpuszczonej substancji w objętości roztworu. Ta strona przelicza mole na litr, ich ułamki i mol na metr sześcienny z układu SI.",
+  "intro": "W chemii molowość podaje się w molach na litr (mol/L); laboratoria kliniczne raportują wiele wyników w milimolach (mmol/L), mikromolach (µmol/L) lub nanomolach na litr (nmol/L); jednostką SI jest mol na metr sześcienny (mol/m³), równy co do wielkości mmol/L. Wszystkie poniższe jednostki przeliczane są przez mol na metr sześcienny (mol/m³).",
+  "quickTips": [
+    "1 mol/L = 1000 mmol/L = 1000 mol/m³.",
+    "1 mmol/L = 1 mol/m³ = 1000 µmol/L.",
+    "Przeliczenie mmol/L na mg/dL wymaga masy molowej substancji: to inna wielkość."
+  ],
+  "useCases": [
+    "Przeliczanie wyników laboratoryjnych między mmol/L, µmol/L i nmol/L.",
+    "Przygotowywanie roztworów na podstawie stężeń molowych w mol/L.",
+    "Zamiana stężeń na jednostki SI (mol/m³)."
+  ],
+  "seo": {
+    "title": "Przelicznik stężenia molowego (mol/L, mmol/L)",
+    "description": "Przeliczaj stężenie molowe między mol/L, mmol/L, µmol/L, nmol/L i mol/m³."
+  },
+  "faq": [
+    {
+      "question": "Jak zamienić mmol/L na µmol/L?",
+      "answer": "Pomnóż przez 1000: 0,8 mmol/L to 800 µmol/L. Podziel µmol/L przez 1000, aby otrzymać mmol/L."
+    },
+    {
+      "question": "Czy mogę tu przeliczyć mmol/L na mg/dL?",
+      "answer": "Nie jako zwykłe przeliczenie jednostek: potrzebna jest masa molowa substancji. Dla glukozy (180,16 g/mol) 1 mmol/L to około 18,0 mg/dL; dla innych substancji współczynnik jest inny."
+    }
+  ]
+}

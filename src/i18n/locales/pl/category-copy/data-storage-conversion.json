@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik ilości danych i tabela jednostek",
+  "heroTagline": "Przeliczaj bajty, kilobajty, megabajty i terabajty dokładnie – w systemie dziesiętnym lub binarnym.",
+  "description": "Producenci nośników i systemy operacyjne posługują się na przemian jednostkami dziesiętnymi (potęgi 10) i binarnymi (potęgi 2). Ta tabela wyjaśnia oba systemy, żeby raporty o pojemności przestały sobie przeczyć.",
+  "intro": "Dyski twarde, SSD, moduły pamięci i systemy plików stosują różne konwencje. Tabela zestawia jednostki dziesiętne (kB, MB, GB) z ich odpowiednikami binarnymi (KiB, MiB, GiB), żebyś wiedział, ile miejsca naprawdę masz.",
+  "quickTips": [
+    "Producenci podają pojemność w gigabajtach dziesiętnych (1 GB = 1 000 000 000 bajtów). Systemy operacyjne często pokazują gibibajty binarne (1 GiB = 1 073 741 824 bajty).",
+    "Przy określaniu rozmiaru pamięci RAM trzymaj się jednostek binarnych (MiB, GiB), zgodnych ze sposobem adresowania pamięci przez procesory.",
+    "Przeliczając jednostki z przedrostkami binarnymi, dziel przez 1024 (a nie przez 1000)."
+  ],
+  "useCases": [
+    "Zespoły IT uzgadniające reklamowaną pojemność nośników z zajętością dysku raportowaną przez system.",
+    "Programiści określający rozmiary pamięci podręcznych, logów i przesyłanych plików w spójnych jednostkach w różnych usługach.",
+    "Użytkownicy porównujący plany przechowywania w chmurze, w których występują zarówno terabajty, jak i gibibajty."
+  ],
+  "seo": {
+    "title": "Przelicznik ilości danych (KB, MB, GB, TB, GiB)",
+    "description": "Przeliczaj rozmiary danych cyfrowych bez wątpliwości. Poznaj różnicę między jednostkami dziesiętnymi i binarnymi i za każdym razem używaj właściwego współczynnika."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego komputer pokazuje mniej miejsca, niż podano w reklamie?",
+      "answer": "Producenci używają jednostek dziesiętnych, więc dysk 1 TB to 1 000 000 000 000 bajtów. Systemy operacyjne często dzielą tę liczbę przez 1 073 741 824, by podać wynik w gibibajtach (GiB), co daje mniejszą wartość."
+    },
+    {
+      "question": "Jaka jest różnica między MB a MiB?",
+      "answer": "MB (megabajt) to 1 000 000 bajtów. MiB (mebibajt) to 1 048 576 bajtów. Programiści wolą MiB, by uniknąć niejednoznaczności w obliczeniach rozmiaru pamięci."
+    },
+    {
+      "question": "Ile gigabajtów mieści się w terabajcie?",
+      "answer": "W systemie dziesiętnym 1 TB to 1000 GB. W systemie binarnym 1 TiB to 1024 GiB. Przed przeliczeniem sprawdź, jaki przedrostek wyświetla Twoje narzędzie."
+    }
+  ]
+}

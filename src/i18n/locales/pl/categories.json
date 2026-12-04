@@ -1,0 +1,619 @@
+{
+ "categories": {
+  "Length": {
+   "name": "Długość",
+   "nameLower": "długość",
+   "keywords": [
+    "odległość",
+    "dystans",
+    "wysokość",
+    "szerokość",
+    "głębokość",
+    "rozmiar"
+   ]
+  },
+  "Mass": {
+   "name": "Masa",
+   "nameLower": "masa",
+   "keywords": [
+    "waga",
+    "ciężar",
+    "masa ciała",
+    "ważenie"
+   ]
+  },
+  "Temperature": {
+   "name": "Temperatura",
+   "nameLower": "temperatura",
+   "keywords": [
+    "upał",
+    "mróz",
+    "gorączka"
+   ]
+  },
+  "Time": {
+   "name": "Czas",
+   "nameLower": "czas",
+   "keywords": [
+    "czas trwania",
+    "okres",
+    "zegar",
+    "interwał"
+   ]
+  },
+  "Pressure": {
+   "name": "Ciśnienie",
+   "nameLower": "ciśnienie",
+   "keywords": [
+    "ciśnienie atmosferyczne",
+    "ciśnienie w oponach",
+    "nacisk",
+    "próżnia"
+   ]
+  },
+  "Area": {
+   "name": "Powierzchnia",
+   "nameLower": "powierzchnia",
+   "keywords": [
+    "pole powierzchni",
+    "metraż",
+    "powierzchnia działki",
+    "kwadratura",
+    "pole"
+   ]
+  },
+  "Volume": {
+   "name": "Objętość",
+   "nameLower": "objętość",
+   "keywords": [
+    "pojemność",
+    "kubatura",
+    "płyn",
+    "ciecz",
+    "pojemnik"
+   ]
+  },
+  "Energy": {
+   "name": "Energia",
+   "nameLower": "energia",
+   "keywords": [
+    "zużycie energii",
+    "praca",
+    "rachunek za prąd"
+   ]
+  },
+  "Speed": {
+   "name": "Prędkość",
+   "nameLower": "prędkość",
+   "keywords": [
+    "szybkość",
+    "tempo",
+    "prędkość pojazdu",
+    "prędkość wiatru"
+   ]
+  },
+  "Power": {
+   "name": "Moc",
+   "nameLower": "moc",
+   "keywords": [
+    "wydajność",
+    "moc silnika",
+    "moc grzejnika",
+    "moc urządzenia"
+   ]
+  },
+  "Force": {
+   "name": "Siła",
+   "nameLower": "siła",
+   "keywords": [
+    "ciąg",
+    "obciążenie",
+    "siła nacisku"
+   ]
+  },
+  "Torque": {
+   "name": "Moment obrotowy",
+   "nameLower": "moment obrotowy",
+   "keywords": [
+    "moment siły",
+    "moment dokręcania",
+    "moment skręcający",
+    "dokręcanie śrub"
+   ]
+  },
+  "Density": {
+   "name": "Gęstość",
+   "nameLower": "gęstość",
+   "keywords": [
+    "masa właściwa",
+    "ciężar właściwy",
+    "zagęszczenie"
+   ]
+  },
+  "Fuel Economy": {
+   "name": "Zużycie paliwa",
+   "nameLower": "zużycie paliwa",
+   "keywords": [
+    "paliwo",
+    "spalanie",
+    "zużycie benzyny",
+    "benzyna",
+    "diesel",
+    "przebieg"
+   ]
+  },
+  "Data Storage": {
+   "name": "Ilość danych",
+   "nameLower": "ilość danych",
+   "keywords": [
+    "pamięć",
+    "dysk",
+    "pliki",
+    "rozmiar pliku",
+    "pojemność dysku"
+   ]
+  },
+  "Data Transfer Rate": {
+   "name": "Szybkość transmisji danych",
+   "nameLower": "szybkość transmisji danych",
+   "keywords": [
+    "przepustowość",
+    "internet",
+    "sieć",
+    "pobieranie",
+    "wysyłanie",
+    "łącze",
+    "wifi"
+   ]
+  },
+  "Bitcoin": {
+   "name": "Bitcoin",
+   "nameLower": "bitcoin",
+   "keywords": [
+    "kryptowaluta",
+    "blockchain",
+    "krypto",
+    "cyfrowa waluta"
+   ]
+  },
+  "SI Prefixes": {
+   "name": "Przedrostki SI",
+   "nameLower": "przedrostki SI",
+   "keywords": [
+    "przedrostki",
+    "przedrostek",
+    "przedrostki metryczne",
+    "mnożniki",
+    "potęgi dziesięciu"
+   ]
+  },
+  "Currency": {
+   "name": "Waluty",
+   "nameLower": "waluty",
+   "keywords": [
+    "pieniądze",
+    "kurs",
+    "kursy walut",
+    "wymiana walut",
+    "forex",
+    "kantor",
+    "waluta",
+    "walutę",
+    "walut"
+   ]
+  },
+  "Angle": {
+   "name": "Kąt",
+   "nameLower": "kąt",
+   "keywords": [
+    "kąty",
+    "nachylenie",
+    "kąt obrotu",
+    "trygonometria",
+    "pochylenie"
+   ]
+  },
+  "Acceleration": {
+   "name": "Przyspieszenie",
+   "nameLower": "przyspieszenie",
+   "keywords": [
+    "grawitacja",
+    "przeciążenie",
+    "siła g"
+   ]
+  },
+  "Angular Velocity": {
+   "name": "Prędkość kątowa",
+   "nameLower": "prędkość kątowa",
+   "keywords": [
+    "obroty",
+    "prędkość obrotowa",
+    "obroty silnika",
+    "rotacja"
+   ]
+  },
+  "Frequency": {
+   "name": "Częstotliwość",
+   "nameLower": "częstotliwość",
+   "keywords": [
+    "częstość",
+    "drgania",
+    "fale",
+    "oscylacje",
+    "cykle"
+   ]
+  },
+  "Flow Rate": {
+   "name": "Natężenie przepływu",
+   "nameLower": "natężenie przepływu",
+   "keywords": [
+    "przepływ",
+    "wydatek",
+    "wydajność pompy",
+    "przepływ wody",
+    "strumień objętości"
+   ]
+  },
+  "Mass Flow Rate": {
+   "name": "Masowe natężenie przepływu",
+   "nameLower": "masowe natężenie przepływu",
+   "keywords": [
+    "strumień masy",
+    "przepływ masowy",
+    "wydajność masowa"
+   ]
+  },
+  "Illuminance": {
+   "name": "Natężenie oświetlenia",
+   "nameLower": "natężenie oświetlenia",
+   "keywords": [
+    "oświetlenie",
+    "jasność",
+    "światło",
+    "natężenie światła"
+   ]
+  },
+  "Ratio": {
+   "name": "Proporcje",
+   "nameLower": "proporcje",
+   "keywords": [
+    "ułamek"
+   ]
+  },
+  "Typography": {
+   "name": "Typografia",
+   "nameLower": "typografia",
+   "keywords": [
+    "czcionka",
+    "rozmiar czcionki",
+    "druk",
+    "css"
+   ]
+  },
+  "Dynamic Viscosity": {
+   "name": "Lepkość dynamiczna",
+   "nameLower": "lepkość dynamiczna",
+   "keywords": [
+    "lepkość",
+    "lepkość absolutna",
+    "lepkość oleju",
+    "lepkość cieczy"
+   ]
+  },
+  "Kinematic Viscosity": {
+   "name": "Lepkość kinematyczna",
+   "nameLower": "lepkość kinematyczna",
+   "keywords": [
+    "klasa lepkości",
+    "lepkość silnikowa"
+   ]
+  },
+  "Temperature Difference": {
+   "name": "Różnica temperatur",
+   "nameLower": "różnica temperatur",
+   "keywords": [
+    "przyrost temperatury",
+    "zmiana temperatury",
+    "spadek temperatury",
+    "delta t"
+   ]
+  },
+  "Heat Flux": {
+   "name": "Gęstość strumienia ciepła",
+   "nameLower": "gęstość strumienia ciepła",
+   "keywords": [
+    "strumień ciepła",
+    "gęstość strumienia",
+    "nasłonecznienie",
+    "moc na powierzchnię"
+   ]
+  },
+  "Thermal Conductivity": {
+   "name": "Przewodność cieplna",
+   "nameLower": "przewodność cieplna",
+   "keywords": [
+    "współczynnik lambda",
+    "lambda",
+    "przewodzenie ciepła",
+    "izolacja cieplna"
+   ]
+  },
+  "Heat Transfer Coefficient": {
+   "name": "Współczynnik przejmowania ciepła",
+   "nameLower": "współczynnik przejmowania ciepła",
+   "keywords": [
+    "współczynnik u",
+    "wartość u",
+    "przenikanie ciepła",
+    "przenikalność cieplna",
+    "współczynnik przenikania"
+   ]
+  },
+  "Thermal Insulance": {
+   "name": "Opór cieplny",
+   "nameLower": "opór cieplny",
+   "keywords": [
+    "wartość r",
+    "izolacyjność",
+    "izolacja",
+    "ocieplenie",
+    "termoizolacja"
+   ]
+  },
+  "Specific Heat Capacity": {
+   "name": "Ciepło właściwe",
+   "nameLower": "ciepło właściwe",
+   "keywords": [
+    "pojemność cieplna",
+    "pojemność cieplna właściwa"
+   ]
+  },
+  "Specific Energy": {
+   "name": "Energia właściwa",
+   "nameLower": "energia właściwa",
+   "keywords": [
+    "wartość opałowa",
+    "ciepło spalania",
+    "energia na masę"
+   ]
+  },
+  "Energy Density": {
+   "name": "Gęstość energii",
+   "nameLower": "gęstość energii",
+   "keywords": [
+    "kaloryczność",
+    "energia na objętość",
+    "wartość opałowa gazu"
+   ]
+  },
+  "Linear Density": {
+   "name": "Gęstość liniowa",
+   "nameLower": "gęstość liniowa",
+   "keywords": [
+    "masa na długość",
+    "numeracja przędzy",
+    "grubość włókna",
+    "masa metra bieżącego"
+   ]
+  },
+  "Surface Density": {
+   "name": "Gęstość powierzchniowa",
+   "nameLower": "gęstość powierzchniowa",
+   "keywords": [
+    "gramatura",
+    "masa na powierzchnię",
+    "ciężar tkaniny",
+    "gramatura papieru"
+   ]
+  },
+  "Electric Current": {
+   "name": "Natężenie prądu",
+   "nameLower": "natężenie prądu",
+   "keywords": [
+    "prąd elektryczny",
+    "natężenie",
+    "amperaż",
+    "prąd stały"
+   ]
+  },
+  "Voltage": {
+   "name": "Napięcie",
+   "nameLower": "napięcie",
+   "keywords": [
+    "napięcie elektryczne",
+    "różnica potencjałów",
+    "woltaż",
+    "zasilanie"
+   ]
+  },
+  "Resistance": {
+   "name": "Rezystancja",
+   "nameLower": "rezystancja",
+   "keywords": [
+    "opór",
+    "opór elektryczny",
+    "rezystor",
+    "oporność"
+   ]
+  },
+  "Electric Charge": {
+   "name": "Ładunek elektryczny",
+   "nameLower": "ładunek elektryczny",
+   "keywords": [
+    "ładunek",
+    "pojemność akumulatora",
+    "pojemność baterii",
+    "ładunek akumulatora"
+   ]
+  },
+  "Capacitance": {
+   "name": "Pojemność elektryczna",
+   "nameLower": "pojemność elektryczna",
+   "keywords": [
+    "kondensator",
+    "pojemność kondensatora"
+   ]
+  },
+  "Inductance": {
+   "name": "Indukcyjność",
+   "nameLower": "indukcyjność",
+   "keywords": [
+    "cewka",
+    "dławik",
+    "induktor",
+    "indukcyjność cewki"
+   ]
+  },
+  "Conductance": {
+   "name": "Konduktancja",
+   "nameLower": "konduktancja",
+   "keywords": [
+    "przewodność",
+    "przewodność elektryczna",
+    "przewodzenie"
+   ]
+  },
+  "Electrical Conductivity": {
+   "name": "Przewodność elektryczna właściwa",
+   "nameLower": "przewodność elektryczna właściwa",
+   "keywords": [
+    "przewodność właściwa",
+    "konduktywność",
+    "przewodnictwo",
+    "przewodność wody"
+   ]
+  },
+  "Magnetic Flux Density": {
+   "name": "Indukcja magnetyczna",
+   "nameLower": "indukcja magnetyczna",
+   "keywords": [
+    "indukcja",
+    "pole magnetyczne",
+    "magnes",
+    "gęstość strumienia magnetycznego"
+   ]
+  },
+  "Magnetic Field Strength": {
+   "name": "Natężenie pola magnetycznego",
+   "nameLower": "natężenie pola magnetycznego",
+   "keywords": [
+    "natężenie pola",
+    "pole magnesujące"
+   ]
+  },
+  "Magnetic Flux": {
+   "name": "Strumień magnetyczny",
+   "nameLower": "strumień magnetyczny",
+   "keywords": [
+    "strumień",
+    "strumień indukcji",
+    "magnetyzm",
+    "strumień pola magnetycznego"
+   ]
+  },
+  "Luminance": {
+   "name": "Luminancja",
+   "nameLower": "luminancja",
+   "keywords": [
+    "jasność powierzchni",
+    "luminancja ekranu",
+    "jasność wyświetlacza",
+    "światłość powierzchni"
+   ]
+  },
+  "Radioactivity": {
+   "name": "Aktywność promieniotwórcza",
+   "nameLower": "aktywność promieniotwórcza",
+   "keywords": [
+    "radioaktywność",
+    "promieniowanie",
+    "rozpad",
+    "aktywność źródła",
+    "rozpady na sekundę"
+   ]
+  },
+  "Absorbed Dose": {
+   "name": "Dawka pochłonięta",
+   "nameLower": "dawka pochłonięta",
+   "keywords": [
+    "dawka",
+    "pochłonięta energia",
+    "dawka promieniowania"
+   ]
+  },
+  "Equivalent Dose": {
+   "name": "Dawka równoważna",
+   "nameLower": "dawka równoważna",
+   "keywords": [
+    "dawka skuteczna",
+    "ekspozycja",
+    "dawka biologiczna",
+    "radiologia"
+   ]
+  },
+  "Radiation Exposure": {
+   "name": "Dawka ekspozycyjna",
+   "nameLower": "dawka ekspozycyjna",
+   "keywords": [
+    "ekspozycja na promieniowanie",
+    "dawka w powietrzu",
+    "promieniowanie rentgenowskie"
+   ]
+  },
+  "Dose Rate": {
+   "name": "Moc dawki",
+   "nameLower": "moc dawki",
+   "keywords": [
+    "tło promieniowania",
+    "natężenie promieniowania",
+    "dawka na godzinę",
+    "moc dawki promieniowania"
+   ]
+  },
+  "Amount of Substance": {
+   "name": "Liczność materii",
+   "nameLower": "liczność materii",
+   "keywords": [
+    "ilość substancji",
+    "ilość materii",
+    "chemia"
+   ]
+  },
+  "Molar Concentration": {
+   "name": "Stężenie molowe",
+   "nameLower": "stężenie molowe",
+   "keywords": [
+    "molowość",
+    "stężenie roztworu",
+    "roztwór",
+    "molarność"
+   ]
+  },
+  "Mass Concentration": {
+   "name": "Stężenie masowe",
+   "nameLower": "stężenie masowe",
+   "keywords": [
+    "stężenie",
+    "stężenie we krwi",
+    "poziom glukozy",
+    "cholesterol",
+    "zawartość"
+   ]
+  }
+ },
+ "sections": {
+  "Everyday": "Na co dzień",
+  "Mechanics": "Mechanika",
+  "Fluids": "Płyny",
+  "Heat": "Ciepło",
+  "Materials": "Materiały",
+  "Electricity": "Elektryczność",
+  "Magnetism": "Magnetyzm",
+  "Light": "Światło",
+  "Radiation": "Promieniowanie",
+  "Chemistry": "Chemia",
+  "Digital and design": "Cyfrowe i projektowanie",
+  "Money": "Pieniądze",
+  "Reference": "Informacje"
+ }
+}

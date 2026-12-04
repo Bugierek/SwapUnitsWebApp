@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik dawki ekspozycyjnej (rentgen, C/kg)",
+  "heroTagline": "Przeliczaj rentgeny, milirentgeny, mikrorentgeny i kulomby na kilogram.",
+  "description": "Dawka ekspozycyjna mierzy, jak mocno promieniowanie rentgenowskie lub gamma jonizuje powietrze: jaki ładunek uwalnia w kilogramie powietrza. Ta strona przelicza rentgen na kulomb na kilogram z układu SI.",
+  "intro": "Mierniki pomiarowe i starsza dozymetria podają dawkę ekspozycyjną w rentgenach (R), milirentgenach (mR) lub mikrorentgenach (µR); jednostką SI jest kulomb na kilogram (C/kg). Jeden rentgen to dokładnie 2,58 × 10⁻⁴ C/kg. Wszystkie poniższe jednostki przeliczane są przez kulomb na kilogram (C/kg).",
+  "quickTips": [
+    "1 R = 2,58 × 10⁻⁴ C/kg dokładnie.",
+    "1 C/kg to około 3876 R.",
+    "1 R = 1000 mR = 1\u00a0000\u00a0000 µR."
+  ],
+  "useCases": [
+    "Przeliczanie odczytów mierników między R, mR i µR.",
+    "Zamiana dawek ekspozycyjnych na jednostki SI (C/kg).",
+    "Czytanie starszych dokumentów o ochronie radiologicznej."
+  ],
+  "seo": {
+    "title": "Przelicznik rentgenów na C/kg (dawka ekspozycyjna)",
+    "description": "Przeliczaj dawkę ekspozycyjną między rentgenami, milirentgenami, mikrorentgenami i kulombami na kilogram, z dokładnym 1 R = 2,58 × 10⁻⁴ C/kg."
+  },
+  "faq": [
+    {
+      "question": "Ile kulombów na kilogram to rentgen?",
+      "answer": "Dokładnie 2,58 × 10⁻⁴ C/kg, więc 1 C/kg to około 3876 R."
+    },
+    {
+      "question": "Czy rentgen to dawka?",
+      "answer": "Nie. Rentgen mierzy dawkę ekspozycyjną: jonizację, jaką promieniowanie rentgenowskie lub gamma wytwarza w powietrzu. Dawka pochłonięta (grej, rad) i dawka równoważna (siwert, rem) to osobne wielkości."
+    }
+  ]
+}
