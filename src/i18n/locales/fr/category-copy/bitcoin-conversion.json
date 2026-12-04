@@ -1,0 +1,34 @@
+{
+  "title": "Guide de conversion du bitcoin et du satoshi",
+  "heroTagline": "Gardez BTC, satoshis et comparaisons en monnaie fiduciaire alignés.",
+  "description": "Les dénominations du bitcoin vont des pièces entières, pour les discussions de trésorerie, jusqu’aux satoshis, pour les micropaiements. Cette référence remet les calculs d’aplomb et présente des usages courants.",
+  "intro": "Un bitcoin contient 100 000 000 satoshis, et les factures du Lightning Network s’appuient souvent sur ces plus petites unités. Utilisez les tableaux ci-dessous pour comprendre les subdivisions du BTC et les comparer à des valeurs en monnaies traditionnelles.",
+  "quickTips": [
+    "1 BTC = 100 000 000 sat (satoshis). Pour convertir des BTC en sat, multipliez par 1e8.",
+    "Le milliBTC (mBTC) vaut 0,001 BTC. Le microBTC (µBTC) vaut 0,000001 BTC. Ils sont pratiques pour l’affichage dans une interface de portefeuille.",
+    "Lorsque vous annoncez des prix, décidez d’emblée si vous utilisez le BTC, le sat ou une monnaie fiduciaire, pour éviter toute confusion lors d’une négociation."
+  ],
+  "useCases": [
+    "Les trésoriers de cryptoactifs qui rapprochent des soldes en BTC et des factures Lightning émises en satoshis.",
+    "Les développeurs qui tarifent des appels d’API en sat pour permettre les microtransactions.",
+    "Les analystes qui traduisent le volume on-chain en monnaie fiduciaire pour leurs rapports."
+  ],
+  "seo": {
+    "title": "Convertisseur d’unités bitcoin (BTC ⇄ sat)",
+    "description": "Convertissez entre bitcoin, satoshis et sous-unités comme le mBTC. Découvrez des conseils pratiques pour la tarification, les rapports et les paiements Lightning Network."
+  },
+  "faq": [
+    {
+      "question": "Combien de satoshis font un bitcoin ?",
+      "answer": "Un bitcoin équivaut exactement à 100 000 000 satoshis. Le satoshi est la plus petite unité actuellement échangeable sur le réseau Bitcoin."
+    },
+    {
+      "question": "Quelles sont les subdivisions courantes du bitcoin ?",
+      "answer": "Le mBTC représente un millième de bitcoin (0,001 BTC). Le µBTC, ou « bit », représente un millionième (0,000001 BTC). Les factures Lightning utilisent souvent directement des satoshis."
+    },
+    {
+      "question": "Pourquoi certains portefeuilles affichent-ils des BTC et d’autres des sat ?",
+      "answer": "Afficher des BTC garde des soldes compacts pour de gros montants. Afficher des satoshis est plus lisible pour de petits paiements. Beaucoup de portefeuilles permettent de choisir l’unité d’affichage."
+    }
+  ]
+}

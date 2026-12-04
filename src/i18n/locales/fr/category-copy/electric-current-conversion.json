@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de courant électrique et référence",
+  "heroTagline": "Convertissez des ampères, des milliampères, des microampères et des kiloampères.",
+  "description": "Le courant électrique est le débit auquel la charge circule. Cette page convertit entre l’ampère du SI et ses multiples décimaux, des nanoampères des capteurs aux kiloampères des réseaux électriques.",
+  "intro": "Les fiches techniques donnent le courant en milliampères (mA), le câblage et les disjoncteurs en ampères (A), les courants de fuite et de capteurs en microampères (µA) ou en nanoampères (nA), et les courants de défaut en kiloampères (kA). Toutes les unités ci-dessous se convertissent via l’ampère (A).",
+  "quickTips": [
+    "1 A = 1 000 mA, et 1 mA = 1 000 µA.",
+    "Un m minuscule est milli et un M majuscule méga : mA est un milliampère.",
+    "Le courant multiplié par la tension donne la puissance : 2 A sous 5 V font 10 W."
+  ],
+  "useCases": [
+    "Lire les courants indiqués sur les chargeurs et les ports USB en mA ou en A.",
+    "Comparer l’appel de courant d’un circuit au calibre d’un fusible ou d’un disjoncteur.",
+    "Convertir des courants de capteurs et de fuite entre µA et nA."
+  ],
+  "seo": {
+    "title": "Convertisseur de courant électrique (A, mA, µA, kA)",
+    "description": "Convertissez le courant électrique entre ampères, milliampères, microampères, nanoampères et kiloampères, avec les facteurs exacts des préfixes SI."
+  },
+  "faq": [
+    {
+      "question": "Combien y a-t-il de milliampères dans un ampère ?",
+      "answer": "1 A = 1 000 mA, donc 0,5 A valent 500 mA et 2 400 mA valent 2,4 A."
+    },
+    {
+      "question": "Qu’est-ce qu’un ampère ?",
+      "answer": "L’unité de base du SI pour le courant électrique. Depuis 2019, il est défini à partir de la charge élémentaire, 1,602 176 634 × 10⁻¹⁹ C exactement : un ampère correspond au passage d’environ 6,241 509 × 10¹⁸ charges élémentaires par seconde."
+    }
+  ]
+}

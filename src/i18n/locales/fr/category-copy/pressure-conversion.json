@@ -1,0 +1,38 @@
+{
+  "title": "Aide-mémoire de conversion de pression",
+  "heroTagline": "Convertissez kilopascals, bars, psi, millibars et pouces de mercure sans tout recalculer.",
+  "description": "Les unités de pression couvrent l’ingénierie mécanique, la météorologie et la plongée. Cette page montre comment elles s’alignent et dans quels domaines chacune apparaît.",
+  "intro": "La pression étant une force divisée par une surface, les systèmes d’unités varient beaucoup. Utilisez le tableau pour comparer des relevés de manomètres, des bulletins météo ou des équipements hydrauliques.",
+  "quickTips": [
+    "1 atmosphère (atm) équivaut à 101,325 kilopascals (kPa) et à 14,6959 psi : des valeurs pratiques pour un contrôle mental rapide.",
+    "En plongée, la pression augmente d’environ 1 atm tous les 10 mètres (33 pieds) d’eau de mer.",
+    "Vérifiez si une spécification utilise la pression relative (par rapport à l’ambiante) ou la pression absolue."
+  ],
+  "useCases": [
+    "Les ingénieurs mécaniciens qui recoupent des spécifications de systèmes pneumatiques mêlant psi et bars.",
+    "Les météorologues qui traduisent des bulletins en hectopascals en pouces de mercure pour le grand public.",
+    "Les moniteurs de plongée qui expliquent à leurs élèves comment la pression du gaz respiré change avec la profondeur."
+  ],
+  "seo": {
+    "title": "Convertisseur de pression (kPa, bar, psi, mmHg, inHg)",
+    "description": "Comparez les unités de pression avec des conversions rapides, des tableaux et des conseils sur le moment d’utiliser kPa, bar, atm, psi, hPa, mmHg ou inHg."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi les manomètres de pneus utilisent-ils le psi dans certains pays et le kPa dans d’autres ?",
+      "answer": "Le psi est courant aux États-Unis, tandis que le Canada, l’Europe et de nombreux pays d’Asie-Pacifique utilisent les kilopascals. Tout flanc de pneu moderne indique les deux ; vous pouvez donc toujours recouper."
+    },
+    {
+      "question": "Comment comparer la pression relative et la pression absolue ?",
+      "answer": "La pression absolue est égale à la pression relative plus la pression atmosphérique. Ajoutez environ 101,3 kPa (ou 14,7 psi) pour convertir des relevés de pression relative en valeurs absolues au niveau de la mer."
+    },
+    {
+      "question": "À quoi sert le bar ?",
+      "answer": "Le bar est pratique en hydraulique industrielle, car il reste proche des valeurs de la pression atmosphérique. De nombreuses pompes, compresseurs et instruments de plongée européens indiquent le bar à côté du psi ou du kPa."
+    },
+    {
+      "question": "hPa et mbar sont-ils identiques ? Et mmHg et torr ?",
+      "answer": "Un hectopascal est exactement un millibar (100 Pa) ; les cartes météo emploient l’un ou l’autre. Le torr est exactement 1/760 d’atmosphère normale, alors que le millimètre de mercure conventionnel vaut 133,322387415 Pa : les deux diffèrent d’environ une partie sur sept millions. La pression normale au niveau de la mer est de 1 013,25 hPa, 29,92 inHg ou 760 mmHg."
+    }
+  ]
+}

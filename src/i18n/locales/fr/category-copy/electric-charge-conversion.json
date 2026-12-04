@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de charge électrique (mAh, Ah, C)",
+  "heroTagline": "Convertissez des mAh, des ampères-heures, des coulombs et leurs sous-multiples.",
+  "description": "La charge électrique est le courant multiplié par le temps. Les batteries sont données en milliampères-heures ou en ampères-heures, la physique utilise le coulomb ; cette page convertit entre ces unités et les sous-multiples SI du coulomb.",
+  "intro": "Les batteries de téléphone et d’ordinateur portable sont données en milliampères-heures (mAh), celles des voitures et du solaire en ampères-heures (Ah), et la physique et l’électrostatique travaillent en coulombs (C), jusqu’aux nanocoulombs (nC) et aux picocoulombs (pC). Un ampère-heure est un ampère pendant une heure, soit 3 600 C. Toutes les unités ci-dessous se convertissent via le coulomb (C).",
+  "quickTips": [
+    "1 Ah = 1 000 mAh = 3 600 C exactement.",
+    "Le mAh mesure une charge, pas une énergie : multipliez par la tension pour obtenir des wattheures (3 000 mAh sous 3,7 V font 11,1 Wh).",
+    "1 mAh = 3,6 C."
+  ],
+  "useCases": [
+    "Comparer des capacités de batteries données en mAh et en Ah.",
+    "Transformer la capacité d’une batterie en coulombs pour des calculs de physique.",
+    "Convertir des charges électrostatiques entre µC, nC et pC."
+  ],
+  "seo": {
+    "title": "Convertisseur mAh en Ah et coulomb (charge électrique)",
+    "description": "Convertissez la charge électrique entre milliampères-heures, ampères-heures, coulombs et millicoulombs jusqu’aux picocoulombs, avec l’égalité exacte 1 Ah = 3 600 C."
+  },
+  "faq": [
+    {
+      "question": "Combien de coulombs y a-t-il dans un ampère-heure ?",
+      "answer": "Exactement 3 600 : un ampère qui circule pendant 3 600 secondes. Ainsi 1 mAh vaut 3,6 C et une batterie de 5 000 mAh contient 18 000 C."
+    },
+    {
+      "question": "Le mAh mesure-t-il une énergie ?",
+      "answer": "Non, il mesure une charge. L’énergie en wattheures est la charge en ampères-heures multipliée par la tension : 3 000 mAh sous 3,7 V font 3 Ah × 3,7 V = 11,1 Wh."
+    }
+  ]
+}

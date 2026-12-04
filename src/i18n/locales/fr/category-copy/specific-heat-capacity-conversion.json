@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de capacité thermique massique et référence",
+  "heroTagline": "Convertissez des J/(kg·K), des kJ/(kg·K), des cal/(g·°C) et des BTU/(lb·°F).",
+  "description": "La capacité thermique massique est la chaleur nécessaire pour élever d’un degré la température d’une unité de masse. Cette page relie le joule par kilogramme et kelvin du SI aux unités fondées sur la calorie et le BTU.",
+  "intro": "Les tableaux d’ingénierie donnent la chaleur massique en kJ/(kg·K), la chimie en J/(g·°C) ou en cal/(g·°C), et les références américaines en BTU/(lb·°F). Toutes les unités ci-dessous se convertissent via le joule par kilogramme et kelvin (J/(kg·K)) ; la calorie est la calorie thermochimique (4,184 J), le BTU celui des tables internationales (International Table).",
+  "quickTips": [
+    "L’eau fait environ 4,18 kJ/(kg·K), soit environ 1 cal/(g·°C).",
+    "1 BTU/(lb·°F) = 4,1868 kJ/(kg·K) exactement.",
+    "1 cal/(g·°C) = 4,184 kJ/(kg·K) ≈ 0,99933 BTU/(lb·°F)."
+  ],
+  "useCases": [
+    "Les ingénieurs qui dimensionnent des chauffages et des échangeurs de chaleur avec des données de propriétés en unités SI.",
+    "Les étudiants qui convertissent des valeurs de manuels entre cal/(g·°C) et J/(kg·K).",
+    "Comparer des tables de propriétés américaines en BTU avec des tables métriques."
+  ],
+  "seo": {
+    "title": "Convertisseur de capacité thermique massique (kJ/kg·K, BTU/lb·°F)",
+    "description": "Convertissez la capacité thermique massique entre J/(kg·K), kJ/(kg·K), cal/(g·°C) et BTU/(lb·°F), avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi 1 cal/(g·°C) n’est-elle pas exactement égale à 1 BTU/(lb·°F) ?",
+      "answer": "Elles reposent sur des calories différentes. Le BTU des tables internationales a été défini pour correspondre à la calorie IT, donc 1 cal_IT/(g·°C) = 1 BTU/(lb·°F) = 4 186,8 J/(kg·K). La calorie utilisée ici est la calorie thermochimique (4,184 J), qui est plus petite de 0,067 %."
+    },
+    {
+      "question": "Le J/(kg·K) est-il identique au J/(kg·°C) ?",
+      "answer": "Oui. La chaleur massique utilise un écart de température, et un écart de 1 K équivaut à un écart de 1 °C."
+    }
+  ]
+}

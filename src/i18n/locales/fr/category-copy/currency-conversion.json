@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de devises et référence de change",
+  "heroTagline": "Taux de référence quotidiens de la BCE via Frankfurter (base EUR).",
+  "description": "Convertissez entre les principales devises à l’aide des taux de référence de la Banque centrale européenne exposés par l’API open source Frankfurter. Les taux sont mis à jour une fois par jour ouvré (vers 16 h CET) et les conversions passent par l’EUR par souci de cohérence.",
+  "intro": "Utilisez ce convertisseur pour des vérifications rapides entre devises, sans clé d’API. L’application demande les derniers taux de la BCE disponibles et indique leur date de publication, pour que vous sachiez à quel jour correspondent les prix.",
+  "quickTips": [
+    "Les taux de référence de la BCE sont mis à jour une fois par jour ouvré. Si vous consultez en dehors des heures de marché ou le week-end, le dernier jour ouvré est utilisé.",
+    "Les conversions croisées (par ex. USD → AUD) passent par l’EUR pour que les taux restent cohérents sur toutes les paires.",
+    "Vérifiez toujours la date du taux lorsque vous annoncez des prix ou budgétez un voyage : le règlement peut différer du taux de référence affiché."
+  ],
+  "useCases": [
+    "Les voyageurs qui budgétisent des dépenses entre EUR, USD, GBP, AUD et d’autres grandes devises.",
+    "Les équipes financières qui rapprochent des factures en EUR et des paiements en USD.",
+    "Les ingénieurs qui ont besoin d’une référence de change simple sans terminal de trading."
+  ],
+  "seo": {
+    "title": "Convertisseur de devises (BCE/Frankfurter)",
+    "description": "Convertissez entre USD, EUR, GBP, AUD, CAD et d’autres devises avec les taux de référence quotidiens de la BCE via l’API ouverte Frankfurter. Aucune clé requise."
+  },
+  "faq": [
+    {
+      "question": "À quelle fréquence les taux sont-ils mis à jour ?",
+      "answer": "Frankfurter reprend le flux de la BCE, mis à jour une fois par jour ouvré (généralement vers 16 h CET). L’application récupère des données fraîches une fois par jour et affiche la date de publication."
+    },
+    {
+      "question": "Quelle devise de base est utilisée ?",
+      "answer": "Les taux sont publiés avec l’EUR pour base. Les conversions croisées (par ex. USD → AUD) sont calculées via l’EUR afin que chaque paire reste cohérente avec les autres."
+    },
+    {
+      "question": "Puis-je héberger moi-même l’API de change ?",
+      "answer": "Oui. Frankfurter fournit une image Docker. Faites pointer l’URL de base de l’API de change de l’application vers votre instance si vous voulez un contrôle total ou un fonctionnement hors ligne."
+    }
+  ]
+}

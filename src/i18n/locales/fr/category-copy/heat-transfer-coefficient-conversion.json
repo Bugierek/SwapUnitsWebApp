@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de valeur U et de coefficient de transfert thermique",
+  "heroTagline": "Convertissez des valeurs U entre W/(m²·K) et BTU/(h·ft²·°F).",
+  "description": "Un coefficient de transfert thermique est le flux de chaleur par unité de surface et par degré d’écart de température. Pour les murs, les toits et les fenêtres, on l’appelle valeur U (transmission thermique) ; plus elle est basse, mieux c’est isolé.",
+  "intro": "Les réglementations européennes du bâtiment donnent les valeurs U en W/(m²·K) ; les étiquettes de fenêtres américaines donnent le facteur U en BTU/(h·ft²·°F). Les mêmes unités décrivent les coefficients de convection et d’ébullition. Toutes les unités ci-dessous se convertissent via le watt par mètre carré et kelvin (W/(m²·K)) ; une valeur U est l’inverse de la valeur R.",
+  "quickTips": [
+    "1 BTU/(h·ft²·°F) ≈ 5,6783 W/(m²·K), et 1 W/(m²·K) ≈ 0,1761 BTU/(h·ft²·°F).",
+    "Un facteur U de fenêtre américaine de 0,30 vaut environ 1,70 W/(m²·K).",
+    "U = 1 ÷ R : une RSI de 4 m²·K/W correspond à une valeur U de 0,25 W/(m²·K)."
+  ],
+  "useCases": [
+    "Comparer les facteurs U de fenêtres américaines avec les valeurs européennes en W/(m²·K).",
+    "Vérifier les valeurs U de murs et de toits au regard de la réglementation du bâtiment.",
+    "Les ingénieurs qui convertissent des coefficients de convection pour la conception d’échangeurs de chaleur."
+  ],
+  "seo": {
+    "title": "Convertisseur de valeur U (W/m²K en BTU/h·ft²·°F)",
+    "description": "Convertissez les valeurs U et les coefficients de transfert thermique entre W/(m²·K), BTU/(h·ft²·°F), kcal/(h·m²·°C) et cal/(s·cm²·°C)."
+  },
+  "faq": [
+    {
+      "question": "Un facteur U est-il la même chose qu’une valeur U ?",
+      "answer": "Oui, les deux désignent la transmission thermique. Les étiquettes de fenêtres américaines parlent de facteur U et utilisent des BTU/(h·ft²·°F) ; les réglementations européennes parlent de valeur U et utilisent des W/(m²·K). Multipliez un facteur U par environ 5,678 pour obtenir des W/(m²·K)."
+    },
+    {
+      "question": "Quel est le lien entre valeurs U et valeurs R ?",
+      "answer": "Ce sont des inverses : U = 1/R dans des unités correspondantes. Une valeur R de 20 ft²·°F·h/BTU donne un facteur U de 0,05 BTU/(h·ft²·°F), soit environ 0,284 W/(m²·K). Le convertisseur de résistance thermique traite les valeurs R."
+    }
+  ]
+}

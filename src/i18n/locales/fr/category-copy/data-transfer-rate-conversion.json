@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de débit de données",
+  "heroTagline": "Évaluez la bande passante, des bits par seconde aux gigaoctets par seconde.",
+  "description": "Les réseaux, les bus de stockage et les codecs choisissent chacun leur unité de débit. Ce guide les met en regard et vous montre comment comparer équitablement les débits.",
+  "intro": "Les bits par seconde dominent dans les réseaux, tandis que les octets par seconde sont courants pour le stockage et les utilitaires système. Gardez les deux en tête pour ne pas surestimer des durées de téléchargement ni sous-dimensionner des liaisons.",
+  "quickTips": [
+    "Divisez les Mbps par 8 pour estimer les MB/s. Multipliez les MB/s par 8 pour revenir aux bits par seconde.",
+    "Les débits annoncés pour l’accès Internet sont en mégabits. Les utilitaires de transfert de fichiers affichent généralement des mégaoctets par seconde.",
+    "La latence (ms) et le débit (Mbps) sont indépendants : une bande passante élevée ne garantit pas un temps de réponse rapide."
+  ],
+  "useCases": [
+    "Les ingénieurs réseau qui comparent des contrats WAN exprimés en Mbps avec des exigences applicatives écrites en MB/s.",
+    "Les équipes de contenu qui estiment les durées d’envoi de gros fichiers multimédias.",
+    "Les services informatiques qui vérifient que les fenêtres de sauvegarde tiennent dans la bande passante disponible."
+  ],
+  "seo": {
+    "title": "Convertisseur de débit de données (bps, Mbps, MB/s, Gbps)",
+    "description": "Convertissez des débits entre bits et octets par seconde, de Kbps à Gbps. Comprenez comment la bande passante annoncée se compare au débit réel."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi mes téléchargements sont-ils plus lents que mon forfait ?",
+      "answer": "Les forfaits annoncent des mégabits par seconde. Les téléchargements affichent souvent des mégaoctets par seconde. Divisez le débit du forfait par 8 pour estimer les vitesses maximales de téléchargement, avant la surcharge des protocoles."
+    },
+    {
+      "question": "Quelle est la différence pratique entre Mbps et MB/s ?",
+      "answer": "Les mégabits par seconde (Mbps) comptent des bits. Les mégaoctets par seconde (MB/s) comptent des octets. Comme un octet vaut huit bits, le nombre en MB/s est plus petit, mais il mesure le volume réel de fichiers déplacé."
+    },
+    {
+      "question": "Quand faut-il surveiller les Gbps plutôt que les Mbps ?",
+      "answer": "Utilisez les Gbps pour les liaisons de centres de données, le stockage haute performance ou les liaisons de cœur de réseau. Les Mbps restent la norme pour les réseaux locaux de bureau et les connexions grand public."
+    }
+  ]
+}

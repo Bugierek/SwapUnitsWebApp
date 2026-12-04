@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de débit volumique et référence",
+  "heroTagline": "Convertissez des L/min, m³/h, gallons par minute, CFM et barils par jour.",
+  "description": "Le débit volumique est le volume de fluide qui passe par unité de temps. Cette page met en relation les unités de débit métriques, US et impériales utilisées pour les pompes, ventilateurs, canalisations et le pétrole.",
+  "intro": "Les pompes et les robinets sont caractérisés en L/min ou en gallons par minute, la ventilation en m³/h ou en CFM, les cours d’eau en m³/s ou en pieds cubes par seconde, et la production de pétrole en barils par jour. Toutes les unités ci-dessous se convertissent via le mètre cube par seconde (m³/s). Les gallons sont des gallons US, sauf mention « impérial ».",
+  "quickTips": [
+    "1 gal (US)/min = 3,785411784 L/min ; 1 gal impérial/min = 4,54609 L/min.",
+    "1 CFM (ft³/min) = 28,316846592 L/min ≈ 1,699 m³/h.",
+    "1 m³/h ≈ 16,667 L/min, et un baril de pétrole fait 42 gallons US (158,987 L)."
+  ],
+  "useCases": [
+    "Les plombiers et installateurs d’irrigation qui dimensionnent des pompes en L/min ou en GPM.",
+    "Les techniciens CVC qui convertissent des débits de ventilateurs entre CFM et m³/h.",
+    "Les ingénieurs et analystes qui travaillent sur des débits de cours d’eau ou des cadences de production de pétrole."
+  ],
+  "seo": {
+    "title": "Convertisseur de débit volumique (L/min, m³/h, GPM, CFM)",
+    "description": "Convertissez le débit volumique entre litres par minute, mètres cubes par heure, gallons US et impériaux par minute, CFM et barils par jour, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "GPM désigne-t-il des gallons US ou impériaux ?",
+      "answer": "Aux États-Unis, GPM signifie gallons US par minute (3,785 L/min). Les anciens équipements britanniques et certains équipements du Commonwealth utilisent des gallons impériaux (4,546 L/min), environ 20 % plus grands. Ce convertisseur propose les deux ; les gallons sont US sauf mention « impérial »."
+    },
+    {
+      "question": "Qu’est-ce que le CFM ?",
+      "answer": "Les pieds cubes par minute, l’unité américaine habituelle pour le débit d’air des ventilateurs, soufflantes et systèmes CVC. 100 CFM font environ 169,9 m³/h ou 47,2 L/s."
+    }
+  ]
+}

@@ -32,7 +32,7 @@ export function LanguageSwitcher() {
           {locale}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[70] min-w-0">
+      <DropdownMenuContent align="end" className="z-[80] min-w-0">
         <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {t('Language')}
         </DropdownMenuLabel>

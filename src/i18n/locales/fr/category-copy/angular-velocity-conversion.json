@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de vitesse angulaire et référence",
+  "heroTagline": "Convertissez des tr/min, des rad/s, des degrés par seconde et des tours par seconde.",
+  "description": "La vitesse angulaire indique à quelle vitesse un objet tourne. Cette page relie le tour par minute au radian par seconde, l’unité du SI, et au degré par seconde.",
+  "intro": "Les moteurs et les entraînements sont donnés en tr/min, la physique et les logiciels de commande utilisent des rad/s, et les gyroscopes et capteurs de mouvement fournissent des degrés par seconde. Toutes les unités ci-dessous se convertissent via le radian par seconde (rad/s) ; un tour vaut 2π rad.",
+  "quickTips": [
+    "1 rpm = 2π/60 ≈ 0,10472 rad/s, et 1 rad/s ≈ 9,5493 rpm.",
+    "1 rpm = 6 °/s, donc un disque de 33⅓ rpm tourne de 200° par seconde.",
+    "1 rev/s = 60 rpm."
+  ],
+  "useCases": [
+    "Les ingénieurs qui convertissent les tr/min d’un moteur en rad/s pour les formules de couple et de puissance (P = T × ω).",
+    "Les concepteurs de drones et de robots qui lisent des vitesses de gyroscope en degrés par seconde.",
+    "Les étudiants qui passent des rpm aux rad/s en dynamique de rotation."
+  ],
+  "seo": {
+    "title": "Convertisseur de vitesse angulaire (rpm, rad/s, °/s)",
+    "description": "Convertissez la vitesse angulaire entre tours par minute, radians par seconde, degrés par seconde et tours par seconde, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "Comment obtenir la puissance à partir du couple et des tr/min ?",
+      "answer": "La puissance est le couple multiplié par la vitesse angulaire en rad/s : P (W) = T (N·m) × rpm × 2π/60. 200 N·m à 3 000 rpm donnent 200 × 314,16 rad/s ≈ 62,8 kW."
+    },
+    {
+      "question": "Les tr/min sont-ils la même chose que le hertz ?",
+      "answer": "Comme cadence de rotation, 60 rpm correspondent à un tour par seconde, soit 1 Hz en tant que fréquence. En rad/s, la même rotation vaut 2π rad/s : le hertz et le rad/s ne sont donc pas interchangeables ; la catégorie Fréquence convertit les rpm en Hz."
+    }
+  ]
+}

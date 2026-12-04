@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de température et guide",
+  "heroTagline": "Convertissez des degrés Celsius, Fahrenheit et des kelvins sans vous demander comment gérer les décalages.",
+  "description": "Les conversions de température demandent à la fois un changement d’échelle et un décalage. Cette page explique les formules et donne des repères pratiques pour la vie quotidienne et le travail de laboratoire.",
+  "intro": "Contrairement à la distance ou à la masse, les échelles de température ne sont pas de simples multiples les unes des autres. Les échelles Celsius et Fahrenheit comportent des décalages, tandis que le kelvin part du zéro absolu. Utilisez les indications ci-dessous pour ne pas vous tromper de formule et éviter des erreurs coûteuses.",
+  "quickTips": [
+    "Fahrenheit en Celsius : soustrayez 32, puis multipliez par 5/9. Celsius en Fahrenheit : multipliez par 9/5, puis ajoutez 32.",
+    "Le kelvin et le degré Celsius ont la même taille de degré ; ajoutez ou soustrayez 273,15 pour passer de l’un à l’autre.",
+    "Les recettes en Fahrenheit arrondissent souvent au multiple de 5 degrés le plus proche : convertissez, puis arrondissez pour correspondre aux graduations de votre four."
+  ],
+  "useCases": [
+    "Les techniciens CVC qui font concorder les réglages de thermostat entre interfaces en Celsius et en Fahrenheit.",
+    "Les chercheurs qui consignent des données environnementales en kelvins pour des simulations alors que le matériel de terrain relève des degrés Celsius.",
+    "Les cuisiniers amateurs qui adaptent des recettes étrangères aux réglages de leur four."
+  ],
+  "seo": {
+    "title": "Convertisseur de température (°C ⇄ °F ⇄ K)",
+    "description": "Convertissez des degrés Celsius, Fahrenheit et des kelvins avec des formules claires, des tableaux de référence et des conseils pratiques."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi la conversion de température exige-t-elle un décalage ?",
+      "answer": "Les échelles Celsius et Fahrenheit placent le zéro sur des phénomènes physiques différents (l’eau qui gèle et une saumure salée). À cause de ce décalage, il faut retirer 32° avant de changer l’échelle de la valeur en Fahrenheit."
+    },
+    {
+      "question": "Quand travailler en kelvins plutôt qu’en degrés Celsius ?",
+      "answer": "Le kelvin est indispensable pour les calculs scientifiques faisant intervenir les lois des gaz, la thermodynamique ou des écarts de température absolus. Il supprime les valeurs négatives et s’aligne directement sur les équations d’énergie."
+    },
+    {
+      "question": "0 °C est-il identique à 273 K ?",
+      "answer": "0 °C équivaut à 273,15 K. Le kelvin est décalé de 273,15 degrés par rapport au degré Celsius ; conservez donc toujours les décimales si votre travail exige de la précision."
+    }
+  ]
+}

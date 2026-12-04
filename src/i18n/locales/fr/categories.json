@@ -1,0 +1,595 @@
+{
+ "categories": {
+  "Currency": {
+   "name": "Devise",
+   "nameLower": "devise",
+   "keywords": [
+    "argent",
+    "change",
+    "monnaie",
+    "forex"
+   ]
+  },
+  "Length": {
+   "name": "Longueur",
+   "nameLower": "longueur",
+   "keywords": [
+    "distance",
+    "hauteur",
+    "largeur",
+    "profondeur",
+    "mesure"
+   ]
+  },
+  "Mass": {
+   "name": "Masse",
+   "nameLower": "masse",
+   "keywords": [
+    "poids",
+    "peser",
+    "pesée"
+   ]
+  },
+  "Temperature": {
+   "name": "Température",
+   "nameLower": "température",
+   "keywords": [
+    "climat",
+    "météo",
+    "chaleur"
+   ]
+  },
+  "Time": {
+   "name": "Temps",
+   "nameLower": "temps",
+   "keywords": [
+    "durée",
+    "intervalle",
+    "horloge",
+    "chrono"
+   ]
+  },
+  "Pressure": {
+   "name": "Pression",
+   "nameLower": "pression",
+   "keywords": [
+    "baromètre",
+    "compression",
+    "manomètre"
+   ]
+  },
+  "Area": {
+   "name": "Surface",
+   "nameLower": "surface",
+   "keywords": [
+    "aire",
+    "superficie",
+    "carré"
+   ]
+  },
+  "Volume": {
+   "name": "Volume",
+   "nameLower": "volume",
+   "keywords": [
+    "capacité",
+    "cube",
+    "liquide",
+    "contenance"
+   ]
+  },
+  "Energy": {
+   "name": "Énergie",
+   "nameLower": "énergie",
+   "keywords": [
+    "joules",
+    "calories",
+    "électricité",
+    "travail"
+   ]
+  },
+  "Speed": {
+   "name": "Vitesse",
+   "nameLower": "vitesse",
+   "keywords": [
+    "allure",
+    "rapidité",
+    "vélocité"
+   ]
+  },
+  "Fuel Economy": {
+   "name": "Consommation de carburant",
+   "nameLower": "consommation de carburant",
+   "keywords": [
+    "carburant",
+    "rendement",
+    "consommation",
+    "kilométrage",
+    "essence",
+    "diesel"
+   ]
+  },
+  "Data Storage": {
+   "name": "Stockage de données",
+   "nameLower": "stockage de données",
+   "keywords": [
+    "stockage",
+    "mémoire",
+    "disque",
+    "fichiers",
+    "octets"
+   ]
+  },
+  "Data Transfer Rate": {
+   "name": "Débit de données",
+   "nameLower": "débit de données",
+   "keywords": [
+    "débit",
+    "bande passante",
+    "réseau",
+    "internet",
+    "téléchargement",
+    "wifi"
+   ]
+  },
+  "SI Prefixes": {
+   "name": "Préfixes SI",
+   "nameLower": "préfixes SI",
+   "keywords": [
+    "préfixe",
+    "préfixes",
+    "métrique"
+   ]
+  },
+  "Bitcoin": {
+   "name": "Bitcoin",
+   "nameLower": "bitcoin",
+   "keywords": [
+    "crypto",
+    "cryptomonnaie",
+    "blockchain"
+   ]
+  },
+  "Power": {
+   "name": "Puissance",
+   "nameLower": "puissance",
+   "keywords": [
+    "wattage",
+    "watts",
+    "puissance électrique"
+   ]
+  },
+  "Force": {
+   "name": "Force",
+   "nameLower": "force",
+   "keywords": [
+    "poussée",
+    "newtons",
+    "effort"
+   ]
+  },
+  "Torque": {
+   "name": "Couple",
+   "nameLower": "couple",
+   "keywords": [
+    "couple de serrage",
+    "moment de force",
+    "serrage"
+   ]
+  },
+  "Density": {
+   "name": "Masse volumique",
+   "nameLower": "masse volumique",
+   "keywords": [
+    "densité",
+    "masse par volume",
+    "poids spécifique"
+   ]
+  },
+  "Angle": {
+   "name": "Angle",
+   "nameLower": "angle",
+   "keywords": [
+    "angles",
+    "angulaire",
+    "rotation",
+    "trigonométrie"
+   ]
+  },
+  "Acceleration": {
+   "name": "Accélération",
+   "nameLower": "accélération",
+   "keywords": [
+    "force g",
+    "gravité",
+    "pesanteur"
+   ]
+  },
+  "Angular Velocity": {
+   "name": "Vitesse angulaire",
+   "nameLower": "vitesse angulaire",
+   "keywords": [
+    "vitesse de rotation",
+    "rotation",
+    "tours par minute",
+    "rotatif"
+   ]
+  },
+  "Frequency": {
+   "name": "Fréquence",
+   "nameLower": "fréquence",
+   "keywords": [
+    "cycles",
+    "oscillation",
+    "hauteur du son"
+   ]
+  },
+  "Flow Rate": {
+   "name": "Débit volumique",
+   "nameLower": "débit volumique",
+   "keywords": [
+    "débit",
+    "débit volumétrique",
+    "pompe",
+    "écoulement"
+   ]
+  },
+  "Mass Flow Rate": {
+   "name": "Débit massique",
+   "nameLower": "débit massique",
+   "keywords": [
+    "débit massique",
+    "capacité de production",
+    "masse par temps"
+   ]
+  },
+  "Illuminance": {
+   "name": "Éclairement",
+   "nameLower": "éclairement",
+   "keywords": [
+    "niveau de lumière",
+    "luminosité",
+    "éclairage",
+    "lux"
+   ]
+  },
+  "Ratio": {
+   "name": "Rapport",
+   "nameLower": "rapport",
+   "keywords": [
+    "pourcentage",
+    "concentration",
+    "parties par"
+   ]
+  },
+  "Typography": {
+   "name": "Typographie",
+   "nameLower": "typographie",
+   "keywords": [
+    "taille de police",
+    "corps du texte",
+    "unités CSS",
+    "impression"
+   ]
+  },
+  "Dynamic Viscosity": {
+   "name": "Viscosité dynamique",
+   "nameLower": "viscosité dynamique",
+   "keywords": [
+    "viscosité",
+    "viscosité absolue",
+    "viscosité de l'huile"
+   ]
+  },
+  "Kinematic Viscosity": {
+   "name": "Viscosité cinématique",
+   "nameLower": "viscosité cinématique",
+   "keywords": [
+    "viscosité",
+    "viscosité de l'huile",
+    "grade de viscosité"
+   ]
+  },
+  "Temperature Difference": {
+   "name": "Écart de température",
+   "nameLower": "écart de température",
+   "keywords": [
+    "différence de température",
+    "variation de température",
+    "intervalle de température",
+    "delta t"
+   ]
+  },
+  "Heat Flux": {
+   "name": "Densité de flux thermique",
+   "nameLower": "densité de flux thermique",
+   "keywords": [
+    "flux thermique",
+    "irradiance",
+    "irradiance solaire",
+    "puissance par surface"
+   ]
+  },
+  "Thermal Conductivity": {
+   "name": "Conductivité thermique",
+   "nameLower": "conductivité thermique",
+   "keywords": [
+    "valeur lambda",
+    "coefficient lambda",
+    "conductivité d'un isolant"
+   ]
+  },
+  "Heat Transfer Coefficient": {
+   "name": "Coefficient de transfert thermique",
+   "nameLower": "coefficient de transfert thermique",
+   "keywords": [
+    "valeur U",
+    "coefficient U",
+    "transmission thermique",
+    "coefficient de transmission"
+   ]
+  },
+  "Thermal Insulance": {
+   "name": "Résistance thermique",
+   "nameLower": "résistance thermique",
+   "keywords": [
+    "valeur R",
+    "isolation",
+    "résistance à la chaleur",
+    "isolation vestimentaire"
+   ]
+  },
+  "Specific Heat Capacity": {
+   "name": "Capacité thermique massique",
+   "nameLower": "capacité thermique massique",
+   "keywords": [
+    "chaleur massique",
+    "chaleur spécifique",
+    "capacité calorifique"
+   ]
+  },
+  "Specific Energy": {
+   "name": "Énergie massique",
+   "nameLower": "énergie massique",
+   "keywords": [
+    "pouvoir calorifique",
+    "énergie par masse",
+    "densité énergétique massique"
+   ]
+  },
+  "Energy Density": {
+   "name": "Énergie volumique",
+   "nameLower": "énergie volumique",
+   "keywords": [
+    "densité énergétique",
+    "pouvoir calorifique",
+    "énergie par volume",
+    "pouvoir calorifique du gaz"
+   ]
+  },
+  "Linear Density": {
+   "name": "Masse linéique",
+   "nameLower": "masse linéique",
+   "keywords": [
+    "titre du fil",
+    "finesse de fibre",
+    "masse par longueur"
+   ]
+  },
+  "Surface Density": {
+   "name": "Masse surfacique",
+   "nameLower": "masse surfacique",
+   "keywords": [
+    "grammage",
+    "masse par surface",
+    "poids du tissu"
+   ]
+  },
+  "Electric Current": {
+   "name": "Courant électrique",
+   "nameLower": "courant électrique",
+   "keywords": [
+    "courant",
+    "ampères",
+    "intensité",
+    "milliampères"
+   ]
+  },
+  "Voltage": {
+   "name": "Tension électrique",
+   "nameLower": "tension électrique",
+   "keywords": [
+    "tension",
+    "volts",
+    "différence de potentiel",
+    "kilovolts"
+   ]
+  },
+  "Resistance": {
+   "name": "Résistance électrique",
+   "nameLower": "résistance électrique",
+   "keywords": [
+    "résistance",
+    "ohms",
+    "résistor",
+    "kilohms"
+   ]
+  },
+  "Electric Charge": {
+   "name": "Charge électrique",
+   "nameLower": "charge électrique",
+   "keywords": [
+    "capacité de batterie",
+    "ampères-heures",
+    "coulombs",
+    "milliampères-heures"
+   ]
+  },
+  "Capacitance": {
+   "name": "Capacité électrique",
+   "nameLower": "capacité électrique",
+   "keywords": [
+    "capacité",
+    "farads",
+    "condensateur",
+    "microfarads"
+   ]
+  },
+  "Inductance": {
+   "name": "Inductance",
+   "nameLower": "inductance",
+   "keywords": [
+    "henrys",
+    "bobine",
+    "self",
+    "millihenrys"
+   ]
+  },
+  "Conductance": {
+   "name": "Conductance",
+   "nameLower": "conductance",
+   "keywords": [
+    "siemens",
+    "mho",
+    "admittance"
+   ]
+  },
+  "Electrical Conductivity": {
+   "name": "Conductivité électrique",
+   "nameLower": "conductivité électrique",
+   "keywords": [
+    "conductivité",
+    "conductivité de l'eau",
+    "conductivité du sol",
+    "salinité"
+   ]
+  },
+  "Magnetic Flux Density": {
+   "name": "Densité de flux magnétique",
+   "nameLower": "densité de flux magnétique",
+   "keywords": [
+    "induction magnétique",
+    "champ magnétique",
+    "tesla",
+    "gauss",
+    "force d'un aimant"
+   ]
+  },
+  "Magnetic Field Strength": {
+   "name": "Intensité du champ magnétique",
+   "nameLower": "intensité du champ magnétique",
+   "keywords": [
+    "champ magnétique",
+    "œrsted",
+    "excitation magnétique",
+    "coercitivité"
+   ]
+  },
+  "Magnetic Flux": {
+   "name": "Flux magnétique",
+   "nameLower": "flux magnétique",
+   "keywords": [
+    "flux",
+    "weber",
+    "maxwell"
+   ]
+  },
+  "Luminance": {
+   "name": "Luminance",
+   "nameLower": "luminance",
+   "keywords": [
+    "luminosité",
+    "nits",
+    "luminosité de l'écran"
+   ]
+  },
+  "Radioactivity": {
+   "name": "Radioactivité",
+   "nameLower": "radioactivité",
+   "keywords": [
+    "activité",
+    "becquerel",
+    "curie",
+    "taux de désintégration"
+   ]
+  },
+  "Absorbed Dose": {
+   "name": "Dose absorbée",
+   "nameLower": "dose absorbée",
+   "keywords": [
+    "dose de rayonnement",
+    "gray",
+    "dose de rad"
+   ]
+  },
+  "Equivalent Dose": {
+   "name": "Dose équivalente",
+   "nameLower": "dose équivalente",
+   "keywords": [
+    "dose efficace",
+    "dose de rayonnement",
+    "sievert",
+    "rem"
+   ]
+  },
+  "Radiation Exposure": {
+   "name": "Exposition aux rayonnements",
+   "nameLower": "exposition aux rayonnements",
+   "keywords": [
+    "exposition",
+    "röntgen",
+    "irradiation"
+   ]
+  },
+  "Dose Rate": {
+   "name": "Débit de dose",
+   "nameLower": "débit de dose",
+   "keywords": [
+    "niveau de rayonnement",
+    "compteur Geiger",
+    "débit de dose équivalente"
+   ]
+  },
+  "Amount of Substance": {
+   "name": "Quantité de matière",
+   "nameLower": "quantité de matière",
+   "keywords": [
+    "moles",
+    "mole",
+    "chimie"
+   ]
+  },
+  "Molar Concentration": {
+   "name": "Concentration molaire",
+   "nameLower": "concentration molaire",
+   "keywords": [
+    "molarité",
+    "concentration",
+    "mmol/l"
+   ]
+  },
+  "Mass Concentration": {
+   "name": "Concentration massique",
+   "nameLower": "concentration massique",
+   "keywords": [
+    "concentration",
+    "mg/dl",
+    "unités de prise de sang"
+   ]
+  }
+ },
+ "sections": {
+  "Everyday": "Quotidien",
+  "Mechanics": "Mécanique",
+  "Fluids": "Fluides",
+  "Heat": "Chaleur",
+  "Materials": "Matériaux",
+  "Electricity": "Électricité",
+  "Magnetism": "Magnétisme",
+  "Light": "Lumière",
+  "Radiation": "Rayonnement",
+  "Chemistry": "Chimie",
+  "Digital and design": "Numérique et design",
+  "Money": "Argent",
+  "Reference": "Référence"
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’énergie volumique et référence",
+  "heroTagline": "Convertissez des MJ/m³, des BTU/ft³, des MJ/L et des BTU/gal.",
+  "description": "L’énergie volumique désigne ici l’énergie par unité de volume : le pouvoir calorifique d’un gaz ou d’un carburant liquide, ou ce qu’une batterie stocke par litre. Cette page relie le joule par mètre cube du SI aux unités en kilowattheure et en BTU.",
+  "intro": "Les pouvoirs calorifiques du gaz naturel sont donnés en MJ/m³ ou en BTU/ft³ (souvent écrits BTU/scf), ceux des carburants liquides en MJ/L ou en BTU par gallon américain, et ceux des batteries en Wh/L. Toutes les unités ci-dessous se convertissent via le joule par mètre cube (J/m³) ; le BTU est le BTU des tables internationales (International Table).",
+  "quickTips": [
+    "1 MJ/m³ ≈ 26,839 BTU/ft³, et 1 BTU/ft³ ≈ 0,037259 MJ/m³.",
+    "1 MJ/L ≈ 3 587,9 BTU/gal (US).",
+    "1 kWh/m³ = 1 Wh/L = 3,6 MJ/m³."
+  ],
+  "useCases": [
+    "Les distributeurs de gaz qui convertissent des pouvoirs calorifiques entre MJ/m³ et BTU/ft³.",
+    "Comparer des carburants liquides en MJ/L et en BTU par gallon.",
+    "Les ingénieurs en batteries qui convertissent une énergie volumique exprimée en Wh/L."
+  ],
+  "seo": {
+    "title": "Convertisseur d’énergie volumique (MJ/m³, BTU/ft³, MJ/L, BTU/gal)",
+    "description": "Convertissez l’énergie volumique et les pouvoirs calorifiques des carburants entre J/m³, MJ/m³, kWh/m³, MJ/L, kWh/L, BTU/ft³ et BTU par gallon américain."
+  },
+  "faq": [
+    {
+      "question": "L’énergie par volume est-elle la même grandeur que la pression ?",
+      "answer": "Elle a la même unité SI : 1 J/m³ = 1 Pa. Ce sont cependant des grandeurs différentes, et SwapUnits les garde donc séparées ; le convertisseur d’unités composées affiche une remarque lorsqu’il convertit l’une en l’autre."
+    },
+    {
+      "question": "Le pouvoir calorifique d’un gaz dépend-il des conditions ?",
+      "answer": "Oui. Le volume d’un gaz dépend de la température et de la pression, c’est pourquoi les pouvoirs calorifiques sont donnés dans des conditions de référence (mètres cubes standard ou normaux, pieds cubes standard). Convertissez des valeurs données dans les mêmes conditions."
+    }
+  ]
+}

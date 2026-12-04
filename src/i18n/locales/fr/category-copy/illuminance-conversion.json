@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’éclairement et référence",
+  "heroTagline": "Convertissez des lux, kilolux et bougies-pieds pour la conception d’éclairage.",
+  "description": "L’éclairement est la quantité de lumière qui tombe sur une surface. Cette page met en relation le lux, l’unité SI, et la bougie-pied utilisée dans l’éclairage américain.",
+  "intro": "Les normes internationales d’éclairage emploient le lux (lumens par mètre carré), tandis que l’éclairage et la photographie américains utilisent souvent la bougie-pied (lumens par pied carré). Toutes les unités ci-dessous se convertissent via le lux (lx).",
+  "quickTips": [
+    "1 fc ≈ 10,7639 lx, et 1 lx ≈ 0,0929 fc.",
+    "Les bureaux sont généralement éclairés à environ 300–500 lx, soit à peu près 30–50 fc.",
+    "Le plein soleil représente de l’ordre de 100 000 lx, soit 100 klx."
+  ],
+  "useCases": [
+    "Les concepteurs d’éclairage qui convertissent des normes entre lux et bougies-pieds.",
+    "Les photographes et les horticulteurs qui lisent des luxmètres dans l’une ou l’autre unité.",
+    "Les gestionnaires de bâtiments qui vérifient les niveaux d’éclairage des postes de travail."
+  ],
+  "seo": {
+    "title": "Convertisseur d’éclairement (lux, bougies-pieds)",
+    "description": "Convertissez l’éclairement entre lux, kilolux et bougies-pieds, avec des facteurs exacts issus du lumen par mètre carré et par pied carré."
+  },
+  "faq": [
+    {
+      "question": "Quelle est la différence entre lux et lumens ?",
+      "answer": "Les lumens mesurent la lumière totale émise par une source ; les lux mesurent la part qui tombe sur chaque mètre carré. 1 000 lumens répartis uniformément sur 10 m² donnent 100 lx."
+    },
+    {
+      "question": "Pourquoi une bougie-pied vaut-elle environ 10,76 lux ?",
+      "answer": "Une bougie-pied est un lumen par pied carré, et un mètre carré fait environ 10,7639 pieds carrés : un lumen sur un pied carré est donc 10,7639 fois plus dense que sur un mètre carré."
+    }
+  ]
+}

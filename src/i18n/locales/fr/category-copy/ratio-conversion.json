@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de pourcentage et de ppm",
+  "heroTagline": "Convertissez des pour cent, des pour mille, des points de base, des ppm et des ppb.",
+  "description": "Ces unités expriment le rapport entre deux grandeurs de même nature. Cette page convertit entre pour cent, pour mille, points de base et parties par million ou par milliard.",
+  "intro": "La finance exprime les variations de taux en points de base, la chimie et les limites environnementales utilisent les ppm et les ppb, et les parts de la vie courante s’expriment en pour cent. Ce sont tous des rapports purs : 1 % est une partie sur 100, 1 ppm une partie sur un million. Toutes les unités ci-dessous se convertissent via le pour cent (%).",
+  "quickTips": [
+    "1 % = 10 ‰ = 100 points de base = 10 000 ppm.",
+    "1 ppm = 1 000 ppb = 0,0001 %.",
+    "Une hausse de taux de 0,25 point de pourcentage fait 25 points de base."
+  ],
+  "useCases": [
+    "Les investisseurs et les analystes qui convertissent des variations de taux entre points de pourcentage et points de base.",
+    "Les chimistes et les ingénieurs en environnement qui convertissent entre ppm, ppb et pour cent.",
+    "Toute personne qui vérifie une concentration ou une part écrite sous une autre forme."
+  ],
+  "seo": {
+    "title": "Convertisseur de pour cent, ppm et points de base",
+    "description": "Convertissez des rapports entre pour cent, pour mille, points de base, parties par million et parties par milliard, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "Le ppm est-il la même chose que le mg/L ?",
+      "answer": "Seulement de façon approximative, et uniquement pour des solutions diluées dans l’eau, où un litre pèse environ un kilogramme. Le ppm est un rapport pur (par exemple des mg par kg) ; le mg/L est une masse par volume. Cette page ne convertit que les rapports."
+    },
+    {
+      "question": "Qu’est-ce qu’un point de base ?",
+      "answer": "Un centième de point de pourcentage, soit 0,01 %. Les taux d’intérêt et les rendements obligataires évoluent en points de base : passer de 4,00 % à 4,25 % représente 25 points de base. SwapUnits l’écrit bp, car bps se lit comme des bits par seconde."
+    }
+  ]
+}

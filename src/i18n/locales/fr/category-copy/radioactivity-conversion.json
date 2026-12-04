@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de radioactivité (Bq, Ci, dpm)",
+  "heroTagline": "Convertissez des becquerels, curies, millicuries et désintégrations par minute.",
+  "description": "La radioactivité (activité) est le nombre de désintégrations nucléaires par seconde dans une source radioactive. Cette page convertit entre le becquerel SI, le curie et ses fractions, et les désintégrations par minute.",
+  "intro": "Les doses de médecine nucléaire et les sources de laboratoire sont données en millicuries (mCi) ou en mégabecquerels (MBq), les sources scellées en curies (Ci) ou en gigabecquerels (GBq), les échantillons environnementaux en becquerels (Bq) ou en picocuries (pCi), et les comptages de laboratoire en désintégrations par minute (dpm). Un becquerel est une désintégration par seconde. Toutes les unités ci-dessous se convertissent via le becquerel (Bq).",
+  "quickTips": [
+    "1 Ci = 3,7 × 10¹⁰ Bq = 37 GBq exactement.",
+    "1 mCi = 37 MBq ; une dose de 10 mCi fait donc 370 MBq.",
+    "1 Bq = 60 dpm, et 1 pCi = 0,037 Bq = 2,22 dpm."
+  ],
+  "useCases": [
+    "Convertir des doses de médecine nucléaire entre mCi et MBq.",
+    "Lire des activités de sources en Ci, GBq et TBq.",
+    "Transformer des comptages de laboratoire en dpm en becquerels."
+  ],
+  "seo": {
+    "title": "Convertisseur de radioactivité (becquerel, curie, mCi, MBq)",
+    "description": "Convertissez la radioactivité entre becquerels, kilo- à térabecquerels, curies, milli- à picocuries et désintégrations par minute, avec 1 Ci = 3,7 × 10¹⁰ Bq exactement."
+  },
+  "faq": [
+    {
+      "question": "Combien de becquerels y a-t-il dans un curie ?",
+      "answer": "Exactement 3,7 × 10¹⁰ (37 milliards) : 1 Ci = 37 GBq, 1 mCi = 37 MBq et 1 µCi = 37 kBq."
+    },
+    {
+      "question": "Qu’est-ce qu’un becquerel ?",
+      "answer": "L’unité SI d’activité : une désintégration radioactive par seconde (Bq = s⁻¹). En désintégrations par minute, cela fait 60 dpm."
+    }
+  ]
+}

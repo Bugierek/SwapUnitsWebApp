@@ -30,7 +30,7 @@ import {
   resolveUnitCandidates,
   rewriteCaseExactNotations,
 } from '@/lib/conversion-query-parser';
-import { normalizeLocaleQuery } from '@/lib/finder-locale';
+import { getFinderLocale, normalizeLocaleQuery } from '@/lib/finder-locale';
 import { SUPERSCRIPT_DIGITS, foldTypedCharacters, toSuperscript } from '@/lib/notation-text';
 import { unitNameInSentence } from '@/lib/unit-label';
 import { interpolate, msg, joinList } from '@/i18n/translate';
@@ -755,7 +755,8 @@ function tokenize(text: string): Token[] | CompoundError {
       }
       const word = text.slice(index, end);
       const lower = word.toLowerCase();
-      if (lower === 'per') {
+      // "per", or the chosen language's word for it (French "kN par cm²")
+      if (lower === 'per' || getFinderLocale()?.perWords.includes(lower)) {
         tokens.push({ kind: 'div' });
       } else if (lower === 'square' || lower === 'sq' || lower === 'cubic' || lower === 'cu') {
         tokens.push({ kind: 'modifier', value: lower.startsWith('s') ? 2 : 3 });
@@ -1575,11 +1576,14 @@ const isPlainSi = (side: CompoundSide, siUnit: string) =>
 
 const withUnit = (number: number, unit: string) => `${formatCompoundNumber(number)}${unit ? ` ${unit}` : ''}`;
 
-/** The working, one step per line: the from side in SI, the to side in SI, and the division. */
-export function describeWorking(answer: CompoundAnswer): string[] {
+/**
+ * The working, one step per line: the from side in SI, the to side in SI, and the division. A step
+ * with words is a Say (the page translates it); the others are formulas, shown as they are.
+ */
+export function describeWorkingSteps(answer: CompoundAnswer): Array<string | Say> {
   const { value, from, to, siUnit, siValue, result } = answer;
   const torque = siUnit === 'N·m';
-  const lines: string[] = [];
+  const lines: Array<string | Say> = [];
   if (!isPlainSi(from, siUnit)) {
     const factors = describeFactors(from, torque);
     const times = value === 1 ? '' : `${formatCompoundNumber(value)} × `;
@@ -1593,10 +1597,21 @@ export function describeWorking(answer: CompoundAnswer): string[] {
     const factors = describeFactors(target, torque);
     const inSi = withUnit(target.factor, siUnit);
     lines.push(factors === inSi ? `1 ${target.display} = ${factors}` : `1 ${target.display} = ${factors} = ${inSi}`);
-    lines.push(`${withUnit(siValue, siUnit)} ÷ ${inSi} per ${target.display} = ${formatCompoundNumber(targetResult)} ${target.display}`);
+    lines.push(
+      say(msg('{amountNum} ÷ {factorNum} per {unit} = {resultNum}'), {
+        amountNum: withUnit(siValue, siUnit),
+        factorNum: inSi,
+        unit: target.display,
+        resultNum: `${formatCompoundNumber(targetResult)} ${target.display}`,
+      }),
+    );
   }
   return lines;
 }
+
+/** The working in English. */
+export const describeWorking = (answer: CompoundAnswer): string[] =>
+  describeWorkingSteps(answer).map((line) => (typeof line === 'string' ? line : sayText(line)));
 
 const displaySides = new Map<string, CompoundSide | null>();
 

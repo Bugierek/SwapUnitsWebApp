@@ -863,7 +863,7 @@ const baseCategoryInfo: Record<UnitCategory, Omit<CategoryInfo, 'category' | 'sl
       {
         question: 'How do I convert between two prefixes?',
         answer:
-          'Subtract the exponents. For example, converting from milli (10⁻³) to nano (10⁻⁹) means a shift of 10⁻³ − (10⁻⁹) = 10⁶, so you multiply by one million.',
+          'Subtract the exponents. For example, converting from milli (10⁻³) to nano (10⁻⁹) means a shift of −3 − (−9) = 6 in the exponent, so you multiply by 10⁶, one million.',
       },
       {
         question: 'Where do these values come from?',

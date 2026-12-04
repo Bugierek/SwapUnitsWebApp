@@ -18,7 +18,7 @@ import {
   convertCompoundQuery,
   describeAnswerParts,
   describeAtomValue,
-  describeWorking,
+  describeWorkingSteps,
   formatCompoundNumber,
   formatCompoundPlain,
   joinTranslated,
@@ -92,7 +92,7 @@ function AnswerCard({ answer }: { answer: CompoundAnswer }) {
   const names = useNames();
   const numbers = useNumbers();
   const sayIt = useSay();
-  const working = describeWorking(answer);
+  const working = describeWorkingSteps(answer).map((line) => (typeof line === 'string' ? numbers.text(line) : sayIt(line)));
   const rows = Array.from(readAsRows(answer));
   const categoryValues = answer.to ? [] : listCategoryValues(answer);
   const { left, right } = describeAnswerParts(answer);
@@ -173,7 +173,7 @@ function AnswerCard({ answer }: { answer: CompoundAnswer }) {
           <ol className="space-y-1 rounded-xl bg-[hsl(var(--control-background))] px-4 py-3 text-sm text-foreground">
             {working.map((line) => (
               <li key={line} className="break-words tabular-nums">
-                {numbers.text(line)}
+                {line}
               </li>
             ))}
           </ol>

@@ -24,7 +24,7 @@
     },
     {
       "question": "Jak przeliczyć jeden przedrostek na drugi?",
-      "answer": "Odejmij wykładniki. Na przykład przeliczenie z milli (10⁻³) na nano (10⁻⁹) oznacza przesunięcie o 10⁻³ − (10⁻⁹) = 10⁶, więc mnożysz przez milion."
+      "answer": "Odejmij wykładniki. Na przykład przeliczenie z milli (10⁻³) na nano (10⁻⁹) oznacza przesunięcie wykładnika o −3 − (−9) = 6, więc mnożysz przez 10⁶, czyli milion."
     },
     {
       "question": "Skąd pochodzą te wartości?",

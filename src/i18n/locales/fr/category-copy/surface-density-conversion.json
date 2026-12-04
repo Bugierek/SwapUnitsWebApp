@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de masse surfacique (GSM, oz/yd², kg/m²)",
+  "heroTagline": "Convertissez des GSM, oz/yd², oz/ft², kg/m² et lb/ft².",
+  "description": "La masse surfacique est la masse par unité de surface. C’est ainsi que l’on exprime le poids des tissus et des papiers, et la façon dont des charges et des revêtements se répartissent sur une surface.",
+  "intro": "Le poids des papiers et des tissus est donné en grammes par mètre carré (GSM) dans la plus grande partie du monde et en onces par yard carré aux États-Unis ; les toitures, les dépôts galvaniques et les charges de plancher utilisent les kg/m² ou les lb/ft². Toutes les unités ci-dessous se convertissent via le kilogramme par mètre carré (kg/m²).",
+  "quickTips": [
+    "1 oz/yd² ≈ 33,906 g/m², et 100 g/m² ≈ 2,949 oz/yd².",
+    "Le papier de bureau fait 80 g/m² (environ 2,36 oz/yd²) ; un denim de 12 oz fait environ 407 g/m².",
+    "1 lb/ft² ≈ 4,8824 kg/m²."
+  ],
+  "useCases": [
+    "Les acheteurs de tissus qui convertissent des poids entre GSM et oz/yd².",
+    "Les imprimeurs qui comparent le grammage des papiers.",
+    "Les ingénieurs qui convertissent des charges surfaciques et des masses de revêtement entre kg/m² et lb/ft²."
+  ],
+  "seo": {
+    "title": "Convertisseur de GSM en oz/yd² (poids des tissus et du papier)",
+    "description": "Convertissez la masse surfacique entre g/m² (GSM), oz/yd², oz/ft², kg/m² et lb/ft² : poids des tissus, des papiers et des revêtements."
+  },
+  "faq": [
+    {
+      "question": "Comment convertir des GSM en onces par yard carré ?",
+      "answer": "Divisez par environ 33,906 : 200 GSM font environ 5,9 oz/yd², 340 GSM environ 10 oz/yd². Multipliez les oz/yd² par 33,906 pour obtenir des GSM."
+    },
+    {
+      "question": "GSM est-il identique à g/m² ?",
+      "answer": "Oui. GSM signifie grammes par mètre carré, le grammage du papier et le poids d’un tissu."
+    }
+  ]
+}

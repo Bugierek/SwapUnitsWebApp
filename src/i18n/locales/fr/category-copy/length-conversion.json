@@ -1,0 +1,34 @@
+{
+  "title": "Convertisseur de longueurs et référence",
+  "heroTagline": "Comparez des distances, des nanomètres aux vols intercontinentaux.",
+  "description": "La référence des longueurs rassemble les mesures métriques et impériales pour que vous puissiez passer des mètres aux pieds et aux miles sans ouvrir un manuel.",
+  "intro": "La longueur est à la base de l’ingénierie, de la construction, de la cartographie et des projets de bricolage de tous les jours. Les tableaux et les conseils ci-dessous présentent l’unité de base du SI (le mètre), la façon dont les autres unités s’y rapportent et les conversions les plus demandées.",
+  "quickTips": [
+    "Pour passer du métrique à l’impérial, retenez que 1 mètre vaut environ 3,28084 pieds et que 1 pouce vaut exactement 25,4 millimètres.",
+    "Lorsque vous changez l’échelle de plans, vérifiez les puissances : passer d’une longueur à une surface ou à un volume exige d’élever le facteur de conversion au carré ou au cube.",
+    "Utilisez les kilomètres pour les distances routières, les mètres pour les plans de bâtiment et les millimètres pour les tolérances d’usinage ou d’impression 3D."
+  ],
+  "useCases": [
+    "Les architectes qui traduisent des plans de site entre tailles standard métriques et impériales.",
+    "Les équipes logistiques qui comparent la longueur de palettes aux dimensions de conteneurs.",
+    "Les voyageurs qui comparent des parcours de course ou de randonnée partagés dans un autre système d’unités."
+  ],
+  "seo": {
+    "title": "Convertisseur de longueurs et tableau",
+    "description": "Convertissez entre mètres, pieds, miles, pouces et plus encore, avec des tableaux de référence rapides et des conseils sur l’usage de chaque unité de longueur."
+  },
+  "faq": [
+    {
+      "question": "Quelle est l’unité de base de la longueur ?",
+      "answer": "Le mètre (m) est l’unité de base du SI. Toutes les autres mesures de longueur du tableau se ramènent au mètre, ce qui garantit des calculs cohérents."
+    },
+    {
+      "question": "Comment convertir rapidement des pouces en millimètres ?",
+      "answer": "Multipliez les pouces par 25,4 pour obtenir des millimètres. Cette relation étant exacte, elle est fiable pour l’ingénierie et l’usinage."
+    },
+    {
+      "question": "Pourquoi les géomètres préfèrent-ils les mètres aux pieds ?",
+      "answer": "Le mètre est directement lié au système de référence géodésique mondial, ce qui facilite beaucoup l’intégration des données GPS aux instruments de topographie."
+    }
+  ]
+}

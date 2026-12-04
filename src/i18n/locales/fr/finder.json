@@ -1,0 +1,77 @@
+{
+ "connectors": [
+  "en",
+  "à",
+  "vers"
+ ],
+ "fromWords": [
+  "de",
+  "des",
+  "du"
+ ],
+ "stopWords": [
+  "combien valent",
+  "combien vaut",
+  "combien y a t il de",
+  "combien y a-t-il de",
+  "combien de",
+  "combien font",
+  "combien fait",
+  "combien",
+  "convertisseur",
+  "ça fait",
+  "quel est",
+  "convertir",
+  "conversion",
+  "convertis",
+  "calculer",
+  "calcule",
+  "font",
+  "fait",
+  "égale",
+  "égalent",
+  "égal",
+  "équivaut",
+  "équivalent",
+  "c'est",
+  "est"
+ ],
+ "perWords": [
+  "par"
+ ],
+ "exactCase": {
+  "ch": "PS",
+  "CH": "PS"
+ },
+ "compoundTokens": {
+  "ft": [
+   "pieds",
+   "pied"
+  ],
+  "in": [
+   "pouces",
+   "pouce"
+  ],
+  "lb": [
+   "livres",
+   "livre"
+  ],
+  "oz": [
+   "onces",
+   "once"
+  ],
+  "h": [
+   "heures",
+   "heure"
+  ],
+  "min": [
+   "minutes",
+   "minute"
+  ],
+  "s": [
+   "secondes",
+   "seconde",
+   "sec"
+  ]
+ }
+}

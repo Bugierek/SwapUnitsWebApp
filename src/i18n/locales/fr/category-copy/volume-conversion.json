@@ -1,0 +1,38 @@
+{
+  "title": "Convertisseur de volume et référence des liquides",
+  "heroTagline": "Versez en toute confiance entre litres, gallons, tasses, cuillères et mesures cubes.",
+  "description": "Le volume relie la cuisine de tous les jours à la production industrielle par lots. Cette page clarifie la façon dont les unités de volume se rapportent les unes aux autres et donne un contexte rapide pour les systèmes métrique et US.",
+  "intro": "Utilisez le tableau des volumes pour vous repérer entre litres, gallons et mesures cubes lorsque vous concevez des recettes, des lots de produits chimiques ou des contenants de stockage. Des conversions cohérentes maintiennent rendements et coûts dans les clous.",
+  "quickTips": [
+    "Un litre fait 1,05669 quart de gallon liquide US. Vérifiez si une recette indique des unités US ou impériales ; les gallons britanniques sont environ 20 % plus grands.",
+    "Les millilitres (mL) et les centimètres cubes (cm³) sont interchangeables : un centimètre cube d’eau fait exactement un millilitre.",
+    "Pour les citernes de transport, les mètres cubes (m³) se convertissent facilement en litres en multipliant par 1 000."
+  ],
+  "useCases": [
+    "Les baristas qui convertissent des recettes de sirop issues de lots d’essai métriques vers des cartes de café en onces.",
+    "Les brasseurs qui font correspondre des volumes de maische exprimés en gallons avec un équipement gradué en litres.",
+    "Les techniciens de laboratoire qui dosent des réactifs avec un équipement étalonné en centimètres cubes."
+  ],
+  "seo": {
+    "title": "Convertisseur de volume (litres, gallons, mL)",
+    "description": "Convertissez des litres en gallons, millilitres, tasses et mètres cubes. Découvrez des conseils pratiques et des tableaux de volume pour la cuisine, le laboratoire et l’industrie."
+  },
+  "faq": [
+    {
+      "question": "Les gallons US et britanniques sont-ils identiques ?",
+      "answer": "Non. Un gallon US fait 3,78541 litres, alors qu’un gallon impérial fait 4,54609 litres. Vérifiez toujours avec quelle mesure vous travaillez."
+    },
+    {
+      "question": "Comment convertir des cuillères à café en millilitres ?",
+      "answer": "Dans le système US, 1 cuillère à café équivaut à environ 4,92892 mL. Beaucoup de conversions culinaires arrondissent à 5 mL par commodité."
+    },
+    {
+      "question": "Que représente un mètre cube ?",
+      "answer": "Un mètre cube équivaut à 1 000 litres. Imaginez une boîte d’un mètre de côté. C’est une unité courante pour les services des eaux, la logistique et les coulées de béton."
+    },
+    {
+      "question": "Combien de millilitres y a-t-il dans une tasse ?",
+      "answer": "Une tasse US fait 8 onces liquides US, soit 236,588 mL. Les étiquettes nutritionnelles américaines l’arrondissent à 240 mL, et les recettes d’Australie, du Canada et de Nouvelle-Zélande utilisent souvent une tasse métrique de 250 mL ; vérifiez donc l’origine d’une recette."
+    }
+  ]
+}

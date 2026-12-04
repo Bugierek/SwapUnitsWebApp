@@ -130,6 +130,7 @@ export default function CompoundUnitConverterPage() {
             {EXAMPLES.map((example) => {
               const result = convertCompoundQuery(example);
               const right = result.ok ? describeAnswerParts(result.answers[0]).right : null;
+              const [fromPart, toPart] = example.split(' to ');
               return (
                 <li key={example}>
                   <Link
@@ -137,7 +138,9 @@ export default function CompoundUnitConverterPage() {
                     scroll={false}
                     className="flex flex-col rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm transition hover:border-primary/60 hover:bg-primary/5"
                   >
-                    <span className="font-medium text-foreground">{example}</span>
+                    <span className="font-medium text-foreground">
+                      <T vars={{ from: <N>{fromPart}</N>, to: toPart }}>{'{from} to {to}'}</T>
+                    </span>
                     {right && <span className="text-muted-foreground">
                       = <N>{right}</N>
                     </span>}

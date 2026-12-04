@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’exposition aux rayonnements (röntgen, C/kg)",
+  "heroTagline": "Convertissez des röntgens, milliröntgens, microröntgens et coulombs par kilogramme.",
+  "description": "L’exposition mesure dans quelle mesure un rayonnement X ou gamma ionise l’air : la charge qu’il libère par kilogramme d’air. Cette page convertit entre le röntgen et le coulomb par kilogramme SI.",
+  "intro": "Les radiamètres et la dosimétrie plus ancienne expriment l’exposition en röntgens (R), milliröntgens (mR) ou microröntgens (µR) ; l’unité SI est le coulomb par kilogramme (C/kg). Un röntgen vaut exactement 2,58 × 10⁻⁴ C/kg. Toutes les unités ci-dessous se convertissent via le coulomb par kilogramme (C/kg).",
+  "quickTips": [
+    "1 R = 2,58 × 10⁻⁴ C/kg exactement.",
+    "1 C/kg vaut environ 3 876 R.",
+    "1 R = 1 000 mR = 1 000 000 µR."
+  ],
+  "useCases": [
+    "Convertir des relevés de radiamètre entre R, mR et µR.",
+    "Exprimer des valeurs d’exposition en unités SI (C/kg).",
+    "Lire d’anciens documents de radioprotection."
+  ],
+  "seo": {
+    "title": "Convertisseur de röntgen en C/kg (exposition aux rayonnements)",
+    "description": "Convertissez l’exposition aux rayonnements entre röntgens, milliröntgens, microröntgens et coulombs par kilogramme, avec 1 R = 2,58 × 10⁻⁴ C/kg exactement."
+  },
+  "faq": [
+    {
+      "question": "Combien de coulombs par kilogramme fait un röntgen ?",
+      "answer": "Exactement 2,58 × 10⁻⁴ C/kg ; 1 C/kg vaut donc environ 3 876 R."
+    },
+    {
+      "question": "Un röntgen est-il une dose ?",
+      "answer": "Non. Le röntgen mesure une exposition : l’ionisation que les rayons X ou gamma produisent dans l’air. La dose absorbée (gray, rad) et la dose équivalente (sievert, rem) sont des grandeurs distinctes."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Bibliothèque de conversion du stockage de données",
+  "heroTagline": "Passez des octets aux kilooctets, mégaoctets et téraoctets avec exactitude, en décimal ou en binaire.",
+  "description": "Les fabricants de supports de stockage et les systèmes d’exploitation alternent entre unités décimales (puissances de 10) et binaires (puissances de 2). Cette référence clarifie les deux systèmes pour que les rapports de capacité cessent de se contredire.",
+  "intro": "Les disques durs, les SSD, les barrettes mémoire et les systèmes de fichiers suivent chacun des conventions différentes. Le tableau met en regard les unités décimales (kB, MB, GB) et leurs équivalents binaires (KiB, MiB, GiB), pour que vous sachiez de quel espace vous disposez réellement.",
+  "quickTips": [
+    "Les fabricants annoncent des gigaoctets décimaux (1 GB = 1 000 000 000 octets). Les systèmes d’exploitation affichent souvent des gibioctets binaires (1 GiB = 1 073 741 824 octets).",
+    "Pour dimensionner de la RAM, utilisez des unités binaires (MiB, GiB), qui correspondent à la façon dont les processeurs adressent la mémoire.",
+    "Divisez par 1024 (et non par 1000) pour passer d’une unité à préfixe binaire à une autre."
+  ],
+  "useCases": [
+    "Les équipes informatiques qui rapprochent la capacité annoncée et l’espace disque utilisé indiqué par le système.",
+    "Les développeurs qui dimensionnent caches, journaux et envois de fichiers dans des unités cohérentes d’un service à l’autre.",
+    "Les particuliers qui comparent des offres de stockage en ligne mêlant téraoctets et gibioctets."
+  ],
+  "seo": {
+    "title": "Convertisseur de stockage de données (KB, MB, GB, TB, GiB)",
+    "description": "Convertissez les tailles de stockage numérique en toute confiance. Comprenez la différence entre unités décimales et binaires et utilisez chaque fois le bon facteur."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi mon ordinateur affiche-t-il moins d’espace que celui annoncé ?",
+      "answer": "Les fabricants utilisent des unités décimales : un disque de 1 TB équivaut à 1 000 000 000 000 octets. Les systèmes d’exploitation divisent souvent par 1 073 741 824 pour afficher des gibioctets (GiB), ce qui donne un nombre plus petit."
+    },
+    {
+      "question": "Quelle est la différence entre MB et MiB ?",
+      "answer": "1 MB (mégaoctet) = 1 000 000 octets. 1 MiB (mébioctet) = 1 048 576 octets. Les développeurs préfèrent le MiB pour éviter toute ambiguïté dans les calculs de taille mémoire."
+    },
+    {
+      "question": "Combien de gigaoctets y a-t-il dans un téraoctet ?",
+      "answer": "En décimal, 1 TB équivaut à 1 000 GB. En binaire, 1 TiB équivaut à 1 024 GiB. Vérifiez quel préfixe votre outil affiche avant de convertir."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de densité de flux magnétique (tesla, gauss)",
+  "heroTagline": "Convertissez des teslas, gauss, millitesla, microtesla et milligauss.",
+  "description": "La densité de flux magnétique (le champ B) est ce que lit un magnétomètre, un gaussmètre ou un appareil de mesure de champs électromagnétiques. Cette page convertit entre le tesla SI, le gauss du système CGS et leurs fractions.",
+  "intro": "Les appareils d’IRM et les aimants de laboratoire sont caractérisés en teslas (T), les aimants permanents en gauss (G) ou en kilogauss (kG), le champ terrestre en microteslas (µT) ou en nanoteslas (nT), et l’exposition aux champs électromagnétiques en milligauss (mG). Un tesla vaut exactement 10 000 gauss. Toutes les unités ci-dessous se convertissent via le tesla (T).",
+  "quickTips": [
+    "1 T = 10 000 G, et 1 mT = 10 G.",
+    "1 µT = 10 mG : un relevé de 2 mG correspond à 0,2 µT.",
+    "Un G majuscule seul est le gauss et un g minuscule le gramme ; T est le tesla et t la tonne."
+  ],
+  "useCases": [
+    "Convertir des intensités de champ d’aimants et d’IRM entre T et G.",
+    "Lire des résultats d’appareils de mesure de champs électromagnétiques en mG ou en µT.",
+    "Travailler avec des données géomagnétiques en nT."
+  ],
+  "seo": {
+    "title": "Convertisseur de tesla en gauss (T, G, mT, µT, mG)",
+    "description": "Convertissez la densité de flux magnétique entre teslas, gauss, kilogauss, millitesla, microtesla, nanotesla et milligauss, avec 1 T = 10 000 G exactement."
+  },
+  "faq": [
+    {
+      "question": "Combien de gauss y a-t-il dans un tesla ?",
+      "answer": "Exactement 10 000. Ainsi, un appareil d’IRM de 1,5 T fait 15 000 G, et un aimant de 3 000 G fait 0,3 T."
+    },
+    {
+      "question": "Comment convertir des milligauss en microteslas ?",
+      "answer": "Divisez par 10 : 1 mG = 0,1 µT ; 5 mG font donc 0,5 µT et 1 µT fait 10 mG."
+    }
+  ]
+}

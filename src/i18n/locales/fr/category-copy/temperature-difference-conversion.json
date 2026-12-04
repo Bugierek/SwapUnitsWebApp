@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’écart de température et référence",
+  "heroTagline": "Convertissez une variation de température entre °C, °F, K et °R.",
+  "description": "Un écart de température est l’ampleur d’une variation ou d’une différence entre deux températures, et non un relevé. Le convertir n’utilise que la taille du degré, sans les décalages des échelles de température.",
+  "intro": "Une hausse de 10 °C est une hausse de 18 °F, alors qu’un relevé de 10 °C vaut 50 °F : les écarts ignorent le décalage de 32 degrés. Le kelvin et le degré Celsius ont la même taille, de même que les degrés Fahrenheit et Rankine. Toutes les unités ci-dessous se convertissent via le kelvin (ΔK) ; utilisez le convertisseur de température pour les relevés.",
+  "quickTips": [
+    "Une variation de 1 °C = une variation de 1 K = une variation de 1,8 °F.",
+    "Une variation de 1 °F = 5/9 °C ≈ 0,5556 °C.",
+    "Un écart de 20 °F fait environ 11,1 °C ; une hausse de 5 K fait 9 °F."
+  ],
+  "useCases": [
+    "Les ingénieurs CVC qui convertissent des écarts de température de calcul entre °F et K.",
+    "Lire des chiffres climatiques, comme un réchauffement de 1,5 °C, sous la forme 2,7 °F.",
+    "Les travaux de laboratoire qui indiquent des vitesses de chauffe et des tolérances dans l’une ou l’autre échelle."
+  ],
+  "seo": {
+    "title": "Convertisseur d’écart de température (Δ°C, Δ°F, K)",
+    "description": "Convertissez une variation ou un intervalle de température entre degrés Celsius, Fahrenheit, kelvins et degrés Rankine : une hausse de 10 °C est une hausse de 18 °F."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi une hausse de 10 °C fait-elle 18 °F et non 50 °F ?",
+      "answer": "Convertir un relevé ajoute le décalage de 32 degrés : 10 °C font 50 °F. Un écart n’a pas de décalage, seulement la taille du degré : un degré Celsius vaut 1,8 degré Fahrenheit, donc une hausse de 10 °C est une hausse de 18 °F."
+    },
+    {
+      "question": "Les écarts en kelvins et en degrés Celsius sont-ils identiques ?",
+      "answer": "Oui. Le kelvin et le degré Celsius ont la même taille ; une variation de 1 K est donc une variation de 1 °C. Seuls les zéros diffèrent (0 °C = 273,15 K), et les écarts ne les utilisent pas."
+    }
+  ]
+}

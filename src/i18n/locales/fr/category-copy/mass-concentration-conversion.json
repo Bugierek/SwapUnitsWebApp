@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de concentration massique (mg/dL, mg/L, g/L)",
+  "heroTagline": "Convertissez des mg/dL, mg/L, g/dL, g/L, µg/L et ng/mL.",
+  "description": "La concentration massique est la masse d’une substance dissoute par volume de solution. Les bilans de laboratoire, les analyses d’eau et les taux de médicaments emploient chacun leurs propres unités ; cette page convertit entre elles.",
+  "intro": "Les bilans de laboratoire américains donnent de nombreux résultats en milligrammes par décilitre (mg/dL) ou en grammes par décilitre (g/dL) ; la majeure partie du monde utilise les g/L ou mg/L ; les analyses d’eau emploient les mg/L et µg/L ; les taux de médicaments et d’hormones, les ng/mL. 1 ng/mL équivaut à 1 µg/L. Toutes les unités ci-dessous se convertissent via le gramme par litre (g/L).",
+  "quickTips": [
+    "1 g/dL = 10 g/L, et 1 mg/dL = 10 mg/L.",
+    "1 g/L = 1 000 mg/L, et 1 ng/mL = 1 µg/L.",
+    "Passer des mg/dL aux mmol/L exige la masse molaire : c’est une concentration molaire."
+  ],
+  "useCases": [
+    "Convertir des résultats de laboratoire entre unités américaines (mg/dL, g/dL) et unités de type SI (mg/L, g/L).",
+    "Lire des limites de qualité de l’eau en mg/L et µg/L.",
+    "Convertir des taux de médicaments et d’hormones en ng/mL."
+  ],
+  "seo": {
+    "title": "Convertisseur de mg/dL en mg/L (concentration massique)",
+    "description": "Convertissez la concentration massique entre mg/dL, mg/L, g/dL, g/L, µg/L et ng/mL."
+  },
+  "faq": [
+    {
+      "question": "Comment convertir des mg/dL en mg/L ?",
+      "answer": "Multipliez par 10, car un décilitre vaut 0,1 L : 90 mg/dL font 900 mg/L. Divisez les mg/L par 10 pour obtenir des mg/dL."
+    },
+    {
+      "question": "En quoi la concentration massique diffère-t-elle de la masse volumique ?",
+      "answer": "Les deux sont une masse par volume (kg/m³), mais la masse volumique est la masse du matériau lui-même, tandis que la concentration massique est la masse d’une substance qui y est dissoute."
+    }
+  ]
+}

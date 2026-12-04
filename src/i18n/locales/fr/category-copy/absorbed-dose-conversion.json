@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de dose absorbée (gray, rad)",
+  "heroTagline": "Convertissez des grays, des centigrays, des milligrays et des rads.",
+  "description": "La dose absorbée est l’énergie que les rayonnements ionisants déposent par kilogramme de matière. Cette page convertit entre le gray du SI et ses sous-multiples, et l’ancien rad.",
+  "intro": "Les plans de radiothérapie s’expriment en grays (Gy) ou en centigrays (cGy), les doses d’imagerie en milligrays (mGy) ou en micrograys (µGy), et les anciens textes américains utilisent le rad et le millirad. Un gray vaut un joule par kilogramme, et le rad vaut exactement un centigray. Toutes les unités ci-dessous se convertissent via le gray (Gy).",
+  "quickTips": [
+    "1 Gy = 100 rad, et 1 rad = 1 cGy exactement.",
+    "1 mGy = 100 mrad.",
+    "rad seul désigne l’unité d’angle, le radian ; « 5 rad en Gy » est lu comme la dose."
+  ],
+  "useCases": [
+    "Convertir des doses de radiothérapie entre Gy, cGy et rad.",
+    "Lire des doses d’imagerie en mGy et en µGy.",
+    "Traduire d’anciens ouvrages exprimés en rads et en millirads."
+  ],
+  "seo": {
+    "title": "Convertisseur gray en rad (dose absorbée)",
+    "description": "Convertissez la dose de rayonnement absorbée entre grays, centigrays, milligrays, micrograys, rads et millirads, avec 1 Gy = 100 rad exactement."
+  },
+  "faq": [
+    {
+      "question": "Combien y a-t-il de rads dans un gray ?",
+      "answer": "Exactement 100. Le NIST définit le rad comme 10⁻² Gy, donc 1 rad = 1 cGy et 1 mGy = 100 mrad."
+    },
+    {
+      "question": "Quelle est la différence entre un gray et un sievert ?",
+      "answer": "Tous deux valent un joule par kilogramme. Le gray mesure l’énergie absorbée ; le sievert la pondère selon le type de rayonnement et de tissu pour exprimer l’effet biologique, c’est pourquoi on les convertit séparément."
+    }
+  ]
+}

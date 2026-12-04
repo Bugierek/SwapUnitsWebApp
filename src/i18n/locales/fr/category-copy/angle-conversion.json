@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur d’angles et référence",
+  "heroTagline": "Convertissez des degrés, des radians, des grades, des minutes d’arc et des mils pour les maths, les cartes et l’usinage.",
+  "description": "Un angle mesure la rotation entre deux directions. Cette page relie le degré, le radian (l’unité du SI) et les autres unités d’angle utilisées en topographie, en astronomie et en optique.",
+  "intro": "Les calculatrices et le code travaillent en radians, les plans et les cartes en degrés, minutes et secondes, les géomètres en grades et l’optique militaire en mils. Toutes les unités ci-dessous se convertissent via le radian (rad) ; un tour complet vaut 2π rad = 360° = 400 gon = 6 400 mils.",
+  "quickTips": [
+    "1 rad = 180/π ≈ 57,2958°, et 1° ≈ 0,0174533 rad.",
+    "1° = 60 minutes d’arc = 3 600 secondes d’arc, donc 0,5° font 30 minutes d’arc.",
+    "Un mil OTAN vaut 1/6 400 de tour (0,05625°) ; un mil sous-tend environ 1 m à 1 000 m."
+  ],
+  "useCases": [
+    "Les programmeurs qui convertissent des degrés en radians pour les fonctions trigonométriques.",
+    "Les géomètres et les ingénieurs qui travaillent en grades ou en degrés, minutes et secondes.",
+    "Les tireurs et les observateurs qui lisent des lunettes graduées en milliradians ou en mils."
+  ],
+  "seo": {
+    "title": "Convertisseur d’angles (degrés, radians, grades, mils)",
+    "description": "Convertissez des angles entre degrés, radians, grades, minutes d’arc, secondes d’arc, tours et mils, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "Pourquoi les calculatrices utilisent-elles les radians ?",
+      "answer": "Un radian est l’angle dont l’arc a la même longueur que le rayon, ce qui simplifie le calcul différentiel : la dérivée de sin x est cos x uniquement quand x est en radians. La plupart des langages de programmation attendent des radians dans leurs fonctions trigonométriques."
+    },
+    {
+      "question": "Quelle est la différence entre un mil et un milliradian ?",
+      "answer": "Un milliradian vaut exactement 0,001 rad, soit environ 6 283 par tour. Le mil OTAN arrondit ce nombre à 6 400 par tour, donc 1 mil = 2π/6 400 rad ≈ 0,98175 mrad. Les lunettes de tir graduées en MIL ou MRAD utilisent des milliradians."
+    }
+  ]
+}

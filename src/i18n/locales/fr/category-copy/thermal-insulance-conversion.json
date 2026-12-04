@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de valeur R et de résistance thermique",
+  "heroTagline": "Convertissez des valeurs R américaines, RSI, tog et clo.",
+  "description": "La résistance thermique, couramment appelée valeur R, indique à quel point une couche résiste au flux de chaleur : l’écart de température à ses bornes par unité de densité de flux thermique. Plus elle est élevée, mieux le matériau isole.",
+  "intro": "Les isolants américains se vendent selon leur valeur R en ft²·°F·h/BTU ; le Canada, l’Australie et le SI utilisent la RSI en m²·K/W. Les couettes et les gigoteuses pour bébé sont caractérisées en tog, et les vêtements en clo. Toutes les unités ci-dessous se convertissent via le mètre carré-kelvin par watt (m²·K/W).",
+  "quickTips": [
+    "R-13 (US) ≈ RSI 2,29, et RSI 1 ≈ R-5,678.",
+    "1 tog = 0,1 m²·K/W ; une couette de 13,5 tog fait donc 1,35 m²·K/W.",
+    "1 clo = 0,155 m²·K/W = 1,55 tog."
+  ],
+  "useCases": [
+    "Comparer des isolants à valeur R américaine avec des valeurs RSI.",
+    "Convertir les valeurs en tog des couettes et des sacs de couchage en clo ou en unités SI.",
+    "Les concepteurs qui relient l’isolation vestimentaire en clo à la résistance thermique."
+  ],
+  "seo": {
+    "title": "Convertisseur de valeur R (R américaine en RSI, tog, clo)",
+    "description": "Convertissez la résistance thermique entre valeurs R américaines (ft²·°F·h/BTU), RSI (m²·K/W), tog et clo, avec des facteurs exacts."
+  },
+  "faq": [
+    {
+      "question": "Comment convertir une valeur R américaine en RSI ?",
+      "answer": "Multipliez par environ 0,17611 : R-19 fait RSI 3,35 et R-30 fait RSI 5,28. Pour revenir en arrière, multipliez la RSI par environ 5,678."
+    },
+    {
+      "question": "Qu’est-ce qu’un tog ?",
+      "answer": "Une unité britannique pour la chaleur des couettes, des sacs de couchage et des tissus : 1 tog = 0,1 m²·K/W. Les couettes d’été font autour de 4,5 tog, celles d’hiver de 10,5 à 13,5 tog."
+    }
+  ]
+}

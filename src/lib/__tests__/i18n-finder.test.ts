@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import fr from '@/i18n/locales/fr';
 import pl from '@/i18n/locales/pl';
 import { localizeNumberText, toDisplayInput, toInputValue } from '@/i18n/numbers';
 import { foldDiacritics, setFinderLocale } from '@/lib/finder-locale';
@@ -6,9 +7,9 @@ import { buildFinderLocale } from '@/lib/finder-locale-build';
 import { parseConversionQuery } from '@/lib/conversion-query-parser';
 import { buildFinderItems, filterFinderItems, normalizeFinderInput, orderFinderCategories, sortFinderItems } from '@/lib/finder-suggestions';
 
-// The finder with Polish chosen (finder-locale.ts): Polish words on top of English, the chosen
-// language winning a clash, the decimal comma, Polish connectors and stop words. English is checked
-// again after the language is cleared, so nothing leaks into English pages.
+// The finder with a language chosen (finder-locale.ts): its words on top of English, the chosen
+// language winning a clash, the decimal comma, its connectors and stop words (Polish, then French).
+// English is checked again after the language is cleared, so nothing leaks into English pages.
 
 const read = (query: string) => {
   const parsed = parseConversionQuery(query);
@@ -82,6 +83,52 @@ describe('the finder in Polish', () => {
   });
 });
 
+describe('the finder in French', () => {
+  beforeEach(() => setFinderLocale(buildFinderLocale(fr)));
+  afterEach(() => setFinderLocale(null));
+
+  it.each([
+    ['5 kg en lb', '5 kg -> lb [Mass]'],
+    ['5 kilogrammes en livres', '5 kg -> lb [Mass]'],
+    ['convertir 10 pouces en cm', '10 in -> cm [Length]'],
+    ['de kg en lb', '1 kg -> lb [Mass]'],
+    ['5 kg à g', '5 kg -> g [Mass]'],
+    ['100 kilomètres par heure en miles par heure', '100 km/h -> mph [Speed]'],
+    ['7 litres aux 100 km en mpg', '7 L/100km -> MPG (US) [Fuel Economy]'],
+    ['30 miles par gallon en l/100 km', '30 MPG (US) -> L/100km [Fuel Economy]'],
+    ['20 degrés celsius en fahrenheit', '20 °C -> °F [Temperature]'],
+    ['150 chevaux en kW', '150 PS -> kW [Power]'],
+    ['100 livres sterling en euros', '100 GBP -> EUR [Currency]'],
+    ['100 dollars américains en euros', '100 USD -> EUR [Currency]'],
+    ['3 jours en heures', '3 d -> h [Time]'],
+    ['5 calories en kJ', '5 kcal -> kJ [Energy]'],
+    ['5 petites calories en J', '5 cal -> J [Energy]'],
+    ['5 newtons-mètres en livres-force pieds', '5 N·m -> lbf·ft [Torque]'],
+    ['5 nœuds en km/h', '5 kn -> km/h [Speed]'],
+    ['5 noeuds en km/h', '5 kn -> km/h [Speed]'],
+    ['combien vaut 1 litre en gallons', '1 L -> gal [Volume]'],
+    ['5 pieds 3 pouces', '5.25 ft -> m [Length]'],
+    ['longueur', 'category Length'],
+    ['masse volumique', 'category Density'],
+    // English keeps working on a French page.
+    ['5 kg to lb', '5 kg -> lb [Mass]'],
+  ])('reads %s', (query, expected) => {
+    expect(read(query)).toBe(expected);
+  });
+
+  it('reads the French horsepower symbol ch, a decimal comma and space-grouped thousands', () => {
+    expect(read('150 ch en kW')).toBe('150 PS -> kW [Power]');
+    expect(read('1,5 kg en lb')).toBe('1.5 kg -> lb [Mass]');
+    expect(read('1 000 kg en t')).toBe('1000 kg -> t [Mass]');
+  });
+
+  it('puts the parsed pair first in the dropdown', () => {
+    expect(firstRow('5 kilogrammes en livres')).toBe('Mass:kg:lb');
+    expect(firstRow('100 livres sterling en euros')).toBe('Currency:GBP:EUR');
+    expect(firstRow('100 watts en chevaux')).toBe('Power:W:PS');
+  });
+});
+
 describe('the finder after the language is cleared', () => {
   it('reads English as before', () => {
     setFinderLocale(buildFinderLocale(pl));
@@ -103,6 +150,16 @@ describe('numbers in Polish', () => {
   it('shows a comma in number fields and stores a dot', () => {
     expect(toDisplayInput('1.5', 'pl')).toBe('1,5');
     expect(toInputValue('1,5', 'pl')).toBe('1.5');
+  });
+});
+
+describe('numbers in French', () => {
+  it('groups from 4 digits with a narrow no-break space', () => {
+    expect(localizeNumberText('1,234.5 m', 'fr')).toBe('1\u202f234,5 m');
+    expect(localizeNumberText('12,345.6 m', 'fr')).toBe('12\u202f345,6 m');
+    expect(localizeNumberText('≈ 0.4536 kg', 'fr')).toBe('≈ 0,4536 kg');
+    expect(toDisplayInput('1.5', 'fr')).toBe('1,5');
+    expect(toInputValue('1,5', 'fr')).toBe('1.5');
   });
 });
 

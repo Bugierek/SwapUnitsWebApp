@@ -1,0 +1,30 @@
+{
+  "title": "Convertisseur de débit de dose de rayonnement (µSv/h, mrem/h)",
+  "heroTagline": "Convertissez des microsieverts, millisieverts, rem et millirem par heure.",
+  "description": "Le débit de dose est la dose équivalente reçue par heure, ce qu’affiche un radiamètre ou un compteur Geiger. Cette page convertit entre sieverts et rem par heure et leurs fractions.",
+  "intro": "Les radiamètres affichent le débit de dose en microsieverts par heure (µSv/h) ou, aux États-Unis, en millirem par heure (mrem/h) ; les champs plus intenses sont exprimés en millisieverts ou en rem par heure. Un rem vaut exactement 0,01 Sv, donc 1 mrem/h équivaut à 10 µSv/h. Toutes les unités ci-dessous se convertissent via le sievert par heure (Sv/h).",
+  "quickTips": [
+    "1 µSv/h = 0,1 mrem/h, et 1 mrem/h = 10 µSv/h.",
+    "1 mSv/h = 1 000 µSv/h.",
+    "Multipliez un débit par la durée d’exposition pour obtenir la dose : 2 µSv/h pendant 5 heures donnent 10 µSv."
+  ],
+  "useCases": [
+    "Convertir des relevés de compteur Geiger entre µSv/h et mrem/h.",
+    "Comparer des niveaux de rayonnement indiqués en unités SI et US.",
+    "Calculer des doses à partir de débits et de durées d’exposition."
+  ],
+  "seo": {
+    "title": "Convertisseur de µSv/h en mrem/h (débit de dose de rayonnement)",
+    "description": "Convertissez le débit de dose de rayonnement entre µSv/h, mSv/h, Sv/h, mrem/h et rem/h, avec 1 mrem/h = 10 µSv/h exactement."
+  },
+  "faq": [
+    {
+      "question": "Comment convertir des µSv/h en mrem/h ?",
+      "answer": "Divisez par 10 : 1 µSv/h = 0,1 mrem/h, car 1 mrem = 10 µSv. Ainsi, 0,5 µSv/h font 0,05 mrem/h."
+    },
+    {
+      "question": "Comment obtenir une dose à partir d’un débit de dose ?",
+      "answer": "Multipliez par la durée : 3 µSv/h pendant 4 heures donnent 12 µSv."
+    }
+  ]
+}
