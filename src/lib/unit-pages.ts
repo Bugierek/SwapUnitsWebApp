@@ -2,7 +2,7 @@
 // its value in every other unit of the category). Slugs, the default conversion and the definition
 // shown for each unit live here so the index, the unit pages, the sitemap and the tests agree.
 import type { Unit, UnitCategory } from '@/types';
-import { categoryDisplayOrder, getPresetsForCategory, isEvFuelEconomyUnit, unitData } from '@/lib/unit-data';
+import { categoryDisplayOrder, getOwnUnitsForCategory, getPresetsForCategory, isEvFuelEconomyUnit, unitData } from '@/lib/unit-data';
 import { getCategorySlug } from '@/lib/category-slugs';
 import {
   matchUnitFromSlugPart,
@@ -34,10 +34,10 @@ const getUnitCategorySlug = (category: UnitCategory): string =>
 export const getUnitPagePath = (category: UnitCategory, symbol: string): string =>
   `${UNITS_PATH}/${getUnitCategorySlug(category)}/${normalizeUnitForSlug(symbol)}`;
 
-/** Every unit with a page, in display order. */
+/** Every unit with a page, in display order (Bitcoin's currencies are Currency's pages). */
 export function listUnitPages() {
   return UNIT_PAGE_CATEGORIES.flatMap((category) =>
-    unitData[category].units.map((unit) => ({
+    getOwnUnitsForCategory(category).map((unit) => ({
       category,
       unit,
       categorySlug: getUnitCategorySlug(category),
@@ -61,7 +61,7 @@ export function resolveUnitPage(categorySlug: string, unitSlug: string) {
     (candidate) => getUnitCategorySlug(candidate) === decodedCategory.toLowerCase(),
   );
   if (!category) return null;
-  const unit = matchUnitFromSlugPart(unitData[category].units, decodedUnit);
+  const unit = matchUnitFromSlugPart(getOwnUnitsForCategory(category), decodedUnit);
   if (!unit) return null;
 
   return {

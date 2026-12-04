@@ -29,9 +29,10 @@ export function findNotationAsTyped(category: UnitCategory, symbol: string, type
 export function getSameUnits(category: UnitCategory, symbol: string): Unit[] {
   if (NOT_RATIO_CATEGORIES.has(category)) return [];
   const unit = findUnit(category, symbol);
-  if (!unit) return [];
+  // The currencies Bitcoin lists carry Currency's placeholder factor: not equal to BTC.
+  if (!unit || unit.unitType === 'currency') return [];
   return unitData[category].units.filter(
-    (other) => other.symbol !== symbol && other.factor === unit.factor,
+    (other) => other.symbol !== symbol && other.factor === unit.factor && other.unitType !== 'currency',
   );
 }
 

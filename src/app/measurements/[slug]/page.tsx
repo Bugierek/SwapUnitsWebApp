@@ -5,7 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { getCategoryInfoBySlug, categoryInfoList } from '@/lib/category-info';
-import { getPresetsForCategory, unitData } from '@/lib/unit-data';
+import { getOwnUnitsForCategory, getPresetsForCategory, pairUsesLiveRates, unitData, usesLiveRates } from '@/lib/unit-data';
 import { unitNameInSentence } from '@/lib/unit-label';
 import { convertNumericValue } from '@/lib/conversion-math';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
@@ -134,7 +134,8 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     notFound();
   }
 
-  const units = unitEntry.units ?? [];
+  // Bitcoin's currencies are Currency's units: its table lists BTC and sat.
+  const units = getOwnUnitsForCategory(info.category);
   const baseUnit = units.find((unit) => unit.factor === 1) ?? units[0];
   // "torque", "data storage", "R-value (insulation)": for headings like "Convert torque units
   // instantly". (info.title is the page title, "Torque Converter & Reference", which reads wrong
@@ -149,9 +150,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
     initialFromUnit;
   const presets = getPresetsForCategory(info.category);
   const topPresets = presets.slice(0, 8);
-  const conversionPairs = units.flatMap((fromUnit) =>
-    units
-      .filter((toUnit) => toUnit.symbol !== fromUnit.symbol)
+  // Every pair page of the category: Bitcoin's include BTC and sat against each currency, but not
+  // two of its currencies (Currency's pages, as in the finder).
+  const conversionPairs = unitEntry.units.flatMap((fromUnit) =>
+    unitEntry.units
+      .filter(
+        (toUnit) =>
+          toUnit.symbol !== fromUnit.symbol && !(fromUnit.unitType === 'currency' && toUnit.unitType === 'currency'),
+      )
       .map((toUnit) => ({
         from: fromUnit,
         to: toUnit,
@@ -206,7 +212,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </div>
           <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-5 py-4">
             <p className="text-xs tracking-[0.2em] text-primary-text"><T>Units covered</T></p>
-            <p className="mt-2 text-xl font-semibold text-foreground">{units.length}</p>
+            <p className="mt-2 text-xl font-semibold text-foreground">{unitEntry.units.length}</p>
           </div>
           <div className="rounded-2xl border border-dashed border-primary/40 bg-primary/5 px-5 py-4">
             <p className="text-xs tracking-[0.2em] text-primary-text"><T>Popular conversions</T></p>
@@ -225,7 +231,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
         </div>
       </section>
 
-      {info.category === 'Currency' ? (
+      {usesLiveRates(info.category) ? (
         <CurrencyCategoryContent
           category={info.category}
           initialFromUnit={initialFromUnit}
@@ -421,7 +427,9 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
                 const exampleValue = convertValue(info.category, 1, preset.fromUnit, preset.toUnit);
                 const exampleText = exampleValue !== null
                   ? <N>{`1 ${preset.fromUnit} = ${decimalFormatter(exampleValue)} ${preset.toUnit}`}</N>
-                  : <T>Uses a dedicated formula—open the converter to calculate.</T>;
+                  : pairUsesLiveRates(info.category, preset.fromUnit, preset.toUnit)
+                    ? <T>Follows the live rate: open the converter to see it.</T>
+                    : <T>Uses a dedicated formula—open the converter to calculate.</T>;
                 const pairUrl = buildConversionPairUrl(preset.category, preset.fromUnit, preset.toUnit);
                 return (
                   <TableRow key={`${preset.category}-${preset.fromUnit}-${preset.toUnit}`}>

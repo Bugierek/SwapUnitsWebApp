@@ -68,7 +68,8 @@ describe.each(translated)('%s unit and category names', (locale) => {
     const problems: string[] = [];
     Object.entries(unitData).forEach(([category, data]) => {
       data.units.forEach((unit) => {
-        const forms = units[category]?.[unit.symbol];
+        // Bitcoin's currencies use Currency's names (unit-names.ts).
+        const forms = units[category]?.[unit.symbol] ?? (unit.unitType === 'currency' ? units.Currency?.[unit.symbol] : undefined);
         if (!forms) return problems.push(`${category} ${unit.symbol}: missing`);
         ['nom', 'gen', 'nomPl', 'genPl', 'locPl'].forEach((key) => {
           if (!forms[key]?.trim()) problems.push(`${category} ${unit.symbol}: no ${key}`);

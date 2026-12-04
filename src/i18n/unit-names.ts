@@ -9,7 +9,8 @@ import { unitNameForCount, unitNameInSentence } from '@/lib/unit-label';
 export const capitalize = (text: string) => (text ? text[0].toLocaleUpperCase() + text.slice(1) : text);
 
 function getUnitForms(bundle: LocaleBundle | null, category: string, symbol: string): UnitNameForms | null {
-  return bundle?.units[category]?.[symbol] ?? null;
+  // The currencies Bitcoin lists are named as in Currency (ISO codes, which no other unit uses).
+  return bundle?.units[category]?.[symbol] ?? bundle?.units.Currency?.[symbol] ?? null;
 }
 
 /** A unit's name as a label (menus, headings): "Kilogram", "Mila na galon (USA)". */

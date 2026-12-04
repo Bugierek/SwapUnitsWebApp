@@ -87,7 +87,7 @@ describe('pair page URLs', () => {
 });
 
 describe('pairs a later category repeats', () => {
-  it('are exactly Typography\'s mm, cm and in pairs, which are Length\'s', () => {
+  it('are exactly Typography\'s mm, cm and in pairs, which are Length\'s, and Bitcoin\'s pairs of two currencies, which are Currency\'s', () => {
     const repeated: string[] = [];
     (Object.keys(unitData) as UnitCategory[]).forEach((category) => {
       const symbols = unitData[category].units.map((unit) => unit.symbol);
@@ -98,8 +98,12 @@ describe('pairs a later category repeats', () => {
         }),
       );
     });
+    const currencies = unitData.Currency.units.map((unit) => unit.symbol);
     expect(repeated.sort()).toEqual(
-      ['mm-to-cm', 'mm-to-in', 'cm-to-mm', 'cm-to-in', 'in-to-mm', 'in-to-cm'].map((pair) => `Typography ${pair} -> Length`).sort(),
+      [
+        ...['mm-to-cm', 'mm-to-in', 'cm-to-mm', 'cm-to-in', 'in-to-mm', 'in-to-cm'].map((pair) => `Typography ${pair} -> Length`),
+        ...currencies.flatMap((from) => currencies.filter((to) => to !== from).map((to) => `Bitcoin ${from}-to-${to} -> Currency`)),
+      ].sort(),
     );
   });
 

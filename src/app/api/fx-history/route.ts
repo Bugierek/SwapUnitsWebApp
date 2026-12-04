@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { isCurrencyCode } from '@/lib/unit-data';
+import { daysAgo, fetchBtcEurDailyCloses, shiftDay } from '@/lib/btc-price';
+import { BTC_FIRST_PRICE_DAY, ECB_FIRST_RATE_DAY } from '@/lib/fx';
+import { buildBtcHistory } from '@/lib/btc-history';
+import { isBitcoinUnit, isRateHistoryPair } from '@/lib/unit-data';
 
 type FrankfurterResponse = {
   base: string;
@@ -11,13 +14,31 @@ type FrankfurterResponse = {
 // Ensure each query is handled dynamically (don’t freeze the first render)
 export const dynamic = 'force-dynamic';
 
-// The allowlist is unit-data's currency list (isCurrencyCode), not a hand-copied one, so it
-// can't drift from the supported currencies, as it once did. The client checks the same list.
+// The allowlist is unit-data's currency list (isRateHistoryPair: two currencies, or BTC or sat
+// against one), not a hand-copied one, so it can't drift from the supported currencies, as it once
+// did. The client checks the same rule.
+
+// ECB series are cached for an hour, as fetchFxRates caches the latest rates (the start day, part
+// of the URL, only moves once a day).
+const ECB_REVALIDATE_SECONDS = 3600;
+
+/** A code as typed in the URL, in its listed case ("sat" is the only lowercase one). */
+const normalizeCode = (code: string) => code.toUpperCase().replace(/^SAT$/, 'sat');
+
+/** ECB rates from `startStr` on, as date -> rate of `to` per 1 `from`. */
+async function fetchEcbSeries(startStr: string, from: string, to: string): Promise<FrankfurterResponse | null> {
+  const apiUrl = new URL(`https://api.frankfurter.dev/v1/${startStr}..`);
+  apiUrl.searchParams.set('base', from);
+  apiUrl.searchParams.set('symbols', to);
+  const res = await fetch(apiUrl.toString(), { next: { revalidate: ECB_REVALIDATE_SECONDS } });
+  if (!res.ok) return null;
+  return (await res.json()) as FrankfurterResponse;
+}
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
-  const from = (searchParams.get('from') ?? 'EUR').toUpperCase();
-  const to = (searchParams.get('to') ?? 'USD').toUpperCase();
+  const from = normalizeCode(searchParams.get('from') ?? 'EUR');
+  const to = normalizeCode(searchParams.get('to') ?? 'USD');
   const rawDays = Number(searchParams.get('days') ?? '7');
   const isAllRange = Number.isFinite(rawDays) && rawDays > 365 * 5; // "All" button sends 8y sentinel
   const days = isAllRange
@@ -26,33 +47,46 @@ export async function GET(req: Request) {
       ? Math.min(rawDays, 365 * 5)
       : 7;
 
-  if (!isCurrencyCode(from) || !isCurrencyCode(to)) {
+  if (!isRateHistoryPair(from, to)) {
     return NextResponse.json({ error: 'Unsupported currency' }, { status: 400 });
   }
 
-  // For "All" we fetch everything Frankfurter has (from 1999-01-04). Otherwise, fetch a window with buffer.
-  const startStr = (() => {
-    if (isAllRange) return '1999-01-04';
-    const today = new Date();
-    const todayStr = today.toISOString().slice(0, 10);
-    const start = new Date(todayStr);
-    start.setDate(start.getDate() - (days + 10)); // buffer for weekends/holidays
-    return start.toISOString().slice(0, 10);
-  })();
+  // BTC or sat against a currency: Coinbase's daily BTC-EUR closes times the ECB rate of the
+  // currency (the last one published on or before each day), as the converter computes them.
+  if (isBitcoinUnit(from) || isBitcoinUnit(to)) {
+    const currency = isBitcoinUnit(from) ? to : from;
+    const startStr = isAllRange ? BTC_FIRST_PRICE_DAY : daysAgo(days + 1);
+    try {
+      const [closes, ecb] = await Promise.all([
+        fetchBtcEurDailyCloses(startStr, daysAgo(0)),
+        // A week earlier, so the first days have the ECB rate published before them.
+        currency === 'EUR' ? Promise.resolve(null) : fetchEcbSeries(shiftDay(startStr, -7), 'EUR', currency),
+      ]);
+      if (currency !== 'EUR' && !ecb) throw new Error('ECB series unavailable');
+      const ecbRates = new Map(Object.entries(ecb?.rates ?? {}).flatMap(([date, obj]) => (typeof obj[currency] === 'number' ? [[date, obj[currency]]] : [])));
+      const points = buildBtcHistory({ from, to, closes, ecbRates: currency === 'EUR' ? null : ecbRates });
+      const kept = isAllRange ? points : points.slice(-days);
+      return NextResponse.json({
+        base: from,
+        quote: to,
+        start_date: kept[0]?.date ?? startStr,
+        end_date: kept[kept.length - 1]?.date ?? daysAgo(0),
+        points: kept,
+      });
+    } catch (error) {
+      console.error('BTC history error:', error);
+      return NextResponse.json({ error: 'Failed to fetch FX history' }, { status: 502 });
+    }
+  }
 
-  const apiUrl = new URL(`https://api.frankfurter.dev/v1/${startStr}..`);
-  apiUrl.searchParams.set('base', from);
-  apiUrl.searchParams.set('symbols', to);
+  // For "All" we fetch everything Frankfurter has. Otherwise, fetch a window with buffer.
+  const startStr = isAllRange ? ECB_FIRST_RATE_DAY : daysAgo(days + 10); // buffer for weekends/holidays
 
-  const res = await fetch(apiUrl.toString(), {
-    cache: 'no-store',
-  });
-
-  if (!res.ok) {
+  const data = await fetchEcbSeries(startStr, from, to);
+  if (!data) {
     return NextResponse.json({ error: 'Failed to fetch FX history' }, { status: 502 });
   }
 
-  const data = (await res.json()) as FrankfurterResponse;
   const points = Object.entries(data.rates)
     .map(([date, obj]) => ({ date, value: obj[to] }))
     .filter((p) => typeof p.value === 'number')

@@ -3,6 +3,7 @@ import { getUnitsForCategory } from '@/lib/unit-data';
 import { convertNumericValue } from '@/lib/conversion-math';
 import type { CurrencyCode, FxRatesResponse } from '@/lib/fx';
 import { formatConversionValue, type PrecisionMode } from '@/lib/number-format';
+import { msg } from '@/i18n/translate';
 
 // Shared classification of how two units relate, plus the formula strings built from it.
 // Used by the pair page (titles, descriptions, table hints) and by PairConverter (formula line),
@@ -67,6 +68,25 @@ export const formatFormulaNumber = (value: number, precisionMode: PrecisionMode 
 };
 
 /** 'YYYY-MM-DD' -> 'November 18, 2026'. Fixed locale and UTC, so server and client render the same text. */
+/**
+ * Where a Bitcoin pair's rates are from, as a message: its template and values. The caller adds
+ * {date}, the ECB day (`fx.date`) in the reader's language. The live price has its time (UTC); a past
+ * day uses that day's closing price. Without a BTC price, a message saying so.
+ */
+export function describeBtcRates(fx: Pick<FxRatesResponse, 'btc'> | null | undefined): {
+  text: string;
+  vars: Record<string, string>;
+} {
+  if (!fx?.btc) return { text: msg('The bitcoin price could not be loaded'), vars: {} };
+  if (fx.btc.daily) {
+    return { text: msg('Bitcoin closing price ({source}) and ECB rates from {date}'), vars: { source: fx.btc.source } };
+  }
+  return {
+    text: msg('Bitcoin price from {source} at {time} UTC, ECB rates from {date}'),
+    vars: { source: fx.btc.source, time: fx.btc.at.slice(11, 16) },
+  };
+}
+
 export const formatFxDateLabel = (dateKey: string, intlLocale = 'en-US'): string => {
   const date = new Date(`${dateKey}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) {
@@ -93,7 +113,7 @@ export const getConversionRelation = (
     return null;
   }
 
-  if (category === 'Currency') {
+  if (category === 'Currency' || fromUnit.unitType === 'currency' || toUnit.unitType === 'currency') {
     const rate = fxContext
       ? convertNumericValue(category, fromSymbol, toSymbol, 1, fxContext)
       : null;

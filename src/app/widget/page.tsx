@@ -4,7 +4,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { unitData, CATEGORY_ORDER } from "@/lib/unit-data";
+import { unitData, CATEGORY_ORDER, isCurrencyCode, pairUsesBtcPrice, pairUsesLiveRates, usesBtcPrice, usesLiveRates } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
 import { formatConversionValue } from "@/lib/number-format";
@@ -13,7 +13,8 @@ import { msg } from "@/i18n/translate";
 import { renderTemplate } from "@/i18n/render-template";
 import { isLocale, LOCALE_INFO, type Locale } from "@/i18n/config";
 import { toDisplayInput, toInputValue } from "@/i18n/numbers";
-import type { FxRatesResponse, CurrencyCode } from "@/lib/fx";
+import { firstRateDate, type FxRatesResponse, type CurrencyCode } from "@/lib/fx";
+import { describeBtcRates } from "@/lib/conversion-formula";
 import { Copy as CopyIcon, Check as CheckIcon, RefreshCw, ChevronDown } from "lucide-react";
 import { DatePicker } from "@/components/ui/date-picker";
 import { UnitIcon } from "@/components/unit-icon";
@@ -127,12 +128,12 @@ const parseDimension = (input: string) => {
 // The widget's result formatting (module level so hooks can use it without it as a dependency).
 // In another language the number is written in English here and rewritten by numbers.text, so it
 // mustn't come out in the browser's own format first.
-function formatWidgetNumber(num: number | null, category: UnitCategory | "" | null | undefined, locale: Locale): string {
+function formatWidgetNumber(num: number | null, isMoney: boolean, locale: Locale): string {
   if (num === null) return "";
   // Very small or very large results in scientific notation, decided by the formatter the rest
-  // of the site uses (1 eV = 1.60218E-19 J; fixed decimals showed 0). Never for currency, like
-  // the pair pages.
-  if (category !== "Currency") {
+  // of the site uses (1 eV = 1.60218E-19 J; fixed decimals showed 0). Never for pairs priced with
+  // live rates (currencies, bitcoin against a currency), like the pair pages.
+  if (!isMoney) {
     const scientific = formatConversionValue(num, { scientificStyle: "e" });
     if (scientific.usedScientificNotation) return scientific.formatted;
   }
@@ -207,7 +208,7 @@ export default function WidgetPage() {
   const minHeightStyle = React.useMemo(() => {
     if (heightStyle) return heightStyle; // Use explicit height if provided
     let baseHeight = 550; // Default base height
-    if (category === "Currency") {
+    if (category && usesLiveRates(category)) {
       if (fxChartEnabled) baseHeight += 400; // Chart adds ~400px
       if (fxSparklineEnabled) baseHeight += 80; // Sparkline adds ~80px
     }
@@ -236,8 +237,7 @@ export default function WidgetPage() {
 
   const fetchFxRates = React.useCallback(
     async (date?: Date) => {
-      const hasCurrency = availableCategories.includes("Currency");
-      if (!hasCurrency || fxLoading) return;
+      if (!availableCategories.some(usesLiveRates) || fxLoading) return;
       const nextKey = date ? date.toISOString().split("T")[0] : "";
       const currentKey = fxRates?.date ?? "";
       if (nextKey && currentKey === nextKey) return;
@@ -245,8 +245,17 @@ export default function WidgetPage() {
 
       setFxLoading(true);
       setFxStatus(isHistoricalTarget ? msg("Loading historical FX rates…") : msg("Loading live FX rates…"));
-      const symbolsList = allowedUnits["Currency"]?.map((u) => u.symbol).filter((s) => s !== "EUR") ?? [];
-      const symbolsParam = symbolsList.length ? `&symbols=${symbolsList.join(",")}` : "";
+      // The currencies of Currency and Bitcoin the widget allows; with Bitcoin, also the BTC price.
+      const symbolsList = [
+        ...new Set(
+          availableCategories
+            .filter(usesLiveRates)
+            .flatMap((cat) => allowedUnits[cat]?.map((u) => u.symbol) ?? [])
+            .filter((s) => isCurrencyCode(s) && s !== "EUR"),
+        ),
+      ];
+      const withBtc = availableCategories.some(usesBtcPrice);
+      const symbolsParam = `${symbolsList.length ? `&symbols=${symbolsList.join(",")}` : ""}${withBtc ? "&btc=1" : ""}`;
       const url = isHistoricalTarget
         ? `/api/fx/historical?date=${nextKey}${symbolsParam}`
         : `/api/fx?base=EUR${symbolsParam}`;
@@ -273,7 +282,7 @@ export default function WidgetPage() {
 
   // Fetch FX rates when needed (currency conversions)
   React.useEffect(() => {
-    if (!availableCategories.includes("Currency")) return;
+    if (!availableCategories.some(usesLiveRates)) return;
     if (fxLoading) return;
     const selectedKey = selectedFxDate ? selectedFxDate.toISOString().split("T")[0] : "";
     const currentKey = fxRates?.date ?? "";
@@ -305,13 +314,15 @@ export default function WidgetPage() {
     }
   }, [category, allowedUnits]);
 
+  // Currency pairs and Bitcoin's pairs with a currency (BTC price × ECB rates); BTC to sat needs none.
+  const usesRates = category ? pairUsesLiveRates(category, fromUnit, toUnit) : false;
+  const isBtcPair = category ? pairUsesBtcPrice(category, fromUnit, toUnit) : false;
+
   const result = React.useMemo(() => {
     const numeric = Number(value);
     if (!category || !fromUnit || !toUnit || !Number.isFinite(numeric)) return null;
-    const fxContext =
-      category === "Currency" && fxRates
-        ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
-        : undefined;
+    // Only pairs at live rates read it (conversion-math).
+    const fxContext = fxRates ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates } : undefined;
     return convertUnitsDetailed({
       category,
       fromUnit,
@@ -322,12 +333,16 @@ export default function WidgetPage() {
   }, [category, fromUnit, toUnit, value, fxRates]);
 
   const fxRateDateMessage = React.useMemo<React.ReactNode>(() => {
-    if (category !== "Currency" || !fxRates) return null;
+    if (!usesRates || !fxRates) return null;
     const dateLabel = new Date(`${fxRates.date}T00:00:00Z`).toLocaleDateString(locale === "en" ? undefined : LOCALE_INFO[locale].intlLocale, {
       day: "numeric",
       month: "long",
       year: "numeric",
     });
+    if (isBtcPair) {
+      const about = describeBtcRates(fxRates);
+      return t(about.text, { ...about.vars, date: dateLabel });
+    }
     const usingHistorical = isHistoricalMode;
     return usingHistorical
       ? renderTemplate(t("Using {historical} ECB rates ({date})"), {
@@ -335,12 +350,12 @@ export default function WidgetPage() {
           date: dateLabel,
         })
       : t("Using latest ECB rates ({date})", { date: dateLabel });
-  }, [category, fxRates, isHistoricalMode, locale, t]);
+  }, [usesRates, isBtcPair, fxRates, isHistoricalMode, locale, t]);
 
   const handleCopyValue = async () => {
     if (!result) return;
     try {
-      await navigator.clipboard.writeText(`${numbers.text(formatWidgetNumber(result.value, category, locale))} ${toUnit}`);
+      await navigator.clipboard.writeText(`${numbers.text(formatWidgetNumber(result.value, usesRates, locale))} ${toUnit}`);
       setCopyStateValue("success");
       setTimeout(() => setCopyStateValue("idle"), 1200);
     } catch {
@@ -385,19 +400,19 @@ export default function WidgetPage() {
   }, [category, allowedUnits, toUnit, unitLookup]);
   const fromValueDisplay = React.useMemo(() => {
     const n = Number(value);
-    return Number.isFinite(n) ? formatWidgetNumber(n, category, locale) : "";
-  }, [value, category, locale]);
+    return Number.isFinite(n) ? formatWidgetNumber(n, usesRates, locale) : "";
+  }, [value, usesRates, locale]);
 
   // "1 Joule = 6.24151E+18 Electronvolts": unit names in the number form of their amount
-  // (currencies and temperatures read as they are, as in the main converter).
+  // (currencies, also Bitcoin's, and temperatures read as they are, as in the main converter).
   const nameForCount = (name: string, symbol: string, count: number) =>
-    category && category !== "Currency" && category !== "Temperature" && name !== symbol
+    category && !(usesRates && isCurrencyCode(symbol)) && category !== "Temperature" && name !== symbol
       ? names.unitForCount(category, symbol, name, count)
       : category
         ? names.unit(category, symbol, name)
         : name;
   const resultSentence = result
-    ? `${numbers.text(fromValueDisplay)} ${nameForCount(fromUnitName, fromUnit, Number(value))} = ${numbers.text(formatWidgetNumber(result.value, category, locale))} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}`
+    ? `${numbers.text(fromValueDisplay)} ${nameForCount(fromUnitName, fromUnit, Number(value))} = ${numbers.text(formatWidgetNumber(result.value, usesRates, locale))} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}`
     : "";
 
   return (
@@ -424,7 +439,7 @@ export default function WidgetPage() {
         </div>
 
         {/* FX Sparkline Above Converter */}
-        {category === "Currency" && fxSparklineEnabled && fxSparklinePosition === "above" && fromUnit && toUnit && (
+        {usesRates && fxSparklineEnabled && fxSparklinePosition === "above" && fromUnit && toUnit && (
           <FxSparkline
             from={fromUnit}
             to={toUnit}
@@ -432,7 +447,7 @@ export default function WidgetPage() {
         )}
 
         {/* FX Chart Above Converter */}
-        {category === "Currency" && fxChartEnabled && fxChartPosition === "above" && fromUnit && toUnit && (
+        {usesRates && fxChartEnabled && fxChartPosition === "above" && fromUnit && toUnit && (
           <FxHistoryChart
             from={fromUnit}
             to={toUnit}
@@ -519,7 +534,7 @@ export default function WidgetPage() {
             <label className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">{t("To")}</label>
             <div className="flex overflow-hidden rounded-xl border border-border/60 bg-card pr-1">
               <Input
-                value={result ? numbers.text(formatWidgetNumber(result.value, category, locale)) : ""}
+                value={result ? numbers.text(formatWidgetNumber(result.value, usesRates, locale)) : ""}
                 readOnly
                 className="h-11 flex-1 rounded-none border-0 bg-transparent px-4 text-base font-semibold text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
                 placeholder={t("Result")}
@@ -560,7 +575,7 @@ export default function WidgetPage() {
           ) : (
             <span className="text-muted-foreground">{t("Enter a value to see the full result.")}</span>
           )}
-          {category === "Currency" && fxRateDateMessage && (
+          {usesRates && fxRateDateMessage && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
               <span>{fxRateDateMessage}</span>
               {fxHistoryEnabled && (
@@ -585,7 +600,7 @@ export default function WidgetPage() {
                       }
                     }
                   }}
-                  minDate={new Date("1999-01-04T00:00:00Z")}
+                  minDate={firstRateDate(isBtcPair)}
                   maxDate={new Date()}
                   placeholder={t("Pick date")}
                   className="h-6 text-[11px]"
@@ -596,7 +611,7 @@ export default function WidgetPage() {
         </div>
 
         {/* FX Sparkline Below Converter */}
-        {category === "Currency" && fxSparklineEnabled && fxSparklinePosition === "below" && fromUnit && toUnit && (
+        {usesRates && fxSparklineEnabled && fxSparklinePosition === "below" && fromUnit && toUnit && (
           <FxSparkline
             from={fromUnit}
             to={toUnit}
@@ -604,7 +619,7 @@ export default function WidgetPage() {
         )}
 
         {/* FX Chart Below Converter */}
-        {category === "Currency" && fxChartEnabled && fxChartPosition === "below" && fromUnit && toUnit && (
+        {usesRates && fxChartEnabled && fxChartPosition === "below" && fromUnit && toUnit && (
           <FxHistoryChart
             from={fromUnit}
             to={toUnit}

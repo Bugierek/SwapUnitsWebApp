@@ -1,5 +1,5 @@
 import type { UnitCategory } from '@/types';
-import { EV_FUEL_ECONOMY_UNIT_SYMBOLS } from '@/lib/unit-data';
+import { EV_FUEL_ECONOMY_UNIT_SYMBOLS, getUnitsForCategory } from '@/lib/unit-data';
 
 export type ConversionSource = {
   id: string;
@@ -103,6 +103,21 @@ const BITCOIN_CORE_DENOMINATION: ConversionSource = {
   url: 'https://developer.bitcoin.org/glossary.html#term-Denomination',
   summary:
     'States that one bitcoin equals 100,000,000 satoshis, so BTC/Satoshi conversions follow the official Bitcoin Core denomination.',
+  appliesToUnits: ['sat'],
+};
+
+// The currencies Bitcoin lists: their pairs use the BTC price and the ECB rates.
+const BITCOIN_CURRENCY_SYMBOLS = getUnitsForCategory('Currency').map((unit) => unit.symbol);
+
+// Read on the cited page (December 2026).
+const COINBASE_SPOT_PRICE: ConversionSource = {
+  id: 'coinbase-spot-price',
+  title: 'Data API - Prices (Get Spot Price)',
+  organization: 'Coinbase',
+  url: 'https://docs.cdp.coinbase.com/coinbase-app/track-apis/prices',
+  summary:
+    'Describes the spot price endpoint (GET /v2/prices/:currency_pair/spot) as the current market price for bitcoin, usually between the buy and sell price, available without authentication, with a date parameter for historic prices. SwapUnits fetches the BTC-EUR spot price and converts it to other currencies with the ECB reference rates; a past date uses that day\'s closing price.',
+  appliesToUnits: BITCOIN_CURRENCY_SYMBOLS,
 };
 
 const FRANKFURTER_ECB_RATES: ConversionSource = {
@@ -112,6 +127,12 @@ const FRANKFURTER_ECB_RATES: ConversionSource = {
   url: 'https://www.frankfurter.dev',
   summary:
     'Open-source API that republishes the ECB daily FX reference rates (EUR base, updated once per business day around 16:00 CET). The app fetches these rates once per day for currency conversions.',
+};
+
+// Bitcoin's pairs with a currency other than the euro also use the ECB rates.
+const FRANKFURTER_ECB_RATES_FOR_BITCOIN: ConversionSource = {
+  ...FRANKFURTER_ECB_RATES,
+  appliesToUnits: BITCOIN_CURRENCY_SYMBOLS.filter((symbol) => symbol !== 'EUR'),
 };
 
 // Angle to typography. Each source below was read on the cited page (November 2026) and its summary
@@ -309,7 +330,7 @@ const categorySources: Record<UnitCategory, ConversionSource[]> = {
   'Fuel Economy': [NIST_GUIDE_SOURCE, EPA_FUEL_ECONOMY_GUIDE, DOE_AFDC_FUEL_PROPERTIES, EPA_MPGE_METHODOLOGY],
   'Data Storage': [IEC_80000_13, NIST_BINARY_PREFIXES, APPLE_STORAGE_CAPACITY],
   'Data Transfer Rate': [IEC_80000_13],
-  Bitcoin: [BITCOIN_CORE_DENOMINATION],
+  Bitcoin: [BITCOIN_CORE_DENOMINATION, COINBASE_SPOT_PRICE, FRANKFURTER_ECB_RATES_FOR_BITCOIN],
   'SI Prefixes': [NIST_GUIDE_SOURCE],
   Currency: [FRANKFURTER_ECB_RATES],
   Angle: [ANGLE_RADIAN, ANGLE_DEGREE_MINUTE_SECOND, ANGLE_SP_811],

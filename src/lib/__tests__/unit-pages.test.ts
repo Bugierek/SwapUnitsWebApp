@@ -38,9 +38,10 @@ const parseDefinitionNumber = (text: string): number => {
 
 describe('unit pages', () => {
   it('has a page for every unit except SI prefixes, each with its own URL-safe path', () => {
+    // Bitcoin's currencies are Currency's units, with their pages there.
     const expected = (Object.keys(unitData) as UnitCategory[])
       .filter((category) => category !== 'SI Prefixes')
-      .reduce((sum, category) => sum + unitData[category].units.length, 0);
+      .reduce((sum, category) => sum + unitData[category].units.filter((unit) => unit.unitType !== 'currency').length, 0);
     expect(pages.length).toBe(expected);
     expect(new Set(pages.map((page) => page.path)).size).toBe(pages.length);
     pages.forEach((page) => expect(page.path, page.unit.symbol).toMatch(/^\/units\/[a-z-]+\/[A-Za-z0-9()\-]+$/));
@@ -140,7 +141,7 @@ describe('unit pages', () => {
       .filter(({ category, unit }) => getUnitDefinition(category, unit).isReference)
       .map(({ unit }) => unit.symbol);
     expect(references).toEqual([
-      'm', 'kg', '°C', 's', 'Pa', 'm²', 'L', 'J', 'm/s', 'W', 'N', 'N·m', 'kg/m³', 'km/L', 'kWh/100km', 'B', 'bps', 'BTC', 'EUR',
+      'm', 'kg', '°C', 's', 'Pa', 'm²', 'L', 'J', 'm/s', 'W', 'N', 'N·m', 'kg/m³', 'km/L', 'kWh/100km', 'B', 'bps', 'EUR', 'BTC',
       'rad', 'm/s²', 'rad/s', 'Hz', 'm³/s', 'kg/s', 'lx', '%', 'mm',
       'Pa·s', 'm²/s', 'ΔK', 'W/m²', 'W/(m·K)', 'W/(m²·K)', 'm²·K/W', 'J/(kg·K)', 'J/kg', 'J/m³', 'kg/m', 'kg/m²',
       'A', 'V', 'Ω', 'C', 'F', 'H', 'S', 'S/m', 'T', 'A/m', 'Wb', 'cd/m²',

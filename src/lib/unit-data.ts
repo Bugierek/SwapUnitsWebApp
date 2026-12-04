@@ -89,41 +89,46 @@ fuelEconomyUnits.sort((a, b) => {
   return a.name.localeCompare(b.name);
 });
 
+// The fiat currencies (ECB reference rates via Frankfurter; factor 1 is a placeholder, rates arrive
+// as fxContext). The Bitcoin category lists them too, as unitType 'currency', priced at the live BTC
+// rate crossed with these ECB rates (conversion-math.ts).
+const CURRENCY_UNITS: Unit[] = [
+  { name: 'Euro', symbol: 'EUR', factor: 1 },
+  { name: 'US Dollar', symbol: 'USD', factor: 1 },
+  { name: 'British Pound', symbol: 'GBP', factor: 1 },
+  { name: 'Swiss Franc', symbol: 'CHF', factor: 1 },
+  { name: 'Japanese Yen', symbol: 'JPY', factor: 1 },
+  { name: 'Polish Zloty', symbol: 'PLN', factor: 1 },
+  { name: 'Canadian Dollar', symbol: 'CAD', factor: 1 },
+  { name: 'Australian Dollar', symbol: 'AUD', factor: 1 },
+  { name: 'New Zealand Dollar', symbol: 'NZD', factor: 1 },
+  { name: 'Swedish Krona', symbol: 'SEK', factor: 1 },
+  { name: 'Norwegian Krone', symbol: 'NOK', factor: 1 },
+  { name: 'Danish Krone', symbol: 'DKK', factor: 1 },
+  { name: 'Brazilian Real', symbol: 'BRL', factor: 1 },
+  { name: 'Chinese Yuan', symbol: 'CNY', factor: 1 },
+  { name: 'Czech Koruna', symbol: 'CZK', factor: 1 },
+  { name: 'Hong Kong Dollar', symbol: 'HKD', factor: 1 },
+  { name: 'Hungarian Forint', symbol: 'HUF', factor: 1 },
+  { name: 'Indonesian Rupiah', symbol: 'IDR', factor: 1 },
+  { name: 'Israeli Shekel', symbol: 'ILS', factor: 1 },
+  { name: 'Indian Rupee', symbol: 'INR', factor: 1 },
+  { name: 'Icelandic Krona', symbol: 'ISK', factor: 1 },
+  { name: 'South Korean Won', symbol: 'KRW', factor: 1 },
+  { name: 'Mexican Peso', symbol: 'MXN', factor: 1 },
+  { name: 'Malaysian Ringgit', symbol: 'MYR', factor: 1 },
+  { name: 'Philippine Peso', symbol: 'PHP', factor: 1 },
+  { name: 'Romanian Leu', symbol: 'RON', factor: 1 },
+  { name: 'Singapore Dollar', symbol: 'SGD', factor: 1 },
+  { name: 'Thai Baht', symbol: 'THB', factor: 1 },
+  { name: 'Turkish Lira', symbol: 'TRY', factor: 1 },
+  { name: 'South African Rand', symbol: 'ZAR', factor: 1 },
+];
+
 export const unitData: Record<UnitCategory, UnitData> = {
   Currency: {
     name: 'Currency',
-    units: [
-      { name: 'Euro', symbol: 'EUR', factor: 1 },
-      { name: 'US Dollar', symbol: 'USD', factor: 1 },
-      { name: 'British Pound', symbol: 'GBP', factor: 1 },
-      { name: 'Swiss Franc', symbol: 'CHF', factor: 1 },
-      { name: 'Japanese Yen', symbol: 'JPY', factor: 1 },
-      { name: 'Polish Zloty', symbol: 'PLN', factor: 1 },
-      { name: 'Canadian Dollar', symbol: 'CAD', factor: 1 },
-      { name: 'Australian Dollar', symbol: 'AUD', factor: 1 },
-      { name: 'New Zealand Dollar', symbol: 'NZD', factor: 1 },
-      { name: 'Swedish Krona', symbol: 'SEK', factor: 1 },
-      { name: 'Norwegian Krone', symbol: 'NOK', factor: 1 },
-      { name: 'Danish Krone', symbol: 'DKK', factor: 1 },
-      { name: 'Brazilian Real', symbol: 'BRL', factor: 1 },
-      { name: 'Chinese Yuan', symbol: 'CNY', factor: 1 },
-      { name: 'Czech Koruna', symbol: 'CZK', factor: 1 },
-      { name: 'Hong Kong Dollar', symbol: 'HKD', factor: 1 },
-      { name: 'Hungarian Forint', symbol: 'HUF', factor: 1 },
-      { name: 'Indonesian Rupiah', symbol: 'IDR', factor: 1 },
-      { name: 'Israeli Shekel', symbol: 'ILS', factor: 1 },
-      { name: 'Indian Rupee', symbol: 'INR', factor: 1 },
-      { name: 'Icelandic Krona', symbol: 'ISK', factor: 1 },
-      { name: 'South Korean Won', symbol: 'KRW', factor: 1 },
-      { name: 'Mexican Peso', symbol: 'MXN', factor: 1 },
-      { name: 'Malaysian Ringgit', symbol: 'MYR', factor: 1 },
-      { name: 'Philippine Peso', symbol: 'PHP', factor: 1 },
-      { name: 'Romanian Leu', symbol: 'RON', factor: 1 },
-      { name: 'Singapore Dollar', symbol: 'SGD', factor: 1 },
-      { name: 'Thai Baht', symbol: 'THB', factor: 1 },
-      { name: 'Turkish Lira', symbol: 'TRY', factor: 1 },
-      { name: 'South African Rand', symbol: 'ZAR', factor: 1 },
-    ],
+    units: CURRENCY_UNITS,
   },
   Length: {
     name: 'Length',
@@ -325,12 +330,15 @@ export const unitData: Record<UnitCategory, UnitData> = {
     ],
   },
   Bitcoin: {
-        name: 'Bitcoin',
-        units: [
-            { name: 'Bitcoin', symbol: 'BTC', factor: 1 },
-            { name: 'Satoshi', symbol: 'sat', factor: 1e-8 },
-        ].sort((a,b) => a.factor - b.factor),
-    },
+    name: 'Bitcoin',
+    units: [
+      { name: 'Satoshi', symbol: 'sat', factor: 1e-8 },
+      { name: 'Bitcoin', symbol: 'BTC', factor: 1 },
+      // BTC and sat in each fiat currency, at the live price. Pairs of two currencies stay
+      // Currency's (the same units, listed before Bitcoin in categoryDisplayOrder: getPairOwnerCategory).
+      ...CURRENCY_UNITS.map((unit): Unit => ({ ...unit, unitType: 'currency' })),
+    ],
+  },
   // The categories below come last on purpose: the finder's alias index follows this object's
   // order, so where a symbol here matches an older one case-insensitively (kN/kn, PS/ps, Nm/nm)
   // the older unit stays the default and the parser picks the new one from context or exact case.
@@ -1158,6 +1166,8 @@ export const allPresets: Preset[] = [
   { category: 'Data Storage', fromUnit: 'TB', toUnit: 'GiB', name: 'Terabytes to Gibibytes' },
   { category: 'Data Transfer Rate', fromUnit: 'Mbps', toUnit: 'MB/s', name: 'Mbps to MB/s' },
   { category: 'Data Transfer Rate', fromUnit: 'Gbps', toUnit: 'Mbps', name: 'Gbps to Mbps' },
+  { category: 'Bitcoin', fromUnit: 'BTC', toUnit: 'USD', name: 'Bitcoin to US Dollar' },
+  { category: 'Bitcoin', fromUnit: 'USD', toUnit: 'BTC', name: 'US Dollar to Bitcoin' },
   { category: 'Bitcoin', fromUnit: 'BTC', toUnit: 'sat', name: 'Bitcoin to Satoshi' },
   { category: 'Bitcoin', fromUnit: 'sat', toUnit: 'BTC', name: 'Satoshi to Bitcoin' },
   { category: 'SI Prefixes', fromUnit: 'p', toUnit: 'µ', name: 'Pico to micro' },
@@ -1253,13 +1263,14 @@ export const allPresets: Preset[] = [
 /**
  * The finder's category order: which category's rows come first when a query matches several. The
  * original 19 categories keep their order and newer ones are appended, so a new category never
- * reorders existing finder rows. Visible lists (menus, homepage, /units, notations) use
+ * reorders existing finder rows. Currency comes before Bitcoin, which lists the same currencies, so a
+ * pair of two currencies is Currency's. Visible lists (menus, homepage, /units, notations) use
  * CATEGORY_ORDER, the sections' order.
  */
 export const categoryDisplayOrder: UnitCategory[] = [
   'Length', 'Mass', 'Temperature', 'Time', 'Pressure',
   'Area', 'Volume', 'Energy', 'Speed', 'Power', 'Force', 'Torque', 'Density', 'Fuel Economy',
-  'Data Storage', 'Data Transfer Rate', 'Bitcoin', 'Currency', 'SI Prefixes',
+  'Data Storage', 'Data Transfer Rate', 'Currency', 'Bitcoin', 'SI Prefixes',
   'Angle', 'Acceleration', 'Angular Velocity', 'Frequency', 'Flow Rate', 'Mass Flow Rate',
   'Illuminance', 'Ratio', 'Typography',
   'Dynamic Viscosity',
@@ -1327,10 +1338,64 @@ export const getUnitsForCategory = (category: UnitCategory | ""): Unit[] => {
   return unitData[categoryKey].units ?? [];
 };
 
+/**
+ * The category's own units: without the currencies Bitcoin lists, which are the Currency category's
+ * units (their unit pages, table rows and counts are Currency's).
+ */
+export const getOwnUnitsForCategory = (category: UnitCategory | ""): Unit[] =>
+  getUnitsForCategory(category).filter((unit) => unit.unitType !== 'currency');
+
 const CURRENCY_CODES = new Set(getUnitsForCategory('Currency').map((unit) => unit.symbol));
 
 /** Whether `code` is one of the listed currencies (what /api/fx-history accepts). */
 export const isCurrencyCode = (code: string): code is CurrencyCode => CURRENCY_CODES.has(code);
+
+// Categories that list Currency's units next to their own (Bitcoin): those convert to currencies
+// through the bitcoin price, so their rates carry it.
+const BTC_PRICE_CATEGORIES = new Set<UnitCategory>(
+  (Object.keys(unitData) as UnitCategory[]).filter((category) =>
+    unitData[category].units.some((unit) => unit.unitType === 'currency'),
+  ),
+);
+
+// Categories converted at live rates: Currency, and those priced through bitcoin.
+const LIVE_RATE_CATEGORIES = new Set<UnitCategory>(['Currency', ...BTC_PRICE_CATEGORIES]);
+
+/** Whether `category` has pairs converted at live rates (the converters then load /api/fx). */
+export const usesLiveRates = (category: UnitCategory | ''): boolean =>
+  Boolean(category) && LIVE_RATE_CATEGORIES.has(category as UnitCategory);
+
+/** Whether converting `fromSymbol` to `toSymbol` needs live rates: every Currency pair, Bitcoin's with a currency (not BTC to sat). */
+export const pairUsesLiveRates = (category: UnitCategory | '', fromSymbol: string, toSymbol: string): boolean => {
+  if (category === 'Currency') return true;
+  if (!usesLiveRates(category)) return false;
+  const units = getUnitsForCategory(category);
+  return [fromSymbol, toSymbol].some((symbol) => units.find((unit) => unit.symbol === symbol)?.unitType === 'currency');
+};
+
+/** Whether `category`'s rates need the bitcoin price (Bitcoin): fetch /api/fx with btc=1. */
+export const usesBtcPrice = (category: UnitCategory | ''): boolean =>
+  Boolean(category) && BTC_PRICE_CATEGORIES.has(category as UnitCategory);
+
+/** Whether a pair is priced through bitcoin (BTC or sat against a currency): its rates need the BTC price. */
+export const pairUsesBtcPrice = (category: UnitCategory | '', fromSymbol: string, toSymbol: string): boolean =>
+  usesBtcPrice(category) && pairUsesLiveRates(category, fromSymbol, toSymbol);
+
+// BTC and sat, with their size in bitcoin: the units priced from the BTC price.
+const BITCOIN_PER_UNIT = new Map(getOwnUnitsForCategory('Bitcoin').map((unit) => [unit.symbol, unit.factor]));
+
+/** Whether `code` is BTC or sat. */
+export const isBitcoinUnit = (code: string): boolean => BITCOIN_PER_UNIT.has(code);
+
+/** Bitcoin in one `code` (1 for BTC, 1e-8 for sat). */
+export const bitcoinPerUnit = (code: string): number => BITCOIN_PER_UNIT.get(code) ?? 1;
+
+/** A code with a price history (/api/fx-history): a listed currency, BTC or sat. */
+export const isRateCode = (code: string): boolean => isCurrencyCode(code) || isBitcoinUnit(code);
+
+/** A pair /api/fx-history charts: two currencies, or BTC or sat against a currency. */
+export const isRateHistoryPair = (from: string, to: string): boolean =>
+  isRateCode(from) && isRateCode(to) && (isCurrencyCode(from) || isCurrencyCode(to));
 
 
 export const getFilteredAndSortedPresets = (

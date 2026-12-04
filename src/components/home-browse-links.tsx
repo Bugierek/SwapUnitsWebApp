@@ -34,6 +34,7 @@ type PairLink = {
 const toCategoryLink = (category: UnitCategory): CategoryLink => ({
   category,
   label: unitData[category].name,
+  // Everything the category's converter offers: Bitcoin's 32 are BTC, sat and the 30 currencies.
   count: unitData[category].units.length,
   href: getCategoryPath(category),
 });
