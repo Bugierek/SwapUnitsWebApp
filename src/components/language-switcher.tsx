@@ -32,7 +32,7 @@ export function LanguageSwitcher() {
           {locale}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="z-[70] min-w-[10rem]">
+      <DropdownMenuContent align="end" className="z-[70] min-w-0">
         <DropdownMenuLabel className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
           {t('Language')}
         </DropdownMenuLabel>
@@ -41,12 +41,14 @@ export function LanguageSwitcher() {
           <DropdownMenuItem
             key={option}
             lang={option}
+            title={LOCALE_INFO[option].name}
             onSelect={() => setLocale(option)}
             className="flex items-center justify-between gap-3"
           >
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 text-xs font-semibold uppercase">
               <LanguageFlag locale={option} />
-              {LOCALE_INFO[option].name}
+              <span aria-hidden="true">{option}</span>
+              <span className="sr-only">{LOCALE_INFO[option].name}</span>
             </span>
             {option === locale && <Check className="h-4 w-4 text-primary" aria-hidden="true" />}
           </DropdownMenuItem>
