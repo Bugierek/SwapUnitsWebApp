@@ -13,11 +13,12 @@ import { type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
 import { getServerFxRates } from '@/lib/server-fx';
 import { getConversionRelation, type FxContext } from '@/lib/conversion-formula';
 import {
-  buildCurrencyRateSentence,
-  buildFormulaInsight,
+  buildCurrencyRateMessages,
+  buildFormulaInsightMessages,
   buildPairDescription,
   buildPairTitle,
-  buildQuickTableHint,
+  buildPairTitleAnswer,
+  buildQuickTableHintMessages,
   type PairCopyInput,
 } from '@/lib/pair-metadata';
 import type { UnitCategory } from '@/types';
@@ -229,9 +230,11 @@ export default async function ConversionPairPage({ params }: PageProps) {
         toSymbol={resolvedToSymbol}
         fromUnit={{ symbol: resolvedFromSymbol, name: fromUnitDetails.name }}
         toUnit={{ symbol: resolvedToSymbol, name: toUnitDetails.name }}
-        formulaInsight={buildFormulaInsight(copy)}
-        quickTableHint={buildQuickTableHint(copy)}
-        rateSummary={category === 'Currency' ? buildCurrencyRateSentence(copy) : null}
+        formulaInsight={buildFormulaInsightMessages(copy)}
+        quickTableHint={buildQuickTableHintMessages(copy)}
+        rateSummary={category === 'Currency' ? buildCurrencyRateMessages(copy) : null}
+        titleAnswer={buildPairTitleAnswer(copy)}
+        titleWithSymbols={buildPairTitle(copy).includes(`(${resolvedFromSymbol} to ${resolvedToSymbol})`)}
         exampleRows={exampleRows}
         reverseExampleRows={reverseExampleRows}
         otherUnits={otherUnits.map((unit) => ({ symbol: unit.symbol, name: unit.name }))}

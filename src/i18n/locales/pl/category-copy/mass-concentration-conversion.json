@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik stężenia masowego (mg/dL, mg/L, g/L)",
+  "heroTagline": "Przeliczaj mg/dL, mg/L, g/dL, g/L, µg/L i ng/mL.",
+  "description": "Stężenie masowe to masa rozpuszczonej substancji w objętości roztworu. Wyniki badań laboratoryjnych, analizy wody i poziomy leków mają własne jednostki; ta strona przelicza je między sobą.",
+  "intro": "Amerykańskie wyniki badań laboratoryjnych podają wiele wartości w miligramach na decylitr (mg/dL) lub gramach na decylitr (g/dL); w większości świata używa się g/L lub mg/L; analizy wody posługują się mg/L i µg/L; poziomy leków i hormonów podaje się w ng/mL. 1 ng/mL to to samo co 1 µg/L. Wszystkie poniższe jednostki przeliczane są przez gram na litr (g/L).",
+  "quickTips": [
+    "1 g/dL = 10 g/L, a 1 mg/dL = 10 mg/L.",
+    "1 g/L = 1000 mg/L, a 1 ng/mL = 1 µg/L.",
+    "Przeliczenie mg/dL na mmol/L wymaga masy molowej: to stężenie molowe."
+  ],
+  "useCases": [
+    "Przeliczanie wyników laboratoryjnych między jednostkami amerykańskimi (mg/dL, g/dL) a w stylu SI (mg/L, g/L).",
+    "Odczytywanie limitów jakości wody w mg/L i µg/L.",
+    "Przeliczanie poziomów leków i hormonów w ng/mL."
+  ],
+  "seo": {
+    "title": "Przelicznik mg/dL na mg/L (stężenie masowe)",
+    "description": "Przeliczaj stężenie masowe między mg/dL, mg/L, g/dL, g/L, µg/L i ng/mL."
+  },
+  "faq": [
+    {
+      "question": "Jak zamienić mg/dL na mg/L?",
+      "answer": "Pomnóż przez 10, ponieważ decylitr to 0,1 L: 90 mg/dL to 900 mg/L. Podziel mg/L przez 10, aby otrzymać mg/dL."
+    },
+    {
+      "question": "Czym stężenie masowe różni się od gęstości?",
+      "answer": "Oba to masa na objętość (kg/m³), ale gęstość to masa samego materiału, a stężenie masowe to masa substancji w nim rozpuszczonej."
+    }
+  ]
+}

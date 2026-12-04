@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik przewodności cieplnej i tabela jednostek",
+  "heroTagline": "Przeliczaj W/(m·K), BTU/(h·ft·°F) i wartości k dla izolacji.",
+  "description": "Przewodność cieplna (k lub λ) określa, jak dobrze materiał przewodzi ciepło: przepływ ciepła przez jednostkę grubości na jednostkę powierzchni i różnicy temperatur. Ta strona łączy wat na metr kelwin z jednostkami opartymi na BTU i kalorii.",
+  "intro": "Europejskie izolacje oznacza się współczynnikiem lambda w W/(m·K) lub mW/(m·K); amerykańskie karty techniczne podają wartość k w BTU·in/(h·ft²·°F), czyli przewodność warstwy o grubości 1 cala. Wszystkie jednostki poniżej są przeliczane przez wat na metr kelwin (W/(m·K)); °F i °C oznaczają tu różnice temperatur.",
+  "quickTips": [
+    "1 W/(m·K) ≈ 6,9335 BTU·in/(h·ft²·°F) ≈ 0,5779 BTU/(h·ft·°F).",
+    "Wełna mineralna o 0,035 W/(m·K) (35 mW/(m·K)) ma wartość k około 0,24.",
+    "Wartość R na cal to 1 ÷ wartość k: k = 0,24 daje około R-4,2 na cal."
+  ],
+  "useCases": [
+    "Budowniczowie porównujący europejskie wartości lambda z amerykańskimi wartościami k.",
+    "Inżynierowie wyrażający dane materiałowe w W/(m·K) do obliczeń strat ciepła.",
+    "Studenci przeliczający wartości z tablic między BTU a jednostkami SI."
+  ],
+  "seo": {
+    "title": "Przelicznik przewodności cieplnej (W/mK, BTU/h·ft·°F)",
+    "description": "Przeliczaj przewodność cieplną między W/(m·K), mW/(m·K), BTU/(h·ft·°F), BTU·in/(h·ft²·°F), kcal/(h·m·°C) i cal/(s·cm·°C)."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego °F w tych jednostkach oznacza różnicę?",
+      "answer": "Przewodność cieplna wiąże przepływ ciepła z różnicą temperatur w materiale, więc °F i °C oznaczają wielkość stopnia: różnica 1 °C to 1 K, różnica 1 °F to 5/9 K. Nie ma tu żadnego przesunięcia."
+    },
+    {
+      "question": "Czym różni się BTU/(h·ft·°F) od BTU·in/(h·ft²·°F)?",
+      "answer": "Obie jednostki opisują przewodność cieplną. Pierwsza używa grubości w stopach, druga w calach, więc 1 BTU/(h·ft·°F) = 12 BTU·in/(h·ft²·°F). Amerykańskie wartości k izolacji podaje się w postaci z calem."
+    }
+  ]
+}

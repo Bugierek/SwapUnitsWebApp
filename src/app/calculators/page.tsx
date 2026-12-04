@@ -2,12 +2,14 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
+import { DocumentTitle, T } from '@/i18n/components';
+import { msg } from '@/i18n/translate';
 import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
 import { CalculatorsIndexShell } from '@/components/calculators/calculator-page';
 import { CALCULATORS, CALCULATORS_PATH } from '@/lib/calculators/registry';
 import { pageMetadata } from '@/lib/page-metadata';
 
-const title = 'Electrical Calculators';
+const title = msg('Electrical Calculators');
 
 export const metadata = pageMetadata(CALCULATORS_PATH, {
   title,
@@ -21,8 +23,11 @@ export default function CalculatorsPage() {
       title={title}
       intro={
         <p>
-          Calculators for the questions that come up with wiring and electronics. Each one shows its formula and a worked
-          example, and cites where its numbers come from.
+          <DocumentTitle title={msg('Electrical Calculators')} />
+          <T>
+            Calculators for the questions that come up with wiring and electronics. Each one shows its formula and a worked
+            example, and cites where its numbers come from.
+          </T>
         </p>
       }
     >
@@ -40,10 +45,12 @@ export default function CalculatorsPage() {
                 </span>
                 <span className="flex min-w-0 flex-1 flex-col gap-1">
                   <span className="flex items-center justify-between gap-2 font-semibold text-foreground">
-                    {calculator.title}
+                    <T text={calculator.title} />
                     <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
                   </span>
-                  <span className="text-sm text-muted-foreground">{calculator.summary}</span>
+                  <span className="text-sm text-muted-foreground">
+                    <T text={calculator.summary} />
+                  </span>
                 </span>
               </Link>
             </li>

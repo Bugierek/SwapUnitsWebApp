@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik natężenia pola magnetycznego (Oe, A/m, kA/m)",
+  "heroTagline": "Przeliczaj ersted, ampery na metr i kiloampery na metr.",
+  "description": "Natężenie pola magnetycznego (pole H) zależy od prądów, które wytwarzają pole. Karty katalogowe magnesów podają koercję w erstedach lub kA/m; ta strona przelicza je na ampery na metr z układu SI.",
+  "intro": "Koercję magnesów trwałych podaje się w kiloerstedach (kOe) lub kiloamperach na metr (kA/m), a pola elektromagnesów i cewek w amperach na metr (A/m), jednostce SI. Jeden ersted to 1000/(4π) A/m, czyli około 79,577 A/m. Wszystkie poniższe jednostki przeliczane są przez amper na metr (A/m).",
+  "quickTips": [
+    "1 Oe = 1000/(4π) A/m ≈ 79,577 A/m.",
+    "1 kA/m ≈ 12,566 Oe (4π), więc 1 kOe ≈ 79,577 kA/m.",
+    "W powietrzu polu 1 Oe odpowiada indukcja magnetyczna bardzo bliska 1 G (0,1 mT)."
+  ],
+  "useCases": [
+    "Porównywanie koercji magnesów w kOe i kA/m.",
+    "Przeliczanie pól cewek między A/m i Oe.",
+    "Czytanie starszej literatury o magnetyzmie, w której używa się erstedów."
+  ],
+  "seo": {
+    "title": "Przelicznik ersted na A/m (natężenie pola)",
+    "description": "Przeliczaj natężenie pola magnetycznego między erstedami, amperami na metr i kiloamperami na metr, z 1 Oe = 1000/(4π) A/m."
+  },
+  "faq": [
+    {
+      "question": "Ile amperów na metr to jeden ersted?",
+      "answer": "Dokładnie 1000/(4π) A/m, czyli około 79,577 A/m. Zatem koercja 10 kOe to około 795,8 kA/m."
+    },
+    {
+      "question": "Czym różni się ersted od gausa?",
+      "answer": "Ersted mierzy natężenie pola H, a gaus indukcję magnetyczną B. W powietrzu są niemal równe liczbowo (1 Oe odpowiada około 1 G); wewnątrz materiałów magnetycznych różnią się."
+    }
+  ]
+}

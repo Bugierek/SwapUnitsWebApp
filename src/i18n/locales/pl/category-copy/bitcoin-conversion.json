@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik bitcoina i satoshi",
+  "heroTagline": "Zachowaj spójność między BTC, satoshi i porównaniami z walutami tradycyjnymi.",
+  "description": "Jednostki bitcoina sięgają od całych monet w rozmowach o skarbcach po satoshi w mikropłatnościach. Ta tabela porządkuje rachunki i pokazuje codzienne zastosowania.",
+  "intro": "Jeden bitcoin to 100 000 000 satoshi, a faktury w sieci Lightning Network często opierają się na tych mniejszych jednostkach. Skorzystaj z poniższych tabel, by zrozumieć podział BTC i porównać go z wartościami w walutach tradycyjnych.",
+  "quickTips": [
+    "1 BTC = 100 000 000 sat (satoshi). Aby przeliczyć BTC na sat, pomnóż przez 1e8.",
+    "MilliBTC (mBTC) to 0,001 BTC. MicroBTC (µBTC) to 0,000001 BTC. Są wygodne do wyświetlania w interfejsach portfeli.",
+    "Podając ceny, ustal z góry, czy używasz BTC, sat czy waluty tradycyjnej, aby uniknąć nieporozumień podczas negocjacji."
+  ],
+  "useCases": [
+    "Skarbnicy kryptowalutowi uzgadniający salda wyrażone w BTC z fakturami Lightning wystawianymi w satoshi.",
+    "Programiści wyceniający wywołania API w sat, aby obsłużyć mikrotransakcje.",
+    "Analitycy przeliczający wolumen on-chain na waluty tradycyjne na potrzeby raportów."
+  ],
+  "seo": {
+    "title": "Przelicznik bitcoina (BTC ⇄ sat)",
+    "description": "Przeliczaj bitcoiny, satoshi i podjednostki, takie jak mBTC. Poznaj praktyczne wskazówki dotyczące wyceny, raportowania i płatności w sieci Lightning."
+  },
+  "faq": [
+    {
+      "question": "Ile satoshi przypada na jednego bitcoina?",
+      "answer": "Jeden bitcoin to dokładnie 100 000 000 satoshi. Satoshi to najmniejsza jednostka, którą można obecnie przesłać w sieci Bitcoin."
+    },
+    {
+      "question": "Jakie są popularne podjednostki bitcoina?",
+      "answer": "mBTC to jedna tysięczna bitcoina (0,001 BTC). µBTC, czyli „bits”, to jedna milionowa (0,000001 BTC). Faktury Lightning często używają bezpośrednio satoshi."
+    },
+    {
+      "question": "Dlaczego niektóre portfele pokazują BTC, a inne sat?",
+      "answer": "Wyświetlanie w BTC zachowuje zwięzłość salda przy dużych kwotach. Satoshi są wygodniejsze przy małych płatnościach. Wiele portfeli pozwala przełączać preferowaną jednostkę."
+    }
+  ]
+}

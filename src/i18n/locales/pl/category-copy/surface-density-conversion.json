@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik gęstości powierzchniowej (GSM, oz/yd², kg/m²)",
+  "heroTagline": "Przeliczaj GSM, oz/yd², oz/ft², kg/m² i lb/ft².",
+  "description": "Gęstość powierzchniowa to masa na jednostkę powierzchni. Tak podaje się gramaturę tkanin i papieru oraz opisuje obciążenia i powłoki rozłożone na powierzchni.",
+  "intro": "Gramaturę papieru i tkanin podaje się w gramach na metr kwadratowy (GSM) w większości świata, a w USA w uncjach na jard kwadratowy; pokrycia dachowe, powłoki galwaniczne i obciążenia podłóg używają kg/m² lub lb/ft². Wszystkie jednostki poniżej są przeliczane przez kilogram na metr kwadratowy (kg/m²).",
+  "quickTips": [
+    "1 oz/yd² ≈ 33,906 g/m², a 100 g/m² ≈ 2,949 oz/yd².",
+    "Papier biurowy ma 80 g/m² (około 2,36 oz/yd²); denim 12 oz to około 407 g/m².",
+    "1 lb/ft² ≈ 4,8824 kg/m²."
+  ],
+  "useCases": [
+    "Kupcy tkanin przeliczający gramaturę między GSM a oz/yd².",
+    "Drukarze porównujący gramaturę papieru.",
+    "Inżynierowie przeliczający obciążenia powierzchniowe i masę powłok między kg/m² a lb/ft²."
+  ],
+  "seo": {
+    "title": "Przelicznik GSM na oz/yd² (gramatura tkanin i papieru)",
+    "description": "Przeliczaj gęstość powierzchniową między g/m² (GSM), oz/yd², oz/ft², kg/m² i lb/ft²: gramatura tkanin, papieru i powłok."
+  },
+  "faq": [
+    {
+      "question": "Jak przeliczyć GSM na uncje na jard kwadratowy?",
+      "answer": "Podziel przez około 33,906: 200 GSM to około 5,9 oz/yd², a 340 GSM około 10 oz/yd². Pomnóż oz/yd² przez 33,906, aby otrzymać GSM."
+    },
+    {
+      "question": "Czy GSM to to samo co g/m²?",
+      "answer": "Tak. GSM to skrót od grams per square meter (gramy na metr kwadratowy), czyli gramatura papieru i masa tkaniny."
+    }
+  ]
+}

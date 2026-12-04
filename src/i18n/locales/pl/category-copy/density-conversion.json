@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik gęstości i tabela jednostek",
+  "heroTagline": "Porównuj kg/m³, g/cm³ i lb/ft³ dla cieczy, metali i materiałów budowlanych.",
+  "description": "Gęstość to masa przypadająca na jednostkę objętości. Ta strona zestawia jednostki SI, laboratoryjne i amerykańskie spotykane w kartach charakterystyki materiałów.",
+  "intro": "Dane laboratoryjne zwykle używają g/cm³ lub g/mL, tablice inżynierskie kg/m³, a amerykańskie opracowania lb/ft³ lub lb/gal. Wszystkie poniższe jednostki przelicza się przez kilogramy na metr sześcienny (kg/m³).",
+  "quickTips": [
+    "1 g/cm³ = 1 g/mL = 1 kg/L = 1000 kg/m³: ta sama gęstość zapisana na cztery sposoby.",
+    "Woda ma około 1000 kg/m³ (62,4 lb/ft³, 8,34 lb/gal) w pobliżu 4 °C. Gęstość zmienia się z temperaturą, dlatego karty charakterystyki podają jedną z nich.",
+    "1 kg/m³ to 1 g/L, forma często używana dla gazów: powietrze na poziomie morza ma około 1,2 kg/m³."
+  ],
+  "useCases": [
+    "Inżynierowie porównujący masy materiałów z kart charakterystyki w kg/m³ z amerykańskimi tablicami w lb/ft³.",
+    "Pracownicy laboratoriów przeliczający odczyty w g/mL na jednostki wymagane przez specyfikację procesu.",
+    "Osoby obsługujące paliwa i chemikalia szacujące masę zbiorników na podstawie gęstości w lb/gal."
+  ],
+  "seo": {
+    "title": "Przelicznik gęstości (kg/m³, g/cm³, lb/ft³)",
+    "description": "Przeliczaj gęstość między kg/m³, g/cm³, g/mL, kg/L, g/L, lb/ft³, lb/in³ i lb/gal, z dokładnymi współczynnikami i tabelami przeliczeń."
+  },
+  "faq": [
+    {
+      "question": "Czy g/cm³ i g/mL to to samo?",
+      "answer": "Tak. Mililitr to dokładnie jeden centymetr sześcienny, więc 1 g/cm³ = 1 g/mL. Obie wartości równają się też 1 kg/L i 1000 kg/m³."
+    },
+    {
+      "question": "Jaka jest gęstość wody?",
+      "answer": "Czysta woda ma około 1000 kg/m³ (1 g/cm³) w pobliżu 4 °C i około 997 kg/m³ w 25 °C. W jednostkach amerykańskich to mniej więcej 62,4 lb/ft³ lub 8,34 lb/gal."
+    },
+    {
+      "question": "Którego galonu używa lb/gal?",
+      "answer": "Galonu amerykańskiego o pojemności 3,785411784 litra, tego samego, co w kategorii Objętość. 1 lb/gal to około 119,83 kg/m³."
+    }
+  ]
+}

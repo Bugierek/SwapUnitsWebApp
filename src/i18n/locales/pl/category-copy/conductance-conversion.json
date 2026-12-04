@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik konduktancji i tabela jednostek",
+  "heroTagline": "Przeliczaj simensy, milisimensy, mikrosimensy i nanosimensy.",
+  "description": "Konduktancja elektryczna mówi, jak łatwo płynie prąd: to odwrotność rezystancji. Ta strona przelicza simens (dawniej mho) na jego ułamki: mili-, mikro- i nanosimensy.",
+  "intro": "Transkonduktancję tranzystorów i ogniwa elektrolityczne podaje się w milisimensach (mS), czujniki i izolację w mikrosimensach (µS) i nanosimensach (nS). Simens to jeden amper na wolt, odwrotność oma: 2 mS to konduktancja 500 Ω. Wszystkie poniższe jednostki przeliczane są przez simens (S).",
+  "quickTips": [
+    "1 S = 1000 mS, a 1 mS = 1000 µS.",
+    "Konduktancja to 1/rezystancja: 1 kΩ to 1 mS.",
+    "Mho to dawna nazwa simensa: 1 mho = 1 S."
+  ],
+  "useCases": [
+    "Przeliczanie rezystancji na konduktancję w analizie obwodów.",
+    "Odczytywanie transkonduktancji w mS.",
+    "Przeliczanie konduktancji czujników między µS i nS."
+  ],
+  "seo": {
+    "title": "Przelicznik konduktancji (S, mS, µS, nS, mho)",
+    "description": "Przeliczaj konduktancję elektryczną między simensami, milisimensami, mikrosimensami i nanosimensami; mho to to samo co simens."
+  },
+  "faq": [
+    {
+      "question": "Czy simens to to samo co mho?",
+      "answer": "Tak. Mho (ohm pisane od tyłu) to starsza nazwa; NIST podaje 1 mho = 1 S dokładnie."
+    },
+    {
+      "question": "Jak zamienić rezystancję na konduktancję?",
+      "answer": "Weź odwrotność: G = 1/R. 1 Ω to 1 S, 1 kΩ to 1 mS, a 1 MΩ to 1 µS."
+    }
+  ]
+}

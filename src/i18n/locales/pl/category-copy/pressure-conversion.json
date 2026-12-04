@@ -1,0 +1,38 @@
+{
+  "title": "Ściągawka przeliczania ciśnienia",
+  "heroTagline": "Przeliczaj kilopaskale, bary, psi, milibary i cale słupa rtęci bez liczenia od nowa.",
+  "description": "Jednostki ciśnienia obejmują inżynierię mechaniczną, meteorologię i nurkowanie. Ta strona pokazuje, jak się do siebie mają i kiedy każda z nich występuje w praktyce.",
+  "intro": "Ponieważ ciśnienie to siła podzielona przez powierzchnię, systemy jednostek bardzo się różnią. Skorzystaj z tabeli, aby porównać odczyty z manometrów, biuletynów pogodowych lub urządzeń hydraulicznych.",
+  "quickTips": [
+    "1 atmosfera (atm) to 101,325 kilopaskala (kPa) i 14,6959 psi. To wygodne liczby do szybkiej kontroli w pamięci.",
+    "Podczas nurkowania ciśnienie rośnie mniej więcej o 1 atm co 10 metrów (33 stopy) wody morskiej.",
+    "Zwracaj uwagę, czy specyfikacja podaje ciśnienie manometryczne (względem otoczenia), czy bezwzględne."
+  ],
+  "useCases": [
+    "Inżynierowie mechanicy porównujący specyfikacje układów pneumatycznych, które mieszają psi i bary.",
+    "Meteorolodzy przeliczający komunikaty w hektopaskalach na cale słupa rtęci do przekazów publicznych.",
+    "Instruktorzy nurkowania pokazujący kursantom, jak ciśnienie gazu oddechowego zmienia się wraz z głębokością."
+  ],
+  "seo": {
+    "title": "Przelicznik ciśnienia (kPa, bar, psi, mmHg, inHg)",
+    "description": "Porównuj jednostki ciśnienia dzięki szybkim przeliczeniom, tabelom i wskazówkom, kiedy użyć kPa, bar, atm, psi, hPa, mmHg lub inHg."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego manometry do opon w niektórych krajach używają psi, a w innych kPa?",
+      "answer": "Psi jest powszechne w USA, natomiast Kanada, Europa i wiele krajów Azji i Pacyfiku używa kilopaskali. Każda współczesna opona ma na bieżniku obie wartości, więc zawsze możesz je porównać."
+    },
+    {
+      "question": "Jak porównać ciśnienie manometryczne z bezwzględnym?",
+      "answer": "Ciśnienie bezwzględne to ciśnienie manometryczne plus ciśnienie atmosferyczne. Dodaj około 101,3 kPa (lub 14,7 psi), aby przeliczyć odczyty manometryczne na wartości bezwzględne na poziomie morza."
+    },
+    {
+      "question": "Do czego służy bar?",
+      "answer": "Bar jest wygodny w hydraulice przemysłowej, ponieważ jest bliski wartościom ciśnienia atmosferycznego. Wiele europejskich pomp, sprężarek i przyrządów nurkowych podaje bary obok psi lub kPa."
+    },
+    {
+      "question": "Czy hPa i mbar to to samo? A mmHg i tor?",
+      "answer": "Jeden hektopaskal to dokładnie jeden milibar (100 Pa), a mapy pogody używają obu. Tor to dokładnie 1/760 atmosfery normalnej, natomiast konwencjonalny milimetr słupa rtęci to 133,322387415 Pa, więc oba różnią się o około jedną siedmiomilionową. Standardowe ciśnienie na poziomie morza to 1013,25 hPa, 29,92 inHg lub 760 mmHg."
+    }
+  ]
+}

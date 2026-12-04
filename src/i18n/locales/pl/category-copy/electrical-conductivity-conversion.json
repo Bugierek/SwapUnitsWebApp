@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik przewodności elektrycznej właściwej (µS/cm, mS/cm, dS/m)",
+  "heroTagline": "Przeliczaj µS/cm, mS/cm, dS/m i S/m.",
+  "description": "Przewodność elektryczna właściwa mówi, jak dobrze materiał przewodzi prąd na jednostkę długości i powierzchni. Badanie wody, hydroponika i zasolenie gleby mają własne jednostki; ta strona przelicza je między sobą.",
+  "intro": "Mierniki wody odczytują wartości w mikrosimensach na centymetr (µS/cm) lub milisimensach na centymetr (mS/cm), zasolenie gleby podaje się w decysimensach na metr (dS/m), a fizyka używa simensa na metr (S/m) z układu SI. 1 dS/m i 1 mS/cm to ta sama wartość. Wszystkie poniższe jednostki przeliczane są przez simens na metr (S/m).",
+  "quickTips": [
+    "1 mS/cm = 1000 µS/cm = 1 dS/m.",
+    "1 S/m = 10 mS/cm = 10\u00a0000 µS/cm.",
+    "µS/cm pisano dawniej jako µmho/cm: to ta sama jednostka."
+  ],
+  "useCases": [
+    "Przeliczanie odczytów wody i roztworów odżywczych między µS/cm i mS/cm.",
+    "Porównywanie zasolenia gleby w dS/m z wynikami laboratoryjnymi w mS/cm.",
+    "Zamiana odczytów miernika na S/m do obliczeń."
+  ],
+  "seo": {
+    "title": "Przelicznik przewodności (µS/cm, mS/cm, dS/m)",
+    "description": "Przeliczaj przewodność elektryczną właściwą między mikrosimensami na centymetr, milisimensami na centymetr, decysimensami na metr i simensami na metr."
+  },
+  "faq": [
+    {
+      "question": "Jak zamienić µS/cm na mS/cm?",
+      "answer": "Podziel przez 1000: 1500 µS/cm to 1,5 mS/cm. Pomnóż mS/cm przez 1000, aby otrzymać µS/cm."
+    },
+    {
+      "question": "Czy dS/m to to samo co mS/cm?",
+      "answer": "Tak. Obie wynoszą 0,1 S/m, więc odczyt gleby 4 dS/m to 4 mS/cm, czyli 4000 µS/cm."
+    }
+  ]
+}

@@ -1,10 +1,18 @@
 import { unitData } from '@/lib/unit-data';
 import type { UnitCategory, Unit, UnitData } from '@/types';
+import { msg } from '@/i18n/translate';
 import { ALL_SI_PREFIXES, matchSiPrefixToken } from '@/lib/si-prefixes';
 import { getCategoryDefaultPair } from '@/lib/category-defaults';
 import { CATEGORY_KEYWORDS } from '@/lib/category-keywords';
 import { foldTypedCharacters } from '@/lib/notation-text';
 import { unitNameInSentence } from '@/lib/unit-label';
+import {
+  WORD_CHAR,
+  getFinderLocale,
+  getFinderLocaleVersion,
+  localeConnectorPattern,
+  normalizeLocaleQuery,
+} from '@/lib/finder-locale';
 
 export type AliasEntry = {
   symbol: string;
@@ -65,6 +73,34 @@ const isGluedConnector = (text: string, index: number, length: number): boolean 
   CONNECTOR_GLUE_BEFORE.has(text[index - 1] ?? '') ||
   CONNECTOR_GLUE_AFTER.has(text[index + length] ?? '');
 
+// The chosen language's connectors ("na", "w", "do"), lowercase only, so a capital "W" stays the
+// watt; bounded by letters of any script, since \b doesn't know ł or ó. Rebuilt when the language
+// changes (finder-locale.ts).
+let localeConnectorRegex: { version: number; regex: RegExp | null } | null = null;
+function getLocaleConnectorRegex(): RegExp | null {
+  const version = getFinderLocaleVersion();
+  if (localeConnectorRegex?.version !== version) {
+    const pattern = localeConnectorPattern();
+    localeConnectorRegex = {
+      version,
+      regex: pattern ? new RegExp(`(^|[^${WORD_CHAR}])(${pattern})(?=$|[^${WORD_CHAR}])`, 'gu') : null,
+    };
+  }
+  return localeConnectorRegex.regex;
+}
+
+function findLocaleConnectorMatches(text: string): Array<{ index: number; word: string }> {
+  const regex = getLocaleConnectorRegex();
+  if (!regex) return [];
+  const matches: Array<{ index: number; word: string }> = [];
+  for (const match of text.matchAll(regex)) {
+    const index = (match.index ?? -1) + match[1].length;
+    if (index < 0 || isGluedConnector(text, index, match[2].length)) continue;
+    matches.push({ index, word: match[2] });
+  }
+  return matches;
+}
+
 /** The "to" / "into" / "in" connector words in `text`, skipping ones that belong to a unit symbol. */
 export function findConnectorMatches(text: string): Array<{ index: number; word: string }> {
   const matches: Array<{ index: number; word: string }> = [];
@@ -73,13 +109,25 @@ export function findConnectorMatches(text: string): Array<{ index: number; word:
     if (index < 0 || isGluedConnector(text, index, match[0].length)) continue;
     matches.push({ index, word: match[0] });
   }
-  return matches;
+  const localeMatches = findLocaleConnectorMatches(text);
+  if (localeMatches.length === 0) return matches;
+  return [...matches, ...localeMatches].sort((a, b) => a.index - b.index);
+}
+
+/** `text` without its English connector words only (the chosen language's stay). */
+export function stripEnglishConnectorWords(text: string): string {
+  return text.replace(CONNECTOR_GLOBAL_REGEX, (word: string, _connector: string, offset: number, whole: string) =>
+    isGluedConnector(whole, offset, word.length) ? word : ' ',
+  );
 }
 
 /** `text` with its connector words replaced by spaces; "in" inside a symbol ("lbf·in", "in²") is kept. */
 export function stripConnectorWords(text: string): string {
-  return text.replace(CONNECTOR_GLOBAL_REGEX, (word: string, _connector: string, offset: number, whole: string) =>
-    isGluedConnector(whole, offset, word.length) ? word : ' ',
+  const english = stripEnglishConnectorWords(text);
+  const regex = getLocaleConnectorRegex();
+  if (!regex) return english;
+  return english.replace(regex, (whole: string, before: string, word: string, offset: number, text: string) =>
+    isGluedConnector(text, offset + before.length, word.length) ? whole : `${before} `,
   );
 }
 
@@ -115,7 +163,9 @@ export function rewriteCaseExactNotations(text: string): string {
 // for MJ/L), with its notations, keyboard forms and powers typed as digits. Unchanged: text with no
 // capital to go by ("mhz", "mbps", "500ml"), units that only start with an m (min, mi, mph, mmHg,
 // MiB), and pairs both listed (mW and MW, resolved by exact case).
-type PrefixCaseForm = { pattern: RegExp; message: string };
+type PrefixCaseForm = { pattern: RegExp; message: string; info: UnlistedSymbolInfo };
+/** What a refused m/M form stands for, so the message can be written in another language. */
+export type UnlistedSymbolInfo = { typed: string; prefix: 'm' | 'M'; category: UnitCategory; symbol: string; name: string };
 let cachedPrefixCaseForms: PrefixCaseForm[] | null = null;
 
 const OTHER_PREFIX: Record<string, { letter: string; word: string; rule: string }> = {
@@ -155,6 +205,7 @@ function getPrefixCaseForms(): PrefixCaseForm[] {
         // "mPa s" is the millipascal second (a listed unit), not a millipascal.
         pattern: new RegExp(`(^|[\\s\\d.,(])(?:${alternatives})(?=$|[\\s,;)])(?!\\ss(?![A-Za-z]))`),
         message: `${typed[0]} means ${typedName}, which SwapUnits doesn't list (${other.rule}). ${unit.symbol} is ${unitNameInSentence(unit.name)}.`,
+        info: { typed: typed[0], prefix: other.letter as 'm' | 'M', category, symbol: unit.symbol, name: unit.name },
       });
     });
   });
@@ -165,6 +216,11 @@ function getPrefixCaseForms(): PrefixCaseForm[] {
 /** The message for a unit typed with the other m/M prefix in `text` ("5 mHz to Hz", "5 ML"), or null. */
 export function findUnlistedExactSymbol(text: string): string | null {
   return getPrefixCaseForms().find((form) => form.pattern.test(text))?.message ?? null;
+}
+
+/** The parts of a findUnlistedExactSymbol message (the finder's parse error), or null for any other text. */
+export function describeUnlistedExactSymbol(message: string): UnlistedSymbolInfo | null {
+  return getPrefixCaseForms().find((form) => form.message === message)?.info ?? null;
 }
 
 // "m2" -> "m²", "ft^3" -> "ft³", but not the "e2" / "e3" of scientific notation ("1e3 g", "2.5e2"),
@@ -405,9 +461,12 @@ const EXTRA_UNIT_SYNONYMS: Record<string, string[]> = {
 const EVERYDAY_NAMES: Record<string, { names: string[]; hint: string }> = {
   kcal: {
     names: ['calorie', 'calories', 'food calorie', 'food calories'],
-    hint: '(food); type cal for the small calorie',
+    hint: msg('(food); type cal for the small calorie'),
   },
 };
+
+/** The hints above, which the dropdown translates inside a row's note. */
+export const EVERYDAY_NAME_HINTS = Object.values(EVERYDAY_NAMES).map((entry) => entry.hint);
 
 /** The finder hint for a unit typed as one of its everyday names ("calories" for kcal), or null. */
 export function getEverydayNameHint(symbol: string, typed: string): string | null {
@@ -934,14 +993,57 @@ const COMPOUND_CHAINS: CompoundChainDef[] = [
 let cachedAliasIndex: AliasIndex | null = null;
 let cachedCategoryAliasMap: Map<string, UnitCategory> | null = null;
 
-function getAliasIndex(): AliasIndex {
+/** The English index: symbols, names, aliases and notations. Case-exact rules derive from it alone. */
+function getBaseAliasIndex(): AliasIndex {
   if (!cachedAliasIndex) {
     cachedAliasIndex = buildAliasIndex();
   }
   return cachedAliasIndex;
 }
 
+// With a language chosen, its unit names come first (finder-locale.ts): a translated word that is
+// also an English alias or symbol of another unit means the translated unit by default, and the
+// English reading comes by context. A translated form that English already reads the same way
+// changes nothing.
+let cachedLocaleAliasIndex: { version: number; index: AliasIndex } | null = null;
+function getAliasIndex(): AliasIndex {
+  const locale = getFinderLocale();
+  if (!locale) return getBaseAliasIndex();
+  const version = getFinderLocaleVersion();
+  if (cachedLocaleAliasIndex?.version !== version) {
+    const base = getBaseAliasIndex();
+    const index: AliasIndex = new Map(Array.from(base, ([key, entries]) => [key, [...entries]]));
+    locale.aliases.forEach(({ alias, symbol, category }) => {
+      const key = normalizeAlias(alias);
+      const entries = index.get(key) ?? [];
+      if (entries.some((entry) => entry.symbol === symbol && entry.category === category)) return;
+      const entry = { symbol, category: category as UnitCategory };
+      // Before the English readings, after earlier translated ones (unit-data order among themselves).
+      const english = base.get(key) ?? [];
+      const firstEnglish = entries.findIndex((other) => english.includes(other));
+      index.set(key, firstEnglish < 0 ? [...entries, entry] : [...entries.slice(0, firstEnglish), entry, ...entries.slice(firstEnglish)]);
+    });
+    cachedLocaleAliasIndex = { version, index };
+  }
+  return cachedLocaleAliasIndex.index;
+}
+
+let cachedLocaleCategoryAliasMap: { version: number; map: Map<string, UnitCategory> } | null = null;
 function getCategoryAliasMap(): Map<string, UnitCategory> {
+  const locale = getFinderLocale();
+  if (!locale) return getBaseCategoryAliasMap();
+  const version = getFinderLocaleVersion();
+  if (cachedLocaleCategoryAliasMap?.version !== version) {
+    const map = new Map(getBaseCategoryAliasMap());
+    locale.categoryAliases.forEach(({ alias, category }) => {
+      if (!map.has(alias)) map.set(alias, category as UnitCategory);
+    });
+    cachedLocaleCategoryAliasMap = { version, map };
+  }
+  return cachedLocaleCategoryAliasMap.map;
+}
+
+function getBaseCategoryAliasMap(): Map<string, UnitCategory> {
   if (cachedCategoryAliasMap) {
     return cachedCategoryAliasMap;
   }
@@ -972,13 +1074,15 @@ function getCategoryAliasMap(): Map<string, UnitCategory> {
 // gets a chance to show the real "bad target" error instead of silently falling back to an
 // unrelated auto-highlighted suggestion.
 export function isCompoundQuantityQuery(rawQuery: string): boolean {
-  return matchAnyCompoundShape(rawQuery) !== null;
+  return matchAnyCompoundShape(normalizeLocaleQuery(rawQuery)) !== null;
 }
 
-export function parseConversionQuery(rawQuery: string): ParseResult {
-  if (!rawQuery || !rawQuery.trim()) {
+export function parseConversionQuery(query: string): ParseResult {
+  if (!query || !query.trim()) {
     return { ok: false, error: 'Empty query' };
   }
+  // The chosen language's number format and exact-case words ("1,5" -> "1.5"); English unchanged.
+  const rawQuery = normalizeLocaleQuery(query);
 
   const unlistedSymbol = findUnlistedExactSymbol(rawQuery);
   if (unlistedSymbol) {
@@ -1209,9 +1313,16 @@ function normalizeQuery(query: string): string {
     const stopRegex = new RegExp(`\\b${escapeRegex(stopWord)}\\b`, 'gi');
     result = result.replace(stopRegex, ' ');
   }
+  result = removeLocaleStopWords(result);
 
   result = result.replace(/\s+/g, ' ').trim();
   return result;
+}
+
+// The chosen language's stop words ("ile to", "przelicz"), longest first, bounded by letters of any
+// script (compiled in finder-locale-build.ts).
+function removeLocaleStopWords(text: string): string {
+  return (getFinderLocale()?.stopWordPatterns ?? []).reduce((result, regex) => result.replace(regex, '$1 '), text);
 }
 
 function normalizeNumberToken(token: string): number {
@@ -1282,7 +1393,7 @@ function getCaseExactForms(): Map<string, CaseExactForm> {
     return cachedCaseExactForms;
   }
 
-  const index = getAliasIndex();
+  const index = getBaseAliasIndex();
   const map = new Map<string, CaseExactForm>();
   (Object.entries(unitData) as [UnitCategory, UnitData][]).forEach(([category, data]) => {
     if (category === 'SI Prefixes') return;
@@ -1380,14 +1491,22 @@ function resolveAlias(index: AliasIndex, raw: string): AliasEntry | null {
 }
 
 function normalizeAlias(raw: string): string {
-  return raw
+  return stripLocaleFromWord(raw
     .trim()
-    .replace(/^(from|of)\s+/, '')
+    .replace(/^(from|of)\s+/, ''))
     .replace(/\s+per\s+/, ' per ')
     .replace(/deg\./gi, 'deg')
     .replace(/degrees?/gi, 'degree')
     .replace(/\s+/g, ' ')
     .toLowerCase();
+}
+
+// "z kg" -> "kg": the chosen language's word before the from-unit (Polish "z kg na lb").
+function stripLocaleFromWord(text: string): string {
+  const words = getFinderLocale()?.fromWords;
+  if (!words || words.length === 0) return text;
+  const match = text.match(/^(\S+)\s+(?=\S)/u);
+  return match && words.includes(match[1].toLowerCase()) ? text.slice(match[0].length) : text;
 }
 
 function buildAliasIndex(includeNotations = true): AliasIndex {
@@ -1744,7 +1863,10 @@ function tryParseSingleUnitQuery(
     return null;
   }
 
-  const sanitized = stripConnectorWords(normalized).trim();
+  let sanitized = stripConnectorWords(normalized).trim();
+  // A unit that is also a connector word of the chosen language ("100 w" is watts, "5 na" nanoamperes
+  // in Polish) is read as the unit when it's all there is. English connectors stay as they were.
+  if (!sanitized && getFinderLocale()) sanitized = stripEnglishConnectorWords(normalized).trim();
   if (!sanitized) {
     return null;
   }
@@ -1836,6 +1958,13 @@ type CompoundShapeMatch = {
 // resolve so callers can tell "this text is a compound quantity, with a target problem" apart
 // from "this text was never a compound quantity at all" - the two need different handling
 // upstream (an honest error vs. silently deferring to normal single-unit/suggestion parsing).
+// The step's token, and the chosen language's words for that unit ("5 stóp 7 cali", "1 godz 32 min"),
+// longest first.
+function compoundStepTokens(step: CompoundStep): string {
+  const extra = getFinderLocale()?.compoundTokens[step.symbol] ?? [];
+  return [step.token, ...extra].sort((a, b) => b.length - a.length).map(escapeRegex).join('|');
+}
+
 function matchCompoundShape(normalized: string, chain: CompoundChainDef): CompoundShapeMatch | null {
   let rest = normalized;
   const parts: { symbol: string; amount: number }[] = [];
@@ -1845,7 +1974,7 @@ function matchCompoundShape(normalized: string, chain: CompoundChainDef): Compou
     // "continuation of the same token" - it treats digits and letters as the same word
     // class. Matching the literal token directly and letting the *next* step's leading
     // number requirement do the real disambiguation is what makes "5ft3in" parse right.
-    const stepRegex = new RegExp(`^(${COMPOUND_NUMBER_TOKEN})\\s*${escapeRegex(step.token)}`, 'i');
+    const stepRegex = new RegExp(`^(${COMPOUND_NUMBER_TOKEN})\\s*(?:${compoundStepTokens(step)})`, 'i');
     const match = rest.match(stepRegex);
     if (!match) break;
     const amount = Number(match[1]);
@@ -1910,6 +2039,14 @@ function stripLeadingStopWords(text: string): string {
     for (const stopWord of STOP_WORDS) {
       const stopRegex = new RegExp(`^\\s*${escapeRegex(stopWord)}\\b\\s*`, 'i');
       const match = result.match(stopRegex);
+      if (match) {
+        result = result.slice(match[0].length);
+        changed = true;
+        break;
+      }
+    }
+    for (const pattern of changed ? [] : getFinderLocale()?.leadingStopWordPatterns ?? []) {
+      const match = result.match(pattern);
       if (match) {
         result = result.slice(match[0].length);
         changed = true;

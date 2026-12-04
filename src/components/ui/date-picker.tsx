@@ -19,6 +19,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useLocale } from "@/i18n/locale-provider"
 
 export interface DatePickerProps {
   date?: Date
@@ -41,6 +42,9 @@ export function DatePicker({
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
+  const { bundle, t } = useLocale()
+  // The chosen language's medium date ("Dec 4, 2026", "4 gru 2026"); English when none is set.
+  const dateLabel = date ? format(date, "PP", { locale: bundle?.dateLocale }) : null
 
   const handleSelect = (selectedDate: Date | undefined) => {
     // Normalize the date to UTC midnight to avoid timezone issues
@@ -73,7 +77,7 @@ export function DatePicker({
       )}
     >
       <CalendarIcon className="h-4 w-4" />
-      {date ? format(date, "PP") : <span>{placeholder}</span>}
+      {dateLabel ?? <span>{placeholder}</span>}
     </Button>
   )
 
@@ -97,7 +101,7 @@ export function DatePicker({
           className="w-full"
           onClick={handleToday}
         >
-          Today
+          {t("Today")}
         </Button>
       </div>
     </>
@@ -118,12 +122,12 @@ export function DatePicker({
           )}
         >
           <CalendarIcon className="h-4 w-4" />
-          {date ? format(date, "PP") : <span>{placeholder}</span>}
+          {dateLabel ?? <span>{placeholder}</span>}
         </Button>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogContent className="max-w-[calc(100vw-2rem)] p-0">
             <DialogHeader className="px-4 pt-4 pb-0 text-center">
-              <DialogTitle>Select date</DialogTitle>
+              <DialogTitle>{t("Select date")}</DialogTitle>
             </DialogHeader>
             <div className="w-full flex justify-center px-4 pb-4">
               <div className="w-fit">

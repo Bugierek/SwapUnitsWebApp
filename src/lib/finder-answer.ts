@@ -9,6 +9,7 @@ import {
 } from '@/lib/conversion-query-parser';
 import { LETTER_REGEX, normalizeFinderInput } from '@/lib/finder-suggestions';
 import { getDecimalPrecisionFromInput } from '@/lib/number-format';
+import { normalizeLocaleQuery } from '@/lib/finder-locale';
 import type { UnitCategory } from '@/types';
 
 export type FinderAnswer = {
@@ -53,7 +54,8 @@ export function getFinderAnswer(rawQuery: string): FinderAnswer | null {
   if (!parsed || parsed.kind !== 'unit' || parsed.valueStrategy !== 'explicit') return null;
   if (parsed.fromUnit === parsed.toUnit) return null;
 
-  const valueToken = trimmed.match(/^[-+]?\d[\d,]*(?:\.\d+)?/)?.[0];
+  // In the chosen language's number format ("1,5" with a decimal comma), as the parser read it.
+  const valueToken = normalizeLocaleQuery(trimmed).match(/^[-+]?\d[\d,]*(?:\.\d+)?/)?.[0];
   return {
     parsed,
     typedQuery,

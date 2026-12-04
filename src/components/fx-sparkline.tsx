@@ -4,6 +4,7 @@ import * as React from 'react';
 import Link from 'next/link';
 import { useFxHistory } from '@/hooks/use-fx-history';
 import { cn } from '@/lib/utils';
+import { useT, useNumbers } from '@/i18n/hooks';
 
 export function FxSparkline({
   from,
@@ -20,11 +21,13 @@ export function FxSparkline({
 }) {
   const hasPair = Boolean(from && to);
   const { data, loading, error } = useFxHistory(from ?? '', to ?? '', days);
+  const t = useT();
+  const numbers = useNumbers();
 
   if (!hasPair) return null;
 
   if (loading) return <div className={cn('h-12 w-32 rounded-md bg-muted/50 animate-pulse', className)} />;
-  if (error || !data.length) return <div className={cn('h-12 w-32 text-xs text-muted-foreground', className)}>No data</div>;
+  if (error || !data.length) return <div className={cn('h-12 w-32 text-xs text-muted-foreground', className)}>{t('No data')}</div>;
 
   const values = data.map((d) => d.value);
   const min = Math.min(...values);
@@ -55,12 +58,12 @@ export function FxSparkline({
   const content = (
     <>
       <div className="flex items-baseline justify-between">
-        <span className="text-[10px] font-medium text-muted-foreground">Last 7 days</span>
+        <span className="text-[10px] font-medium text-muted-foreground">{t('Last 7 days')}</span>
         <span className={cn(
           'text-[10px] font-semibold',
           isPositive ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
         )}>
-          {isPositive ? '↗' : '↘'} {Math.abs((change / firstValue) * 100).toFixed(2)}%
+          {isPositive ? '↗' : '↘'} {numbers.text(`${Math.abs((change / firstValue) * 100).toFixed(2)}%`)}
         </span>
       </div>
       <div className="relative flex items-center">
@@ -121,7 +124,7 @@ export function FxSparkline({
       <Link 
         href={linkUrl} 
         className={cn('flex flex-col gap-1.5 transition hover:opacity-80', className)}
-        title="View detailed chart"
+        title={t('View detailed chart')}
       >
         {content}
       </Link>

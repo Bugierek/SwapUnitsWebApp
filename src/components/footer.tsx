@@ -9,11 +9,14 @@ import { FeatureRequestDialog } from '@/components/feature-request-dialog';
 import { BrowserExtensionDialog } from '@/components/browser-extension-dialog';
 import { categoryDisplayOrder } from '@/lib/unit-data';
 import { CALCULATORS_PATH } from '@/lib/calculators/registry';
+import { useNumbers, useT } from '@/i18n/hooks';
 
 const FOOTER_PILL_CLASS =
   'inline-flex h-9 items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3.5 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary';
 
 export function Footer() {
+  const t = useT();
+  const numbers = useNumbers();
   const currentYear = new Date().getFullYear();
   const [visitCount, setVisitCount] = React.useState<number | null>(null);
 
@@ -56,7 +59,7 @@ export function Footer() {
         <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
           <div className="max-w-2xl space-y-3 text-sm text-muted-foreground">
             <p className="text-base font-semibold text-foreground">
-              &copy; {currentYear} SwapUnits.com · Built for precise, everyday conversions. Open source.
+              {t('© {year} SwapUnits.com · Built for precise, everyday conversions. Open source.', { year: currentYear })}
             </p>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               <CryptoTipDialog />
@@ -67,7 +70,7 @@ export function Footer() {
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                Build widget
+                {t('Build widget')}
               </a>
               <Link
                 href="/units"
@@ -75,21 +78,21 @@ export function Footer() {
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                All units
+                {t('All units')}
               </Link>
               <a
                 href="/unit-notations"
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                Unit notations
+                {t('Unit notations')}
               </a>
               <a
                 href="/compound-unit-converter"
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                Compound units
+                {t('Compound units')}
               </a>
               <Link
                 href={CALCULATORS_PATH}
@@ -97,7 +100,7 @@ export function Footer() {
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                Calculators
+                {t('Calculators')}
               </Link>
               <a
                 href="https://github.com/Bugierek/SwapUnitsWebApp"
@@ -110,23 +113,23 @@ export function Footer() {
               </a>
             </div>
             <p>
-              Your history, favorites, and formatting preferences stay local to your device so you can focus on results—not settings.
+              {t('Your history, favorites, and formatting preferences stay local to your device so you can focus on results—not settings.')}
             </p>
             <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
-              <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">No sign-up</span>
+              <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">{t('No sign-up')}</span>
               <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">
-                {categoryDisplayOrder.length} categories
+                {t.plural(categoryDisplayOrder.length, '{count} category', '{count} categories')}
               </span>
-              <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">Offline ready</span>
+              <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">{t('Offline ready')}</span>
             </div>
           </div>
 
           <div className="flex w-full max-w-full md:max-w-[280px] lg:max-w-xs flex-col items-center gap-2 rounded-3xl border border-border/70 bg-[hsl(var(--control-background))] px-6 py-5 text-center text-sm font-medium text-foreground shadow-[0_14px_45px_-35px_rgba(79,70,229,0.55)]">
-            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground">Sessions tracked</span>
+            <span className="text-xs uppercase tracking-[0.4em] text-muted-foreground">{t('Sessions tracked')}</span>
             <span className="text-2xl font-semibold text-foreground">
-              {visitCount !== null ? visitCount.toLocaleString() : '—'}
+              {visitCount !== null ? numbers.count(visitCount) : '—'}
             </span>
-            <span className="text-xs text-muted-foreground">Stored locally on this browser</span>
+            <span className="text-xs text-muted-foreground">{t('Stored locally on this browser')}</span>
           </div>
         </div>
       </div>

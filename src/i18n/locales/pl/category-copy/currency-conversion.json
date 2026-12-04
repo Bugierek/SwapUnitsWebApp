@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik walut i tabela kursów",
+  "heroTagline": "Dzienne kursy referencyjne EBC z API Frankfurter (baza EUR).",
+  "description": "Przeliczaj główne waluty według kursów referencyjnych Europejskiego Banku Centralnego (EBC), udostępnianych przez otwarte API Frankfurter. Kursy są aktualizowane raz na dzień roboczy (około 16:00 czasu CET), a przeliczenia dla spójności przechodzą przez EUR.",
+  "intro": "Używaj tego przelicznika do szybkich porównań między walutami bez dbania o klucze API. Aplikacja pobiera najnowsze dostępne kursy EBC i pokazuje datę ich publikacji, więc wiesz, z którego dnia pochodzi wycena.",
+  "quickTips": [
+    "Kursy referencyjne EBC są aktualizowane raz na dzień roboczy. Jeśli sprawdzasz je poza godzinami rynku lub w weekend, używany jest kurs z ostatniego dnia roboczego.",
+    "Przeliczenia krzyżowe (np. USD → AUD) przechodzą przez bazę EUR, by kursy były spójne dla wszystkich par.",
+    "Zawsze sprawdzaj datę kursu, gdy podajesz ceny lub planujesz budżet podróży – rozliczenie może się różnić od wyświetlanego kursu referencyjnego."
+  ],
+  "useCases": [
+    "Podróżni planujący wydatki w EUR, USD, GBP, AUD i innych głównych walutach.",
+    "Zespoły finansowe uzgadniające faktury, w których ceny w EUR mieszają się z wypłatami w USD.",
+    "Inżynierowie potrzebujący prostego źródła kursów bez uruchamiania terminala handlowego."
+  ],
+  "seo": {
+    "title": "Przelicznik walut (EBC/Frankfurter)",
+    "description": "Przeliczaj USD, EUR, GBP, AUD, CAD i inne waluty według dziennych kursów referencyjnych EBC z otwartego API Frankfurter. Bez kluczy."
+  },
+  "faq": [
+    {
+      "question": "Jak często aktualizowane są kursy?",
+      "answer": "Frankfurter odzwierciedla kanał EBC, który jest aktualizowany raz na dzień roboczy (zwykle ok. 16:00 CET). Aplikacja pobiera nowe dane raz dziennie i pokazuje datę publikacji."
+    },
+    {
+      "question": "Jaka waluta jest bazowa?",
+      "answer": "Kursy są publikowane z EUR jako bazą. Przeliczenia krzyżowe (np. USD → AUD) liczone są przez EUR, aby każda para była wewnętrznie spójna."
+    },
+    {
+      "question": "Czy mogę samodzielnie hostować API kursów?",
+      "answer": "Tak. Frankfurter udostępnia obraz Dockera. Jeśli potrzebujesz pełnej kontroli lub działania offline, wskaż w aplikacji bazowy adres URL API kursów na własną instancję."
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik temperatury i poradnik",
+  "heroTagline": "Przeliczaj stopnie Celsjusza, Fahrenheita i kelwiny bez wahania przy przesunięciach zera.",
+  "description": "Przeliczanie temperatury wymaga zarówno skalowania, jak i przesunięcia zera. Ta strona wyjaśnia wzory i podaje wygodne punkty odniesienia z codziennego życia i laboratorium.",
+  "intro": "W odróżnieniu od odległości czy masy skale temperatury nie są prostymi wielokrotnościami. Skale Celsjusza i Fahrenheita mają przesunięte zero, a kelwin zaczyna się od zera absolutnego. Skorzystaj z poniższych wskazówek, aby nie pomylić wzorów i uniknąć kosztownych błędów.",
+  "quickTips": [
+    "Fahrenheit na Celsjusza: odejmij 32, a następnie pomnóż przez 5/9. Celsjusz na Fahrenheita: pomnóż przez 9/5, a następnie dodaj 32.",
+    "Kelwin i stopień Celsjusza mają ten sam rozmiar stopnia. Aby przejść między nimi, dodaj lub odejmij 273,15.",
+    "Przepisy kulinarne w stopniach Fahrenheita często zaokrąglają do najbliższego kroku co 5 stopni. Przelicz i zaokrąglij z powrotem, aby pasowało do skali pokrętła piekarnika."
+  ],
+  "useCases": [
+    "Technicy HVAC dostosowujący ustawienia termostatów między interfejsami w stopniach Celsjusza i Fahrenheita.",
+    "Badacze zapisujący dane środowiskowe w kelwinach do symulacji, gdy sprzęt terenowy rejestruje stopnie Celsjusza.",
+    "Domowi kucharze przeliczający zagraniczne przepisy na ustawienia lokalnego piekarnika."
+  ],
+  "seo": {
+    "title": "Przelicznik temperatury (°C ⇄ °F ⇄ K)",
+    "description": "Przeliczaj stopnie Celsjusza, Fahrenheita i kelwiny dzięki czytelnym wzorom, tabelom przeliczeń i praktycznym wskazówkom."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego przeliczanie temperatury wymaga przesunięcia zera?",
+      "answer": "Skale Celsjusza i Fahrenheita wyznaczają zero przy różnych zjawiskach fizycznych (zamarzanie wody a zamarzanie solanki). Z powodu tego przesunięcia przed przeskalowaniem wartości w stopniach Fahrenheita trzeba odjąć 32°."
+    },
+    {
+      "question": "Kiedy pracować w kelwinach zamiast w stopniach Celsjusza?",
+      "answer": "Kelwin jest niezbędny w obliczeniach naukowych dotyczących praw gazowych, termodynamiki lub bezwzględnych różnic temperatur. Eliminuje wartości ujemne i bezpośrednio pasuje do równań energii."
+    },
+    {
+      "question": "Czy 0 °C to to samo co 273 K?",
+      "answer": "0 °C to 273,15 K. Kelwin jest przesunięty względem stopnia Celsjusza o 273,15 stopnia, więc jeśli potrzebujesz precyzji, zawsze uwzględniaj ułamek dziesiętny."
+    }
+  ]
+}

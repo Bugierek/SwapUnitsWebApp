@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik długości i tabela jednostek",
+  "heroTagline": "Porównuj odległości od nanometrów po loty międzykontynentalne.",
+  "description": "Tabela długości zestawia miary metryczne i imperialne, więc przeliczysz metry, stopy i mile bez sięgania do podręcznika.",
+  "intro": "Długość to podstawa inżynierii, budownictwa, kartografii i codziennych prac majsterkowicza. Poniższe tabele i wskazówki pokazują jednostkę podstawową SI (metr), jej związek z pozostałymi jednostkami oraz najczęściej wyszukiwane przeliczenia.",
+  "quickTips": [
+    "Aby przejść między jednostkami metrycznymi a imperialnymi, zapamiętaj: 1 metr to około 3,28084 stopy, a 1 cal to dokładnie 25,4 milimetra.",
+    "Skalując rysunki, sprawdź potęgi: przejście od długości do powierzchni lub objętości wymaga podniesienia współczynnika przeliczeniowego do kwadratu lub sześcianu.",
+    "Używaj kilometrów do odległości drogowych, metrów do planów budowlanych, a milimetrów do tolerancji obróbki skrawaniem i druku 3D."
+  ],
+  "useCases": [
+    "Architekci przeliczający plany sytuacyjne między standardowymi rozmiarami metrycznymi i imperialnymi.",
+    "Zespoły logistyczne porównujące długość palet z wymiarami kontenerów.",
+    "Podróżni porównujący trasy biegowe lub szlaki piesze podane w innym systemie jednostek."
+  ],
+  "seo": {
+    "title": "Przelicznik długości i tabela",
+    "description": "Przeliczaj metry, stopy, mile, cale i inne jednostki dzięki tabelom przeliczeń i wskazówkom, kiedy której jednostki użyć."
+  },
+  "faq": [
+    {
+      "question": "Jaka jest jednostka podstawowa długości?",
+      "answer": "Metr (m) to jednostka podstawowa SI. Wszystkie pozostałe miary długości z tabeli przelicza się na metry, co zapewnia spójność obliczeń."
+    },
+    {
+      "question": "Jak szybko przeliczyć cale na milimetry?",
+      "answer": "Pomnóż cale przez 25,4, aby otrzymać milimetry. Ponieważ ta zależność jest dokładna, można na niej polegać w pracach inżynierskich i obróbczych."
+    },
+    {
+      "question": "Dlaczego geodeci wolą metry od stóp?",
+      "answer": "Metry są bezpośrednio powiązane z globalnym geodezyjnym układem odniesienia, co znacznie ułatwia łączenie danych GPS z pomiarami instrumentów geodezyjnych."
+    }
+  ]
+}

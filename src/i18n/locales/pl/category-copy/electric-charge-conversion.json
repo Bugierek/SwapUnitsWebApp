@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik ładunku elektrycznego (mAh, Ah, C)",
+  "heroTagline": "Przeliczaj mAh, amperogodziny, kulomby i ich części.",
+  "description": "Ładunek elektryczny to natężenie prądu pomnożone przez czas. Akumulatory podaje się w miliamperogodzinach lub amperogodzinach, a fizyka używa kulomba. Ta strona przelicza je między sobą oraz na ułamki kulomba w układzie SI.",
+  "intro": "Baterie telefonów i laptopów podaje się w miliamperogodzinach (mAh), akumulatory samochodowe i słoneczne w amperogodzinach (Ah), a fizyka i elektrostatyka posługują się kulombami (C), aż po nanokulomby (nC) i pikokulomby (pC). Jedna amperogodzina to jeden amper płynący przez godzinę, czyli 3600 C. Wszystkie poniższe jednostki przeliczane są przez kulomb (C).",
+  "quickTips": [
+    "1 Ah = 1000 mAh = 3600 C dokładnie.",
+    "mAh mierzy ładunek, nie energię: pomnóż przez napięcie, by otrzymać watogodziny (3000 mAh przy 3,7 V to 11,1 Wh).",
+    "1 mAh = 3,6 C."
+  ],
+  "useCases": [
+    "Porównywanie pojemności akumulatorów podanych w mAh i Ah.",
+    "Zamiana pojemności akumulatora na kulomby w obliczeniach fizycznych.",
+    "Przeliczanie ładunków elektrostatycznych między µC, nC i pC."
+  ],
+  "seo": {
+    "title": "Przelicznik mAh, Ah i kulombów (ładunek)",
+    "description": "Przeliczaj ładunek elektryczny między miliamperogodzinami, amperogodzinami, kulombami oraz od milikulombów do pikokulombów, z dokładnym 1 Ah = 3600 C."
+  },
+  "faq": [
+    {
+      "question": "Ile kulombów jest w amperogodzinie?",
+      "answer": "Dokładnie 3600: to jeden amper płynący przez 3600 sekund. Zatem 1 mAh to 3,6 C, a akumulator 5000 mAh magazynuje 18\u00a0000 C."
+    },
+    {
+      "question": "Czy mAh to miara energii?",
+      "answer": "Nie, to miara ładunku. Energię w watogodzinach otrzymasz, mnożąc ładunek w amperogodzinach przez napięcie: 3000 mAh przy 3,7 V to 3 Ah × 3,7 V = 11,1 Wh."
+    }
+  ]
+}

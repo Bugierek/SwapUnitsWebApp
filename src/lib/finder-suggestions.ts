@@ -11,6 +11,7 @@ import {
   toSuperscriptPowers,
   rewriteTypedShorthand,
   spaceNumbersFromUnits,
+  stripEnglishConnectorWords,
   getCaseExactUnitMatch,
   resolveUnitText,
   resolveUnitCandidates,
@@ -27,6 +28,8 @@ import { CATEGORY_KEYWORDS } from '@/lib/category-keywords';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { findNotationAsTyped } from '@/lib/unit-notations';
 import { foldTypedCharacters, squashNotation } from '@/lib/notation-text';
+import { getFinderLocale, getFinderLocaleVersion, normalizeLocaleQuery, unitKey } from '@/lib/finder-locale';
+import { msg } from '@/i18n/translate';
 
 // Negative numbers are only valid for a temperature below zero or a drop in temperature.
 const allowsNegative = (category: UnitCategory) => category === 'Temperature' || category === 'Temperature Difference';
@@ -36,9 +39,24 @@ const allowsNegative = (category: UnitCategory) => category === 'Temperature' ||
 // keeps those. A callback is used instead of a regex lookbehind, which older Safari (< 16.4) can't
 // parse.
 const NUMBER_TOKEN_RE = /[-+]?[\d.,]+(?:[eE][-+]?\d+)?/g;
-// Also a number after "per": it's part of a unit name ("liter per 100 km"), not the value.
+// Also a number after "per" (or the chosen language's word for it, Polish "na"): it's part of a unit
+// name ("liter per 100 km", "litrów na 100 km"), not the value.
 const keepPer100Digits = (match: string, offset: number, whole: string) =>
-  offset > 0 && (whole[offset - 1] === '/' || /\bper\s+$/i.test(whole.slice(0, offset))) ? match : '';
+  offset > 0 && (whole[offset - 1] === '/' || /\bper\s+$/i.test(whole.slice(0, offset)) || followsLocalePerWord(whole.slice(0, offset)))
+    ? match
+    : '';
+const followsLocalePerWord = (before: string): boolean => {
+  const words = getFinderLocale()?.perWords;
+  if (!words || words.length === 0) return false;
+  const last = before.match(/(?:^|\s)(\S+)\s+$/u);
+  return last !== null && words.includes(last[1].toLowerCase());
+};
+
+// Whether `text` has unit characters once connector words are removed. A unit that is also a
+// connector of the chosen language ("100 w" is watts, "5 na" nanoamperes in Polish) still counts.
+const hasLettersAfterConnectors = (text: string): boolean =>
+  LETTER_REGEX.test(stripConnectorWords(text)) ||
+  (getFinderLocale() !== null && LETTER_REGEX.test(stripEnglishConnectorWords(text)));
 
 // Prefix match on a unit's name in any of the forms the parser knows for it (an item's
 // fromNameForms / toNameForms): "miles per g" finds Mile per Gallon, "liters per 100" Liter per
@@ -47,17 +65,46 @@ const nameStartsWith = (forms: string[], text: string): boolean => forms.some((f
 
 // Whether `text` is the start of any unit's name in any of its forms (SI prefixes aside). Built
 // once: about 550 distinct forms, against 2,500 rows.
-let allUnitNameForms: string[] | null = null;
+let allUnitNameForms: { version: number; forms: string[] } | null = null;
 const startsAUnitName = (text: string): boolean => {
-  allUnitNameForms ??= Array.from(
-    new Set(
-      Object.entries(unitData)
-        .filter(([category]) => category !== 'SI Prefixes')
-        .flatMap(([, data]) => data.units.flatMap((unit) => getUnitNameForms(unit))),
-    ),
-  );
-  return allUnitNameForms.some((form) => form.startsWith(text));
+  const version = getFinderLocaleVersion();
+  if (allUnitNameForms?.version !== version) {
+    allUnitNameForms = {
+      version,
+      forms: Array.from(
+        new Set(
+          Object.entries(unitData)
+            .filter(([category]) => category !== 'SI Prefixes')
+            .flatMap(([category, data]) => data.units.flatMap((unit) => localizedNameForms(category as UnitCategory, unit))),
+        ),
+      ),
+    };
+  }
+  return allUnitNameForms.forms.some((form) => form.startsWith(text));
 };
+
+// A unit's name forms with the chosen language's forms after the English ones ("kilogram",
+// "kilogramów", "w funtach" -> "funtach"). One array per unit and language, so per-array caches work.
+let localizedFormsCache: { version: number; map: Map<string, string[]> } | null = null;
+function localizedNameForms(category: UnitCategory, unit: { name: string; symbol: string }): string[] {
+  const english = getUnitNameForms(unit);
+  const locale = getFinderLocale();
+  if (!locale) return english;
+  const version = getFinderLocaleVersion();
+  if (localizedFormsCache?.version !== version) localizedFormsCache = { version, map: new Map() };
+  const key = unitKey(category, unit.symbol);
+  let forms = localizedFormsCache.map.get(key);
+  if (!forms) {
+    forms = Array.from(new Set([...english, ...(locale.nameForms.get(key) ?? [])]));
+    localizedFormsCache.map.set(key, forms);
+  }
+  return forms;
+}
+
+/** Whether `text` starts one of the chosen language's forms of the unit (not the English ones). */
+function startsLocaleName(category: UnitCategory, symbol: string, text: string): boolean {
+  return (getFinderLocale()?.nameForms.get(unitKey(category, symbol)) ?? []).some((form) => form.startsWith(text));
+}
 
 // Text compared without spaces, digits, separators and the "·" of compound symbols ("fl oz" ->
 // "floz", "N·m" -> "nm"), as the sort's search text is.
@@ -82,13 +129,34 @@ const symbolStartsWith = (symbol: string, text: string): boolean => {
 // The first connector word with unit text before it: "kg to g" splits, "to kg" doesn't, and
 // neither does "5 in lb" (5 inch-pounds). Uses the parser's rule, so the "in" of "lbf·in" or
 // "in²" is never a connector.
+// In a language whose connector also joins the parts of a unit's name (Polish "na": "kilometrów na
+// godzinę na mile na godzinę"), the first split whose before-text is a whole unit wins, as the
+// parser tries every split; English keeps the first connector with text before it.
 const splitAtConnector = (text: string): { before: string; after: string } | null => {
+  let best: { split: { before: string; after: string }; score: number } | null = null;
   for (const { index, word } of findConnectorMatches(text)) {
     const before = text.slice(0, index);
     if (!before.replace(NUMBER_TOKEN_RE, '').trim()) continue;
-    return { before, after: text.slice(index + word.length) };
+    const split = { before, after: text.slice(index + word.length) };
+    if (!getFinderLocale()) return split;
+    // Both sides whole units, then a whole unit before the start of one, then a whole unit before.
+    const fromText = before.replace(NUMBER_TOKEN_RE, keepPer100Digits).replace(/\s+/g, ' ').trim();
+    const toText = split.after.replace(NUMBER_TOKEN_RE, keepPer100Digits).replace(/\s+/g, ' ').trim().toLowerCase();
+    const fromWhole = resolveUnitCandidates(fromText).length > 0;
+    const toWhole = toText !== '' && resolveUnitCandidates(toText).length > 0;
+    const toStart = toText === '' || toWhole || startsAUnitName(toText) || startsAUnitSymbol(toText);
+    const score = fromWhole ? (toWhole ? 3 : toStart ? 2 : 1) : 0;
+    if (!best || score > best.score) best = { split, score };
   }
-  return null;
+  return best?.split ?? null;
+};
+
+let allUnitSymbols: string[] | null = null;
+const startsAUnitSymbol = (text: string): boolean => {
+  allUnitSymbols ??= Object.entries(unitData)
+    .filter(([category]) => category !== 'SI Prefixes')
+    .flatMap(([, data]) => data.units.map((unit) => unit.symbol.toLowerCase()));
+  return allUnitSymbols.some((symbol) => symbol.startsWith(text));
 };
 
 export type ConversionComboboxItem = {
@@ -118,8 +186,9 @@ export type ConversionComboboxItem = {
 export const LETTER_REGEX = /[a-zA-Z°µμΩ%‰]/;
 
 export function normalizeFinderInput(value: string): string {
-  // "Mb/s" -> "Mbps", "Mg" -> "t" etc. (case-sensitive notations, shared with the parser)
-  const withArrowsNormalized = rewriteCaseExactNotations(foldTypedCharacters(value).replace(/(->|=>|→)/gi, ' to '));
+  // "Mb/s" -> "Mbps", "Mg" -> "t" etc. (case-sensitive notations, shared with the parser); in a
+  // language with a decimal comma, "1,5" -> "1.5" first (normalizeLocaleQuery, English unchanged)
+  const withArrowsNormalized = rewriteCaseExactNotations(foldTypedCharacters(normalizeLocaleQuery(value)).replace(/(->|=>|→)/gi, ' to '));
   
   // "um" -> µm, "sqft" -> ft², "cu m" -> m³ (shared with the parser)
   const withAreaAbbrevs = rewriteTypedShorthand(withArrowsNormalized);
@@ -151,7 +220,7 @@ export function isPureNumericQuery(query: string): boolean {
     return false;
   }
 
-  if (LETTER_REGEX.test(stripConnectorWords(withoutCommas))) {
+  if (hasLettersAfterConnectors(withoutCommas)) {
     return false;
   }
 
@@ -175,6 +244,9 @@ export function buildFinderItems(): ConversionComboboxItem[] {
     if (!data) return [];
 
     if (category === 'SI Prefixes') {
+      // The prefix names in the chosen language too ("mikro"), as the parser reads them.
+      const prefixNames = getFinderLocale()?.prefixNames;
+      const localeNames = (symbol: string) => prefixNames?.get(symbol) ?? [];
       return ALL_SI_PREFIXES.flatMap((fromPrefix) =>
         ALL_SI_PREFIXES.filter((other) => other.symbol !== fromPrefix.symbol).map((toPrefix) => {
           const keywords = new Set<string>([
@@ -189,19 +261,21 @@ export function buildFinderItems(): ConversionComboboxItem[] {
           ]);
           fromPrefix.aliases.forEach((alias) => keywords.add(alias));
           toPrefix.aliases.forEach((alias) => keywords.add(alias));
+          localeNames(fromPrefix.symbol).forEach((alias) => keywords.add(alias));
+          localeNames(toPrefix.symbol).forEach((alias) => keywords.add(alias));
 
           const keywordList = Array.from(keywords);
           return {
             value: `${category}:${fromPrefix.symbol}:${toPrefix.symbol}`,
             category,
-            categoryLabel: 'SI Unit Prefixes',
+            categoryLabel: msg('SI Unit Prefixes'),
             fromSymbol: fromPrefix.symbol,
             toSymbol: toPrefix.symbol,
             fromName: fromPrefix.prefix,
             toName: toPrefix.prefix,
             label: `${fromPrefix.prefix} to ${toPrefix.prefix}`,
-            fromNameForms: [fromPrefix.prefix.toLowerCase()],
-            toNameForms: [toPrefix.prefix.toLowerCase()],
+            fromNameForms: [fromPrefix.prefix.toLowerCase(), ...localeNames(fromPrefix.symbol)],
+            toNameForms: [toPrefix.prefix.toLowerCase(), ...localeNames(toPrefix.symbol)],
             keywords: keywordList,
             keywordsLower: keywordList.map((keyword) => keyword.toLowerCase()),
             pairUrl: `/standards/nist-si-tenfold?from=${fromPrefix.symbol}&to=${toPrefix.symbol}`,
@@ -213,6 +287,7 @@ export function buildFinderItems(): ConversionComboboxItem[] {
     }
 
     const units = getUnitsForCategory(category);
+    const localeCategory = getFinderLocale()?.categoryLabels.get(category);
     return units.flatMap<ConversionComboboxItem>((fromUnit) =>
       units
         .filter((toUnit) => toUnit.symbol !== fromUnit.symbol)
@@ -242,6 +317,7 @@ export function buildFinderItems(): ConversionComboboxItem[] {
           (CATEGORY_KEYWORDS[category] ?? []).forEach((keyword) =>
             keywordSet.add(keyword.toLowerCase()),
           );
+          (localeCategory?.keywords ?? []).forEach((keyword) => keywordSet.add(keyword));
 
           getAliasesForUnit(fromUnit).forEach((alias) => keywordSet.add(alias));
           getAliasesForUnit(toUnit).forEach((alias) => keywordSet.add(alias));
@@ -250,14 +326,14 @@ export function buildFinderItems(): ConversionComboboxItem[] {
           return {
             value: `${category}:${fromUnit.symbol}:${toUnit.symbol}`,
             category,
-            categoryLabel: data.name,
+            categoryLabel: localeCategory?.name ?? data.name,
             fromSymbol: fromUnit.symbol,
             toSymbol: toUnit.symbol,
             fromName: fromUnit.name,
             toName: toUnit.name,
             label,
-            fromNameForms: getUnitNameForms(fromUnit),
-            toNameForms: getUnitNameForms(toUnit),
+            fromNameForms: localizedNameForms(category, fromUnit),
+            toNameForms: localizedNameForms(category, toUnit),
             keywords,
             keywordsLower: keywords.map((keyword) => keyword.toLowerCase()),
             pairUrl,
@@ -285,8 +361,7 @@ const readAs = (text: string): Reading => {
 
 /** The items that match the (already normalized) query. */
 export function filterFinderItems(items: ConversionComboboxItem[], normalizedSearch: string): ConversionComboboxItem[] {
-  const sanitizedForLetters = stripConnectorWords(normalizedSearch);
-  const hasUnitCharacters = LETTER_REGEX.test(sanitizedForLetters);
+  const hasUnitCharacters = hasLettersAfterConnectors(normalizedSearch);
 
   if (!normalizedSearch || !hasUnitCharacters) {
     return items;
@@ -702,6 +777,7 @@ export function getFinderItemNote(item: ConversionComboboxItem, readings: Finder
     if (!reading) return;
     const typedLower = reading.typed.toLowerCase();
     if (symbolStartsWith(symbol, typedLower) || name.toLowerCase().startsWith(typedLower)) return;
+    if (startsLocaleName(item.category, symbol, typedLower)) return;
     if (!reading.entries.some((entry) => entry.category === item.category && entry.symbol === symbol)) return;
     const note = `${displayTyped(item.category, symbol, reading.typed)} = ${symbol}`;
     const everydayHint = getEverydayNameHint(symbol, reading.typed);
@@ -718,6 +794,16 @@ export function getFinderItemNote(item: ConversionComboboxItem, readings: Finder
  * converts it. (cc to mL isn't one: cm³ and mL are two listed units with a row each.)
  */
 export function getSameUnitMessage(normalizedSearch: string): string | null {
+  const parts = getSameUnitParts(normalizedSearch);
+  if (!parts) return null;
+  const { a, b } = parts;
+  return parts.identical
+    ? 'Both sides are the same unit. Press Enter to convert.'
+    : `${a} and ${b} are the same unit (1 ${a} = 1 ${b}). Press Enter to convert.`;
+}
+
+/** The two sides as typed, for getSameUnitMessage's text in another language. */
+export function getSameUnitParts(normalizedSearch: string): { a: string; b: string; identical: boolean } | null {
   if (!normalizedSearch) return null;
   const parsed = parseConversionQuery(normalizedSearch);
   if (!parsed.ok || parsed.kind !== 'unit' || parsed.fromUnit !== parsed.toUnit) return null;
@@ -725,8 +811,6 @@ export function getSameUnitMessage(normalizedSearch: string): string | null {
   if (!from || !to) return null;
   const a = displayTyped(parsed.category, parsed.fromUnit, from.typed);
   const b = displayTyped(parsed.category, parsed.toUnit, to.typed);
-  return squashNotation(a) === squashNotation(b)
-    ? 'Both sides are the same unit. Press Enter to convert.'
-    : `${a} and ${b} are the same unit (1 ${a} = 1 ${b}). Press Enter to convert.`;
+  return { a, b, identical: squashNotation(a) === squashNotation(b) };
 }
 

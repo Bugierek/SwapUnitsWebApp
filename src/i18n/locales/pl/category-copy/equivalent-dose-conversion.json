@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik dawki równoważnej (siwert, rem)",
+  "heroTagline": "Przeliczaj siwerty, milisiwerty, mikrosiwerty, remy i milirem.",
+  "description": "Dawka równoważna (i skuteczna) wyraża biologiczny skutek promieniowania. Ta strona przelicza siwert z układu SI i jego ułamki na rem używany w przepisach amerykańskich.",
+  "intro": "Ochrona radiologiczna posługuje się na świecie milisiwertami (mSv) i mikrosiwertami (µSv), a w przepisach amerykańskich remami i milirem (mrem). Jeden siwert to jeden dżul na kilogram, ważony rodzajem promieniowania i tkanki; jeden rem to dokładnie 0,01 Sv. Wszystkie poniższe jednostki przeliczane są przez siwert (Sv).",
+  "quickTips": [
+    "1 Sv = 100 rem, a 1 mSv = 100 mrem.",
+    "1 mrem = 10 µSv.",
+    "Rem nie ma osobnej liczby mnogiej: 5 rem, 50 milirem."
+  ],
+  "useCases": [
+    "Przeliczanie limitów dawek i raportów między mSv i mrem.",
+    "Odczytywanie wyników dozymetru w µSv.",
+    "Porównywanie amerykańskich i międzynarodowych wartości z zakresu ochrony radiologicznej."
+  ],
+  "seo": {
+    "title": "Przelicznik siwertów na rem (mSv, µSv, mrem)",
+    "description": "Przeliczaj dawkę równoważną promieniowania między siwertami, milisiwertami, mikrosiwertami, remami i milirem, z dokładnym 1 Sv = 100 rem."
+  },
+  "faq": [
+    {
+      "question": "Ile milirem jest w milisiwercie?",
+      "answer": "Dokładnie 100: NIST podaje rem jako 10⁻² Sv. Zatem 1 mSv = 100 mrem, a 1 mrem = 10 µSv."
+    },
+    {
+      "question": "Czy siwert to to samo co grej?",
+      "answer": "Oba to dżule na kilogram, ale siwert waży dawkę pochłoniętą (w grejach) tym, jak szkodliwe jest promieniowanie i napromieniowana tkanka, więc mierzą różne wielkości."
+    }
+  ]
+}

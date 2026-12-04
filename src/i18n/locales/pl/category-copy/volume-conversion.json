@@ -1,0 +1,38 @@
+{
+  "title": "Przelicznik objętości i tabela płynów",
+  "heroTagline": "Nalewaj z pewnością w litrach, galonach, kubkach, łyżkach i miarach sześciennych.",
+  "description": "Objętość łączy codzienne gotowanie z przemysłowym dozowaniem. Ta strona wyjaśnia, jak jednostki objętości się do siebie mają, i daje szybki kontekst dla systemu metrycznego i amerykańskiego.",
+  "intro": "Skorzystaj z tabeli objętości, aby śledzić litry, galony i miary sześcienne przy projektowaniu przepisów, partii chemicznych lub zbiorników. Konsekwentne przeliczanie utrzymuje wydajność i kalkulację kosztów na właściwym poziomie.",
+  "quickTips": [
+    "Jeden litr to 1,05669 amerykańskiej kwarty płynnej. Sprawdź, czy przepis podaje jednostki amerykańskie czy imperialne: galony brytyjskie są o około 20% większe.",
+    "Mililitry (mL) i centymetry sześcienne (cm³) są wymienne: jeden centymetr sześcienny wody to dokładnie jeden mililitr.",
+    "W przypadku zbiorników transportowych metry sześcienne (m³) łatwo przeliczyć na litry, mnożąc przez 1000."
+  ],
+  "useCases": [
+    "Baristzy przeliczający przepisy na syropy z metrycznych partii próbnych na menu kawiarni oparte na uncjach.",
+    "Piwowarzy uzgadniający objętości zacieru podane w galonach ze sprzętem mierzącym w litrach.",
+    "Technicy laboratoryjni dozujący odczynniki, gdy sprzęt jest skalibrowany w centymetrach sześciennych."
+  ],
+  "seo": {
+    "title": "Przelicznik objętości (litry, galony, mL)",
+    "description": "Przeliczaj litry na galony, mililitry, kubki i metry sześcienne. Praktyczne wskazówki i tabele objętości do kuchni, laboratorium i przemysłu."
+  },
+  "faq": [
+    {
+      "question": "Czy galon amerykański i brytyjski to to samo?",
+      "answer": "Nie. Galon amerykański to 3,78541 litra, a galon imperialny to 4,54609 litra. Zawsze sprawdź, z którą miarą masz do czynienia."
+    },
+    {
+      "question": "Jak przeliczyć łyżeczki na mililitry?",
+      "answer": "W systemie amerykańskim 1 łyżeczka to około 4,92892 mL. Wiele kuchennych przeliczeń dla wygody zaokrągla to do 5 mL."
+    },
+    {
+      "question": "Co przedstawia metr sześcienny?",
+      "answer": "Metr sześcienny to 1000 litrów. Wyobraź sobie pudło o boku jednego metra. To częsta jednostka w wodociągach, logistyce i przy wylewaniu betonu na budowie."
+    },
+    {
+      "question": "Ile mililitrów ma kubek?",
+      "answer": "Amerykański kubek (US customary cup) to 8 amerykańskich uncji płynu, czyli 236,588 mL. Amerykańskie etykiety żywieniowe zaokrąglają go do 240 mL, a przepisy z Australii, Kanady i Nowej Zelandii często używają metrycznego kubka o pojemności 250 mL, więc sprawdź, skąd pochodzi przepis."
+    }
+  ]
+}

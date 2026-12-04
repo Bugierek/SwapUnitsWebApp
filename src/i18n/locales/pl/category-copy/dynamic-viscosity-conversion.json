@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik lepkości dynamicznej i tabela jednostek",
+  "heroTagline": "Przeliczaj centypuazy, paskalosekundy, puazy i mPa·s.",
+  "description": "Lepkość dynamiczna (bezwzględna) opisuje opór płynu przy ścinaniu. Ta strona łączy paskalosekundę z układu SI, puaz i centypuaz z układu CGS oraz jednostki oparte na funcie, stosowane w amerykańskiej inżynierii.",
+  "intro": "Karty charakterystyki laboratoryjne i olejowe podają lepkość w centypuazach (cP) lub milipaskalosekundach (mPa·s), które są tej samej wielkości; wzory inżynierskie używają paskalosekundy (Pa·s), a amerykańskie podręczniki smarowania – reyna (1 lbf·s/in²). Wszystkie jednostki poniżej są przeliczane przez paskalosekundę (Pa·s).",
+  "quickTips": [
+    "1 cP = 1 mPa·s = 0,001 Pa·s, a 1 P = 100 cP.",
+    "Woda w temperaturze 20 °C ma około 1 cP; miód osiąga tysiące cP.",
+    "1 reyn = 6894,757 Pa·s, dlatego lepkości smarów podaje się często w mikroreynach."
+  ],
+  "useCases": [
+    "Technolodzy odczytujący wyniki wiskozymetru w cP lub mPa·s.",
+    "Inżynierowie wyrażający lepkość w Pa·s do wzorów na przepływ i spadek ciśnienia.",
+    "Konstruktorzy łożysk przeliczający reyny z amerykańskich podręczników na SI."
+  ],
+  "seo": {
+    "title": "Przelicznik lepkości dynamicznej (cP, Pa·s, P, mPa·s)",
+    "description": "Przeliczaj lepkość dynamiczną między centypuazami, paskalosekundami, puazami, milipaskalosekundami, lb/(ft·s) i reynami, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Czy centypuaz to to samo co milipaskalosekunda?",
+      "answer": "Tak. 1 cP = 1 mPa·s = 0,001 Pa·s dokładnie, więc obie jednostki są wymienne. Centypuaz pochodzi ze starszego układu CGS, a milipaskalosekunda z układu SI."
+    },
+    {
+      "question": "Czym lepkość dynamiczna różni się od kinematycznej?",
+      "answer": "Lepkość dynamiczna (cP, Pa·s) to opór przy ścinaniu; lepkość kinematyczna (cSt, mm²/s) to lepkość dynamiczna podzielona przez gęstość. Dla płynu o gęstości 0,85 g/cm³ 10 cP to około 11,8 cSt. Do cSt i mm²/s użyj przelicznika lepkości kinematycznej."
+    }
+  ]
+}

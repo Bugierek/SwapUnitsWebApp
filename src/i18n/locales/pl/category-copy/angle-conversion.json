@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik kąta i tabela jednostek",
+  "heroTagline": "Przeliczaj stopnie, radiany, grady, minuty kątowe i miliradiany w matematyce, mapach i obróbce skrawaniem.",
+  "description": "Kąt mierzy obrót między dwoma kierunkami. Ta strona zestawia stopień, radian (jednostkę SI) i inne jednostki kąta stosowane w geodezji, astronomii i optyce.",
+  "intro": "Kalkulatory i kod liczą w radianach, rysunki i mapy używają stopni, minut i sekund, geodeci – gradów, a optyka wojskowa – miliradianów (mil). Wszystkie poniższe jednostki przelicza się przez radian (rad); pełny obrót to 2π rad = 360° = 400 gon = 6400 mil.",
+  "quickTips": [
+    "1 rad = 180/π ≈ 57,2958°, a 1° ≈ 0,0174533 rad.",
+    "1° = 60 minut kątowych = 3600 sekund kątowych, więc 0,5° to 30 minut kątowych.",
+    "Mil NATO to 1/6400 obrotu (0,05625°); jeden mil obejmuje około 1 m z odległości 1000 m."
+  ],
+  "useCases": [
+    "Programiści przeliczający stopnie na radiany dla funkcji trygonometrycznych.",
+    "Geodeci i inżynierowie pracujący z gradami lub ze stopniami, minutami i sekundami.",
+    "Strzelcy i obserwatorzy odczytujący lunety ze skalą w miliradianach lub milach."
+  ],
+  "seo": {
+    "title": "Przelicznik kąta (stopnie, radiany, grady, mile)",
+    "description": "Przeliczaj kąty między stopniami, radianami, gradami, minutami i sekundami kątowymi, obrotami i milami, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego kalkulatory używają radianów?",
+      "answer": "Radian to kąt, którego łuk ma długość równą promieniowi, co upraszcza rachunek różniczkowy: pochodna sin x wynosi cos x tylko wtedy, gdy x jest w radianach. Większość języków programowania oczekuje radianów w funkcjach trygonometrycznych."
+    },
+    {
+      "question": "Jaka jest różnica między milem a miliradianem?",
+      "answer": "Miliradian to dokładnie 0,001 rad, czyli około 6283 na obrót. Mil NATO zaokrągla to do 6400 na obrót, więc 1 mil = 2π/6400 rad ≈ 0,98175 mrad. Lunety karabinowe oznaczone MIL lub MRAD używają miliradianów."
+    }
+  ]
+}

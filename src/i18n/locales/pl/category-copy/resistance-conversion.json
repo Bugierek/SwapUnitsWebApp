@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik rezystancji i tabela jednostek",
+  "heroTagline": "Przeliczaj omy, kiloomy, megaomy i miliomy.",
+  "description": "Rezystancja elektryczna przeciwstawia się przepływowi prądu. Ta strona przelicza om i jego dziesiętne wielokrotności, od miliomowych styków i ogniw akumulatorów po gigaomową izolację.",
+  "intro": "Rezystory oznacza się w omach (Ω), kiloomach (kΩ) i megaomach (MΩ), pomiary izolacji odczytuje się w megaomach lub gigaomach (GΩ), a przewody, styki i ogniwa akumulatorów – w miliomach (mΩ). Jeden om przepuszcza jeden amper przy jednym wolcie. Wszystkie jednostki poniżej są przeliczane przez om (Ω).",
+  "quickTips": [
+    "1 kΩ = 1000 Ω, a 1 MΩ = 1000 kΩ.",
+    "mΩ to miliom, a MΩ megaom, co daje różnicę o czynnik 10⁹.",
+    "Kody rezystorów umieszczają przedrostek w miejscu przecinka: 4k7 to 4,7 kΩ."
+  ],
+  "useCases": [
+    "Odczytywanie wartości i kodów kolorów rezystorów w Ω, kΩ i MΩ.",
+    "Zapisywanie wyników pomiarów rezystancji izolacji w MΩ lub GΩ.",
+    "Sprawdzanie rezystancji styków, przewodów i ogniw akumulatorów w mΩ."
+  ],
+  "seo": {
+    "title": "Przelicznik rezystancji (Ω, kΩ, MΩ, mΩ)",
+    "description": "Przeliczaj rezystancję elektryczną między omami, kiloomami, megaomami, gigaomami, miliomami i mikroomami, z dokładnymi współczynnikami przedrostków SI."
+  },
+  "faq": [
+    {
+      "question": "Ile omów to kiloom?",
+      "answer": "1 kΩ = 1000 Ω, więc rezystor 4,7 kΩ ma 4700 Ω, a 1 MΩ = 1000 kΩ = 1 000 000 Ω."
+    },
+    {
+      "question": "Czym jest om?",
+      "answer": "Jednostką rezystancji w układzie SI: jeden wolt na amper (Ω = V/A). Rezystancja 1 Ω przewodzi prąd 1 A, gdy przyłożono do niej napięcie 1 V."
+    }
+  ]
+}

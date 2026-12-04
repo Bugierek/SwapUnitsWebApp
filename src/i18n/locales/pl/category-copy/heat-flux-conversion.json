@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik gęstości strumienia ciepła i tabela jednostek",
+  "heroTagline": "Przeliczaj W/m², kW/m², BTU/(h·ft²) i inne jednostki gęstości strumienia ciepła.",
+  "description": "Gęstość strumienia ciepła to szybkość przepływu ciepła przez jednostkę powierzchni, a natężenie napromienienia to ta sama wielkość dla światła i promieniowania słonecznego. Ta strona łączy waty na metr kwadratowy z jednostkami opartymi na BTU i kalorii.",
+  "intro": "Dane o promieniowaniu słonecznym i bezpieczeństwie pożarowym używają W/m² i kW/m², amerykańskie obciążenia grzewcze i chłodnicze – BTU na godzinę na stopę kwadratową, a starsza literatura europejska – kcal/(h·m²). Wszystkie jednostki poniżej są przeliczane przez wat na metr kwadratowy (W/m²); BTU to BTU wg tablic międzynarodowych (International Table), a kaloria – termochemiczna (4,184 J).",
+  "quickTips": [
+    "1 BTU/(h·ft²) ≈ 3,1546 W/m², a 1 W/m² ≈ 0,3170 BTU/(h·ft²).",
+    "Panele słoneczne są oceniane przy natężeniu napromienienia 1000 W/m², czyli około 317 BTU/(h·ft²).",
+    "1 kcal/(h·m²) ≈ 1,1622 W/m²."
+  ],
+  "useCases": [
+    "Projektanci instalacji słonecznych przeliczający natężenie napromienienia między W/m² a BTU/(h·ft²).",
+    "Inżynierowie ochrony przeciwpożarowej odczytujący graniczne wartości promieniowania cieplnego w kW/m².",
+    "Inżynierowie HVAC porównujący obciążenia cieplne na jednostkę powierzchni podłogi."
+  ],
+  "seo": {
+    "title": "Przelicznik gęstości strumienia ciepła (W/m², BTU/(h·ft²))",
+    "description": "Przeliczaj gęstość strumienia ciepła i natężenie napromienienia między W/m², kW/m², W/cm², BTU na godzinę na stopę kwadratową, kcal/(h·m²) i cal/(s·cm²)."
+  },
+  "faq": [
+    {
+      "question": "Czy natężenie napromienienia to to samo co gęstość strumienia ciepła?",
+      "answer": "Mają tę samą jednostkę, czyli moc na powierzchnię. Natężenie napromienienia to określenie dla światła i promieniowania słonecznego padającego na powierzchnię; gęstość strumienia ciepła obejmuje przepływ ciepła dowolnym sposobem. Oba przelicza się tak samo."
+    },
+    {
+      "question": "Ile W/m² to 1 BTU na godzinę na stopę kwadratową?",
+      "answer": "Około 3,1546 W/m²: jedno BTU wg tablic międzynarodowych (1055,05585262 J) na godzinę (3600 s) przez jedną stopę kwadratową (0,09290304 m²)."
+    }
+  ]
+}

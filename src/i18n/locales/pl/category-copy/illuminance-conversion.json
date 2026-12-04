@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik natężenia oświetlenia i tabela jednostek",
+  "heroTagline": "Przeliczaj luksy, kiloluksy i stopo-świece w projektowaniu oświetlenia.",
+  "description": "Natężenie oświetlenia mówi, ile światła pada na powierzchnię. Ta strona zestawia luks, czyli jednostkę SI, ze stopo-świecą stosowaną w amerykańskim oświetleniu.",
+  "intro": "Międzynarodowe normy oświetleniowe używają luksów (lumenów na metr kwadratowy), a amerykańskie oświetlenie i fotografia często – stopo-świec (lumenów na stopę kwadratową). Wszystkie poniższe jednostki przelicza się przez luks (lx).",
+  "quickTips": [
+    "1 fc ≈ 10,7639 lx, a 1 lx ≈ 0,0929 fc.",
+    "Biura są zwykle oświetlane na poziomie około 300–500 lx, czyli mniej więcej 30–50 fc.",
+    "Bezpośrednie światło słoneczne to rząd wielkości 100 000 lx, czyli 100 klx."
+  ],
+  "useCases": [
+    "Projektanci oświetlenia przeliczający wymagania norm między luksami a stopo-świecami.",
+    "Fotografowie i hodowcy odczytujący światłomierze w jednej lub drugiej jednostce.",
+    "Zarządcy obiektów sprawdzający poziomy oświetlenia miejsc pracy."
+  ],
+  "seo": {
+    "title": "Przelicznik natężenia oświetlenia (luksy, stopo-świece)",
+    "description": "Przeliczaj natężenie oświetlenia między luksami, kiloluksami i stopo-świecami, z dokładnymi współczynnikami wynikającymi z lumena na metr kwadratowy i na stopę kwadratową."
+  },
+  "faq": [
+    {
+      "question": "Jaka jest różnica między luksem a lumenem?",
+      "answer": "Lumeny mierzą całkowite światło emitowane przez źródło, a luks – ile z niego pada na każdy metr kwadratowy. 1000 lumenów rozłożonych równomiernie na 10 m² daje 100 lx."
+    },
+    {
+      "question": "Dlaczego stopo-świeca to około 10,76 luksa?",
+      "answer": "Stopo-świeca to jeden lumen na stopę kwadratową, a metr kwadratowy to około 10,7639 stopy kwadratowej, więc lumen na stopie kwadratowej jest 10,7639 razy gęstszy niż na metrze kwadratowym."
+    }
+  ]
+}

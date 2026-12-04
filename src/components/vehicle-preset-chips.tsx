@@ -6,6 +6,7 @@ import { Car } from 'lucide-react';
 import type { VehiclePreset } from '@/types';
 import { evModels, formatEvModelName, getVehiclePresetValueForUnit } from '@/lib/ev-models';
 import { cn } from '@/lib/utils';
+import { useT, useNumbers } from '@/i18n/hooks';
 
 interface VehiclePresetChipsProps {
   unitSymbol: string;
@@ -18,14 +19,16 @@ const formatChipValue = (value: number): string =>
   value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 
 export function VehiclePresetChips({ unitSymbol, selectedId, onSelect }: VehiclePresetChipsProps) {
+  const t = useT();
+  const numbers = useNumbers();
   return (
     <section className="space-y-3 rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
       <div className="flex items-center gap-2">
         <Car className="h-5 w-5 text-primary" aria-hidden="true" />
-        <h2 className="text-lg font-semibold text-foreground">Try a real EV</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t('Try a real EV')}</h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        Pick a model to fill in its EPA-rated efficiency.
+        {t('Pick a model to fill in its EPA-rated efficiency.')}
       </p>
       <div className="flex flex-wrap gap-2">
         {evModels.map((preset) => {
@@ -45,7 +48,7 @@ export function VehiclePresetChips({ unitSymbol, selectedId, onSelect }: Vehicle
             >
               <span className="block font-semibold text-foreground">{formatEvModelName(preset)}</span>
               <span className="text-xs text-muted-foreground">
-                {preset.modelYear} · {formatChipValue(value)} {unitSymbol}
+                {preset.modelYear} · {numbers.text(formatChipValue(value))} {unitSymbol}
               </span>
             </button>
           );

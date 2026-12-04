@@ -11,6 +11,7 @@ import { EvUnitSystemToggle } from '@/components/ev-display-controls';
 import { useEvDisplayPreferences } from '@/hooks/use-ev-display-preferences';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { formatEvModelName } from '@/lib/ev-models';
+import { useT, useNumbers } from '@/i18n/hooks';
 import { distanceInSystem, kwhPer100miToPer100km, type EvUnitSystem } from '@/lib/ev-cost-estimator';
 
 interface EvEfficiencyTableProps {
@@ -41,6 +42,8 @@ const sortValue = (vehicle: VehiclePreset, key: Exclude<SortKey, 'model'>): numb
 };
 
 export function EvEfficiencyTable({ models }: EvEfficiencyTableProps) {
+  const t = useT();
+  const numbers = useNumbers();
   const { system, setSystem } = useEvDisplayPreferences();
   const [sortKey, setSortKey] = React.useState<SortKey>('consumption');
   const [sortAsc, setSortAsc] = React.useState(true);
@@ -105,15 +108,15 @@ export function EvEfficiencyTable({ models }: EvEfficiencyTableProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead aria-sort={ariaSort('model')}>{sortHeaderButton('model', 'Model')}</TableHead>
+            <TableHead aria-sort={ariaSort('model')}>{sortHeaderButton('model', t('Model'))}</TableHead>
             {consumptionColumns.map((column) => (
               <TableHead key={column.label} aria-sort={ariaSort('consumption')}>
                 {sortHeaderButton('consumption', column.label)}
               </TableHead>
             ))}
             <TableHead aria-sort={ariaSort('mpge')}>{sortHeaderButton('mpge', 'MPGe')}</TableHead>
-            <TableHead aria-sort={ariaSort('range')}>{sortHeaderButton('range', `EPA range (${distanceUnit})`)}</TableHead>
-            <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Source</TableHead>
+            <TableHead aria-sort={ariaSort('range')}>{sortHeaderButton('range', t('EPA range ({unit})', { unit: distanceUnit }))}</TableHead>
+            <TableHead className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('Source')}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -132,24 +135,24 @@ export function EvEfficiencyTable({ models }: EvEfficiencyTableProps) {
               </TableCell>
               {consumptionColumns.map((column) => (
                 <TableCell key={column.label} className="text-muted-foreground">
-                  {column.format(vehicle)}
+                  {numbers.text(column.format(vehicle))}
                 </TableCell>
               ))}
-              <TableCell className="text-muted-foreground">{vehicle.epaCombinedMpge}</TableCell>
+              <TableCell className="text-muted-foreground">{numbers.text(String(vehicle.epaCombinedMpge))}</TableCell>
               <TableCell className="whitespace-nowrap text-muted-foreground">
-                {Math.round(distanceInSystem(vehicle.epaRangeMiles, system)).toLocaleString('en-US')} {distanceUnit}
+                {numbers.text(Math.round(distanceInSystem(vehicle.epaRangeMiles, system)).toLocaleString('en-US'))} {distanceUnit}
               </TableCell>
               <TableCell>
                 <a
                   href={vehicle.sourceUrl}
                   target="_blank"
                   rel="noopener"
-                  title="EPA listing on fueleconomy.gov"
+                  title={t('EPA listing on fueleconomy.gov')}
                   className="relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition hover:bg-primary/5 hover:text-primary-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <ExternalLink className="h-4 w-4" aria-hidden="true" />
                   <span className="sr-only">
-                    {vehicle.modelYear} {formatEvModelName(vehicle)} on fueleconomy.gov (opens in a new tab)
+                    {t('{vehicle} on fueleconomy.gov (opens in a new tab)', { vehicle: `${vehicle.modelYear} ${formatEvModelName(vehicle)}` })}
                   </span>
                 </a>
               </TableCell>

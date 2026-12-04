@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Coffee } from 'lucide-react';
+import { useT } from '@/i18n/hooks';
 
 declare global {
   interface Window {
@@ -32,6 +33,7 @@ const CRYPTO_ADDRESSES = {
 
 export function CryptoTipDialog() {
   const { toast } = useToast();
+  const t = useT();
   const [hasMetaMask, setHasMetaMask] = React.useState(false);
 
   React.useEffect(() => {
@@ -41,8 +43,8 @@ export function CryptoTipDialog() {
   const sendWithMetaMask = async () => {
     if (!window.ethereum) {
       toast({
-        title: 'MetaMask not found',
-        description: 'Please install MetaMask to use this feature',
+        title: t('MetaMask not found'),
+        description: t('Please install MetaMask to use this feature'),
         variant: 'destructive',
       });
       return;
@@ -73,13 +75,13 @@ export function CryptoTipDialog() {
       });
 
       toast({
-        title: 'Transaction initiated',
-        description: 'Check MetaMask for transaction details',
+        title: t('Transaction initiated'),
+        description: t('Check MetaMask for transaction details'),
       });
     } catch (error) {
       toast({
-        title: 'Transaction failed',
-        description: error instanceof Error ? error.message : 'Please try again',
+        title: t('Transaction failed'),
+        description: error instanceof Error ? error.message : t('Please try again'),
         variant: 'destructive',
       });
     }
@@ -89,14 +91,14 @@ export function CryptoTipDialog() {
     try {
       await navigator.clipboard.writeText(address);
       toast({
-        title: 'Address copied!',
-        description: `${type} address copied to clipboard`,
+        title: t('Address copied!'),
+        description: t('{type} address copied to clipboard', { type }),
       });
     } catch (err) {
       console.error('Failed to copy crypto address', err);
       toast({
-        title: 'Failed to copy',
-        description: 'Please try copying manually',
+        title: t('Failed to copy'),
+        description: t('Please try copying manually'),
         variant: 'destructive',
       });
     }
@@ -111,14 +113,14 @@ export function CryptoTipDialog() {
           className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
         >
           <Coffee className="h-4 w-4" aria-hidden="true" />
-          Buy me a coffee
+          {t('Buy me a coffee')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Support SwapUnits</DialogTitle>
+          <DialogTitle>{t('Support SwapUnits')}</DialogTitle>
           <DialogDescription>
-            Your support helps keep SwapUnits free and continuously improved!
+            {t('Your support helps keep SwapUnits free and continuously improved!')}
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4">
@@ -158,7 +160,7 @@ export function CryptoTipDialog() {
                           </div>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>ENS Domain</p>
+                          <p>{t('ENS Domain')}</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -169,7 +171,7 @@ export function CryptoTipDialog() {
                     size="sm"
                     onClick={() => copyToClipboard(address, type)}
                   >
-                    Copy {type}
+                    {t('Copy {type}', { type })}
                   </Button>
                   {type === 'ETH' && hasMetaMask && (
                     <Button
@@ -198,7 +200,7 @@ export function CryptoTipDialog() {
                           d="M91 129v31l-27-41h27zM120 129v31l27-41h-27z"
                         />
                       </svg>
-                      Send with MetaMask
+                      {t('Send with MetaMask')}
                     </Button>
                   )}
                 </div>
@@ -206,7 +208,7 @@ export function CryptoTipDialog() {
             ))}
           </div>
           <p className="text-sm text-muted-foreground">
-            Choose your preferred crypto to send a tip. Click the button to copy the address.
+            {t('Choose your preferred crypto to send a tip. Click the button to copy the address.')}
           </p>
         </div>
       </DialogContent>

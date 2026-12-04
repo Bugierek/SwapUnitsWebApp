@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik dawki pochłoniętej (grej, rad)",
+  "heroTagline": "Przeliczaj greje, centygreje, miligreje i rady.",
+  "description": "Dawka pochłonięta to energia, którą promieniowanie jonizujące zdeponowało w każdym kilogramie materii. Ta strona przelicza grej z układu SI i jego ułamki na starszy rad.",
+  "intro": "Plany radioterapii zapisuje się w grejach (Gy) lub centygrejach (cGy), dawki w obrazowaniu w miligrejach (mGy) lub mikrogrejach (µGy), a starsze teksty amerykańskie używają rada i milirada. Jeden grej to jeden dżul na kilogram, a rad to dokładnie jeden centygrej. Wszystkie poniższe jednostki przeliczane są przez grej (Gy).",
+  "quickTips": [
+    "1 Gy = 100 rad, a 1 rad = 1 cGy dokładnie.",
+    "1 mGy = 100 mrad.",
+    "rad sam w sobie to jednostka kąta, radian; zapis „5 rad to Gy” odczytuje go jako dawkę."
+  ],
+  "useCases": [
+    "Przeliczanie dawek w radioterapii między Gy, cGy i rad.",
+    "Odczytywanie dawek w obrazowaniu w mGy i µGy.",
+    "Tłumaczenie starszej literatury podającej rady i milirady."
+  ],
+  "seo": {
+    "title": "Przelicznik greja na rad (dawka pochłonięta)",
+    "description": "Przeliczaj dawkę pochłoniętą promieniowania między grejami, centygrejami, miligrejami, mikrogrejami, radami i milirad, z dokładnym 1 Gy = 100 rad."
+  },
+  "faq": [
+    {
+      "question": "Ile radów jest w grejie?",
+      "answer": "Dokładnie 100. NIST podaje rad jako 10⁻² Gy, więc 1 rad = 1 cGy, a 1 mGy = 100 mrad."
+    },
+    {
+      "question": "Czym różni się grej od siwerta?",
+      "answer": "Oba to dżule na kilogram. Grej mierzy pochłoniętą energię; siwert ważony jest rodzajem promieniowania i tkanki, aby wyrazić skutek biologiczny, dlatego przelicza się je osobno."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik indukcyjności i tabela jednostek",
+  "heroTagline": "Przeliczaj henry, milihenry, mikrohenry i nanohenry.",
+  "description": "Indukcyjność to strumień magnetyczny sprzężony z cewką na każdy amper prądu. Ta strona przelicza henry na milihenry, mikrohenry i nanohenry, w których podaje się wartości cewek.",
+  "intro": "Dławiki i cewki mocy podaje się w mikrohenrach (µH) i milihenrach (mH), cewki w.cz. i ścieżki na płytkach drukowanych w nanohenrach (nH), a duże dławiki w henrach (H). Jeden henr to jeden weber na amper. Wszystkie poniższe jednostki przeliczane są przez henr (H).",
+  "quickTips": [
+    "1 H = 1000 mH, 1 mH = 1000 µH, a 1 µH = 1000 nH.",
+    "Liczba mnoga to henry: 5 henrów, 220 mikrohenrów.",
+    "Wielkie H samo oznacza henr, a małe h godzinę."
+  ],
+  "useCases": [
+    "Dopasowywanie wartości cewek między H, mH, µH i nH.",
+    "Projektowanie filtrów i przetwornic impulsowych.",
+    "Szacowanie indukcyjności ścieżek i cewek w.cz. w nH."
+  ],
+  "seo": {
+    "title": "Przelicznik indukcyjności (H, mH, µH, nH)",
+    "description": "Przeliczaj indukcyjność między henrami, milihenrami, mikrohenrami i nanohenrami, z dokładnymi współczynnikami przedrostków SI."
+  },
+  "faq": [
+    {
+      "question": "Ile mikrohenrów jest w milihenrze?",
+      "answer": "1 mH = 1000 µH, więc dławik 0,47 mH to 470 µH, a 1 µH = 1000 nH."
+    },
+    {
+      "question": "Czym jest henr?",
+      "answer": "Jednostką indukcyjności w układzie SI: jeden weber strumienia magnetycznego na amper (H = Wb/A). Prąd zmieniający się o 1 A na sekundę w cewce 1 H indukuje na niej napięcie 1 V."
+    }
+  ]
+}

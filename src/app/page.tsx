@@ -16,6 +16,7 @@ import type { Preset, UnitCategory, ConversionHistoryItem, FavoriteItem, Convers
 import { useConversionHistory } from '@/hooks/use-conversion-history';
 import { useFavorites } from '@/hooks/use-favorites';
 import { useToast } from '@/hooks/use-toast';
+import { useT } from '@/i18n/hooks';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -69,6 +70,7 @@ const formatHistoryNumberMobile = (num: number): string => {
 
 export default function Home() {
   const { toast } = useToast();
+  const t = useT();
   const unitConverterRef = React.useRef<UnitConverterHandle>(null);
   const { history, addHistoryItem, clearHistory, isLoading: isLoadingHistory } = useConversionHistory();
   const { favorites, addFavorite, removeFavorite, clearAllFavorites, isLoadingFavorites } = useFavorites();
@@ -162,19 +164,19 @@ export default function Home() {
     const copied = await copyTextToClipboard(textToCopy);
     if (copied) {
       toast({
-        title: 'Copied!',
-        description: `Conversion "${textToCopy}" copied to clipboard.`,
+        title: t('Copied!'),
+        description: t('Conversion "{text}" copied to clipboard.', { text: textToCopy }),
         variant: 'confirmation',
         duration: 1500,
       });
     } else {
       toast({
-        title: 'Copy Failed',
-        description: 'Clipboard access is blocked. Please copy the text manually.',
+        title: t('Copy Failed'),
+        description: t('Clipboard access is blocked. Please copy the text manually.'),
         variant: 'destructive',
       });
     }
-  }, [toast]);
+  }, [toast, t]);
 
   return (
     <>
@@ -203,7 +205,7 @@ export default function Home() {
         />
 
         <main className="flex-1">
-          <h1 className="sr-only">SwapUnits – free online unit converter</h1>
+          <h1 className="sr-only">{t('SwapUnits – free online unit converter')}</h1>
           <div className="mx-auto flex w-full max-w-full flex-col gap-5 px-0.5 pb-14 pt-4 sm:px-3 sm:pt-8 lg:px-10 xl:max-w-[1480px]" id="top-nav-content">
             <div className="grid gap-7 xl:grid-cols-[minmax(0,1.85fr)_minmax(280px,0.95fr)] xl:items-start">
               <UnitConverter

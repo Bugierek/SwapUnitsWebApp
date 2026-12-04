@@ -10,12 +10,14 @@ import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { getServerFxRates } from '@/lib/server-fx';
 import { getFuelEconomyDefaultValue } from '@/lib/ev-models';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
-import { describeEfficiency, getSameUnits } from '@/lib/unit-notations';
+import { describeEfficiency, getNotationWhyMessage, getSameUnits } from '@/lib/unit-notations';
 import {
   UNITS_PATH,
   describeUnitDefinition,
+  getDefinitionNoteMessage,
   getUnitDefaultTarget,
   getUnitDefinition,
+  getUnitLeadTemplate,
   getUnitPagePath,
   listUnitPages,
   resolveUnitPage,
@@ -24,7 +26,9 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
-import { UnitValueTable } from '@/components/unit-value-table';
+import { CategoryInSentence, UnitDocumentTitle, UnitValueTable } from '@/components/unit-value-table';
+import { msg } from '@/i18n/translate';
+import { CategoryName, N, T, UnitName } from '@/i18n/components';
 
 type PageProps = {
   params: Promise<{ categorySlug: string; unitSlug: string }>;
@@ -92,6 +96,8 @@ export default async function UnitPage({ params }: PageProps) {
   const notations = unit.alsoWrittenAs ?? [];
   const sameUnits = getSameUnits(category, unit.symbol);
   const efficiency = describeEfficiency(unit);
+  const leadTemplate = getUnitLeadTemplate(category, unit, definition);
+  const note = definition.note ? getDefinitionNoteMessage(definition.note) : null;
   // Popular pairs with the unit on either side, except the default conversion shown above them.
   const presets = getPresetsForCategory(category).filter(
     (preset) =>
@@ -116,39 +122,50 @@ export default async function UnitPage({ params }: PageProps) {
   ]);
 
   const facts: Array<{ label: string; value: React.ReactNode } | false> = [
-    { label: 'Symbol', value: <span className="font-mono">{unit.symbol}</span> },
+    { label: msg('Symbol'), value: <span className="font-mono">{unit.symbol}</span> },
     {
-      label: 'Category',
+      label: msg('Category'),
       value: (
         <Link href={categoryPath} className="font-semibold text-primary-text transition hover:text-primary-text/80">
-          {categoryName}
+          <CategoryName category={category} name={categoryName} />
         </Link>
       ),
     },
     {
-      label: 'Definition',
+      label: msg('Definition'),
       value: (
         <>
-          {definition.isReference ? 'Base unit' : <span className="font-mono">{definition.text ?? 'Rate unavailable right now'}</span>}
-          {definition.note && <span className="block text-xs text-muted-foreground">{definition.note}</span>}
+          {definition.isReference ? (
+            <T>Base unit</T>
+          ) : (
+            <span className="font-mono">
+              {definition.text ? <N>{definition.text}</N> : <T>Rate unavailable right now</T>}
+            </span>
+          )}
+          {note && (
+            <span className="block text-xs text-muted-foreground">
+              <T text={note.text} vars={note.vars} />
+            </span>
+          )}
         </>
       ),
     },
-    efficiency !== null && { label: 'Reads', value: efficiency },
+    efficiency !== null && { label: msg('Reads'), value: <T text={efficiency} /> },
     notations.length > 0 && {
-      label: 'Also written',
+      label: msg('Also written'),
       value: (
         <ul className="space-y-1">
           {notations.map((notation) => (
             <li key={notation.text} className="text-muted-foreground">
-              <span className="font-mono font-semibold text-foreground">{notation.text}</span> {notation.why}
+              <span className="font-mono font-semibold text-foreground">{notation.text}</span>{' '}
+              <T text={getNotationWhyMessage(notation.why).text} vars={getNotationWhyMessage(notation.why).vars} />
             </li>
           ))}
         </ul>
       ),
     },
     sameUnits.length > 0 && {
-      label: 'Same unit as',
+      label: msg('Same unit as'),
       value: (
         <span className="text-muted-foreground">
           {sameUnits.map((other, index) => (
@@ -157,7 +174,15 @@ export default async function UnitPage({ params }: PageProps) {
               <Link href={getUnitPagePath(category, other.symbol)} className="font-mono font-semibold text-foreground transition hover:text-primary-text">
                 {other.symbol}
               </Link>{' '}
-              ({other.name}): 1 {unit.symbol} = 1 {other.symbol} exactly
+              <T
+                vars={{
+                  name: <UnitName category={category} symbol={other.symbol} name={other.name} />,
+                  from: unit.symbol,
+                  to: other.symbol,
+                }}
+              >
+                {'({name}): 1 {from} = 1 {to} exactly'}
+              </T>
             </React.Fragment>
           ))}
         </span>
@@ -169,35 +194,53 @@ export default async function UnitPage({ params }: PageProps) {
     <div className="min-h-screen bg-background">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <CategoryTopbarBridge />
+      <UnitDocumentTitle category={category} symbol={unit.symbol} name={unit.name} />
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-10 px-4 pb-16 pt-12 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link href="/" className="transition hover:text-primary-text">
-                Home
+                <T>Home</T>
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
               <Link href={UNITS_PATH} className="transition hover:text-primary-text">
-                All units
+                <T>All units</T>
               </Link>
             </li>
             <li aria-hidden="true">/</li>
             <li>
-              <span className="text-foreground">{unit.name}</span>
+              <span className="text-foreground">
+                <UnitName category={category} symbol={unit.symbol} name={unit.name} />
+              </span>
             </li>
           </ol>
         </nav>
 
         <section className="space-y-4 rounded-3xl border border-border/60 bg-card px-6 py-8 shadow-lg">
           <Badge variant="outline" className="rounded-full border-border/60 bg-primary/5 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.25em] text-primary-text">
-            {categoryName}
+            <CategoryName category={category} name={categoryName} />
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {unit.name} <span className="text-muted-foreground">({unit.symbol})</span>
+            <UnitName category={category} symbol={unit.symbol} name={unit.name} />{' '}
+            <span className="text-muted-foreground">({unit.symbol})</span>
           </h1>
-          <p className="text-base text-muted-foreground sm:text-lg">{lead}.</p>
+          <p className="text-base text-muted-foreground sm:text-lg">
+            {leadTemplate ? (
+              <T
+                text={leadTemplate}
+                vars={{
+                  unit: <UnitName category={category} symbol={unit.symbol} name={unit.name} form="sentence" />,
+                  symbol: unit.symbol,
+                  category: <CategoryInSentence category={category} name={categoryName} />,
+                }}
+              />
+            ) : (
+              <N>{lead}</N>
+            )}
+            .
+          </p>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               href={buildConversionPairUrl(category, unit.symbol, target.symbol)}
@@ -207,14 +250,23 @@ export default async function UnitPage({ params }: PageProps) {
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
               {target.symbol}
               <span className="sr-only">
-                ({unit.name} to {target.name})
+                (
+                <T
+                  vars={{
+                    from: <UnitName category={category} symbol={unit.symbol} name={unit.name} />,
+                    to: <UnitName category={category} symbol={target.symbol} name={target.name} />,
+                  }}
+                >
+                  {'{from} to {to}'}
+                </T>
+                )
               </span>
             </Link>
             <Link
               href={categoryPath}
               className="inline-flex items-center gap-1 text-sm font-semibold text-primary-text transition hover:text-primary-text/80"
             >
-              {categoryName} converter
+              <T vars={{ category: <CategoryName category={category} name={categoryName} /> }}>{'{category} converter'}</T>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -222,14 +274,16 @@ export default async function UnitPage({ params }: PageProps) {
 
         <section className="space-y-4" aria-labelledby="unit-facts">
           <h2 id="unit-facts" className="text-xl font-semibold text-foreground">
-            Details
+            <T>Details</T>
           </h2>
           <dl className="divide-y divide-border/60 rounded-2xl border border-border/60 bg-card text-sm">
             {facts.map(
               (fact) =>
                 fact && (
                   <div key={fact.label} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
-                    <dt className="font-medium text-muted-foreground">{fact.label}</dt>
+                    <dt className="font-medium text-muted-foreground">
+                      <T text={fact.label} />
+                    </dt>
                     <dd className="text-foreground">{fact.value}</dd>
                   </div>
                 ),
@@ -240,22 +294,43 @@ export default async function UnitPage({ params }: PageProps) {
         <section className="space-y-4" aria-labelledby="unit-values">
           <div className="space-y-1">
             <h2 id="unit-values" className="text-xl font-semibold text-foreground">
-              {unit.symbol} in every other {unitNoun(category)}
+              {category === 'Currency' ? (
+                <T vars={{ symbol: unit.symbol }}>{'{symbol} in every other currency'}</T>
+              ) : (
+                <T vars={{ symbol: unit.symbol, category: <CategoryInSentence category={category} name={categoryName} /> }}>
+                  {'{symbol} in every other {category} unit'}
+                </T>
+              )}
             </h2>
             <p className="text-sm text-muted-foreground">
-              Change the amount to recalculate. A value opens its conversion page with the amount filled in.
-              {category === 'Fuel Economy' &&
-                ' Between fuel and electric units the values use the EPA equivalence of 33.705 kWh per US gallon of gasoline.'}
-              {category === 'Currency' && definition.note && ` ${definition.note}.`}
+              <T>Change the amount to recalculate. A value opens its conversion page with the amount filled in.</T>
+              {category === 'Fuel Economy' && (
+                <>
+                  {' '}
+                  <T>Between fuel and electric units the values use the EPA equivalence of 33.705 kWh per US gallon of gasoline.</T>
+                </>
+              )}
+              {category === 'Currency' && note && (
+                <>
+                  {' '}
+                  <T text={note.text} vars={note.vars} />.
+                </>
+              )}
             </p>
           </div>
           {category === 'Currency' && !fxRates ? (
             <p className="rounded-2xl border border-border/60 bg-card px-4 py-4 text-sm text-muted-foreground">
-              Today&apos;s ECB rates could not be loaded. The{' '}
-              <Link href={categoryPath} className="font-semibold text-primary-text transition hover:text-primary-text/80">
-                currency converter
-              </Link>{' '}
-              fetches them live.
+              <T
+                vars={{
+                  link: (
+                    <Link href={categoryPath} className="font-semibold text-primary-text transition hover:text-primary-text/80">
+                      <T>currency converter</T>
+                    </Link>
+                  ),
+                }}
+              >
+                {"Today's ECB rates could not be loaded. The {link} fetches them live."}
+              </T>
             </p>
           ) : (
             <UnitValueTable
@@ -271,7 +346,7 @@ export default async function UnitPage({ params }: PageProps) {
         {presets.length > 0 && (
           <section className="space-y-3" aria-labelledby="unit-presets">
             <h2 id="unit-presets" className="text-xl font-semibold text-foreground">
-              Popular conversions with {unit.symbol}
+              <T vars={{ symbol: unit.symbol }}>{'Popular conversions with {symbol}'}</T>
             </h2>
             <div className="flex flex-wrap gap-2">
               {presets.map((preset) => (

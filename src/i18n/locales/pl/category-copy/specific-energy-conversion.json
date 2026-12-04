@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik energii właściwej i tabela jednostek",
+  "heroTagline": "Przeliczaj MJ/kg, BTU/lb, Wh/kg i inne jednostki energii na masę.",
+  "description": "Energia właściwa to energia przypadająca na jednostkę masy: wartość opałowa paliwa lub ilość energii magazynowanej w akumulatorze na kilogram. Ta strona łączy dżul na kilogram z jednostkami opartymi na watogodzinie, BTU i kilokalorii.",
+  "intro": "Wartości opałowe paliw podaje się w MJ/kg lub BTU/lb, ogniwa akumulatorowe w Wh/kg, a energię pasz i żywności w kcal/kg. Wszystkie jednostki poniżej są przeliczane przez dżul na kilogram (J/kg); BTU to BTU wg tablic międzynarodowych (International Table), a kilokaloria – termochemiczna (4184 J).",
+  "quickTips": [
+    "1 BTU/lb = 2,326 kJ/kg dokładnie, a 1 MJ/kg ≈ 429,92 BTU/lb.",
+    "1 kWh/kg = 3,6 MJ/kg; ogniwo akumulatorowe 250 Wh/kg magazynuje 0,9 MJ/kg.",
+    "1 kcal/kg = 4,184 kJ/kg, czyli tyle samo co 1 cal/g."
+  ],
+  "useCases": [
+    "Porównywanie wartości opałowych paliw między MJ/kg a BTU/lb.",
+    "Inżynierowie akumulatorów przeliczający energię ogniw między Wh/kg a MJ/kg.",
+    "Dietetycy i producenci pasz przeliczający kcal/kg na SI."
+  ],
+  "seo": {
+    "title": "Przelicznik energii właściwej (MJ/kg, BTU/lb, Wh/kg)",
+    "description": "Przeliczaj energię właściwą i wartości opałowe między J/kg, kJ/kg, MJ/kg, Wh/kg, kWh/kg, BTU/lb i kcal/kg, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Czy energia właściwa to to samo co gęstość energii?",
+      "answer": "Nie do końca. Energia właściwa dotyczy masy (MJ/kg, Wh/kg); gęstość energii zwykle oznacza energię na objętość (MJ/L, Wh/L). Producenci akumulatorów mówią czasem o grawimetrycznej i wolumetrycznej gęstości energii. Jednostki na objętość przelicza przelicznik gęstości energii."
+    },
+    {
+      "question": "Ile BTU na funt to 1 MJ/kg?",
+      "answer": "Około 429,92 BTU/lb, ponieważ 1 BTU/lb to dokładnie 2326 J/kg."
+    }
+  ]
+}

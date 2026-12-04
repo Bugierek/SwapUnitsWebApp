@@ -30,8 +30,52 @@ import {
   resolveUnitCandidates,
   rewriteCaseExactNotations,
 } from '@/lib/conversion-query-parser';
+import { normalizeLocaleQuery } from '@/lib/finder-locale';
 import { SUPERSCRIPT_DIGITS, foldTypedCharacters, toSuperscript } from '@/lib/notation-text';
 import { unitNameInSentence } from '@/lib/unit-label';
+import { interpolate, msg, joinList } from '@/i18n/translate';
+
+/**
+ * A user-visible sentence as a template plus values, next to its English rendering (`sayText`), so
+ * the page can translate it. A value is text, a number or another Say. Keys ending in Num hold an
+ * English-formatted number, keys ending in Short a quantity name shown without its brackets, and
+ * `quantities` the list of base quantities; `what` is looked up as a message ("a currency"),
+ * other text is shown as it is.
+ */
+export type Say = { template: string; vars: Record<string, string | number | Say> };
+const say = (template: string, vars: Say['vars'] = {}): Say => ({ template, vars });
+const isSay = (value: string | number | Say): value is Say => typeof value === 'object';
+
+export function sayText(sentence: Say): string {
+  const vars: Record<string, string | number> = {};
+  Object.entries(sentence.vars).forEach(([key, value]) => {
+    vars[key] = isSay(value) ? sayText(value) : key.endsWith('Short') ? String(value).replace(/ \(.*\)$/, '') : value;
+  });
+  return interpolate(sentence.template, vars);
+}
+
+/** The sentence in another language: `t` looks messages up, `number` formats an English number. */
+export function renderSay(
+  sentence: Say,
+  t: (key: string, vars?: Record<string, string | number>) => string,
+  number: (text: string) => string,
+): string {
+  const vars: Record<string, string | number> = {};
+  Object.entries(sentence.vars).forEach(([key, value]) => {
+    if (isSay(value)) vars[key] = renderSay(value, t, number);
+    else if (typeof value === 'number') vars[key] = value;
+    else if (key === 'quantities') vars[key] = joinTranslated(BASE_DIMENSIONS.map((d) => t(d.quantity)), t);
+    else if (key.endsWith('Num')) vars[key] = number(value);
+    else if (key.endsWith('Short')) vars[key] = t(value).replace(/ \(.*\)$/, '');
+    else vars[key] = key === 'what' ? t(value) : value;
+  });
+  return t(sentence.template, vars);
+}
+
+/** "a, b and c" with the translated "and". */
+export function joinTranslated(items: readonly string[], t: (key: string) => string): string {
+  return joinList(items, t('and'));
+}
 
 /** Exponents of the BASE_DIMENSIONS, in their order (built with `exponents`). */
 export type Dimensions = number[];
@@ -39,13 +83,13 @@ export type Dimensions = number[];
 // The base dimensions in order: the symbol SI writes them with, the unit's name and the quantity
 // (for the explanations here and on the compound converter page).
 export const BASE_DIMENSIONS = [
-  { symbol: 'm', unit: 'metre', quantity: 'length' },
-  { symbol: 'kg', unit: 'kilogram', quantity: 'mass' },
-  { symbol: 's', unit: 'second', quantity: 'time' },
-  { symbol: 'K', unit: 'kelvin', quantity: 'temperature in kelvin' },
-  { symbol: 'A', unit: 'ampere', quantity: 'electric current' },
-  { symbol: 'mol', unit: 'mole', quantity: 'amount of substance' },
-  { symbol: 'cd', unit: 'candela', quantity: 'luminous intensity' },
+  { symbol: 'm', unit: msg('metre'), quantity: msg('length') },
+  { symbol: 'kg', unit: msg('kilogram'), quantity: msg('mass') },
+  { symbol: 's', unit: msg('second'), quantity: msg('time') },
+  { symbol: 'K', unit: msg('kelvin'), quantity: msg('temperature in kelvin') },
+  { symbol: 'A', unit: msg('ampere'), quantity: msg('electric current') },
+  { symbol: 'mol', unit: msg('mole'), quantity: msg('amount of substance') },
+  { symbol: 'cd', unit: msg('candela'), quantity: msg('luminous intensity') },
 ] as const;
 
 type BaseSymbol = (typeof BASE_DIMENSIONS)[number]['symbol'];
@@ -370,75 +414,75 @@ export type CompoundQuantity = {
 };
 
 const QUANTITIES: CompoundQuantity[] = [
-  { dims: NONE, name: 'a ratio (no unit)', si: '' },
-  { dims: LENGTH, name: 'length', si: 'm' },
-  { dims: MASS, name: 'mass', si: 'kg' },
-  { dims: TIME, name: 'time', si: 's' },
-  { dims: TEMPERATURE, name: 'temperature (kelvin)', si: 'K' },
-  { dims: AREA, name: 'area (also volume per distance)', si: 'm²' },
-  { dims: VOLUME, name: 'volume', si: 'm³' },
-  { dims: SPEED, name: 'speed', si: 'm/s' },
-  { dims: ACCELERATION, name: 'acceleration', si: 'm/s²' },
-  { dims: PER_TIME, name: 'frequency (per unit time)', si: 's⁻¹' },
-  { dims: FORCE, name: 'force (also energy per distance)', si: 'N' },
-  { dims: PRESSURE, name: 'pressure or stress', si: 'Pa' },
-  { dims: ENERGY, name: 'energy or torque', si: 'J' },
-  { dims: POWER, name: 'power', si: 'W' },
-  { dims: DENSITY, name: 'density', si: 'kg/m³' },
-  { dims: exponents({ m: 3, s: -1 }), name: 'volume flow rate', si: 'm³/s' },
-  { dims: exponents({ kg: 1, s: -1 }), name: 'mass flow rate', si: 'kg/s' },
-  { dims: SURFACE_DENSITY, name: 'area density (mass per area)', si: 'kg/m²' },
-  { dims: LINEAR_DENSITY, name: 'linear density (mass per length)', si: 'kg/m' },
-  { dims: exponents({ m: 1, kg: 1, s: -1 }), name: 'momentum or impulse', si: 'N·s' },
-  { dims: exponents({ kg: 1, s: -2 }), name: 'force per length (stiffness, surface tension)', si: 'N/m' },
-  { dims: exponents({ m: -2, kg: 1, s: -2 }), name: 'force per volume (specific weight)', si: 'N/m³' },
-  { dims: DYNAMIC_VISCOSITY, name: 'dynamic viscosity', si: 'Pa·s' },
-  { dims: KINEMATIC_VISCOSITY, name: 'kinematic viscosity or diffusivity', si: 'm²/s' },
-  { dims: HEAT_FLUX, name: 'power per area (heat flux, irradiance)', si: 'W/m²' },
-  { dims: exponents({ m: -1, kg: 1, s: -3 }), name: 'power per volume', si: 'W/m³' },
-  { dims: SPECIFIC_ENERGY, name: 'energy per mass (specific energy)', si: 'J/kg' },
-  { dims: exponents({ m: 2, s: -3 }), name: 'power per mass', si: 'W/kg' },
-  { dims: exponents({ m: 3, kg: -1 }), name: 'specific volume', si: 'm³/kg' },
-  { dims: exponents({ m: 2, kg: 1 }), name: 'moment of inertia', si: 'kg·m²' },
-  { dims: exponents({ m: 2, kg: 1, s: -1 }), name: 'angular momentum or action', si: 'J·s' },
-  { dims: THERMAL_CONDUCTIVITY, name: 'thermal conductivity', si: 'W/(m·K)' },
-  { dims: HEAT_TRANSFER_COEFFICIENT, name: 'heat transfer coefficient', si: 'W/(m²·K)' },
-  { dims: SPECIFIC_HEAT, name: 'specific heat capacity', si: 'J/(kg·K)' },
-  { dims: exponents({ m: 2, kg: 1, s: -2, K: -1 }), name: 'heat capacity or entropy', si: 'J/K' },
-  { dims: THERMAL_INSULANCE, name: 'thermal insulance (R-value)', si: 'm²·K/W' },
-  { dims: exponents({ m: -2, kg: -1, s: 3, K: 1 }), name: 'thermal resistance', si: 'K/W' },
-  { dims: exponents({ K: -1 }), name: 'per kelvin (expansion coefficient)', si: 'K⁻¹' },
-  { dims: exponents({ m: -1, K: 1 }), name: 'temperature gradient', si: 'K/m' },
-  { dims: exponents({ m: -1 }), name: 'per length', si: 'm⁻¹' },
-  { dims: CURRENT, name: 'electric current', si: 'A' },
-  { dims: CHARGE, name: 'electric charge', si: 'C' },
-  { dims: VOLTAGE, name: 'voltage (electric potential difference)', si: 'V' },
-  { dims: RESISTANCE, name: 'electric resistance', si: 'Ω' },
-  { dims: CONDUCTANCE, name: 'electric conductance', si: 'S' },
-  { dims: CAPACITANCE, name: 'capacitance', si: 'F' },
-  { dims: INDUCTANCE, name: 'inductance', si: 'H' },
-  { dims: MAGNETIC_FLUX, name: 'magnetic flux', si: 'Wb' },
-  { dims: FLUX_DENSITY, name: 'magnetic flux density', si: 'T' },
-  { dims: FIELD_STRENGTH, name: 'magnetic field strength (also current per length)', si: 'A/m' },
-  { dims: CONDUCTIVITY, name: 'electrical conductivity', si: 'S/m' },
-  { dims: exponents({ m: 3, kg: 1, s: -3, A: -2 }), name: 'resistivity', si: 'Ω·m' },
-  { dims: exponents({ m: -2, A: 1 }), name: 'current density', si: 'A/m²' },
-  { dims: exponents({ m: 1, kg: 1, s: -3, A: -1 }), name: 'electric field strength', si: 'V/m' },
-  { dims: EXPOSURE, name: 'exposure (charge per mass)', si: 'C/kg' },
-  { dims: AMOUNT, name: 'amount of substance', si: 'mol' },
-  { dims: MOLAR_CONCENTRATION, name: 'amount concentration (molarity)', si: 'mol/m³' },
-  { dims: exponents({ kg: -1, mol: 1 }), name: 'molality (amount per mass)', si: 'mol/kg' },
-  { dims: exponents({ kg: 1, mol: -1 }), name: 'molar mass', si: 'kg/mol' },
-  { dims: exponents({ m: 3, mol: -1 }), name: 'molar volume', si: 'm³/mol' },
-  { dims: exponents({ m: 2, kg: 1, s: -2, mol: -1 }), name: 'molar energy', si: 'J/mol' },
-  { dims: exponents({ m: 2, kg: 1, s: -2, K: -1, mol: -1 }), name: 'molar heat capacity or entropy', si: 'J/(mol·K)' },
-  { dims: exponents({ s: -1, mol: 1 }), name: 'catalytic activity (amount per time)', si: 'mol/s' },
-  { dims: LUMINOUS_INTENSITY, name: 'luminous intensity', si: 'cd' },
-  { dims: LUMINANCE, name: 'luminance', si: 'cd/m²' },
+  { dims: NONE, name: msg('a ratio (no unit)'), si: '' },
+  { dims: LENGTH, name: msg('length'), si: 'm' },
+  { dims: MASS, name: msg('mass'), si: 'kg' },
+  { dims: TIME, name: msg('time'), si: 's' },
+  { dims: TEMPERATURE, name: msg('temperature (kelvin)'), si: 'K' },
+  { dims: AREA, name: msg('area (also volume per distance)'), si: 'm²' },
+  { dims: VOLUME, name: msg('volume'), si: 'm³' },
+  { dims: SPEED, name: msg('speed'), si: 'm/s' },
+  { dims: ACCELERATION, name: msg('acceleration'), si: 'm/s²' },
+  { dims: PER_TIME, name: msg('frequency (per unit time)'), si: 's⁻¹' },
+  { dims: FORCE, name: msg('force (also energy per distance)'), si: 'N' },
+  { dims: PRESSURE, name: msg('pressure or stress'), si: 'Pa' },
+  { dims: ENERGY, name: msg('energy or torque'), si: 'J' },
+  { dims: POWER, name: msg('power'), si: 'W' },
+  { dims: DENSITY, name: msg('density'), si: 'kg/m³' },
+  { dims: exponents({ m: 3, s: -1 }), name: msg('volume flow rate'), si: 'm³/s' },
+  { dims: exponents({ kg: 1, s: -1 }), name: msg('mass flow rate'), si: 'kg/s' },
+  { dims: SURFACE_DENSITY, name: msg('area density (mass per area)'), si: 'kg/m²' },
+  { dims: LINEAR_DENSITY, name: msg('linear density (mass per length)'), si: 'kg/m' },
+  { dims: exponents({ m: 1, kg: 1, s: -1 }), name: msg('momentum or impulse'), si: 'N·s' },
+  { dims: exponents({ kg: 1, s: -2 }), name: msg('force per length (stiffness, surface tension)'), si: 'N/m' },
+  { dims: exponents({ m: -2, kg: 1, s: -2 }), name: msg('force per volume (specific weight)'), si: 'N/m³' },
+  { dims: DYNAMIC_VISCOSITY, name: msg('dynamic viscosity'), si: 'Pa·s' },
+  { dims: KINEMATIC_VISCOSITY, name: msg('kinematic viscosity or diffusivity'), si: 'm²/s' },
+  { dims: HEAT_FLUX, name: msg('power per area (heat flux, irradiance)'), si: 'W/m²' },
+  { dims: exponents({ m: -1, kg: 1, s: -3 }), name: msg('power per volume'), si: 'W/m³' },
+  { dims: SPECIFIC_ENERGY, name: msg('energy per mass (specific energy)'), si: 'J/kg' },
+  { dims: exponents({ m: 2, s: -3 }), name: msg('power per mass'), si: 'W/kg' },
+  { dims: exponents({ m: 3, kg: -1 }), name: msg('specific volume'), si: 'm³/kg' },
+  { dims: exponents({ m: 2, kg: 1 }), name: msg('moment of inertia'), si: 'kg·m²' },
+  { dims: exponents({ m: 2, kg: 1, s: -1 }), name: msg('angular momentum or action'), si: 'J·s' },
+  { dims: THERMAL_CONDUCTIVITY, name: msg('thermal conductivity'), si: 'W/(m·K)' },
+  { dims: HEAT_TRANSFER_COEFFICIENT, name: msg('heat transfer coefficient'), si: 'W/(m²·K)' },
+  { dims: SPECIFIC_HEAT, name: msg('specific heat capacity'), si: 'J/(kg·K)' },
+  { dims: exponents({ m: 2, kg: 1, s: -2, K: -1 }), name: msg('heat capacity or entropy'), si: 'J/K' },
+  { dims: THERMAL_INSULANCE, name: msg('thermal insulance (R-value)'), si: 'm²·K/W' },
+  { dims: exponents({ m: -2, kg: -1, s: 3, K: 1 }), name: msg('thermal resistance'), si: 'K/W' },
+  { dims: exponents({ K: -1 }), name: msg('per kelvin (expansion coefficient)'), si: 'K⁻¹' },
+  { dims: exponents({ m: -1, K: 1 }), name: msg('temperature gradient'), si: 'K/m' },
+  { dims: exponents({ m: -1 }), name: msg('per length'), si: 'm⁻¹' },
+  { dims: CURRENT, name: msg('electric current'), si: 'A' },
+  { dims: CHARGE, name: msg('electric charge'), si: 'C' },
+  { dims: VOLTAGE, name: msg('voltage (electric potential difference)'), si: 'V' },
+  { dims: RESISTANCE, name: msg('electric resistance'), si: 'Ω' },
+  { dims: CONDUCTANCE, name: msg('electric conductance'), si: 'S' },
+  { dims: CAPACITANCE, name: msg('capacitance'), si: 'F' },
+  { dims: INDUCTANCE, name: msg('inductance'), si: 'H' },
+  { dims: MAGNETIC_FLUX, name: msg('magnetic flux'), si: 'Wb' },
+  { dims: FLUX_DENSITY, name: msg('magnetic flux density'), si: 'T' },
+  { dims: FIELD_STRENGTH, name: msg('magnetic field strength (also current per length)'), si: 'A/m' },
+  { dims: CONDUCTIVITY, name: msg('electrical conductivity'), si: 'S/m' },
+  { dims: exponents({ m: 3, kg: 1, s: -3, A: -2 }), name: msg('resistivity'), si: 'Ω·m' },
+  { dims: exponents({ m: -2, A: 1 }), name: msg('current density'), si: 'A/m²' },
+  { dims: exponents({ m: 1, kg: 1, s: -3, A: -1 }), name: msg('electric field strength'), si: 'V/m' },
+  { dims: EXPOSURE, name: msg('exposure (charge per mass)'), si: 'C/kg' },
+  { dims: AMOUNT, name: msg('amount of substance'), si: 'mol' },
+  { dims: MOLAR_CONCENTRATION, name: msg('amount concentration (molarity)'), si: 'mol/m³' },
+  { dims: exponents({ kg: -1, mol: 1 }), name: msg('molality (amount per mass)'), si: 'mol/kg' },
+  { dims: exponents({ kg: 1, mol: -1 }), name: msg('molar mass'), si: 'kg/mol' },
+  { dims: exponents({ m: 3, mol: -1 }), name: msg('molar volume'), si: 'm³/mol' },
+  { dims: exponents({ m: 2, kg: 1, s: -2, mol: -1 }), name: msg('molar energy'), si: 'J/mol' },
+  { dims: exponents({ m: 2, kg: 1, s: -2, K: -1, mol: -1 }), name: msg('molar heat capacity or entropy'), si: 'J/(mol·K)' },
+  { dims: exponents({ s: -1, mol: 1 }), name: msg('catalytic activity (amount per time)'), si: 'mol/s' },
+  { dims: LUMINOUS_INTENSITY, name: msg('luminous intensity'), si: 'cd' },
+  { dims: LUMINANCE, name: msg('luminance'), si: 'cd/m²' },
   // Fuel economy as plain dimensions. The Fuel Economy converter does the reciprocal units
   // (L/100 km) and the EPA energy equivalence; here it's only distance per volume or energy.
-  { dims: exponents({ m: -2 }), name: 'distance per volume (fuel economy)', si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
-  { dims: exponents({ m: -1, kg: -1, s: 2 }), name: 'distance per energy (EV efficiency)', si: 'm/J', categories: ['Fuel Economy'], display: 'km/kWh' },
+  { dims: exponents({ m: -2 }), name: msg('distance per volume (fuel economy)'), si: 'm⁻²', categories: ['Fuel Economy'], display: 'km/L' },
+  { dims: exponents({ m: -1, kg: -1, s: 2 }), name: msg('distance per energy (EV efficiency)'), si: 'm/J', categories: ['Fuel Economy'], display: 'km/kWh' },
 ];
 
 function findQuantity(dims: Dimensions): CompoundQuantity | null {
@@ -639,13 +683,15 @@ export type CompoundErrorKind = 'empty' | 'syntax' | 'unknown' | 'unsupported' |
 export type CompoundError = {
   kind: CompoundErrorKind;
   message: string;
+  /** The message as a template and values, for translating (absent when it can't be). */
+  say?: Say;
   /** A category page that does convert it (Temperature, Currency, Fuel Economy ...). */
   category?: UnitCategory;
   /** A corrected query ("kgf/cm²" for "kg/cm²"), why, and its answer ("1 kgf/cm² = 0.980665 bar"). */
   suggestion?: CompoundSuggestion;
 };
 
-export type CompoundSuggestion = { query: string; reason: string; preview: string; answer: CompoundAnswer };
+export type CompoundSuggestion = { query: string; reason: string; reasonSay: Say; preview: string; answer: CompoundAnswer };
 
 type Token =
   | { kind: 'word'; text: string; start: number; end: number }
@@ -660,8 +706,14 @@ type Token =
 const WORD_CHAR = /[A-Za-zµ°ΩΔ]/;
 const SUPERSCRIPT_RUN = /^[⁻⁺]?[⁰¹²³⁴⁵⁶⁷⁸⁹]+/;
 
-const syntaxError = (message: string): CompoundError => ({ kind: 'syntax', message });
-const NUMBER_INSIDE = 'Numbers inside a unit aren\'t supported, except powers (m², s^-1) and 1/… (1/s).';
+const errorWith = (kind: CompoundErrorKind, sentence: Say, extra: Partial<CompoundError> = {}): CompoundError => ({
+  kind,
+  message: sayText(sentence),
+  say: sentence,
+  ...extra,
+});
+const syntaxError = (template: string, vars?: Say['vars']): CompoundError => errorWith('syntax', say(template, vars));
+const NUMBER_INSIDE = msg("Numbers inside a unit aren't supported, except powers (m², s^-1) and 1/… (1/s).");
 
 function tokenize(text: string): Token[] | CompoundError {
   const tokens: Token[] = [];
@@ -742,7 +794,7 @@ function tokenize(text: string): Token[] | CompoundError {
     if (char === '^') {
       const match = text.slice(index + 1).match(/^\s*\(?\s*([-+]?)\s*(\d+)\s*\)?/);
       if (!match || !canTakePower()) {
-        return syntaxError('Put a whole number after ^, for example m^2 or s^-1.');
+        return syntaxError(msg('Put a whole number after ^, for example m^2 or s^-1.'));
       }
       tokens.push({ kind: 'pow', value: (match[1] === '-' ? -1 : 1) * Number(match[2]) });
       index += 1 + match[0].length;
@@ -751,7 +803,7 @@ function tokenize(text: string): Token[] | CompoundError {
 
     const superscript = text.slice(index).match(SUPERSCRIPT_RUN);
     if (superscript) {
-      if (!canTakePower()) return syntaxError('A power (² or ³) needs a unit before it.');
+      if (!canTakePower()) return syntaxError(msg('A power (² or ³) needs a unit before it.'));
       const digits = superscript[0].replace(/[⁻⁺]/g, '').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]/g, (digit) => String(SUPERSCRIPT_DIGITS.indexOf(digit)));
       tokens.push({ kind: 'pow', value: (superscript[0].startsWith('⁻') ? -1 : 1) * Number(digits) });
       index += superscript[0].length;
@@ -768,7 +820,7 @@ function tokenize(text: string): Token[] | CompoundError {
     } else if (char === ')' || char === ']') {
       tokens.push({ kind: 'rparen' });
     } else {
-      return syntaxError(`"${char}" isn't part of a unit expression.`);
+      return syntaxError(msg('"{char}" isn\'t part of a unit expression.'), { char });
     }
     index += 1;
   }
@@ -815,7 +867,7 @@ function parseTokens(tokens: Token[]): Occurrence[] | CompoundError {
       const start = occurrences.length;
       const inner = parseExpression(1);
       if (inner) return inner;
-      if (peek()?.kind !== 'rparen') return syntaxError('A bracket is opened but not closed.');
+      if (peek()?.kind !== 'rparen') return syntaxError(msg('A bracket is opened but not closed.'));
       position += 1;
       const power = modifier * takePowers();
       for (let index = start; index < occurrences.length; index += 1) {
@@ -828,7 +880,7 @@ function parseTokens(tokens: Token[]): Occurrence[] | CompoundError {
       takePowers();
       return null;
     }
-    return syntaxError(token?.kind === 'rparen' ? 'A bracket is closed but never opened.' : 'A unit is missing.');
+    return syntaxError(token?.kind === 'rparen' ? msg('A bracket is closed but never opened.') : msg('A unit is missing.'));
   };
 
   // Factors joined by ·, * or nothing at all ("kN m").
@@ -860,11 +912,11 @@ function parseTokens(tokens: Token[]): Occurrence[] | CompoundError {
   const error = parseExpression(1);
   if (error) return error;
   if (position < tokens.length) {
-    return syntaxError(peek()?.kind === 'rparen' ? 'A bracket is closed but never opened.' : 'Part of the expression couldn\'t be read.');
+    return syntaxError(peek()?.kind === 'rparen' ? msg('A bracket is closed but never opened.') : msg("Part of the expression couldn't be read."));
   }
-  if (occurrences.length === 0) return syntaxError('A unit is missing.');
+  if (occurrences.length === 0) return syntaxError(msg('A unit is missing.'));
   if (occurrences.some((occurrence) => Math.abs(occurrence.own * occurrence.outer) > 12)) {
-    return syntaxError('Powers above 12 aren\'t supported.');
+    return syntaxError(msg("Powers above 12 aren't supported."));
   }
   return occurrences;
 }
@@ -901,36 +953,51 @@ export type CompoundSide = {
 
 function tokenError(typed: string, resolution: TextResolution): CompoundError {
   if (resolution.unsupported) {
-    return {
-      kind: 'unsupported',
-      message: `${resolution.unsupported} isn't covered: this converter works with ${BASE_QUANTITIES_TEXT}, and units built from them.`,
-    };
+    return errorWith(
+      'unsupported',
+      say(msg("{unsupported} isn't covered: this converter works with {quantities}, and units built from them."), {
+        unsupported: resolution.unsupported,
+        quantities: BASE_QUANTITIES_TEXT,
+      }),
+    );
   }
   const temperature = resolution.excluded.find((entry) => entry.category === 'Temperature');
   if (temperature) {
-    return {
-      kind: 'temperature',
-      message: `${temperature.symbol} has an offset (0 °C is 273.15 K), so it can't be multiplied or divided like other units. For a temperature difference use K, Δ°C or Δ°F (a 1 °C step is 1 K, a 1 °F step is 5/9 K); for temperatures, the temperature converter.`,
-      category: 'Temperature',
-    };
+    return errorWith(
+      'temperature',
+      say(
+        msg(
+          "{symbol} has an offset (0 °C is 273.15 K), so it can't be multiplied or divided like other units. For a temperature difference use K, Δ°C or Δ°F (a 1 °C step is 1 K, a 1 °F step is 5/9 K); for temperatures, the temperature converter.",
+        ),
+        { symbol: temperature.symbol },
+      ),
+      { category: 'Temperature' },
+    );
   }
   const other = resolution.excluded[0];
   if (other) {
     const what: Partial<Record<UnitCategory, string>> = {
-      Currency: 'a currency',
-      'Data Storage': 'a data storage unit',
-      'Data Transfer Rate': 'a data rate unit',
-      'Fuel Economy': 'a fuel economy unit',
-      Bitcoin: 'a Bitcoin unit',
+      Currency: msg('a currency'),
+      'Data Storage': msg('a data storage unit'),
+      'Data Transfer Rate': msg('a data rate unit'),
+      'Fuel Economy': msg('a fuel economy unit'),
+      Bitcoin: msg('a Bitcoin unit'),
     };
-    return {
-      kind: 'excluded',
-      message: `${typed} is ${what[other.category] ?? 'a unit'} (${other.symbol}), which this converter doesn't combine with other units. Its own converter handles it.`,
-      category: other.category,
-    };
+    return errorWith(
+      'excluded',
+      say(msg("{typed} is {what} ({symbol}), which this converter doesn't combine with other units. Its own converter handles it."), {
+        typed,
+        what: what[other.category] ?? msg('a unit'),
+        symbol: other.symbol,
+      }),
+      { category: other.category },
+    );
   }
   // "MS", "MG": the other m/M prefix of a listed unit, which the finder explains.
-  return { kind: 'unknown', message: prefixCaseRefusal(typed) ?? `"${typed}" isn't a unit SwapUnits knows.` };
+  // The m/M refusal text comes from the finder's parser and stays English.
+  const refusal = prefixCaseRefusal(typed);
+  if (refusal) return { kind: 'unknown', message: refusal };
+  return errorWith('unknown', say(msg('"{typed}" isn\'t a unit SwapUnits knows.'), { typed }));
 }
 
 type ParsedSide = { tokens: Token[]; occurrences: Occurrence[]; resolutions: Map<number, TokenReading[]> };
@@ -963,7 +1030,7 @@ function parseSide(sideText: string): ParsedSide | CompoundError {
     if (rewritten === null) return { tokens, occurrences, resolutions };
     text = rewritten;
   }
-  return syntaxError('Part of the expression couldn\'t be read.');
+  return syntaxError(msg("Part of the expression couldn't be read."));
 }
 
 const MAX_COMBINATIONS = 256;
@@ -1053,19 +1120,19 @@ const SHARED_DIMENSIONS: Partial<
 > = {
   Torque: {
     pointsAt: isTorqueLike,
-    note: 'Energy and torque have the same dimensions (kg·m²/s²), so the numbers convert either way, but they are different quantities: SwapUnits writes torque in N·m and energy in J.',
+    note: msg('Energy and torque have the same dimensions (kg·m²/s²), so the numbers convert either way, but they are different quantities: SwapUnits writes torque in N·m and energy in J.'),
   },
   'Energy Density': {
     pointsAt: isEnergyDensityLike,
     onlyWhenPointedAt: true,
-    note: 'Energy per volume and pressure have the same dimensions (1 J/m³ = 1 Pa), so the numbers convert either way, but they are different quantities.',
+    note: msg('Energy per volume and pressure have the same dimensions (1 J/m³ = 1 Pa), so the numbers convert either way, but they are different quantities.'),
   },
   'Temperature Difference': { pointsAt: (side) => hasCategory(side, 'Temperature Difference'), onlyWhenPointedAt: true },
   'Mass Concentration': {
     // g/L is density's as well, and stays density.
     pointsAt: (side) => hasCategory(side, 'Mass Concentration'),
     onlyWhenPointedAt: true,
-    note: 'Mass concentration and density have the same dimensions (kg/m³), so the numbers convert either way, but density is the mass of a material itself and concentration the mass of a substance dissolved in it.',
+    note: msg('Mass concentration and density have the same dimensions (kg/m³), so the numbers convert either way, but density is the mass of a material itself and concentration the mass of a substance dissolved in it.'),
   },
 };
 
@@ -1160,14 +1227,17 @@ export type CompoundAnswer = {
   /** The SI unit the working goes through ("Pa", "N·m"). */
   siUnit: string;
   notes: string[];
+  /** The notes as templates and values (same order), for translating. */
+  noteSays: Say[];
 };
 
 export type CompoundResult =
-  | { ok: true; answers: CompoundAnswer[]; ambiguity: string | null }
+  | { ok: true; answers: CompoundAnswer[]; ambiguity: string | null; ambiguitySay: Say | null }
   | { ok: false; error: CompoundError };
 
 function normalizeQuery(raw: string): string {
-  let text = foldTypedCharacters(raw)
+  // The chosen language's number format and spellings first ("1,5" with a decimal comma), as the finder.
+  let text = foldTypedCharacters(normalizeLocaleQuery(raw))
     .replace(/[−–]/g, '-')
     .replace(/℃/g, '°C')
     .replace(/℉/g, '°F')
@@ -1229,27 +1299,35 @@ function describeName(atoms: CompoundAtom[]): string {
   return atoms.length === 1 ? `${atoms[0].symbol} (${unitNameInSentence(atoms[0].name)})` : atoms.map((atom) => atom.symbol).join('·');
 }
 
-function readingNotes(side: CompoundSide, hasOtherSide: boolean): string[] {
+function readingNotes(side: CompoundSide, hasOtherSide: boolean): Say[] {
   return side.readings.flatMap((reading) => {
     if (reading.rank === 0) return [];
     const shown = describeName(reading.atoms);
-    const why = hasOtherSide ? ' to match the other side' : '';
-    return reading.exact
-      ? [`${reading.typed} on its own is ${describeName(reading.exact)}; here it's read as ${shown}${why}.`]
-      : [`${reading.typed} is read as ${shown}.`];
+    if (reading.exact) {
+      const vars = { typed: reading.typed, exact: describeName(reading.exact), shown };
+      return [
+        say(
+          hasOtherSide
+            ? msg("{typed} on its own is {exact}; here it's read as {shown} to match the other side.")
+            : msg("{typed} on its own is {exact}; here it's read as {shown}."),
+          vars,
+        ),
+      ];
+    }
+    return [say(msg('{typed} is read as {shown}.'), { typed: reading.typed, shown })];
   });
 }
 
 function buildAnswer(value: number, from: CompoundSide, to: CompoundSide | null): CompoundAnswer {
   const categories = categoriesFor(from, to);
-  const notes: string[] = [...readingNotes(from, Boolean(to)), ...(to ? readingNotes(to, true) : [])];
+  const noteSays: Say[] = [...readingNotes(from, Boolean(to)), ...(to ? readingNotes(to, true) : [])];
   categories.forEach((category) => {
     const note = SHARED_DIMENSIONS[category]?.note;
-    if (note) notes.push(note);
+    if (note) noteSays.push(say(note));
   });
   [from, to].forEach((side) => {
     const sameAs = side ? findSameAs(side) : [];
-    if (side && sameAs.length > 0) notes.push(`${side.display} is the same unit as ${sameAs.join(', ')}.`);
+    if (side && sameAs.length > 0) noteSays.push(say(msg('{unit} is the same unit as {others}.'), { unit: side.display, others: sameAs.join(', ') }));
   });
   const siValue = value * from.factor;
   return {
@@ -1261,12 +1339,17 @@ function buildAnswer(value: number, from: CompoundSide, to: CompoundSide | null)
     quantity: findQuantity(from.dims),
     categories,
     siUnit: siUnitFor(from.dims, categories[0] === 'Torque'),
-    notes,
+    notes: noteSays.map(sayText),
+    noteSays,
   };
 }
 
+/** "mW (milliwatt) or MW (megawatt)": the "or" between readings is translated with them. */
+const joinReadings = (readings: string[]): Say | string =>
+  readings.length === 2 ? say(msg('{first} or {second}'), { first: readings[0], second: readings[1] }) : readings.join(' or ');
+
 /** "mw can mean mW (milliwatt) or MW (megawatt)" for answers that differ in how a word was read. */
-function describeAmbiguity(answers: CompoundAnswer[], sideText: string): string {
+function describeAmbiguity(answers: CompoundAnswer[], sideText: string): Say {
   const typedWords = new Map<string, Set<string>>();
   answers.forEach((answer) => {
     [answer.from, answer.to].forEach((side) => {
@@ -1280,14 +1363,14 @@ function describeAmbiguity(answers: CompoundAnswer[], sideText: string): string 
   const differing = Array.from(typedWords.entries()).filter(([, readings]) => readings.size > 1);
   if (differing.length === 1) {
     const [typed, readings] = differing[0];
-    return `${typed} can mean ${Array.from(readings).join(' or ')}.`;
+    return say(msg('{typed} can mean {readings}.'), { typed, readings: joinReadings(Array.from(readings)) });
   }
-  return `${sideText} can be read ${answers.length} ways.`;
+  return say(msg('{text} can be read {count} ways.'), { text: sideText, count: answers.length });
 }
 
-function describeDifference(from: CompoundSide, to: CompoundSide): string {
+function describeDifference(from: CompoundSide, to: CompoundSide): Say | null {
   const difference = addDims(from.dims, to.dims, -1);
-  if (difference.every((value) => value === 0)) return '';
+  if (difference.every((value) => value === 0)) return null;
   // Shown the way round that has a name ("m/s² (acceleration)", not "s²/m"), else with more
   // positive powers ("m", not "m⁻¹").
   const inverse = difference.map((value) => -value) as Dimensions;
@@ -1298,20 +1381,32 @@ function describeDifference(from: CompoundSide, to: CompoundSide): string {
       ? inverse
       : difference;
   const quantity = findQuantity(shown);
-  return ` They differ by ${renderDimensions(shown)}${quantity ? ` (${shortName(quantity)})` : ''}, so one can't be converted into the other.`;
+  return quantity
+    ? say(msg("They differ by {dimensions} ({quantityShort}), so one can't be converted into the other."), {
+        dimensions: renderDimensions(shown),
+        quantityShort: quantity.name,
+      })
+    : say(msg("They differ by {dimensions}, so one can't be converted into the other."), { dimensions: renderDimensions(shown) });
 }
 
 const shortName = (quantity: CompoundQuantity) => quantity.name.replace(/ \(.*\)$/, '');
 
-function measures(side: CompoundSide): string {
+function measures(side: CompoundSide): Say {
   const quantity = findQuantity(side.dims);
-  const base = renderDimensions(side.dims) || 'no unit';
-  return quantity ? `${side.display} measures ${shortName(quantity)} (${base})` : `${side.display} has dimensions ${base}`;
+  const base = renderDimensions(side.dims);
+  if (quantity) {
+    return base
+      ? say(msg('{unit} measures {quantityShort} ({base})'), { unit: side.display, quantityShort: quantity.name, base })
+      : say(msg('{unit} measures {quantityShort} (no unit)'), { unit: side.display, quantityShort: quantity.name });
+  }
+  return base
+    ? say(msg('{unit} has dimensions {base}'), { unit: side.display, base })
+    : say(msg('{unit} has dimensions no unit'), { unit: side.display });
 }
 
 /** A query with the mass unit swapped for its force unit, when that makes the sides match. */
-function suggestForce(value: number, valueTyped: boolean, split: Split, from: CompoundSide, to: CompoundSide): { query: string; reason: string } | undefined {
-  const tryFix = (side: CompoundSide, sideText: string, other: CompoundSide): { text: string; reason: string } | null => {
+function suggestForce(value: number, valueTyped: boolean, split: Split, from: CompoundSide, to: CompoundSide): { query: string; reason: Say } | undefined {
+  const tryFix = (side: CompoundSide, sideText: string, other: CompoundSide): { text: string; reason: Say } | null => {
     if (!sameDims(addDims(side.dims, ACCELERATION), other.dims)) return null;
     const massReading = side.readings.find((reading) => reading.atoms.length === 1 && FORCE_FOR_MASS[reading.atoms[0].symbol]);
     if (!massReading) return null;
@@ -1321,7 +1416,12 @@ function suggestForce(value: number, valueTyped: boolean, split: Split, from: Co
     if (!pattern.test(sideText)) return null;
     return {
       text: sideText.replace(pattern, `$1${force.symbol}`),
-      reason: `${massReading.typed} is a mass. For the force of that mass under standard gravity, use ${force.symbol} (${unitNameInSentence(force.name)}): 1 ${force.symbol} = ${formatCompoundNumber(force.factor)} N.`,
+      reason: say(msg('{typed} is a mass. For the force of that mass under standard gravity, use {symbol} ({name}): 1 {symbol} = {factorNum} N.'), {
+        typed: massReading.typed,
+        symbol: force.symbol,
+        name: unitNameInSentence(force.name),
+        factorNum: formatCompoundNumber(force.factor),
+      }),
     };
   };
   const prefix = valueTyped ? `${formatCompoundPlain(value)} ` : '';
@@ -1335,22 +1435,27 @@ function suggestForce(value: number, valueTyped: boolean, split: Split, from: Co
 function mismatchError(value: number, valueTyped: boolean, split: Split, fromSides: CompoundSide[], toSides: CompoundSide[]): CompoundError {
   const from = pickBest(fromSides);
   const to = pickBest(toSides);
-  let message = `${measures(from)}, but ${measures(to)}.${describeDifference(from, to)}`;
+  // Sentences joined by a space; the page translates each.
+  const parts: Say[] = [say(msg('{from}, but {to}.'), { from: measures(from), to: measures(to) })];
+  const difference = describeDifference(from, to);
+  if (difference) parts.push(difference);
   const apart = addDims(from.dims, to.dims, -1);
   const timeApart = sameDims(apart, TIME) || sameDims(apart, PER_TIME);
   if (timeApart && [from.dims, to.dims].some((dims) => sameDims(dims, ENERGY)) && [from.dims, to.dims].some((dims) => sameDims(dims, POWER))) {
-    message += ' Energy is power × time: 1 kW for 1 hour is 1 kWh.';
+    parts.push(say(msg('Energy is power × time: 1 kW for 1 hour is 1 kWh.')));
   }
+  const sentence = parts.length === 1 ? parts[0] : say(parts.map((_, index) => `{p${index}}`).join(' '), Object.fromEntries(parts.map((part, index) => [`p${index}`, part])));
   const fix = suggestForce(value, valueTyped, split, from, to);
   const suggestion = fix && checkedSuggestion(fix.query, fix.reason);
-  return suggestion ? { kind: 'mismatch', message, suggestion } : { kind: 'mismatch', message };
+  const error = errorWith('mismatch', sentence);
+  return suggestion ? { ...error, suggestion } : error;
 }
 
 /** A suggestion is offered only when its query converts, to exactly one answer. */
-function checkedSuggestion(query: string, reason: string): CompoundSuggestion | undefined {
+function checkedSuggestion(query: string, reasonSay: Say): CompoundSuggestion | undefined {
   const check = convertCompoundQuery(query);
   if (!check.ok || check.answers.length !== 1) return undefined;
-  return { query, reason, preview: describeAnswer(check.answers[0]), answer: check.answers[0] };
+  return { query, reason: sayText(reasonSay), reasonSay, preview: describeAnswer(check.answers[0]), answer: check.answers[0] };
 }
 
 /**
@@ -1361,16 +1466,21 @@ function withDifferenceSuggestion(error: CompoundError, text: string): CompoundE
   if (error.kind !== 'temperature' || error.suggestion || !/[/·*]/.test(text)) return error;
   const query = text.replace(/(Δ?)°([CF])/g, (match, delta: string, letter: string) => (delta ? match : `Δ°${letter}`));
   if (query === text) return error;
-  const suggestion = checkedSuggestion(query, 'Inside a unit like this, °C and °F are temperature differences: Δ°C (1 K) and Δ°F (5/9 K).');
+  const suggestion = checkedSuggestion(query, say(msg('Inside a unit like this, °C and °F are temperature differences: Δ°C (1 K) and Δ°F (5/9 K).')));
   return suggestion ? { ...error, suggestion } : error;
+}
+
+function okResult(answers: CompoundAnswer[], sideText: string): CompoundResult {
+  const ambiguitySay = answers.length > 1 ? describeAmbiguity(answers, sideText) : null;
+  return { ok: true, answers, ambiguity: ambiguitySay ? sayText(ambiguitySay) : null, ambiguitySay };
 }
 
 export function convertCompoundQuery(rawQuery: string): CompoundResult {
   const text = normalizeQuery(rawQuery ?? '');
   const { value, valueTyped, rest } = takeValue(text);
   const fail = (error: CompoundError): CompoundResult => ({ ok: false, error: withDifferenceSuggestion(error, text) });
-  if (!text) return fail({ kind: 'empty', message: 'Type a unit expression, for example "3 kN/cm² to MPa".' });
-  if (!rest) return fail({ kind: 'syntax', message: 'Add a unit after the number.' });
+  if (!text) return fail(errorWith('empty', say(msg('Type a unit expression, for example "3 kN/cm² to MPa".'))));
+  if (!rest) return fail(syntaxError(msg('Add a unit after the number.')));
 
   const { connectors, plain } = candidateSplits(rest);
   let firstError: CompoundError | null = null;
@@ -1402,7 +1512,7 @@ export function convertCompoundQuery(rawQuery: string): CompoundResult {
       const answer = buildAnswer(value, fromSide, toSide);
       if (!answers.some((other) => sameSize(other.result!, answer.result!))) answers.push(answer);
     });
-    return { ok: true, answers, ambiguity: answers.length > 1 ? describeAmbiguity(answers, rest) : null };
+    return okResult(answers, rest);
   }
 
   if (firstMismatch) {
@@ -1424,7 +1534,7 @@ export function convertCompoundQuery(rawQuery: string): CompoundResult {
   const best = pool.filter((side) => side.rank === bestRank);
   const listed = best.filter((side) => side.listed);
   const answers = (listed.length > 0 ? listed : best).map((side) => buildAnswer(value, side, null));
-  return { ok: true, answers, ambiguity: answers.length > 1 ? describeAmbiguity(answers, plain) : null };
+  return okResult(answers, plain);
 }
 
 // --- Describing an answer ---------------------------------------------------------------------
@@ -1449,10 +1559,12 @@ function describeFactors(side: CompoundSide, torque: boolean): string {
   return `${numerator} ÷ ${bottom.length > 1 ? `(${bottom.join(' × ')})` : bottom[0]}`;
 }
 
+export const SI_UNIT_LABEL = msg('SI unit');
+
 /** "1 kN = 1,000 N", or "SI unit" for one that is its own SI value (m, kg, N). */
 export function describeAtomValue(atom: CompoundAtom): string {
   const inSi = atomInSi(atom);
-  return inSi ? `1 ${atom.symbol} = ${inSi}` : 'SI unit';
+  return inSi ? `1 ${atom.symbol} = ${inSi}` : SI_UNIT_LABEL;
 }
 
 /** An SI unit that needs no working: "N", "N·m", or J in an answer about torque. */

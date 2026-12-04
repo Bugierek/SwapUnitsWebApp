@@ -1,0 +1,86 @@
+{
+ "connectors": [
+  "na",
+  "w",
+  "do"
+ ],
+ "fromWords": [
+  "z",
+  "ze"
+ ],
+ "stopWords": [
+  "ile to jest",
+  "ile to będzie",
+  "ile to",
+  "ile jest",
+  "ile wynosi",
+  "ile ma",
+  "ile waży",
+  "ile będzie",
+  "ile",
+  "przelicz",
+  "przeliczyć",
+  "przeliczenie",
+  "przelicznik",
+  "zamień",
+  "zamienić",
+  "zamiana",
+  "konwertuj",
+  "konwersja",
+  "oblicz",
+  "jaka jest wartość",
+  "jaka jest",
+  "to jest",
+  "jest",
+  "wynosi",
+  "proszę"
+ ],
+ "exactCase": {
+  "KM": "PS"
+ },
+ "compoundTokens": {
+  "ft": [
+   "stopy",
+   "stóp",
+   "stopa"
+  ],
+  "in": [
+   "cale",
+   "cali",
+   "cal"
+  ],
+  "lb": [
+   "funtów",
+   "funty",
+   "funt"
+  ],
+  "oz": [
+   "uncji",
+   "uncje",
+   "uncja"
+  ],
+  "h": [
+   "godziny",
+   "godzin",
+   "godzina",
+   "godz.",
+   "godz"
+  ],
+  "min": [
+   "minuty",
+   "minut",
+   "minuta",
+   "min"
+  ],
+  "s": [
+   "sekundy",
+   "sekund",
+   "sekunda",
+   "sek.",
+   "sek"
+  ]
+ },
+ "perWords": [
+  "na"
+ ]
+}

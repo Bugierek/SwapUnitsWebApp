@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils';
 import { UnitIcon } from '@/components/unit-icon';
 import { useRouter } from 'next/navigation';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
+import { useNames, useT } from '@/i18n/hooks';
+import { msg } from '@/i18n/translate';
 
 export type MeasurementCategoryOption = {
   value: UnitCategory;
@@ -35,7 +37,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
     {
       options,
       value,
-      placeholder = 'Select a category',
+      placeholder = msg('Select a category'),
       onSelect,
       triggerClassName,
       ...triggerProps
@@ -43,6 +45,8 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
     ref,
   ) => {
   const router = useRouter();
+  const t = useT();
+  const names = useNames();
   const prefersTouch = useIsCoarsePointer();
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
@@ -199,10 +203,10 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
           {selectedOption ? (
             <span className="flex items-center gap-2">
               <UnitIcon category={selectedOption.value} className="h-4 w-4" aria-hidden="true" />
-              {selectedOption.title}
+              {names.category(selectedOption.value, selectedOption.title)}
             </span>
           ) : (
-            <span className="text-muted-foreground">{placeholder}</span>
+            <span className="text-muted-foreground">{t(placeholder)}</span>
           )}
           <ChevronsUpDown className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
         </button>
@@ -237,7 +241,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
             >
               <Input
                 data-filter-input
-                placeholder="Filter measurement types..."
+                placeholder={t('Filter measurement types...')}
                 value={search}
                 onChange={(event) => {
                   setSearch(event.target.value);
@@ -290,7 +294,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
               style={scrollableHeight ? { height: scrollableHeight } : undefined}
             >
               {filteredOptions.length === 0 ? (
-                <p className="py-4 text-sm text-muted-foreground">No matching categories.</p>
+                <p className="py-4 text-sm text-muted-foreground">{t('No matching categories.')}</p>
               ) : (
                 <div ref={gridScrollRef} className="grid grid-cols-1 gap-2 md:grid-cols-2">
                   {filteredOptions.map((option) => {
@@ -319,7 +323,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
                             ) : (
                               <UnitIcon category={option.value as UnitCategory} className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                             )}
-                            <span className="block font-semibold text-foreground">{option.title}</span>
+                            <span className="block font-semibold text-foreground">{names.category(option.value, option.title)}</span>
                           </span>
                           {option.topUnits && (
                             <span className="mt-2 line-clamp-2 text-[11px] font-medium uppercase tracking-[0.2em] text-muted-foreground leading-tight sm:mt-4 sm:leading-snug">
@@ -331,7 +335,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
                           href={option.href ?? `/measurements/${option.slug}`}
                           prefetch={false}
                           className="absolute right-3 top-3 inline-flex h-7 w-7 items-center justify-center rounded-full border border-border/60 text-xs text-muted-foreground transition hover:border-primary/60 hover:text-primary"
-                          aria-label={`Open ${option.title} reference page`}
+                          aria-label={t('Open {category} reference page', { category: names.category(option.value, option.title) })}
                           onMouseDown={(event) => {
                             event.preventDefault();
                             event.stopPropagation();

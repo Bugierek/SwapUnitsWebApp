@@ -12,6 +12,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { EvCurrencySelect, EvUnitSystemToggle } from '@/components/ev-display-controls';
 import { useEvDisplayPreferences } from '@/hooks/use-ev-display-preferences';
 import { cn } from '@/lib/utils';
+import { useT, useNumbers } from '@/i18n/hooks';
+import { T } from '@/i18n/components';
 import {
   CHARGING_EFFICIENCY,
   DEFAULT_CHARGE_WINDOW,
@@ -74,6 +76,8 @@ function ResultTile({ label, value, detail }: { label: string; value: string; de
 }
 
 export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorProps) {
+  const t = useT();
+  const numbers = useNumbers();
   const { system, currency, setSystem, setCurrency } = useEvDisplayPreferences();
   const defaults = EV_ESTIMATOR_DEFAULTS[system];
   const distanceUnit = system === 'metric' ? 'km' : 'mi';
@@ -151,17 +155,39 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
   const consumptionShown = consumptionInSystem(wallKwhPer100mi, system);
 
   const formatDistance = (miles: number | null): string =>
-    miles === null ? '—' : `${Math.round(distanceInSystem(miles, system)).toLocaleString('en-US')} ${distanceUnit}`;
-  const formatEnergy = (kwh: number | null): string => (kwh === null ? '—' : `${formatFixed(kwh, 1)} kWh`);
+    miles === null
+      ? '—'
+      : numbers.text(`${Math.round(distanceInSystem(miles, system)).toLocaleString('en-US')} ${distanceUnit}`);
+  const formatEnergy = (kwh: number | null): string => (kwh === null ? '—' : numbers.text(`${formatFixed(kwh, 1)} kWh`));
+  const money = (value: number | null, digits = 2): string => numbers.text(formatMoney(value, currency, digits));
+  const sourceLink = vehicle ? (
+    <a
+      href={vehicle.sourceUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="inline-flex items-center gap-1 font-medium text-primary-text underline-offset-2 hover:underline"
+    >
+      fueleconomy.gov
+      <ExternalLink className="h-3 w-3" aria-hidden="true" />
+      <span className="sr-only">{t('(opens in a new tab)')}</span>
+    </a>
+  ) : null;
+  const vehicleConsumption = vehicle
+    ? numbers.text(`${formatFixed(consumptionInSystem(vehicle.epaCombinedKwhPer100mi, system), 1)} ${consumptionUnit}`)
+    : '';
+  const vehicleMpge = vehicle ? numbers.text(String(vehicle.epaCombinedMpge)) : '';
+  const vehicleRange = vehicle ? formatDistance(vehicle.epaRangeMiles) : '';
   const windowLabel =
-    Number.isFinite(fromPctNum) && Number.isFinite(toPctNum) ? `${fromPctNum}→${toPctNum}%` : 'charge';
+    Number.isFinite(fromPctNum) && Number.isFinite(toPctNum) ? `${fromPctNum}→${toPctNum}%` : t('charge');
+  const perDistance = (cost: number | null): string => t('{cost} per 100 {unit}', { cost: money(cost), unit: distanceUnit });
+  const gasUnit = system === 'metric' ? 'L' : 'gal';
 
   return (
     <section className="space-y-5 rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <Zap className="h-5 w-5 text-primary" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-foreground">Range & charging cost estimator</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t('Range & charging cost estimator')}</h2>
         </div>
         <div className="flex items-center gap-2">
           <EvUnitSystemToggle value={system} onChange={setSystem} />
@@ -171,10 +197,10 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="ev-estimator-vehicle">Vehicle</Label>
+          <Label htmlFor="ev-estimator-vehicle">{t('Vehicle')}</Label>
           <Select name="ev-vehicle" value={selection} onValueChange={setSelection}>
             <SelectTrigger id="ev-estimator-vehicle" className="h-10">
-              <SelectValue>{vehicle ? vehicleLabel(vehicle) : 'Custom vehicle'}</SelectValue>
+              <SelectValue>{vehicle ? vehicleLabel(vehicle) : t('Custom vehicle')}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {evModels.map((model) => (
@@ -182,27 +208,14 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
                   {vehicleLabel(model)}
                 </SelectItem>
               ))}
-              <SelectItem value={CUSTOM_VEHICLE}>Custom vehicle</SelectItem>
+              <SelectItem value={CUSTOM_VEHICLE}>{t('Custom vehicle')}</SelectItem>
             </SelectContent>
           </Select>
           {vehicle ? (
             <p className="text-xs text-muted-foreground">
-              EPA combined: {formatFixed(consumptionInSystem(vehicle.epaCombinedKwhPer100mi, system), 1)} {consumptionUnit}
-              {' · '}
-              {vehicle.epaCombinedMpge} MPGe
-              {' · '}
-              {formatDistance(vehicle.epaRangeMiles)} range
-              {' · '}
-              <a
-                href={vehicle.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 font-medium text-primary-text underline-offset-2 hover:underline"
-              >
-                fueleconomy.gov
-                <ExternalLink className="h-3 w-3" aria-hidden="true" />
-                <span className="sr-only">(opens in a new tab)</span>
-              </a>
+              <T vars={{ consumption: vehicleConsumption, mpge: vehicleMpge, range: vehicleRange, source: sourceLink }}>
+                {'EPA combined: {consumption} · {mpge} MPGe · {range} range · {source}'}
+              </T>
             </p>
           ) : null}
         </div>
@@ -210,7 +223,7 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
         {isCustom ? (
           <>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-custom-consumption">Efficiency ({consumptionUnit}, at the wall)</Label>
+              <Label htmlFor="ev-custom-consumption">{t('Efficiency ({unit}, at the wall)', { unit: consumptionUnit })}</Label>
               <Input
                 id="ev-custom-consumption"
                 type="number"
@@ -222,7 +235,7 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="ev-custom-battery">Usable battery (kWh)</Label>
+              <Label htmlFor="ev-custom-battery">{t('Usable battery (kWh)')}</Label>
               <Input
                 id="ev-custom-battery"
                 type="number"
@@ -240,13 +253,13 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
           {/* Inline span in a block, like the <label>s beside it, so both columns line up. */}
           <div>
             <span id="ev-charge-window-label" className="text-sm font-medium leading-none text-foreground">
-              Charge from / to
+              {t('Charge from / to')}
             </span>
           </div>
           <div className="flex items-center gap-2">
             <Input
               id="ev-charge-from"
-              aria-label="Charge from (%)"
+              aria-label={t('Charge from (%)')}
               type="number"
               inputMode="numeric"
               min={0}
@@ -256,10 +269,10 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
               onChange={(e) => setFromPct(e.target.value)}
               className="w-20"
             />
-            <span className="text-sm text-muted-foreground">% to</span>
+            <span className="text-sm text-muted-foreground">{t('% to')}</span>
             <Input
               id="ev-charge-to"
-              aria-label="Charge to (%)"
+              aria-label={t('Charge to (%)')}
               type="number"
               inputMode="numeric"
               min={0}
@@ -294,12 +307,12 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
             })}
           </div>
           {!isWindowValid ? (
-            <p className="text-xs text-destructive">Use a start below the end, both between 0 and 100%.</p>
+            <p className="text-xs text-destructive">{t('Use a start below the end, both between 0 and 100%.')}</p>
           ) : null}
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="ev-price-per-kwh">Electricity price ({currency}/kWh)</Label>
+          <Label htmlFor="ev-price-per-kwh">{t('Electricity price ({currency}/kWh)', { currency })}</Label>
           <Input
             id="ev-price-per-kwh"
             type="number"
@@ -310,47 +323,47 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
             onChange={(e) => setPricePerKwh(e.target.value)}
           />
           <p className="text-xs text-muted-foreground">
-            Example price ({formatMoney(defaults.pricePerKwh, currency)}/kWh); replace it with your own rate.
+            {t('Example price ({price}/kWh); replace it with your own rate.', { price: money(defaults.pricePerKwh) })}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 rounded-2xl border border-border/60 bg-background px-4 py-4 lg:grid-cols-4">
         <ResultTile
-          label={vehicle ? 'EPA range' : 'Estimated range'}
+          label={vehicle ? t('EPA range') : t('Estimated range')}
           value={formatDistance(estimate.fullRangeMiles)}
           detail={
             vehicle
-              ? 'Full charge, EPA combined'
+              ? t('Full charge, EPA combined')
               : estimate.fullChargeWallKwh === null
-                ? `Assumes ${Math.round(CHARGING_EFFICIENCY * 100)}% charging efficiency`
-                : `Full charge: ${formatEnergy(estimate.fullChargeWallKwh)} from the wall`
+                ? t('Assumes {percent}% charging efficiency', { percent: numbers.text(String(Math.round(CHARGING_EFFICIENCY * 100))) })
+                : t('Full charge: {energy} from the wall', { energy: formatEnergy(estimate.fullChargeWallKwh) })
           }
         />
         <ResultTile
-          label={`Range added (${windowLabel})`}
+          label={t('Range added ({window})', { window: windowLabel })}
           value={formatDistance(estimate.rangeAddedMiles)}
         />
         <ResultTile
-          label="Cost of this charge"
-          value={formatMoney(estimate.chargeCost, currency)}
-          detail={estimate.wallEnergyKwh === null ? undefined : `${formatEnergy(estimate.wallEnergyKwh)} from the wall`}
+          label={t('Cost of this charge')}
+          value={money(estimate.chargeCost)}
+          detail={estimate.wallEnergyKwh === null ? undefined : t('{energy} from the wall', { energy: formatEnergy(estimate.wallEnergyKwh) })}
         />
         <ResultTile
-          label={`Cost per 100 ${distanceUnit}`}
-          value={formatMoney(evCostPer100Distance, currency)}
-          detail={Number.isFinite(consumptionShown) ? `${formatFixed(consumptionShown, 1)} ${consumptionUnit}` : undefined}
+          label={t('Cost per 100 {unit}', { unit: distanceUnit })}
+          value={money(evCostPer100Distance)}
+          detail={Number.isFinite(consumptionShown) ? numbers.text(`${formatFixed(consumptionShown, 1)} ${consumptionUnit}`) : undefined}
         />
       </div>
 
       <p className="flex gap-2 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
         <span>
-          EPA kWh/100mi figures are measured at the wall, so they already include charging losses.
+          {t('EPA kWh/100mi figures are measured at the wall, so they already include charging losses.')}
           {isCustom
-            ? ` For a custom vehicle, enter consumption measured the same way; the estimate assumes ${Math.round(CHARGING_EFFICIENCY * 100)}% of the energy from the wall reaches the battery.`
+            ? ` ${t('For a custom vehicle, enter consumption measured the same way; the estimate assumes {percent}% of the energy from the wall reaches the battery.', { percent: numbers.text(String(Math.round(CHARGING_EFFICIENCY * 100))) })}`
             : ''}
-          {' '}The currency symbol is only a label; amounts aren&apos;t converted.
+          {' '}{t("The currency symbol is only a label; amounts aren't converted.")}
         </span>
       </p>
 
@@ -366,7 +379,7 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
         )}
       >
         <Fuel className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-        Compare to a gas car
+        {t('Compare to a gas car')}
       </Button>
 
       {compareToGas && (
@@ -374,7 +387,7 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="ev-gas-economy">
-                {system === 'metric' ? 'Gas car consumption (L/100km)' : 'Gas car fuel economy (MPG)'}
+                {system === 'metric' ? t('Gas car consumption (L/100km)') : t('Gas car fuel economy (MPG)')}
               </Label>
               <Input
                 id="ev-gas-economy"
@@ -388,7 +401,7 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="ev-gas-price">
-                Fuel price ({currency}/{system === 'metric' ? 'L' : 'gal'})
+                {t('Fuel price ({currency}/{unit})', { currency, unit: gasUnit })}
               </Label>
               <Input
                 id="ev-gas-price"
@@ -400,29 +413,24 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
                 onChange={(e) => setFuelPrice(e.target.value)}
               />
               <p className="text-xs text-muted-foreground">
-                Example price ({formatMoney(defaults.fuelPrice, currency)}/{system === 'metric' ? 'L' : 'gal'}); replace it
-                with yours.
+                {t('Example price ({price}/{unit}); replace it with yours.', { price: money(defaults.fuelPrice), unit: gasUnit })}
               </p>
             </div>
           </div>
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-2">
             <p className="text-sm text-muted-foreground">
-              EV:{' '}
-              <span className="font-semibold text-foreground">
-                {formatMoney(evCostPer100Distance, currency)} per 100 {distanceUnit}
-              </span>
+              {t('EV:')}{' '}
+              <span className="font-semibold text-foreground">{perDistance(evCostPer100Distance)}</span>
             </p>
             <p className="text-sm text-muted-foreground">
-              Gas:{' '}
-              <span className="font-semibold text-foreground">
-                {formatMoney(gasCostPer100Distance, currency)} per 100 {distanceUnit}
-              </span>
+              {t('Gas:')}{' '}
+              <span className="font-semibold text-foreground">{perDistance(gasCostPer100Distance)}</span>
             </p>
             {evCostPer100Distance !== null && gasCostPer100Distance !== null && (
               <p className="text-sm font-semibold text-primary-text">
                 {gasCostPer100Distance >= evCostPer100Distance
-                  ? `EV saves ${formatMoney(gasCostPer100Distance - evCostPer100Distance, currency)} per 100 ${distanceUnit}`
-                  : `Gas saves ${formatMoney(evCostPer100Distance - gasCostPer100Distance, currency)} per 100 ${distanceUnit}`}
+                  ? t('EV saves {cost} per 100 {unit}', { cost: money(gasCostPer100Distance - evCostPer100Distance), unit: distanceUnit })
+                  : t('Gas saves {cost} per 100 {unit}', { cost: money(evCostPer100Distance - gasCostPer100Distance), unit: distanceUnit })}
               </p>
             )}
           </div>

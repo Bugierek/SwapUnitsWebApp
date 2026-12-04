@@ -437,7 +437,7 @@ describe('display', () => {
 
 describe('finder hand-off', () => {
   it('offers the compound converter for queries the finder can\'t read', () => {
-    expect(getCompoundHandoff('3 kN/cm2 to psi')).toEqual({
+    expect(getCompoundHandoff('3 kN/cm2 to psi')).toMatchObject({
       href: '/compound-unit-converter?q=3%20kN%2Fcm2%20to%20psi',
       title: '3 kN/cm² = 4,351.132 psi',
       detail: 'Pressure or stress · compound unit converter',

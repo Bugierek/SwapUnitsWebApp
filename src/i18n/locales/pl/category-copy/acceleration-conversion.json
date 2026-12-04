@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik przyspieszenia i tabela jednostek",
+  "heroTagline": "Przeliczaj m/s², g, ft/s² oraz przyrosty prędkości na sekundę stosowane w motoryzacji.",
+  "description": "Przyspieszenie to tempo zmiany prędkości. Ta strona zestawia jednostkę SI, przyspieszenie standardowe oraz jednostki amerykańskiego systemu jednostek i jednostki motoryzacyjne.",
+  "intro": "Fizyka i inżynieria używają metrów na sekundę kwadratową (m/s²), testy zderzeniowe i lotnictwo podają g, amerykańskie źródła – ft/s², a osiągi samochodów najłatwiej wyrazić w km/h lub mph przyrostu na sekundę. Wszystkie poniższe jednostki przelicza się przez m/s²; przyspieszenie standardowe g₀ wynosi dokładnie 9,80665 m/s².",
+  "quickTips": [
+    "1 g₀ = 9,80665 m/s² ≈ 32,174 ft/s²; to wartość stała, a nie lokalne przyspieszenie ziemskie.",
+    "Przyspieszenie od 0 do 100 km/h w 5 s to średnio 20 km/h/s, czyli około 5,56 m/s² lub 0,57 g₀.",
+    "1 cm/s² (gal, jednostka stosowana w geofizyce) = 0,01 m/s²."
+  ],
+  "useCases": [
+    "Entuzjaści motoryzacji przeliczający czasy 0–100 km/h lub 0–60 mph na g.",
+    "Inżynierowie przeliczający specyfikacje drgań i udarów między m/s² a g.",
+    "Studenci sprawdzający wyniki zadań z fizyki w jednostkach SI i amerykańskich."
+  ],
+  "seo": {
+    "title": "Przelicznik przyspieszenia (m/s², g, ft/s², km/h/s)",
+    "description": "Przeliczaj przyspieszenie między m/s², przyspieszeniem standardowym (g), ft/s², cm/s² oraz km/h lub mph na sekundę, z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Czy g₀ to to samo co przyspieszenie ziemskie w miejscu, w którym jestem?",
+      "answer": "Nie. Przyspieszenie standardowe to wartość stała, 9,80665 m/s², przyjęta w 1901 roku do definiowania jednostek takich jak kilogram-siła. Rzeczywiste przyspieszenie ziemskie waha się od około 9,78 m/s² na równiku do około 9,83 m/s² na biegunach."
+    },
+    {
+      "question": "Jak przeliczyć czas 0–60 mph na g?",
+      "answer": "Podziel 60 mph przez czas, by otrzymać mph na sekundę, a potem przelicz: 60 mph w 4 s to 15 mph/s, czyli 6,7056 m/s² lub około 0,68 g₀."
+    }
+  ]
+}

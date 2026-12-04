@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik natężenia prądu i tabela jednostek",
+  "heroTagline": "Przeliczaj ampery, miliampery, mikroampery i kiloampery.",
+  "description": "Natężenie prądu to szybkość przepływu ładunku. Ta strona przelicza amper z układu SI i jego dziesiętne wielokrotności, od nanoamperów w czujnikach po kiloampery w systemach energetycznych.",
+  "intro": "Specyfikacje urządzeń podają natężenie prądu w miliamperach (mA), instalacje i wyłączniki – w amperach (A), prądy upływu i czujników – w mikroamperach (µA) lub nanoamperach (nA), a prądy zwarciowe – w kiloamperach (kA). Wszystkie jednostki poniżej są przeliczane przez amper (A).",
+  "quickTips": [
+    "1 A = 1000 mA, a 1 mA = 1000 µA.",
+    "Mała litera m oznacza mili, a wielka M mega: mA to miliamper.",
+    "Natężenie prądu razy napięcie to moc: 2 A przy 5 V to 10 W."
+  ],
+  "useCases": [
+    "Odczytywanie natężenia prądu ładowarek i USB w mA lub A.",
+    "Sprawdzanie poboru prądu obwodu względem zabezpieczenia lub wyłącznika.",
+    "Przeliczanie prądów czujników i upływu między µA a nA."
+  ],
+  "seo": {
+    "title": "Przelicznik natężenia prądu (A, mA, µA, kA)",
+    "description": "Przeliczaj natężenie prądu między amperami, miliamperami, mikroamperami, nanoamperami i kiloamperami, z dokładnymi współczynnikami przedrostków SI."
+  },
+  "faq": [
+    {
+      "question": "Ile miliamperów to amper?",
+      "answer": "1 A = 1000 mA, więc 0,5 A to 500 mA, a 2400 mA to 2,4 A."
+    },
+    {
+      "question": "Czym jest amper?",
+      "answer": "Podstawową jednostką natężenia prądu w układzie SI. Od 2019 roku jest zdefiniowany przez ładunek elementarny, dokładnie 1,602 176 634 × 10⁻¹⁹ C: jeden amper to przepływ około 6,241 509 × 10¹⁸ ładunków elementarnych na sekundę."
+    }
+  ]
+}

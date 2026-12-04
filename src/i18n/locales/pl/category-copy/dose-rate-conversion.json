@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik mocy dawki promieniowania (µSv/h, mrem/h)",
+  "heroTagline": "Przeliczaj mikrosiwerty, milisiwerty, remy i milirem na godzinę.",
+  "description": "Moc dawki to dawka równoważna otrzymywana w ciągu godziny, czyli to, co pokazuje miernik promieniowania lub licznik Geigera. Ta strona przelicza siwerty i remy na godzinę oraz ich ułamki.",
+  "intro": "Mierniki promieniowania pokazują moc dawki w mikrosiwertach na godzinę (µSv/h) lub, w USA, w milirem na godzinę (mrem/h); silniejsze pola podaje się w milisiwertach lub remach na godzinę. Jeden rem to dokładnie 0,01 Sv, więc 1 mrem/h to 10 µSv/h. Wszystkie poniższe jednostki przeliczane są przez siwert na godzinę (Sv/h).",
+  "quickTips": [
+    "1 µSv/h = 0,1 mrem/h, a 1 mrem/h = 10 µSv/h.",
+    "1 mSv/h = 1000 µSv/h.",
+    "Pomnóż moc dawki przez czas przebywania, aby otrzymać dawkę: 2 µSv/h przez 5 godzin to 10 µSv."
+  ],
+  "useCases": [
+    "Przeliczanie odczytów licznika Geigera między µSv/h i mrem/h.",
+    "Porównywanie poziomów promieniowania podanych w jednostkach SI i amerykańskich.",
+    "Obliczanie dawek na podstawie mocy dawki i czasu ekspozycji."
+  ],
+  "seo": {
+    "title": "Przelicznik µSv/h na mrem/h (moc dawki)",
+    "description": "Przeliczaj moc dawki promieniowania między µSv/h, mSv/h, Sv/h, mrem/h i rem/h, z dokładnym 1 mrem/h = 10 µSv/h."
+  },
+  "faq": [
+    {
+      "question": "Jak zamienić µSv/h na mrem/h?",
+      "answer": "Podziel przez 10: 1 µSv/h = 0,1 mrem/h, ponieważ 1 mrem = 10 µSv. Zatem 0,5 µSv/h to 0,05 mrem/h."
+    },
+    {
+      "question": "Jak obliczyć dawkę z mocy dawki?",
+      "answer": "Pomnóż przez czas: 3 µSv/h przez 4 godziny to 12 µSv."
+    }
+  ]
+}

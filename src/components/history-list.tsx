@@ -7,7 +7,7 @@ import { History as HistoryIconLucide, Copy, ArrowLeftRight } from 'lucide-react
 import { UnitIcon } from './unit-icon';
 import { cn } from "@/lib/utils";
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { format } from 'date-fns';
+import { format, type Locale } from 'date-fns';
 import { useToast } from '@/hooks/use-toast'; 
 import {
   AlertDialog,
@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Progress } from '@/components/ui/progress'; // Import Progress component
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
 
 interface HistoryListProps {
     items: ConversionHistoryItem[];
@@ -30,7 +31,7 @@ interface HistoryListProps {
     isLoading?: boolean; // Added isLoading prop
 }
 
-const formatHistoryNumber = (num: number): string => {
+const formatHistoryNumber = (num: number, numberLocale?: string): string => {
   if (!isFinite(num)) return '-';
   const absNum = Math.abs(num);
 
@@ -51,33 +52,34 @@ const formatHistoryNumber = (num: number): string => {
   }
 
   const maxFractionDigits = absNum >= 1 ? 4 : 6;
-  const formatted = num.toLocaleString(undefined, {
+  const formatted = num.toLocaleString(numberLocale, {
     minimumFractionDigits: 0,
     maximumFractionDigits: maxFractionDigits,
   });
   return formatted;
 };
 
-const getHistoryCategoryLabel = (item: ConversionHistoryItem): string => {
-  if (item.meta?.kind === 'si-prefix') {
-    return 'SI prefix scaling';
-  }
-  if (item.category === 'SI Prefixes') {
-    return 'SI prefix scaling';
-  }
-  return item.category;
-};
-
 // Constructs the date from local-timezone components (not a UTC anchor) so the calendar date
 // ('YYYY-MM-DD') never shifts when formatted, regardless of the viewer's timezone.
-const getHistoryFxDateLabel = (item: ConversionHistoryItem): string | null => {
+const getHistoryFxDate = (item: ConversionHistoryItem, dateLocale: Locale | undefined): string | null => {
   if (item.meta?.kind !== 'currency-fx-date') return null;
   const [year, month, day] = item.meta.fxDateKey.split('-').map(Number);
-  return `FX rate: ${format(new Date(year, month - 1, day), 'MMM d, yyyy')}`;
+  return format(new Date(year, month - 1, day), 'MMM d, yyyy', { locale: dateLocale });
 };
 
 export const HistoryList = React.memo(function HistoryListComponent({ items, onHistorySelect, onClearHistory, className, isLoading }: HistoryListProps) {
     const { toast } = useToast(); 
+    const t = useT();
+    const names = useNames();
+    const numbers = useNumbers();
+    const { locale, bundle } = useLocale();
+    const dateLocale = bundle?.dateLocale;
+    // English keeps the browser's own number format; other languages format in English and convert.
+    const displayNumber = React.useCallback(
+      (value: number) =>
+        locale === 'en' ? formatHistoryNumber(value) : numbers.text(formatHistoryNumber(value, 'en-US')),
+      [locale, numbers],
+    );
     const [isClearDialogOpen, setIsClearDialogOpen] = React.useState(false);
     const [highlightId, setHighlightId] = React.useState<string | null>(null);
     const prevIdsRef = React.useRef<Set<string>>(new Set(items.map((i) => i.id)));
@@ -108,29 +110,29 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
         const copied = await copyTextToClipboard(textToCopy);
         if (copied) {
             toast({
-                title: "Copied!",
-                description: `Conversion "${textToCopy}" copied to clipboard.`,
+                title: t("Copied!"),
+                description: t('Conversion "{text}" copied to clipboard.', { text: textToCopy }),
                 variant: "confirmation",
                 duration: 1500,
             });
         } else {
             toast({
-                title: "Copy Failed",
-                description: "Clipboard access is blocked. Please copy the text manually.",
+                title: t("Copy Failed"),
+                description: t("Clipboard access is blocked. Please copy the text manually."),
                 variant: "destructive",
             });
         }
-    }, [toast]);
+    }, [toast, t]);
 
     return (
-    <Card className={cn("group flex w-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-md backdrop-blur-sm max-h-[520px] xl:max-h-[calc(100vh-240px)] h-auto", className)} aria-label="Conversion History">
+    <Card className={cn("group flex w-full flex-col overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-md backdrop-blur-sm max-h-[520px] xl:max-h-[calc(100vh-240px)] h-auto", className)} aria-label={t('Conversion History')}>
             <CardHeader className="flex-shrink-0 border-b border-border/60 px-[0.9rem] py-[0.6rem]">
                 <div className="flex items-center justify-between gap-3">
                     <CardTitle className="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <span className="flex h-7 w-7 items-center justify-center text-primary">
                             <HistoryIconLucide className="h-4 w-4" aria-hidden="true" />
                         </span>
-                        Recent conversions
+                        {t('Recent conversions')}
                     </CardTitle>
                     {onClearHistory && items.length > 0 && !isLoading && (
                         <>
@@ -138,23 +140,23 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
                                 variant="outline"
                                 size="sm"
                                 onClick={() => setIsClearDialogOpen(true)}
-                                aria-label="Clear history"
+                                aria-label={t('Clear history')}
                                 className="h-8 rounded-full border-border/60 bg-transparent px-3 text-[0.65rem] font-semibold uppercase tracking-[0.22em] text-muted-foreground opacity-0 transition hover:border-primary/50 hover:text-primary hover:bg-[hsl(var(--control-background))] group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
                             >
-                                Clear all
+                                {t('Clear all')}
                             </Button>
 
                             <AlertDialog open={isClearDialogOpen} onOpenChange={setIsClearDialogOpen}>
                               <AlertDialogContent className="rounded-2xl border border-border/60 bg-card shadow-xl">
                                 <AlertDialogHeader>
-                                  <AlertDialogTitle>Clear conversion history?</AlertDialogTitle>
+                                  <AlertDialogTitle>{t('Clear conversion history?')}</AlertDialogTitle>
                                   <AlertDialogDescription>
-                                    This will permanently remove all saved conversions from your local history. This cannot be undone.
+                                    {t('This will permanently remove all saved conversions from your local history. This cannot be undone.')}
                                   </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter className="flex flex-col gap-2 sm:flex-row sm:justify-end">
                                   <AlertDialogCancel className="rounded-lg border-border/60 bg-[hsl(var(--control-background))]">
-                                    Cancel
+                                    {t('Cancel')}
                                   </AlertDialogCancel>
                                   <AlertDialogAction
                                     className="rounded-lg"
@@ -162,14 +164,14 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
                                         onClearHistory?.();
                                         setIsClearDialogOpen(false);
                                         toast({
-                                          title: 'History cleared',
-                                          description: 'Your recent conversions were removed.',
+                                          title: t('History cleared'),
+                                          description: t('Your recent conversions were removed.'),
                                           variant: 'success',
                                           duration: 3000,
                                         });
                                       }}
                                     >
-                                      Yes, clear
+                                      {t('Yes, clear')}
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                               </AlertDialogContent>
@@ -181,13 +183,13 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
             <CardContent className="flex-grow px-[0.9rem] pb-[0.9rem] pt-[0.75rem]">
                 {isLoading ? (
                     <div className="flex h-full flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-primary/40 bg-primary/5 px-[0.9rem] py-[1.125rem] text-center">
-                        <p className="text-sm font-medium text-muted-foreground">Loading your recent conversions…</p>
-                        <Progress value={50} className="h-1.5 w-full rounded-full bg-secondary" aria-label="Loading progress" />
+                        <p className="text-sm font-medium text-muted-foreground">{t('Loading your recent conversions…')}</p>
+                        <Progress value={50} className="h-1.5 w-full rounded-full bg-secondary" aria-label={t('Loading progress')} />
                     </div>
                 ) : items.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border/60 bg-[hsl(var(--control-background))] px-[0.9rem] py-[1.8rem] text-center">
-                        <p className="text-sm font-semibold text-foreground">Nothing here yet</p>
-                        <p className="text-xs text-muted-foreground">Copy a result to add it to your history.</p>
+                        <p className="text-sm font-semibold text-foreground">{t('Nothing here yet')}</p>
+                        <p className="text-xs text-muted-foreground">{t('Copy a result to add it to your history.')}</p>
                     </div>
                 ) : (
                     <ScrollArea
@@ -196,9 +198,13 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
                         <div className="space-y-1">
                             <ul className="space-y-1">
                                 {items.map((item) => {
-                                    const categoryLabel = getHistoryCategoryLabel(item);
-                                    const fxDateLabel = getHistoryFxDateLabel(item);
                                     const isSiPrefix = item.meta?.kind === 'si-prefix';
+                                    const categoryLabel =
+                                      isSiPrefix || item.category === 'SI Prefixes'
+                                        ? t('SI prefix scaling')
+                                        : names.category(item.category);
+                                    const fxDate = getHistoryFxDate(item, dateLocale);
+                                    const fxDateLabel = fxDate ? t('FX rate: {date}', { date: fxDate }) : null;
                                     const isHighlight = highlightId === item.id;
                                     return (
                                     <li key={item.id} className="w-full">
@@ -210,7 +216,7 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
                                                   isHighlight && "bg-primary/10",
                                                 )}
                                                 onClick={() => onHistorySelect(item)}
-                                                aria-label={`Apply conversion: ${formatHistoryNumber(item.fromValue)} ${item.fromUnit} to ${formatHistoryNumber(item.toValue)} ${item.toUnit}`}
+                                                aria-label={t('Apply conversion: {from} {fromUnit} to {to} {toUnit}', { from: displayNumber(item.fromValue), fromUnit: item.fromUnit, to: displayNumber(item.toValue), toUnit: item.toUnit })}
                                             >
                                                 <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center bg-transparent text-primary">
                                                   {isSiPrefix ? (
@@ -221,10 +227,10 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
                                                 </span>
                                                 <span className="min-w-0 flex-1 space-y-1 whitespace-normal break-words leading-snug">
                                                     <span className="block text-[0.82rem] font-semibold text-foreground">
-                                                        {formatHistoryNumber(item.fromValue)} {item.fromUnit} → {formatHistoryNumber(item.toValue)} {item.toUnit}
+                                                        {displayNumber(item.fromValue)} {item.fromUnit} → {displayNumber(item.toValue)} {item.toUnit}
                                                     </span>
                                                     <span className="block text-[0.5rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground leading-tight">
-                                                        {categoryLabel} · {format(new Date(item.timestamp), 'MMM d, yyyy p')}
+                                                        {categoryLabel} · {format(new Date(item.timestamp), 'MMM d, yyyy p', { locale: dateLocale })}
                                                     </span>
                                                     {fxDateLabel && (
                                                       <span className="block text-[0.5rem] font-semibold uppercase tracking-[0.18em] text-muted-foreground leading-tight">
@@ -241,7 +247,7 @@ export const HistoryList = React.memo(function HistoryListComponent({ items, onH
                                                     e.stopPropagation(); 
                                                     handleCopyHistoryItem(item);
                                                 }}
-                                                aria-label="Copy this history item to clipboard"
+                                                aria-label={t('Copy this history item to clipboard')}
                                             >
                                                 <Copy className="h-4 w-4" />
                                             </Button>

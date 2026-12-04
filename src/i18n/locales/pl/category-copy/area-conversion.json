@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik powierzchni i tabela jednostek",
+  "heroTagline": "Przechodź od milimetrów kwadratowych do akrów bez gubienia zer.",
+  "description": "Przeliczanie powierzchni podnosi stosunki długości do kwadratu, przez co łatwo o pomyłkę. Ten przewodnik pokazuje zależności w czytelny, praktyczny sposób.",
+  "intro": "Niezależnie od tego, czy mierzysz rzuty pięter, pola uprawne czy kafelki map, spójne jednostki powierzchni chronią przed błędną wyceną materiałów i zniekształceniem zakresu prac. Skorzystaj z tabeli, aby porównać każdą jednostkę z podstawowym metrem kwadratowym.",
+  "quickTips": [
+    "Aby przeliczyć stopy kwadratowe na metry kwadratowe, pamiętaj, że 1 ft² ≈ 0,092903 m².",
+    "Hektar to dokładnie 10 000 m². Akr jest mniejszy, około 4046,86 m², więc nie traktuj ich zamiennie.",
+    "Skalując rysunki, podnieś współczynnik skali długości do kwadratu. Podwojenie wymiaru liniowego zwiększa powierzchnię czterokrotnie."
+  ],
+  "useCases": [
+    "Pośrednicy w obrocie nieruchomościami uzgadniający wielkości działek podane w akrach z dokumentami planistycznymi w metrach kwadratowych.",
+    "Wytwórcy szacujący zużycie materiału, gdy pliki CAD mieszają dane imperialne i metryczne.",
+    "Analitycy GIS przekładający piksele danych satelitarnych na zestawienia powierzchni regionów."
+  ],
+  "seo": {
+    "title": "Tabela przeliczeń powierzchni",
+    "description": "Przeliczaj metry kwadratowe, stopy kwadratowe, hektary, akry i inne jednostki. Poznaj skróty, które chronią przed błędami skalowania."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego przeliczanie powierzchni jest trudniejsze niż długości?",
+      "answer": "Powierzchnia wzmacnia współczynnik skali, bo zmieniają się zarówno szerokość, jak i wysokość. Podwojenie długości zwiększa powierzchnię czterokrotnie. Pilnuj jednostek podniesionych do kwadratu, aby nie zaniżyć ilości materiałów."
+    },
+    {
+      "question": "Kiedy hektar jest przydatniejszy niż akr?",
+      "answer": "Hektary pasują do systemu metrycznego i są standardem w rolnictwie poza USA. Ułatwiają obliczenia procentowe przy planowaniu upraw i sprawozdawczości."
+    },
+    {
+      "question": "Do czego służy kilometr kwadratowy?",
+      "answer": "Kilometry kwadratowe idealnie nadają się do mapowania terytoriów, obszarów miast i dużych projektów infrastrukturalnych. Jeden kilometr kwadratowy to 100 hektarów."
+    }
+  ]
+}

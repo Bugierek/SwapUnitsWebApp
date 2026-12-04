@@ -34,6 +34,11 @@ import {
 import { cn } from '@/lib/utils';
 import { FxHistoryChart } from '@/components/fx-history-chart';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
+import { T } from '@/i18n/components';
+import { LOCALE_INFO } from '@/i18n/config';
+import { msg } from '@/i18n/translate';
+import { toDisplayInput, toInputValue } from '@/i18n/numbers';
 
 interface PairConverterProps {
   category: UnitCategory;
@@ -118,6 +123,10 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   }: PairConverterProps,
   ref,
 ) {
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
+  const { locale } = useLocale();
   const [isSwapped, setIsSwapped] = React.useState(false);
   // The page is static HTML, so it always renders initialValue (1 unless the page passes a
   // realistic starting value, as Fuel Economy pages do); ?value= is applied after hydration.
@@ -215,10 +224,10 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   const rateCopyResetRef = React.useRef<NodeJS.Timeout | null>(null);
   const precisionToggleDisabled = formattedResult?.usedScientificNotation ?? false;
   const precisionTooltip = isFullPrecision
-    ? 'Full precision shows more decimal places using the exact unit factors from our standards-backed database (NIST Guide to SI, ASTM, IEC, etc.).'
+    ? t('Full precision shows more decimal places using the exact unit factors from our standards-backed database (NIST Guide to SI, ASTM, IEC, etc.).')
     : category === 'Currency'
-      ? 'Rounded results show up to four digits after the decimal, and at least four significant digits for small amounts, for readability. Switch to full precision to inspect the raw calculation.'
-      : 'Rounded results show up to four digits after the decimal for readability. Switch to full precision to inspect the raw calculation.';
+      ? t('Rounded results show up to four digits after the decimal, and at least four significant digits for small amounts, for readability. Switch to full precision to inspect the raw calculation.')
+      : t('Rounded results show up to four digits after the decimal for readability. Switch to full precision to inspect the raw calculation.');
 
   const { toast } = useToast();
 
@@ -226,7 +235,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
     if (parsedInput === null || result === null || !formattedResult) return;
     const formatted = formattedResult.formatted;
     try {
-      await navigator.clipboard.writeText(`${formatted} ${activeTo.symbol}`);
+      await navigator.clipboard.writeText(`${numbers.text(formatted)} ${activeTo.symbol}`);
       setCopyState('success');
       onCopyResult?.({
         category,
@@ -242,11 +251,11 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       console.error('Failed to copy conversion result:', error);
       toast({
         variant: "destructive",
-        description: "Failed to copy to clipboard",
+        description: t('Failed to copy to clipboard'),
         duration: 2000, // Show for 2 seconds
       });
     }
-  }, [parsedInput, result, formattedResult, activeTo.symbol, activeFrom.symbol, category, onCopyResult, toast, fxRates, isHistoricalMode]);
+  }, [parsedInput, result, formattedResult, activeTo.symbol, activeFrom.symbol, category, onCopyResult, toast, fxRates, isHistoricalMode, numbers, t]);
 
   // Loads latest rates (no date) or the rates for a historical date. Callers decide when a fetch
   // is needed. A request for the target already in flight is not repeated (the query params, the
@@ -290,7 +299,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       .catch((error) => {
         if (!isCurrentRequest()) return;
         console.error('FX fetch error (pair page):', error);
-        setFxError('Live FX rates unavailable');
+        setFxError(msg('Live FX rates unavailable'));
       })
       .finally(() => {
         if (!isCurrentRequest()) return;
@@ -311,16 +320,21 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   const fxRateDateMessage = React.useMemo<React.ReactNode>(() => {
     if (category !== 'Currency' || !fxRates) return '';
     // Fixed locale + UTC: this now renders on the server too, so it must match on hydration.
-    const dateLabel = formatFxDateLabel(fxRates.date);
+    const dateLabel = formatFxDateLabel(fxRates.date, LOCALE_INFO[locale].intlLocale);
     const usingHistorical = isHistoricalMode;
     return usingHistorical ? (
-      <>
-        Using <span className="font-semibold text-foreground">historical</span> ECB rates ({dateLabel})
-      </>
+      <T
+        vars={{
+          historical: <span className="font-semibold text-foreground">{t('historical')}</span>,
+          date: dateLabel,
+        }}
+      >
+        {'Using {historical} ECB rates ({date})'}
+      </T>
     ) : (
-      `Using latest ECB rates (${dateLabel})`
+      t('Using latest ECB rates ({date})', { date: dateLabel })
     );
-  }, [category, fxRates, isHistoricalMode]);
+  }, [category, fxRates, isHistoricalMode, locale, t]);
 
   React.useEffect(() => {
     setCopyState('idle');
@@ -439,21 +453,24 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
   const generalFormula = React.useMemo(() => {
     if (category === 'Currency') {
       if (currencyRate === null) {
-        if (fxError) return 'Live FX rates unavailable';
-        return fxRates ? 'Awaiting live FX rate…' : 'Loading live FX rate…';
+        if (fxError) return t(fxError);
+        return fxRates ? t('Awaiting live FX rate…') : t('Loading live FX rate…');
       }
       const dateNote = fxRates?.date ? ` (ECB/Frankfurter ${fxRates.date})` : '';
-      return `${buildConversionFormula(relation, activeFrom.symbol, activeTo.symbol, formatRate)}${dateNote}`;
+      return numbers.text(`${buildConversionFormula(relation, activeFrom.symbol, activeTo.symbol, formatRate)}${dateNote}`);
     }
 
-    return buildConversionFormula(
+    const formula = buildConversionFormula(
       relation,
       activeFrom.symbol,
       activeTo.symbol,
       (value) => formatValue(value, { precisionBoost: 0 }).formatted,
       category,
     );
+    return formula === null ? null : numbers.text(formula);
   }, [
+    t,
+    numbers,
     category,
     currencyRate,
     fxError,
@@ -477,8 +494,8 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
 
     // The entered value and its result, e.g. "1 kg = 2.2046 lb" or "2 kWh/100mi = 50 mi/kWh".
     const inputFormatted = formatValue(parsedInput).formatted;
-    return `${inputFormatted} ${activeFrom.symbol} = ${formattedResult?.formatted ?? '—'} ${activeTo.symbol}`;
-  }, [parsedInput, formattedResult, activeFrom.symbol, activeTo.symbol, formatValue, result, category]);
+    return numbers.text(`${inputFormatted} ${activeFrom.symbol} = ${formattedResult?.formatted ?? '—'} ${activeTo.symbol}`);
+  }, [parsedInput, formattedResult, activeFrom.symbol, activeTo.symbol, formatValue, result, category, numbers]);
 
   // Shared by both FxHistoryChart instances (mobile and desktop layouts).
   const chartHighlightDate = React.useMemo(
@@ -511,7 +528,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       </React.Suspense>
       <div className="flex flex-wrap items-center gap-3">
         <div>
-          <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">Convert</p>
+          <p className="text-xs uppercase tracking-[0.25em] text-muted-foreground">{t('Convert')}</p>
           <h2 className="mt-1 text-2xl font-semibold text-foreground">
             {activeFrom.symbol} → {activeTo.symbol}
           </h2>
@@ -535,7 +552,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         <div className="order-1 grid gap-2">
           <div className="flex items-center justify-start gap-2">
             <span className="text-sm font-semibold text-muted-foreground">
-              {activeFrom.name}
+              {names.unit(category, activeFrom.symbol, activeFrom.name)}
             </span>
           </div>
           {/* Input with inline unit at the end */}
@@ -543,9 +560,9 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
             <Input
               id="pair-converter-value"
               name="pair-converter-value"
-              value={inputValue}
+              value={toDisplayInput(inputValue, locale)}
               onChange={(event) => {
-                const raw = event.target.value;
+                const raw = toInputValue(event.target.value, locale);
                 if (
                   raw === '' ||
                   raw === '-' ||
@@ -555,7 +572,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                   return;
                 }
               }}
-              placeholder={`Enter ${activeFrom.symbol}`}
+              placeholder={t('Enter {symbol}', { symbol: activeFrom.symbol })}
               inputMode="decimal"
               enterKeyHint="done"
               onFocus={() => setFromFieldFocused(true)}
@@ -578,7 +595,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                 onBlur={() => setFromCalcButtonFocused(false)}
                 onMouseDown={(event) => event.preventDefault()}
                 className="flex h-full items-center gap-2 border-l border-border/60 px-3 text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                aria-label="Open calculator"
+                aria-label={t('Open calculator')}
               >
                 <Calculator className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -596,7 +613,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
             size="icon"
             onClick={() => setIsSwapped((prev) => !prev)}
             className="h-12 w-full rounded-[1.75rem] border-0 p-0 text-primary text-base font-semibold transition hover:bg-primary/5 disabled:text-muted-foreground sm:w-14"
-            aria-label="Swap conversion direction"
+            aria-label={t('Swap conversion direction')}
           >
             <svg
               width="18"
@@ -620,20 +637,20 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
         <div className="order-3 grid gap-2">
             <div className="flex items-center justify-start gap-2">
               <span className="text-sm font-semibold text-muted-foreground">
-                {activeTo.name}
+                {names.unit(category, activeTo.symbol, activeTo.name)}
               </span>
             </div>
             {/* Result field with inline copy and unit */}
             <div className="flex h-12 items-center rounded-xl border border-border/60 bg-background">
               <div className="flex-1 px-3 text-lg font-semibold text-foreground">
-                {parsedInput === null ? '—' : formattedResult?.formatted ?? '—'}
+                {parsedInput === null ? '—' : numbers.text(formattedResult?.formatted ?? '—')}
               </div>
               <button
                 type="button"
                 onClick={handleCopy}
                 disabled={parsedInput === null}
                 className="flex h-full items-center border-l border-border/60 px-3 text-primary transition hover:bg-primary/10 disabled:text-muted-foreground disabled:hover:bg-transparent"
-                aria-label="Copy converted result"
+                aria-label={t('Copy converted result')}
               >
                 {copyState === 'success' ? (
                   <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
@@ -657,7 +674,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                   <button
                     type="button"
                     className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-border/60 text-muted-foreground transition hover:border-primary/60 hover:text-primary"
-                    aria-label="How precision is calculated"
+                    aria-label={t('How precision is calculated')}
                   >
                     <Info className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
@@ -674,10 +691,10 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
             </TooltipProvider>
             <span>
               {isFullPrecision
-                ? 'Full precision result'
+                ? t('Full precision result')
                 : category === 'Currency'
-                  ? 'Rounded result (4 decimals, at least 4 significant digits)'
-                  : 'Rounded result (4 decimals max)'}
+                  ? t('Rounded result (4 decimals, at least 4 significant digits)')
+                  : t('Rounded result (4 decimals max)')}
             </span>
           </div>
           <Button
@@ -688,7 +705,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
             onClick={handlePrecisionToggle}
             disabled={precisionToggleDisabled}
           >
-            {isFullPrecision ? 'Show rounded' : 'Show full precision'}
+            {isFullPrecision ? t('Show rounded') : t('Show full precision')}
           </Button>
         </div>
       )}
@@ -708,7 +725,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
 
       {(dynamicFormula || generalFormula) && (
         <div className="rounded-2xl border border-border/60 bg-background px-4 py-3 text-xs text-muted-foreground">
-          <p className="text-sm font-semibold text-foreground">Formula</p>
+          <p className="text-sm font-semibold text-foreground">{t('Formula')}</p>
           {generalFormula && <p className="mt-2">{generalFormula}</p>}
           {dynamicFormula && <p className="mt-1 text-muted-foreground">{dynamicFormula}</p>}
           {category === 'Currency' && fxRates && (
@@ -740,14 +757,14 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                 }}
                 minDate={new Date('1999-01-04T00:00:00Z')}
                 maxDate={new Date()}
-                placeholder="Pick date"
+                placeholder={t('Pick date')}
                 className="h-7 text-xs"
               />
             </div>
           )}
           {category === 'Currency' && isFetchingFx && (
             <div className="mt-2 flex items-center gap-2 text-[11px] text-muted-foreground">
-              <span>Updating rates…</span>
+              <span>{t('Updating rates…')}</span>
               <div className="h-1 w-20 overflow-hidden rounded-full bg-border/60">
                 <div className="h-full w-1/2 animate-pulse bg-primary/70" />
               </div>
@@ -755,15 +772,15 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
           )}
           {category === 'Currency' && fxRates && currencyRate !== null && (
             <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-              <span>Rate:</span>
+              <span>{t('Rate:')}</span>
               <span className="font-semibold text-foreground">
-                1 {activeFrom.symbol} = {formatRate(currencyRate)} {activeTo.symbol}
+                1 {activeFrom.symbol} = {numbers.text(formatRate(currencyRate))} {activeTo.symbol}
               </span>
               <button
                 type="button"
                 onClick={async () => {
                   if (currencyRate === null) return;
-                  const rateString = `1 ${activeFrom.symbol} = ${formatRate(currencyRate)} ${activeTo.symbol}`;
+                  const rateString = `1 ${activeFrom.symbol} = ${numbers.text(formatRate(currencyRate))} ${activeTo.symbol}`;
                   try {
                     await navigator.clipboard.writeText(rateString);
                     setRateCopyState('success');
@@ -775,13 +792,13 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                     console.error('Failed to copy FX rate:', error);
                     toast({
                       variant: "destructive",
-                      description: "Failed to copy rate",
+                      description: t('Failed to copy rate'),
                       duration: 2000,
                     });
                   }
                 }}
                 className="inline-flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground transition hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
-                aria-label="Copy FX rate"
+                aria-label={t('Copy FX rate')}
               >
                 {rateCopyState === 'success' ? (
                   <Check className="h-4 w-4 text-emerald-500" aria-hidden="true" />
@@ -798,9 +815,9 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       {conversionSources.length > 0 && (
         <details className="rounded-2xl border border-border/60 bg-background px-4 py-3 text-xs text-muted-foreground">
           <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm font-semibold text-foreground">
-            Conversion sources
+            {t('Conversion sources')}
             <span className="text-xs font-normal text-muted-foreground">
-              Tap or click to view references
+              {t('Tap or click to view references')}
             </span>
           </summary>
           <ul className="mt-3 space-y-3">
@@ -816,7 +833,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                     rel="noreferrer noopener"
                     className="font-semibold text-primary underline-offset-2 hover:underline"
                   >
-                    View source
+                    {t('View source')}
                   </a>
                   {source.id === 'nist-guide-si' && (
                     <>
@@ -826,7 +843,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
                         href="/standards/nist-si-tenfold"
                         className="font-semibold text-primary underline-offset-2 hover:underline"
                       >
-                        View SI table
+                        {t('View SI table')}
                       </Link>
                     </>
                   )}
@@ -838,15 +855,22 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       )}
 
       <p className="text-xs text-muted-foreground">
-        Results update as you type. Swap the direction to convert back from {activeTo.symbol} to{' '}
-        {activeFrom.symbol}, or open the{' '}
-        <Link
-          href={reversePairUrl}
-          className="font-semibold text-primary underline-offset-2 hover:underline"
+        <T
+          vars={{
+            to: activeTo.symbol,
+            from: activeFrom.symbol,
+            link: (
+              <Link
+                href={reversePairUrl}
+                className="font-semibold text-primary underline-offset-2 hover:underline"
+              >
+                {t('{to} to {from} converter', { to: toUnit.symbol, from: fromUnit.symbol })}
+              </Link>
+            ),
+          }}
         >
-          {toUnit.symbol} to {fromUnit.symbol} converter
-        </Link>
-        .
+          {'Results update as you type. Swap the direction to convert back from {to} to {from}, or open the {link}.'}
+        </T>
       </p>
 
       {isCalculatorOpen && (
@@ -863,7 +887,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
             <SimpleCalculator onSendValue={handleCalculatorValueSent} onClose={() => setIsCalculatorOpen(false)} />
             <div className="mt-3 flex justify-end">
               <Button variant="ghost" size="sm" onClick={() => setIsCalculatorOpen(false)}>
-                Close
+                {t('Close')}
               </Button>
             </div>
           </div>

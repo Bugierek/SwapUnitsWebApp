@@ -2,7 +2,10 @@
 
 import * as React from 'react';
 
-import { formatPlain } from '@/lib/calculators/format';
+import { msg } from '@/i18n/translate';
+import { useNumbers, useT } from '@/i18n/hooks';
+
+import { formatPlain, isPositive } from '@/lib/calculators/format';
 import {
   BAND_COLORS,
   BAND_COUNTS,
@@ -15,6 +18,7 @@ import {
   isSameResistance,
   nearestStandardValue,
   NO_BAND_TOLERANCE_PERCENT,
+  NO_MULTIPLIER,
   significantDigits,
   type BandColor,
   type BandCount,
@@ -33,22 +37,34 @@ import {
 } from './calculator-ui';
 
 const MODES = [
-  { key: 'read', label: 'Colors to value' },
-  { key: 'write', label: 'Value to colors' },
+  { key: 'read', label: msg('Colors to value') },
+  { key: 'write', label: msg('Value to colors') },
 ] as const;
-const COUNT_OPTIONS = BAND_COUNTS.map((count) => ({ key: count, label: `${count} bands` }));
 
 const ROLE_LABEL: Record<BandRole, string> = {
-  digit: 'digit',
-  multiplier: 'multiplier',
-  tolerance: 'tolerance',
-  tcr: 'temperature coefficient',
+  digit: msg('digit'),
+  multiplier: msg('multiplier'),
+  tolerance: msg('tolerance'),
+  tcr: msg('temperature coefficient'),
 };
 
-const bandOptions = (role: BandRole) =>
-  colorsForRole(role).map((color) => ({ key: color, label: `${describeBand(color, role)} (${BAND_COLORS[color].name.toLowerCase()})` }));
-const TOLERANCE_OPTIONS = bandOptions('tolerance');
-const TCR_OPTIONS = bandOptions('tcr');
+// The band counts as toggle options, labelled "4 bands" in the chosen language.
+function useCountOptions() {
+  const t = useT();
+  return BAND_COUNTS.map((count) => ({ key: count, label: t.plural(count, '{count} band', '{count} bands') }));
+}
+
+// A color's name in the chosen language, capitalized or lower case.
+function useColorName() {
+  const t = useT();
+  return (color: BandColor, lower = false) => (lower ? t(BAND_COLORS[color].name).toLowerCase() : t(BAND_COLORS[color].name));
+}
+
+// "±5 %" or "×1k" with the language's decimal separator.
+function useBandMeaning() {
+  const numbers = useNumbers();
+  return (color: BandColor, role: BandRole) => numbers.text(describeBand(color, role));
+}
 
 const DEFAULT_BANDS: Record<BandCount, BandColor[]> = {
   3: ['yellow', 'violet', 'red'],
@@ -88,25 +104,30 @@ function BandPicker({
   value: BandColor;
   onChange: (color: BandColor) => void;
 }) {
+  const t = useT();
+  const colorName = useColorName();
+  const meaningOf = useBandMeaning();
+  const roleLabel = t(ROLE_LABEL[role]);
   return (
     <div className="space-y-1.5">
       <p className="text-sm font-medium text-foreground">
-        Band {index + 1}{' '}
+        {t('Band {number}', { number: index + 1 })}{' '}
         <span className="font-normal text-muted-foreground">
-          ({ROLE_LABEL[role]}): {BAND_COLORS[value].name}, {describeBand(value, role)}
+          {t('({role}): {color}, {meaning}', { role: roleLabel, color: t(BAND_COLORS[value].name), meaning: meaningOf(value, role) })}
         </span>
       </p>
-      <div role="group" aria-label={`Band ${index + 1}: ${ROLE_LABEL[role]}`} className="flex flex-wrap gap-1.5">
+      <div role="group" aria-label={t('Band {number}: {role}', { number: index + 1, role: roleLabel })} className="flex flex-wrap gap-1.5">
         {colorsForRole(role).map((color) => {
           const info = BAND_COLORS[color];
-          const meaning = describeBand(color, role);
+          const meaning = meaningOf(color, role);
+          const name = colorName(color);
           return (
             <button
               key={color}
               type="button"
               aria-pressed={color === value}
-              aria-label={`${info.name}, ${meaning}`}
-              title={`${info.name}: ${meaning}`}
+              aria-label={t('{color}, {meaning}', { color: name, meaning })}
+              title={t('{color}: {meaning}', { color: name, meaning })}
               onClick={() => onChange(color)}
               className={cn(
                 'flex h-9 min-w-9 items-center justify-center rounded-md border px-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
@@ -124,13 +145,16 @@ function BandPicker({
 }
 
 function ColorsToValue() {
+  const t = useT();
+  const numbers = useNumbers();
+  const countOptions = useCountOptions();
   const [colors, setColors] = React.useState<BandColor[]>(DEFAULT_BANDS[4]);
   const count = colors.length as BandCount;
   const decoded = decodeBands(colors);
 
   return (
     <div className="space-y-5">
-      <Toggle label="Number of bands" options={COUNT_OPTIONS} value={count} onChange={(next) => setColors(DEFAULT_BANDS[next])} />
+      <Toggle label={msg('Number of bands')} options={countOptions} value={count} onChange={(next) => setColors(DEFAULT_BANDS[next])} />
       <ResistorDrawing colors={colors} />
       <div className="space-y-4">
         {bandRoles(count).map((role, index) => (
@@ -143,16 +167,25 @@ function ColorsToValue() {
           />
         ))}
       </div>
-      <ResultPanel empty="Pick a color for every band.">
+      <ResultPanel empty={msg('Pick a color for every band.')}>
         {decoded && (
           <>
-            <ResultHeadline label="Resistance" value={`${formatOhms(decoded.ohms)} ±${decoded.tolerancePercent} %`} />
+            <ResultHeadline label={msg('Resistance')} value={`${formatOhms(decoded.ohms)} ±${decoded.tolerancePercent} %`} />
             <ResultRows
               rows={[
-                { label: 'In ohms', value: `${formatPlain(decoded.ohms, 6)} Ω` },
-                { label: 'Range', value: `${formatOhms(decoded.minOhms)} to ${formatOhms(decoded.maxOhms)}` },
-                count === 3 && { label: 'Tolerance', value: `±${NO_BAND_TOLERANCE_PERCENT} % (no tolerance band)` },
-                decoded.tcrPpm !== null && { label: 'Temperature coefficient', value: `${decoded.tcrPpm} ppm/K` },
+                { label: msg('In ohms'), value: numbers.text(`${formatPlain(decoded.ohms, 6)} Ω`) },
+                {
+                  label: msg('Range'),
+                  value: t('{min} to {max}', {
+                    min: numbers.text(formatOhms(decoded.minOhms)),
+                    max: numbers.text(formatOhms(decoded.maxOhms)),
+                  }),
+                },
+                count === 3 && {
+                  label: msg('Tolerance'),
+                  value: t('±{percent} % (no tolerance band)', { percent: NO_BAND_TOLERANCE_PERCENT }),
+                },
+                decoded.tcrPpm !== null && { label: msg('Temperature coefficient'), value: `${decoded.tcrPpm} ppm/K` },
               ]}
             />
           </>
@@ -163,38 +196,64 @@ function ColorsToValue() {
 }
 
 function ValueToColors() {
+  const t = useT();
+  const numbers = useNumbers();
+  const countOptions = useCountOptions();
+  const colorName = useColorName();
+  const meaningOf = useBandMeaning();
+  const bandOptions = (role: BandRole) =>
+    colorsForRole(role).map((color) => ({ key: color, label: `${meaningOf(color, role)} (${colorName(color, true)})` }));
   const [count, setCount] = React.useState<BandCount>(4);
   const [tolerance, setTolerance] = React.useState<BandColor>('gold');
   const [tcr, setTcr] = React.useState<BandColor>('brown');
   const value = useNumberField('4.7k', { allowPrefix: true, unit: 'Ω' });
 
   const encoded = encodeResistance(value.value, count, { tolerance, tcr });
+  // The refusal for a resistance no multiplier band reaches has numbers in it.
+  const noEncoding = encoded.ok
+    ? undefined
+    : isPositive(value.value)
+      ? t(NO_MULTIPLIER, { ohms: numbers.text(formatOhms(value.value)), count })
+      : encoded.message;
   const standard = value.value === null ? null : nearestStandardValue(value.value);
 
   return (
     <div className="space-y-5">
-      <Toggle label="Number of bands" options={COUNT_OPTIONS} value={count} onChange={setCount} />
+      <Toggle label={msg('Number of bands')} options={countOptions} value={count} onChange={setCount} />
       <div className="grid gap-4 sm:grid-cols-3">
-        <NumberField id="rc-value" label="Resistance" unit="Ω" field={value} hint="4.7k, 4k7, 220, 1M or 0.47" />
-        {count >= 4 && <SelectField id="rc-tolerance" label="Tolerance" value={tolerance} onChange={setTolerance} options={TOLERANCE_OPTIONS} />}
-        {count === 6 && <SelectField id="rc-tcr" label="Temperature coefficient" value={tcr} onChange={setTcr} options={TCR_OPTIONS} />}
+        <NumberField id="rc-value" label={msg('Resistance')} unit="Ω" field={value} hint={msg('4.7k, 4k7, 220, 1M or 0.47')} />
+        {count >= 4 && (
+          <SelectField id="rc-tolerance" label={msg('Tolerance')} value={tolerance} onChange={setTolerance} options={bandOptions('tolerance')} />
+        )}
+        {count === 6 && (
+          <SelectField id="rc-tcr" label={msg('Temperature coefficient')} value={tcr} onChange={setTcr} options={bandOptions('tcr')} />
+        )}
       </div>
-      <ResultPanel empty={encoded.ok ? undefined : encoded.message}>
+      <ResultPanel empty={encoded.ok ? undefined : noEncoding}>
         {encoded.ok && (
           <>
             <ResistorDrawing colors={encoded.colors} />
-            <ResultHeadline label="Bands" value={encoded.colors.map((color) => BAND_COLORS[color].name).join(', ')} />
+            <ResultHeadline label={msg('Bands')} value={encoded.colors.map((color) => colorName(color)).join(', ')} />
             <ResultRows
               rows={[
-                { label: 'Marked value', value: `${formatOhms(encoded.ohms)}${count === 3 ? ` ±${NO_BAND_TOLERANCE_PERCENT} %` : ''}` },
+                { label: msg('Marked value'), value: numbers.text(`${formatOhms(encoded.ohms)}${count === 3 ? ` ±${NO_BAND_TOLERANCE_PERCENT} %` : ''}`) },
                 !encoded.exact && {
-                  label: 'Rounded',
-                  value: `${count} bands carry ${significantDigits(count)} significant digits, so ${formatOhms(value.value as number)} is marked as ${formatOhms(encoded.ohms)}.`,
+                  label: msg('Rounded'),
+                  value: t.plural(
+                    count,
+                    '{count} band carries {digits} significant digits, so {typed} is marked as {marked}.',
+                    '{count} bands carry {digits} significant digits, so {typed} is marked as {marked}.',
+                    {
+                      digits: significantDigits(count),
+                      typed: numbers.text(formatOhms(value.value as number)),
+                      marked: numbers.text(formatOhms(encoded.ohms)),
+                    },
+                  ),
                 },
                 standard !== null &&
                   !isSameResistance(value.value as number, standard) && {
-                    label: 'Nearest standard value',
-                    value: `${formatOhms(standard)} (2 % and 5 % series)`,
+                    label: msg('Nearest standard value'),
+                    value: t('{value} (2 % and 5 % series)', { value: numbers.text(formatOhms(standard)) }),
                   },
               ]}
             />
@@ -209,7 +268,7 @@ export function ResistorColorCalculator() {
   const [mode, setMode] = React.useState<(typeof MODES)[number]['key']>('read');
   return (
     <div className={CALCULATOR_CARD_CLASS}>
-      <Toggle label="Mode" options={MODES} value={mode} onChange={setMode} />
+      <Toggle label={msg('Mode')} options={MODES} value={mode} onChange={setMode} />
       {mode === 'read' ? <ColorsToValue /> : <ValueToColors />}
     </div>
   );

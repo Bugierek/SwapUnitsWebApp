@@ -1,0 +1,34 @@
+{
+  "title": "Przelicznik prędkości i zestawienie",
+  "heroTagline": "Przechodź między km/h, mph, m/s i węzłami bez opuszczania pulpitu.",
+  "description": "Przeliczanie prędkości pomaga porównywać wskazania deski rozdzielczej, dane pojazdów i dane pogodowe. Ten przewodnik wyjaśnia różnice i trzyma obliczenia w jednym miejscu.",
+  "intro": "Różne branże wolą różne jednostki prędkości: samochodowe liczniki pokazują mile lub kilometry na godzinę, piloci posługują się węzłami, a modele fizyczne używają metrów na sekundę. Skorzystaj z poniższej tabeli, aby je uzgodnić.",
+  "quickTips": [
+    "Pomnóż metry na sekundę przez 3,6, aby otrzymać kilometry na godzinę. Pomnóż przez 2,23694, aby otrzymać mile na godzinę.",
+    "Węzły mierzą mile morskie na godzinę. 1 węzeł to 1,15078 mph, czyli 1,852 km/h.",
+    "Tabele tempa biegu odwracają prędkość: tempo 4:00 min/km to 15 km/h. Najpierw przeliczona prędkość ułatwia rachunki dotyczące tempa."
+  ],
+  "useCases": [
+    "Menedżerowie flot uzgadniający dane telematyczne w km/h ze statystykami zużycia paliwa zapisanymi w mph.",
+    "Piloci i żeglarze przekładający komunikaty pogodowe na jednostkę używaną przez przyrządy pokładowe.",
+    "Sportowcy porównujący treningi na bieżni (często w mph) z biegami na dworze z GPS (zwykle w km/h)."
+  ],
+  "seo": {
+    "title": "Przelicznik prędkości (mph, km/h, m/s, węzły)",
+    "description": "Przeliczaj prędkości między milami na godzinę, kilometrami na godzinę, metrami na sekundę i węzłami dzięki gotowym tabelom."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego piloci używają węzłów?",
+      "answer": "Węzły opierają się na milach morskich, które są bezpośrednio powiązane z szerokością i długością geograficzną. Dzięki węzłom obliczenia nawigacyjne są spójne na całym świecie."
+    },
+    {
+      "question": "Jak przeliczyć tempo na prędkość?",
+      "answer": "Najpierw zamień tempo (minuty na jednostkę dystansu) na całkowitą liczbę sekund, podziel dystans przez czas, aby otrzymać prędkość, a następnie przelicz na wybraną jednostkę (km/h lub mph)."
+    },
+    {
+      "question": "Do czego najczęściej służą metry na sekundę?",
+      "answer": "Metr na sekundę to jednostka prędkości w układzie SI. Pojawia się w zadaniach z fizyki, badaniach w tunelach aerodynamicznych i aparaturze naukowej."
+    }
+  ]
+}

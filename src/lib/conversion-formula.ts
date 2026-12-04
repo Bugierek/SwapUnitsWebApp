@@ -67,12 +67,12 @@ export const formatFormulaNumber = (value: number, precisionMode: PrecisionMode 
 };
 
 /** 'YYYY-MM-DD' -> 'November 18, 2026'. Fixed locale and UTC, so server and client render the same text. */
-export const formatFxDateLabel = (dateKey: string): string => {
+export const formatFxDateLabel = (dateKey: string, intlLocale = 'en-US'): string => {
   const date = new Date(`${dateKey}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) {
     return dateKey;
   }
-  return new Intl.DateTimeFormat('en-US', {
+  return new Intl.DateTimeFormat(intlLocale, {
     month: 'long',
     day: 'numeric',
     year: 'numeric',

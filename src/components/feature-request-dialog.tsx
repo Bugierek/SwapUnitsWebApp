@@ -15,6 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Hand } from 'lucide-react';
+import { useT } from '@/i18n/hooks';
 
 export function FeatureRequestDialog() {
   const [isLoading, setIsLoading] = React.useState(false);
@@ -23,6 +24,7 @@ export function FeatureRequestDialog() {
   const [toUnit, setToUnit] = React.useState('');
   const [additionalNotes, setAdditionalNotes] = React.useState('');
   const { toast } = useToast();
+  const t = useT();
   const [open, setOpen] = React.useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,8 +47,8 @@ export function FeatureRequestDialog() {
 
       if (response.ok) {
         toast({
-          title: 'Feature request submitted',
-          description: 'Thank you for your suggestion!',
+          title: t('Feature request submitted'),
+          description: t('Thank you for your suggestion!'),
         });
         setOpen(false);
         setCategory('');
@@ -59,8 +61,8 @@ export function FeatureRequestDialog() {
     } catch (error) {
       console.error('Failed to submit feature request', error);
       toast({
-        title: 'Error',
-        description: 'Failed to submit feature request. Please try again.',
+        title: t('Error'),
+        description: t('Failed to submit feature request. Please try again.'),
         variant: 'destructive',
       });
     } finally {
@@ -77,24 +79,24 @@ export function FeatureRequestDialog() {
           className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-[hsl(var(--control-background))]/80 px-3 py-1.5 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:bg-primary/10 hover:text-primary"
         >
           <Hand className="h-4 w-4" aria-hidden="true" />
-          Request Conversion Pair
+          {t('Request Conversion Pair')}
         </Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
-          <DialogTitle>Request New Conversion Pair</DialogTitle>
+          <DialogTitle>{t('Request New Conversion Pair')}</DialogTitle>
           <DialogDescription>
-            Request a new unit conversion pair to be added to SwapUnits.
+            {t('Request a new unit conversion pair to be added to SwapUnits.')}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
             <label htmlFor="category" className="text-sm font-medium">
-              Category
+              {t('Category')}
             </label>
             <Input
               id="category"
-              placeholder="e.g., length, energy, or propose a new category"
+              placeholder={t('e.g., length, energy, or propose a new category')}
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               required
@@ -102,11 +104,11 @@ export function FeatureRequestDialog() {
           </div>
           <div className="space-y-2">
             <label htmlFor="fromUnit" className="text-sm font-medium">
-              From Unit
+              {t('From Unit')}
             </label>
             <Input
               id="fromUnit"
-              placeholder="e.g., kilometers, pounds, etc."
+              placeholder={t('e.g., kilometers, pounds, etc.')}
               value={fromUnit}
               onChange={(e) => setFromUnit(e.target.value)}
               required
@@ -114,11 +116,11 @@ export function FeatureRequestDialog() {
           </div>
           <div className="space-y-2">
             <label htmlFor="toUnit" className="text-sm font-medium">
-              To Unit
+              {t('To Unit')}
             </label>
             <Input
               id="toUnit"
-              placeholder="e.g., miles, kilograms, etc."
+              placeholder={t('e.g., miles, kilograms, etc.')}
               value={toUnit}
               onChange={(e) => setToUnit(e.target.value)}
               required
@@ -126,18 +128,18 @@ export function FeatureRequestDialog() {
           </div>
           <div className="space-y-2">
             <label htmlFor="additionalNotes" className="text-sm font-medium">
-              Additional Notes
+              {t('Additional Notes')}
             </label>
             <Textarea
               id="additionalNotes"
-              placeholder="Any additional context or information..."
+              placeholder={t('Any additional context or information...')}
               value={additionalNotes}
               onChange={(e) => setAdditionalNotes(e.target.value)}
             />
           </div>
           <DialogFooter>
             <Button type="submit" disabled={isLoading}>
-              {isLoading ? 'Submitting...' : 'Submit Request'}
+              {isLoading ? t('Submitting...') : t('Submit Request')}
             </Button>
           </DialogFooter>
         </form>

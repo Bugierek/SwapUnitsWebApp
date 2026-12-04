@@ -19,6 +19,7 @@ import {
 import type { FxRatesResponse } from '@/lib/fx';
 import { toSuperscript } from '@/lib/notation-text';
 import { unitNameInSentence } from '@/lib/unit-label';
+import { msg } from '@/i18n/translate';
 
 export const UNITS_PATH = '/units';
 
@@ -108,10 +109,22 @@ const getReferenceUnit = (category: UnitCategory, symbol: string): Unit => {
 
 // Reference units whose role is narrower than "the unit every other <category> unit is defined in":
 // the note shown with them on /units and the role in their unit page's lead sentence.
-const REFERENCE_ROLES: Partial<Record<string, { note: string; role: string }>> = {
-  EUR: { note: 'Base currency of the ECB reference rates', role: 'the base currency of the ECB reference rates' },
-  'km/L': { note: 'Reference unit for fuel', role: 'the unit the other liquid-fuel units are defined in' },
-  'kWh/100km': { note: 'Reference unit for electric vehicles', role: 'the unit the other electric vehicle units are defined in' },
+const REFERENCE_ROLES: Partial<Record<string, { note: string; role: string; lead: string }>> = {
+  EUR: {
+    note: msg('Base currency of the ECB reference rates'),
+    role: 'the base currency of the ECB reference rates',
+    lead: msg('The {unit} ({symbol}) is the base currency of the ECB reference rates'),
+  },
+  'km/L': {
+    note: msg('Reference unit for fuel'),
+    role: 'the unit the other liquid-fuel units are defined in',
+    lead: msg('The {unit} ({symbol}) is the unit the other liquid-fuel units are defined in'),
+  },
+  'kWh/100km': {
+    note: msg('Reference unit for electric vehicles'),
+    role: 'the unit the other electric vehicle units are defined in',
+    lead: msg('The {unit} ({symbol}) is the unit the other electric vehicle units are defined in'),
+  },
 };
 
 // A definition shows every digit up to 14 significant ones (0.0295735295625 L, 1,609.344 m). A
@@ -189,4 +202,30 @@ export function describeUnitDefinition(category: UnitCategory, unit: Unit, defin
   const subject = `The ${unitNameInSentence(unit.name)} (${unit.symbol}) is`;
   if (!definition.isReference) return `${subject} a ${unitNoun(category)}`; // a currency without today's rate
   return `${subject} ${REFERENCE_ROLES[unit.symbol]?.role ?? `the unit every other ${unitNoun(category)} is defined in`}`;
+}
+
+/**
+ * The lead sentence as a template to translate, with {unit} (the unit's name mid-sentence), {symbol}
+ * and {category} (the category's name mid-sentence) as values; null when the lead is the definition
+ * itself (`definition.text`). Renders as describeUnitDefinition does in English.
+ */
+export function getUnitLeadTemplate(category: UnitCategory, unit: Unit, definition: UnitDefinition): string | null {
+  if (definition.text) return null;
+  const isCurrency = category === 'Currency';
+  if (!definition.isReference) {
+    return isCurrency ? msg('The {unit} ({symbol}) is a currency') : msg('The {unit} ({symbol}) is a {category} unit');
+  }
+  const role = REFERENCE_ROLES[unit.symbol];
+  if (role) return role.lead;
+  return isCurrency
+    ? msg('The {unit} ({symbol}) is the unit every other currency is defined in')
+    : msg('The {unit} ({symbol}) is the unit every other {category} unit is defined in');
+}
+
+const ECB_NOTE = /^ECB reference rate, (.+)$/;
+
+/** A definition's note as a message to translate: its text and values (the ECB note carries its date). */
+export function getDefinitionNoteMessage(note: string): { text: string; vars?: Record<string, string> } {
+  const match = ECB_NOTE.exec(note);
+  return match ? { text: msg('ECB reference rate, {date}'), vars: { date: match[1] } } : { text: note };
 }

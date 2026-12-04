@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik ciepła właściwego i tabela jednostek",
+  "heroTagline": "Przeliczaj J/(kg·K), kJ/(kg·K), cal/(g·°C) i BTU/(lb·°F).",
+  "description": "Ciepło właściwe to ilość ciepła potrzebna do ogrzania jednostki masy o jeden stopień. Ta strona łączy dżul na kilogram kelwin z jednostkami opartymi na kalorii i BTU.",
+  "intro": "Tablice inżynierskie podają ciepło właściwe w kJ/(kg·K), chemia – w J/(g·°C) lub cal/(g·°C), a amerykańskie opracowania – w BTU/(lb·°F). Wszystkie jednostki poniżej są przeliczane przez dżul na kilogram kelwin (J/(kg·K)); kaloria to kaloria termochemiczna (4,184 J), a BTU – BTU wg tablic międzynarodowych (International Table).",
+  "quickTips": [
+    "Woda ma około 4,18 kJ/(kg·K), czyli około 1 cal/(g·°C).",
+    "1 BTU/(lb·°F) = 4,1868 kJ/(kg·K) dokładnie.",
+    "1 cal/(g·°C) = 4,184 kJ/(kg·K) ≈ 0,99933 BTU/(lb·°F)."
+  ],
+  "useCases": [
+    "Inżynierowie dobierający grzałki i wymienniki ciepła na podstawie danych materiałowych w SI.",
+    "Studenci przeliczający wartości z podręczników między cal/(g·°C) a J/(kg·K).",
+    "Porównywanie amerykańskich tablic właściwości w BTU z tablicami metrycznymi."
+  ],
+  "seo": {
+    "title": "Przelicznik ciepła właściwego (kJ/kg·K, BTU/lb·°F)",
+    "description": "Przeliczaj ciepło właściwe między J/(kg·K), kJ/(kg·K), cal/(g·°C) i BTU/(lb·°F), z dokładnymi współczynnikami."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego 1 cal/(g·°C) nie jest dokładnie równe 1 BTU/(lb·°F)?",
+      "answer": "Wynika to z różnych kalorii. BTU wg tablic międzynarodowych zdefiniowano tak, by odpowiadało kalorii IT, więc 1 cal_IT/(g·°C) = 1 BTU/(lb·°F) = 4186,8 J/(kg·K). Kaloria użyta tutaj jest termochemiczna (4,184 J) i jest o 0,067% mniejsza."
+    },
+    {
+      "question": "Czy J/(kg·K) to to samo co J/(kg·°C)?",
+      "answer": "Tak. Ciepło właściwe dotyczy różnicy temperatur, a różnica 1 K równa się różnicy 1 °C."
+    }
+  ]
+}

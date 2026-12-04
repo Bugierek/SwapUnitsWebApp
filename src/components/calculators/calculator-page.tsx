@@ -2,6 +2,8 @@ import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
+import { CategoryName, T } from '@/i18n/components';
+import { msg } from '@/i18n/translate';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
@@ -19,17 +21,19 @@ import { unitData } from '@/lib/unit-data';
 
 export const LINK_CLASS = 'font-semibold text-primary-text transition hover:text-primary-text/80';
 
-const HOME_CRUMB = { name: 'Home', url: '/' };
-const CALCULATORS_CRUMB = { name: 'Calculators', url: CALCULATORS_PATH };
+// Breadcrumb names stay English: they go into the page's structured data.
+const HOME_CRUMB = { name: msg('Home'), url: '/' };
+const CALCULATORS_CRUMB = { name: msg('Calculators'), url: CALCULATORS_PATH };
 
 export const calculatorMetadata = (slug: CalculatorSlug, text: { title: string; description: string }) =>
   pageMetadata(getCalculator(slug).path, text);
 
+// `title` is a message (msg('…') where it's a literal) shown translated.
 export function PageSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
     <section aria-labelledby={id} className="space-y-3">
       <h2 id={id} className="text-xl font-semibold text-foreground">
-        {title}
+        <T text={title} />
       </h2>
       {children}
     </section>
@@ -69,9 +73,11 @@ function CalculatorShell({
         <SiteBreadcrumb trail={trail} />
         <section className="space-y-3">
           <Badge variant="outline" className="rounded-full border-border/60 bg-primary/5 px-3 py-1 text-[0.7rem] font-semibold tracking-[0.25em] text-primary-text">
-            {badge}
+            <T text={badge} />
           </Badge>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">{title}</h1>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <T text={title} />
+          </h1>
           <div className="space-y-2 text-base text-muted-foreground sm:text-lg">{intro}</div>
         </section>
         {children}
@@ -83,7 +89,7 @@ function CalculatorShell({
 
 export function CalculatorsIndexShell({ title, intro, children }: { title: string; intro: React.ReactNode; children: React.ReactNode }) {
   return (
-    <CalculatorShell badge="Tools" title={title} intro={intro} trail={[HOME_CRUMB, CALCULATORS_CRUMB]}>
+    <CalculatorShell badge={msg('Tools')} title={title} intro={intro} trail={[HOME_CRUMB, CALCULATORS_CRUMB]}>
       {children}
     </CalculatorShell>
   );
@@ -100,7 +106,7 @@ export function CalculatorPage({
   slug: CalculatorSlug;
   intro: React.ReactNode;
   calculator: React.ReactNode;
-  faq: Array<{ question: string; answer: React.ReactNode }>;
+  faq: Array<{ question: React.ReactNode; answer: React.ReactNode }>;
   sources: ConversionSource[];
   // The explanation sections between the calculator and the FAQ.
   children?: React.ReactNode;
@@ -110,7 +116,7 @@ export function CalculatorPage({
 
   return (
     <CalculatorShell
-      badge="Calculator"
+      badge={msg('Calculator')}
       title={entry.title}
       intro={intro}
       trail={[HOME_CRUMB, CALCULATORS_CRUMB, { name: entry.title, url: entry.path }]}
@@ -119,10 +125,10 @@ export function CalculatorPage({
 
       {children}
 
-      <PageSection id="calculator-faq" title="Frequently asked questions">
+      <PageSection id="calculator-faq" title={msg('Frequently asked questions')}>
         <div className="space-y-3">
-          {faq.map((item) => (
-            <details key={item.question} className="group rounded-2xl border border-border/60 bg-card px-4 py-3">
+          {faq.map((item, index) => (
+            <details key={index} className="group rounded-2xl border border-border/60 bg-card px-4 py-3">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground">
                 <span>{item.question}</span>
                 <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-90" aria-hidden="true" />
@@ -133,7 +139,7 @@ export function CalculatorPage({
         </div>
       </PageSection>
 
-      <CalculatorSection id="calculator-sources" title="Sources">
+      <CalculatorSection id="calculator-sources" title={msg('Sources')}>
         <ul className="space-y-3">
           {sources.map((source) => (
             <li key={source.id} className="leading-relaxed">
@@ -141,7 +147,7 @@ export function CalculatorPage({
               <p className="mt-1">
                 <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}{' '}
                 <a href={source.url} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
-                  View source
+                  <T>View source</T>
                 </a>
               </p>
             </li>
@@ -149,7 +155,7 @@ export function CalculatorPage({
         </ul>
       </CalculatorSection>
 
-      <PageSection id="calculator-related" title="Related">
+      <PageSection id="calculator-related" title={msg('Related')}>
         <ul className="grid gap-2 sm:grid-cols-2">
           {others.map((item) => {
             const Icon = CALCULATOR_ICONS[item.slug];
@@ -160,7 +166,9 @@ export function CalculatorPage({
                   className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm transition hover:border-primary/60 hover:bg-primary/5"
                 >
                   <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="font-medium text-foreground">{item.title}</span>
+                  <span className="font-medium text-foreground">
+                    <T text={item.title} />
+                  </span>
                 </Link>
               </li>
             );
@@ -170,7 +178,7 @@ export function CalculatorPage({
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {entry.categories.map((category) => (
             <Link key={category} href={getCategoryPath(category)} prefetch={false} className={`inline-flex items-center gap-1 ${LINK_CLASS}`}>
-              {unitData[category].name} converter
+              <T vars={{ category: <CategoryName category={category} name={unitData[category].name} /> }}>{'{category} converter'}</T>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           ))}

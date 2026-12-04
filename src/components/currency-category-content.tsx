@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { UnitConverter, type UnitConverterHandle } from '@/components/unit-converter';
 import { FxHistoryChart } from '@/components/fx-history-chart';
 import type { UnitCategory } from '@/types';
+import { useT } from '@/i18n/hooks';
 
 type CurrencyCategoryContentProps = {
   category: UnitCategory;
@@ -17,6 +18,7 @@ export function CurrencyCategoryContent({
   initialFromUnit,
   initialToUnit,
 }: CurrencyCategoryContentProps) {
+  const t = useT();
   const [selectedFrom, setSelectedFrom] = React.useState(initialFromUnit);
   const [selectedTo, setSelectedTo] = React.useState(initialToUnit);
   const [highlightDate, setHighlightDate] = React.useState<Date | null>(null);
@@ -47,13 +49,13 @@ export function CurrencyCategoryContent({
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-foreground">Convert currencies instantly</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t('Convert currencies instantly')}</h2>
             <p className="text-sm text-muted-foreground">
-              This converter shows currencies only. Pick any two and get results immediately.
+              {t('This converter shows currencies only. Pick any two and get results immediately.')}
             </p>
           </div>
           <Link href="/#converter" className="text-sm font-semibold text-primary transition hover:text-primary/80">
-            Open full converter
+            {t('Open full converter')}
           </Link>
         </div>
         <UnitConverter
@@ -73,9 +75,9 @@ export function CurrencyCategoryContent({
       <section className="-mx-6 scroll-mt-20 lg:mx-0">
         <div className="space-y-4 rounded-3xl border border-border/60 bg-card px-4 py-5 shadow-sm sm:px-6">
           <div className="space-y-1">
-            <h2 className="text-xl font-semibold text-foreground">Historical exchange rates</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t('Historical exchange rates')}</h2>
             <p className="text-sm text-muted-foreground">
-              Track how {selectedFrom} to {selectedTo} rates have changed over time. Click on any point to select a historical date.
+              {t('Track how {from} to {to} rates have changed over time. Click on any point to select a historical date.', { from: selectedFrom, to: selectedTo })}
             </p>
           </div>
           <FxHistoryChart

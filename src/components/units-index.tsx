@@ -8,6 +8,11 @@ import { Input } from '@/components/ui/input';
 import { UnitIcon } from '@/components/unit-icon';
 import { squashNotation } from '@/lib/notation-text';
 import { cn } from '@/lib/utils';
+import { LOCALE_INFO } from '@/i18n/config';
+import { msg } from '@/i18n/translate';
+import { renderTemplate } from '@/i18n/render-template';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
+import type { Translator } from '@/i18n/translate';
 
 export type UnitsIndexRow = {
   /** The unit page, also the row's key. */
@@ -24,8 +29,8 @@ export type UnitsIndexRow = {
   /** "1 ft = 0.3048 m", or null for the reference unit (and a currency without today's rate). */
   definition: string | null;
   isReference: boolean;
-  /** "ECB reference rate, …", "Reference unit for electric vehicles". */
-  note: string | null;
+  /** "ECB reference rate, …", "Reference unit for electric vehicles", as a message and its values. */
+  note: { text: string; vars?: Record<string, string> } | null;
   target: { symbol: string; name: string; href: string };
 };
 
@@ -50,21 +55,25 @@ type UnitsIndexProps = {
 type View = 'map' | 'az';
 
 const VIEWS: Array<{ id: View; label: string }> = [
-  { id: 'map', label: 'By category' },
-  { id: 'az', label: 'A–Z' },
+  { id: 'map', label: msg('By category') },
+  { id: 'az', label: msg('A–Z') },
 ];
 
 const ALL_CATEGORIES = 'all';
 
-const letterOf = (name: string): string => {
-  const first = name.charAt(0).toUpperCase();
-  return /[A-Z]/.test(first) ? first : '#';
+// English names group under A–Z (anything else under #); another language's names under their own
+// first letter.
+const letterOf = (name: string, translated: boolean): string => {
+  const first = name.charAt(0).toLocaleUpperCase();
+  return (translated ? /\p{L}/u : /[A-Z]/).test(first) ? first : '#';
 };
 
 const letterId = (letter: string) => `units-${letter === '#' ? 'other' : letter}`;
 
-const countLabel = (category: string, count: number): string =>
-  `${count} ${category === 'Currency' ? (count === 1 ? 'currency' : 'currencies') : count === 1 ? 'unit' : 'units'}`;
+const countLabel = (t: Translator, category: string, count: number): string =>
+  category === 'Currency'
+    ? t.plural(count, '{count} currency', '{count} currencies')
+    : t.plural(count, '{count} unit', '{count} units');
 
 // Both views are in the server HTML (the inactive one hidden), and the filter applies to both.
 // Typed text is matched the way the finder evens out notations ("m2" finds m², "nm" finds N·m),
@@ -74,10 +83,29 @@ export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
   const [query, setQuery] = React.useState('');
   const [category, setCategory] = React.useState(ALL_CATEGORIES);
   const [view, setView] = React.useState<View>('map');
+  const t = useT();
+  const names = useNames();
+  const { locale } = useLocale();
+
+  // The server sorts by English name; another language sorts by its own names. Names in the chosen
+  // language are searchable too (English always is).
+  const displayRows = React.useMemo(() => {
+    if (locale === 'en') return rows;
+    const collator = new Intl.Collator(LOCALE_INFO[locale].intlLocale, { sensitivity: 'base' });
+    const label = (row: UnitsIndexRow) => names.unit(row.category, row.symbol, row.name);
+    return [...rows].sort(
+      (a, b) => collator.compare(label(a), label(b)) || collator.compare(names.category(a.category, a.categoryName), names.category(b.category, b.categoryName)),
+    );
+  }, [rows, locale, names]);
 
   const searchKeys = React.useMemo(
-    () => rows.map((row) => [row.name, row.symbol, ...row.notations, row.categoryName].map(squashNotation)),
-    [rows],
+    () =>
+      displayRows.map((row) => {
+        const texts = [row.name, row.symbol, ...row.notations, row.categoryName];
+        if (locale !== 'en') texts.push(names.unit(row.category, row.symbol, row.name), names.category(row.category, row.categoryName));
+        return texts.map(squashNotation);
+      }),
+    [displayRows, locale, names],
   );
 
   const unitTotals = React.useMemo(() => {
@@ -88,12 +116,12 @@ export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
 
   const visibleRows = React.useMemo(() => {
     const squashed = squashNotation(query.trim());
-    return rows.filter(
+    return displayRows.filter(
       (row, index) =>
         (category === ALL_CATEGORIES || row.category === category) &&
         (squashed === '' || searchKeys[index].some((key) => key.includes(squashed))),
     );
-  }, [rows, searchKeys, query, category]);
+  }, [displayRows, searchKeys, query, category]);
 
   const isFiltered = visibleRows.length !== rows.length;
 
@@ -102,33 +130,33 @@ export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 rounded-2xl border border-border/60 bg-card p-4 md:flex-row md:items-center">
         <label className="relative flex-1">
-          <span className="sr-only">Filter units</span>
+          <span className="sr-only">{t('Filter units')}</span>
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
             type="search"
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Filter by name or symbol: pound, m2, N·m"
+            placeholder={t('Filter by name or symbol: pound, m2, N·m')}
             className="pl-9"
             autoComplete="off"
             spellCheck={false}
           />
         </label>
         <label className="md:w-52">
-          <span className="sr-only">Category</span>
+          <span className="sr-only">{t('Category')}</span>
           <select
             name="category"
             value={category}
             onChange={(event) => setCategory(event.target.value)}
             className="h-10 w-full rounded-md border border-input bg-[hsl(var(--control-background))] px-3 text-base text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:text-sm"
           >
-            <option value={ALL_CATEGORIES}>All categories</option>
+            <option value={ALL_CATEGORIES}>{t('All categories')}</option>
             {sections.map((section) => (
-              <optgroup key={section.name} label={section.name}>
+              <optgroup key={section.name} label={names.section(section.name)}>
                 {section.categories.map((option) => (
                   <option key={option.value} value={option.value}>
-                    {option.label}
+                    {names.category(option.value, option.label)}
                   </option>
                 ))}
               </optgroup>
@@ -136,7 +164,7 @@ export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
           </select>
         </label>
         <div className="flex items-center justify-between gap-3">
-          <div role="group" aria-label="View" className="inline-flex shrink-0 rounded-lg border border-border/60 bg-background p-0.5">
+          <div role="group" aria-label={t('View')} className="inline-flex shrink-0 rounded-lg border border-border/60 bg-background p-0.5">
             {VIEWS.map((option) => (
               <button
                 key={option.id}
@@ -148,25 +176,30 @@ export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
                   view === option.id ? 'bg-primary/10 text-primary-text' : 'text-muted-foreground hover:text-primary-text',
                 )}
               >
-                {option.label}
+                {t(option.label)}
               </button>
             ))}
           </div>
           <p className="shrink-0 text-sm text-muted-foreground md:w-28 md:text-right" aria-live="polite">
-            {isFiltered ? `${visibleRows.length} of ${rows.length}` : `${rows.length} units`}
+            {isFiltered
+              ? t('{count} of {total}', { count: visibleRows.length, total: rows.length })
+              : t.plural(rows.length, '{count} unit', '{count} units')}
           </p>
         </div>
       </div>
 
       {visibleRows.length === 0 ? (
         <p className="rounded-2xl border border-border/60 bg-card px-4 py-6 text-sm text-muted-foreground">
-          No unit matches &quot;{query.trim()}&quot;
-          {category !== ALL_CATEGORIES ? ' in this category' : ''}. For a unit built from others, such as kN/cm² or
-          L/min, try the{' '}
-          <Link href="/compound-unit-converter" className="font-semibold text-primary-text transition hover:text-primary-text/80">
-            compound unit converter
-          </Link>
-          .
+          {category !== ALL_CATEGORIES
+            ? t('No unit matches "{query}" in this category.', { query: query.trim() })
+            : t('No unit matches "{query}".', { query: query.trim() })}{' '}
+          {renderTemplate(t.template(msg('For a unit built from others, such as kN/cm² or L/min, try the {link}.')), {
+            link: (
+              <Link href="/compound-unit-converter" className="font-semibold text-primary-text transition hover:text-primary-text/80">
+                {t('compound unit converter')}
+              </Link>
+            ),
+          })}
         </p>
       ) : (
         <>
@@ -174,7 +207,7 @@ export function UnitsIndex({ rows, sections }: UnitsIndexProps) {
             <UnitsMap rows={visibleRows} sections={sections} unitTotals={unitTotals} isFiltered={isFiltered} />
           </div>
           <div hidden={view !== 'az'}>
-            <UnitsTable rows={visibleRows} />
+            <UnitsTable rows={visibleRows} translated={locale !== 'en'} />
           </div>
         </>
       )}
@@ -203,6 +236,8 @@ function UnitsMap({
   unitTotals: Map<string, number>;
   isFiltered: boolean;
 }) {
+  const t = useT();
+  const names = useNames();
   // The sections and categories with a visible unit, each category's units in its own order.
   const visibleSections = React.useMemo(() => {
     const byCategory = new Map<string, UnitsIndexRow[]>();
@@ -230,13 +265,13 @@ function UnitsMap({
         <div className="inline-flex flex-col rounded-xl bg-primary px-4 py-2 text-primary-foreground shadow-sm">
           <span className="text-base font-semibold leading-tight">SwapUnits</span>
           <span className="text-xs text-primary-foreground/80">
-            {categoryCount} {categoryCount === 1 ? 'category' : 'categories'} · {rows.length} {rows.length === 1 ? 'unit' : 'units'}
+            {t.plural(categoryCount, '{count} category', '{count} categories')} · {t.plural(rows.length, '{count} unit', '{count} units')}
           </span>
         </div>
         {/* Hidden on phones, where it would wrap between the root and the trunk; the intro says it too. */}
         <p className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
           <span className="rounded-md border border-primary bg-primary px-1.5 py-0.5 font-semibold text-primary-foreground">m</span>
-          Base unit of its category
+          {t('Base unit of its category')}
         </p>
       </div>
 
@@ -247,9 +282,9 @@ function UnitsMap({
             className={cn(TREE_ITEM, 'pb-2 before:border-primary/60 after:top-[1.625rem] after:border-primary/60 last:before:h-[calc(1.625rem+2px)] sm:pl-8 sm:after:w-7')}
           >
             <div className="flex flex-wrap items-baseline gap-x-2 pt-3">
-              <span className="rounded-lg bg-foreground px-3 py-1 text-sm font-semibold leading-5 text-background">{section.name}</span>
+              <span className="rounded-lg bg-foreground px-3 py-1 text-sm font-semibold leading-5 text-background">{names.section(section.name)}</span>
               <span className="text-xs text-muted-foreground">
-                {section.branches.length} {section.branches.length === 1 ? 'category' : 'categories'}
+                {t.plural(section.branches.length, '{count} category', '{count} categories')}
               </span>
             </div>
             <ol className={cn(TREE_LIST, 'ml-4 before:border-border sm:ml-5')}>
@@ -281,6 +316,8 @@ function CategoryBranch({
   total: number;
   isFiltered: boolean;
 }) {
+  const t = useT();
+  const names = useNames();
   return (
     <li className={cn(TREE_ITEM, 'before:border-border after:top-7 after:border-border last:before:h-[calc(1.75rem+2px)] [&:last-child>div]:border-b-0')}>
       <div className="grid gap-x-6 gap-y-3 border-b border-border/60 py-3 md:grid-cols-[13rem_minmax(0,1fr)]">
@@ -290,10 +327,12 @@ function CategoryBranch({
           </span>
           <div className="min-w-0">
             <Link href={option.href} prefetch={false} className="font-semibold leading-8 text-foreground transition hover:text-primary-text">
-              {option.label}
+              {names.category(option.value, option.label)}
             </Link>
             <p className="text-xs text-muted-foreground">
-              {isFiltered && units.length !== total ? `${units.length} of ${countLabel(option.value, total)}` : countLabel(option.value, total)}
+              {isFiltered && units.length !== total
+                ? t('{count} of {total}', { count: units.length, total: countLabel(t, option.value, total) })
+                : countLabel(t, option.value, total)}
             </p>
             {option.defaultPair && (
               <Link
@@ -301,7 +340,7 @@ function CategoryBranch({
                 prefetch={false}
                 className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-primary-text transition hover:text-primary-text/80"
               >
-                <span className="font-normal text-muted-foreground">Default</span>
+                <span className="font-normal text-muted-foreground">{t('Default')}</span>
                 {option.defaultPair.from}
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 {option.defaultPair.to}
@@ -309,13 +348,13 @@ function CategoryBranch({
             )}
           </div>
         </div>
-        <ul className="flex flex-wrap content-start gap-1.5" aria-label={`${option.label} units`}>
+        <ul className="flex flex-wrap content-start gap-1.5" aria-label={t('{category} units', { category: names.category(option.value, option.label) })}>
           {units.map((row) => (
             <li key={row.href}>
               <Link
                 href={row.href}
                 prefetch={false}
-                title={row.notations.length > 0 ? `Also written ${row.notations.join(', ')}` : undefined}
+                title={row.notations.length > 0 ? t('Also written {list}', { list: row.notations.join(', ') }) : undefined}
                 className={cn(
                   'inline-flex items-baseline gap-1.5 rounded-lg border px-2.5 py-1 text-sm transition',
                   row.isReference
@@ -325,7 +364,7 @@ function CategoryBranch({
               >
                 <span className="font-semibold">{row.symbol}</span>
                 <span className={cn('text-xs', row.isReference ? 'text-primary-foreground/80' : 'text-muted-foreground')}>
-                  {row.name}
+                  {names.unit(row.category, row.symbol, row.name)}
                 </span>
               </Link>
             </li>
@@ -338,22 +377,25 @@ function CategoryBranch({
 
 // The A–Z table: every unit by name with its category, definition and default conversion, grouped by
 // first letter with jump links.
-function UnitsTable({ rows }: { rows: UnitsIndexRow[] }) {
+function UnitsTable({ rows, translated }: { rows: UnitsIndexRow[]; translated: boolean }) {
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
   const groups = React.useMemo(() => {
     const byLetter = new Map<string, UnitsIndexRow[]>();
     rows.forEach((row) => {
-      const letter = letterOf(row.name);
+      const letter = letterOf(names.unit(row.category, row.symbol, row.name), translated);
       const group = byLetter.get(letter);
       if (group) group.push(row);
       else byLetter.set(letter, [row]);
     });
     return Array.from(byLetter, ([letter, groupRows]) => ({ letter, rows: groupRows }));
-  }, [rows]);
+  }, [rows, names, translated]);
 
   return (
     <div className="space-y-6">
       {groups.length > 1 && (
-        <nav aria-label="Jump to letter" className="flex flex-wrap gap-1.5">
+        <nav aria-label={t('Jump to letter')} className="flex flex-wrap gap-1.5">
           {groups.map(({ letter }) => (
             <a
               key={letter}
@@ -370,10 +412,10 @@ function UnitsTable({ rows }: { rows: UnitsIndexRow[] }) {
         <table className="block w-full text-sm md:table md:table-fixed">
           <thead className="hidden md:table-header-group">
             <tr className="border-b border-border/60 text-left text-muted-foreground">
-              <th scope="col" className="w-[30%] px-4 py-3 font-medium">Unit</th>
-              <th scope="col" className="w-[16%] px-4 py-3 font-medium">Category</th>
-              <th scope="col" className="w-[34%] px-4 py-3 font-medium">Definition</th>
-              <th scope="col" className="w-[20%] px-4 py-3 font-medium">Default conversion</th>
+              <th scope="col" className="w-[30%] px-4 py-3 font-medium">{t('Unit')}</th>
+              <th scope="col" className="w-[16%] px-4 py-3 font-medium">{t('Category')}</th>
+              <th scope="col" className="w-[34%] px-4 py-3 font-medium">{t('Definition')}</th>
+              <th scope="col" className="w-[20%] px-4 py-3 font-medium">{t('Default conversion')}</th>
             </tr>
           </thead>
           {groups.map(({ letter, rows: groupRows }) => (
@@ -395,36 +437,39 @@ function UnitsTable({ rows }: { rows: UnitsIndexRow[] }) {
                 >
                   <td className="md:px-4 md:py-3 md:align-top">
                     <Link href={row.href} prefetch={false} className="font-medium text-foreground transition hover:text-primary-text">
-                      {row.name}
+                      {names.unit(row.category, row.symbol, row.name)}
                     </Link>{' '}
                     <span className="font-mono text-muted-foreground">{row.symbol}</span>
                     {row.notations.length > 0 && (
                       <span className="block text-xs text-muted-foreground">
-                        Also written {row.notations.join(', ')}
+                        {t('Also written {list}', { list: row.notations.join(', ') })}
                       </span>
                     )}
                   </td>
                   <td className="text-right text-xs md:px-4 md:py-3 md:text-left md:align-top md:text-sm">
                     <Link href={row.categoryHref} prefetch={false} className="text-muted-foreground transition hover:text-primary-text">
-                      {row.categoryName}
+                      {names.category(row.category, row.categoryName)}
                     </Link>
                   </td>
                   <td className="break-words text-muted-foreground md:px-4 md:py-3 md:align-top">
                     {row.isReference ? (
                       <span className="inline-flex items-center rounded-full border border-primary/40 bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary-text">
-                        Base unit
+                        {t('Base unit')}
                       </span>
                     ) : (
-                      row.definition && <span className="font-mono text-foreground">{row.definition}</span>
+                      row.definition && <span className="font-mono text-foreground">{numbers.text(row.definition)}</span>
                     )}
-                    {row.note && <span className={cn('block text-xs', row.isReference && 'mt-1')}>{row.note}</span>}
+                    {row.note && <span className={cn('block text-xs', row.isReference && 'mt-1')}>{t(row.note.text, row.note.vars)}</span>}
                   </td>
                   <td className="text-right md:px-4 md:py-3 md:text-left md:align-top">
                     <Link
                       href={row.target.href}
                       prefetch={false}
                       className="inline-flex items-center gap-1 font-semibold text-primary-text transition hover:text-primary-text/80"
-                      title={`${row.name} to ${row.target.name}`}
+                      title={t('{from} to {to}', {
+                        from: names.unit(row.category, row.symbol, row.name),
+                        to: names.unit(row.category, row.target.symbol, row.target.name),
+                      })}
                     >
                       {row.symbol}
                       <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

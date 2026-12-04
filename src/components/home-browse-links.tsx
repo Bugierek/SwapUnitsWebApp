@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -10,6 +12,7 @@ import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
 import { CATEGORY_SECTIONS, categoryDisplayOrder, unitData } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
+import { useT, useNames } from '@/i18n/hooks';
 
 // Plain links with no hooks or state, so they are part of the server-rendered HTML and
 // crawlers can reach every category page and the most-searched pair pages from the homepage.
@@ -17,7 +20,7 @@ import type { UnitCategory } from '@/types';
 type CategoryLink = {
   category: UnitCategory;
   label: string;
-  detail: string;
+  count: number;
   href: string;
 };
 
@@ -28,16 +31,10 @@ type PairLink = {
   href: string;
 };
 
-const countNoun = (category: UnitCategory): string => {
-  if (category === 'Currency') return 'currencies';
-  if (category === 'SI Prefixes') return 'prefixes';
-  return 'units';
-};
-
 const toCategoryLink = (category: UnitCategory): CategoryLink => ({
   category,
   label: unitData[category].name,
-  detail: `${unitData[category].units.length} ${countNoun(category)}`,
+  count: unitData[category].units.length,
   href: getCategoryPath(category),
 });
 
@@ -75,6 +72,13 @@ function SectionHeader({ id, title, description, count }: { id: string; title: s
 }
 
 export function HomeBrowseLinks() {
+  const t = useT();
+  const names = useNames();
+  const countDetail = (category: UnitCategory, count: number): string => {
+    if (category === 'Currency') return t.plural(count, '{count} currency', '{count} currencies');
+    if (category === 'SI Prefixes') return t.plural(count, '{count} prefix', '{count} prefixes');
+    return t.plural(count, '{count} unit', '{count} units');
+  };
   return (
     // Horizontal padding lines the cards up with the converter card (px-2 md:px-6 wrapper) and,
     // from xl, with the right edge of the history/favorites sidebar, which has no padding.
@@ -82,9 +86,9 @@ export function HomeBrowseLinks() {
       <section aria-labelledby="home-calculators" className={cardClassName}>
         <SectionHeader
           id="home-calculators"
-          title="Calculators"
-          description="Electrical calculators with the formula, a worked example and sources."
-          count={`${CALCULATORS.length} calculators`}
+          title={t('Calculators')}
+          description={t('Electrical calculators with the formula, a worked example and sources.')}
+          count={t.plural(CALCULATORS.length, '{count} calculator', '{count} calculators')}
         />
         <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {CALCULATORS.map((calculator) => {
@@ -96,7 +100,7 @@ export function HomeBrowseLinks() {
                     <Icon className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <span className="text-sm font-semibold leading-tight text-foreground transition group-hover:text-primary">
-                    {calculator.title}
+                    {t(calculator.title)}
                   </span>
                 </Link>
               </li>
@@ -108,14 +112,14 @@ export function HomeBrowseLinks() {
       <section aria-labelledby="home-browse-categories" className={cardClassName}>
         <SectionHeader
           id="home-browse-categories"
-          title="Browse by category"
-          description="Reference tables, popular pairs and FAQs for each type of measurement."
-          count={`${categoryDisplayOrder.length} categories`}
+          title={t('Browse by category')}
+          description={t('Reference tables, popular pairs and FAQs for each type of measurement.')}
+          count={t.plural(categoryDisplayOrder.length, '{count} category', '{count} categories')}
         />
         <div className="mt-4 space-y-4">
           {categorySections.map((section) => (
             <div key={section.name}>
-              <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{section.name}</h3>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{names.section(section.name)}</h3>
               <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
                 {section.links.map((link) => (
                   <li key={link.category}>
@@ -125,9 +129,9 @@ export function HomeBrowseLinks() {
                       </span>
                       <span className="flex min-w-0 flex-col">
                         <span className="text-sm font-semibold leading-tight text-foreground transition group-hover:text-primary">
-                          {link.label}
+                          {names.category(link.category, link.label)}
                         </span>
-                        <span className="text-xs text-muted-foreground">{link.detail}</span>
+                        <span className="text-xs text-muted-foreground">{countDetail(link.category, link.count)}</span>
                       </span>
                     </Link>
                   </li>
@@ -141,9 +145,9 @@ export function HomeBrowseLinks() {
       <section aria-labelledby="home-popular-conversions" className={cardClassName}>
         <SectionHeader
           id="home-popular-conversions"
-          title="Popular conversions"
-          description="Jump straight to a dedicated page with a calculator, reference table and worked examples."
-          count={`${pairLinks.length} pairs`}
+          title={t('Popular conversions')}
+          description={t('Jump straight to a dedicated page with a calculator, reference table and worked examples.')}
+          count={t.plural(pairLinks.length, '{count} pair', '{count} pairs')}
         />
         <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-4">
           {pairLinks.map((link) => (
@@ -151,7 +155,7 @@ export function HomeBrowseLinks() {
               <Link href={link.href} className={tileClassName}>
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                   <span className="text-sm font-semibold leading-tight text-foreground transition group-hover:text-primary">
-                    {link.label}
+                    {t(link.label)}
                   </span>
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <UnitIcon category={link.category} className="h-3.5 w-3.5 shrink-0 text-primary/80" aria-hidden="true" />

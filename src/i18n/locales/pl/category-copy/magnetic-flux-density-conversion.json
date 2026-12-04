@@ -1,0 +1,30 @@
+{
+  "title": "Przelicznik indukcji magnetycznej (tesla, gaus)",
+  "heroTagline": "Przeliczaj tesle, gausy, militesle, mikrotesle i miligausy.",
+  "description": "Indukcja magnetyczna (pole B) to wartość, którą odczytuje magnetometr, gaussmetr lub miernik pola EMF. Ta strona przelicza tesle z układu SI na gausy z układu CGS i ich ułamki.",
+  "intro": "Rezonanse magnetyczne i magnesy laboratoryjne podaje się w teslach (T), magnesy trwałe w gausach (G) lub kilogausach (kG), pole Ziemi w mikroteslach (µT) lub nanoteslach (nT), a ekspozycję na pole EMF w miligausach (mG). Jeden tesla to dokładnie 10\u00a0000 gausów. Wszystkie poniższe jednostki przeliczane są przez teslę (T).",
+  "quickTips": [
+    "1 T = 10\u00a0000 G, a 1 mT = 10 G.",
+    "1 µT = 10 mG: odczyt EMF 2 mG to 0,2 µT.",
+    "Wielkie G samo oznacza gaus, a małe g gram; T to tesla, a t tona."
+  ],
+  "useCases": [
+    "Przeliczanie pól magnesów i tomografów MRI między T i G.",
+    "Odczytywanie wyników miernika EMF w mG lub µT.",
+    "Praca z danymi geomagnetycznymi w nT."
+  ],
+  "seo": {
+    "title": "Przelicznik tesli na gausy (T, G, mT, µT, mG)",
+    "description": "Przeliczaj indukcję magnetyczną między teslami, gausami, kilogausami, militeslami, mikroteslami, nanoteslami i miligausami, z dokładnym 1 T = 10\u00a0000 G."
+  },
+  "faq": [
+    {
+      "question": "Ile gausów jest w tesli?",
+      "answer": "Dokładnie 10\u00a0000. Zatem tomograf MRI 1,5 T to 15\u00a0000 G, a magnes 3000 G to 0,3 T."
+    },
+    {
+      "question": "Jak zamienić miligausy na mikrotesle?",
+      "answer": "Podziel przez 10: 1 mG = 0,1 µT, więc 5 mG to 0,5 µT, a 1 µT to 10 mG."
+    }
+  ]
+}

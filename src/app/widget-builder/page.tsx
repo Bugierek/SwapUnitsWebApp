@@ -15,9 +15,15 @@ import { useRouter } from "next/navigation";
 import { ArrowUpRight, Copy } from "lucide-react";
 import { UnitIcon } from "@/components/unit-icon";
 import { Separator } from "@/components/ui/separator";
+import { renderTemplate } from "@/i18n/render-template";
+import { useT, useNames, useLocale } from "@/i18n/hooks";
+import { LOCALES, LOCALE_INFO, DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 
 export default function WidgetBuilderPage() {
   const router = useRouter();
+  const t = useT();
+  const names = useNames();
+  const { locale } = useLocale();
   const { history, clearHistory, isLoading: isLoadingHistory } = useConversionHistory();
   const { favorites, removeFavorite, clearAllFavorites, isLoadingFavorites } = useFavorites();
 
@@ -98,6 +104,12 @@ export default function WidgetBuilderPage() {
     // Keyed as `${category}:${symbol}`; empty means "include all units" for that category.
     return {};
   });
+  const [embedLang, setEmbedLang] = React.useState<Locale>(locale);
+  const [langTouched, setLangTouched] = React.useState(false);
+  // The embed language follows the page's language until the visitor picks one for the widget.
+  React.useEffect(() => {
+    if (!langTouched) setEmbedLang(locale);
+  }, [locale, langTouched]);
   const [width, setWidth] = React.useState("100%");
   const [height, setHeight] = React.useState("550px");
   const [fxHistoryEnabled, setFxHistoryEnabled] = React.useState(false);
@@ -163,8 +175,9 @@ export default function WidgetBuilderPage() {
     if (fxSparklineEnabled) params.set("fxSparkline", "1");
     if (fxChartEnabled) params.set("fxChartPosition", fxChartPosition);
     if (fxSparklineEnabled) params.set("fxSparklinePosition", fxSparklinePosition);
+    if (embedLang !== DEFAULT_LOCALE) params.set("lang", embedLang);
     return params.toString();
-  }, [chosenCategories, effectiveUnits, width, height, fxHistoryEnabled, fxChartEnabled, fxSparklineEnabled, fxChartPosition, fxSparklinePosition]);
+  }, [chosenCategories, effectiveUnits, width, height, fxHistoryEnabled, fxChartEnabled, fxSparklineEnabled, fxChartPosition, fxSparklinePosition, embedLang]);
 
   const embedBaseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com').replace(/\/$/, '');
   const iframeSrc = `${embedBaseUrl}/widget?${query}`;
@@ -211,22 +224,24 @@ export default function WidgetBuilderPage() {
       />
       <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 pb-12 pt-8 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-3 text-left">
-          <h1 className="text-2xl font-semibold text-foreground">Widget builder</h1>
+          <h1 className="text-2xl font-semibold text-foreground">{t("Widget builder")}</h1>
           <p className="text-sm text-muted-foreground">
-            Build a customized SwapUnits widget. Choose categories and units to include, adjust the size, then copy the iframe code.{" "}
-            <span className="font-semibold text-primary">Powered by SwapUnits</span> branding is included automatically.
+            {t("Build a customized SwapUnits widget. Choose categories and units to include, adjust the size, then copy the iframe code.")}{" "}
+            {renderTemplate(t("{brand} branding is included automatically."), {
+              brand: <span className="font-semibold text-primary">{t("Powered by SwapUnits")}</span>,
+            })}
           </p>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-[3.2fr_2.3fr] xl:grid-cols-[3.6fr_2.6fr]">
             <Card className="border-border/60 bg-card/90">
               <CardHeader>
-                <CardTitle>Configure</CardTitle>
+                <CardTitle>{t("Configure")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-10">
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Categories</h3>
+                <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("Categories")}</h3>
                 <label className="flex items-center gap-2 text-xs text-foreground">
                   <input
                     type="checkbox"
@@ -245,7 +260,7 @@ export default function WidgetBuilderPage() {
                     }}
                     className="h-4 w-4"
                   />
-                  <span className="font-semibold">All</span>
+                  <span className="font-semibold">{t("All")}</span>
                 </label>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -262,7 +277,7 @@ export default function WidgetBuilderPage() {
                     />
                     <span className="flex items-center gap-2">
                       <UnitIcon category={cat as UnitCategory} className="h-4 w-4 text-primary" aria-hidden="true" />
-                      {unitData[cat as UnitCategory].name}
+                      {names.category(cat, unitData[cat as UnitCategory].name)}
                     </span>
                   </label>
                 ))}
@@ -272,9 +287,9 @@ export default function WidgetBuilderPage() {
             <Separator className="border-border/60" />
 
             <div className="space-y-2">
-              <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Units (optional)</h3>
+              <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("Units (optional)")}</h3>
               <p className="text-xs text-muted-foreground">
-                Leave all unchecked to include every unit in the selected categories. Checkboxes narrow the list.
+                {t("Leave all unchecked to include every unit in the selected categories. Checkboxes narrow the list.")}
               </p>
               <div className="space-y-3 overflow-y-auto rounded-lg border border-border/50 p-3" style={{ maxHeight: '29em' }}>
                 {CATEGORY_ORDER
@@ -283,7 +298,7 @@ export default function WidgetBuilderPage() {
                   <div key={`units-${cat}`} className="space-y-1">
                     <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">
                       <UnitIcon category={cat as UnitCategory} className="h-4 w-4 text-primary" aria-hidden="true" />
-                      {unitData[cat as UnitCategory].name}
+                      {names.category(cat, unitData[cat as UnitCategory].name)}
                     </p>
                     <div className="grid grid-cols-1 gap-1 sm:grid-cols-2">
                       {unitData[cat as UnitCategory].units.map((u) => (
@@ -301,7 +316,7 @@ export default function WidgetBuilderPage() {
                               className="h-4 w-4"
                             />
                             <span className="truncate">
-                              {u.name} ({u.symbol})
+                              {names.unit(cat, u.symbol, u.name)} ({u.symbol})
                             </span>
                           </label>
                         ))}
@@ -309,7 +324,7 @@ export default function WidgetBuilderPage() {
                     {cat === 'Currency' && (
                       <div className="mt-3 space-y-2 rounded border border-border/60 bg-card/70 px-2 py-2">
                         <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-muted-foreground">
-                          Currency options
+                          {t("Currency options")}
                         </p>
                         <label className="flex items-center gap-2 text-sm text-foreground">
                           <input
@@ -318,7 +333,7 @@ export default function WidgetBuilderPage() {
                             onChange={(e) => setFxHistoryEnabled(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <span>Historical exchange rates (calendar picker)</span>
+                          <span>{t("Historical exchange rates (calendar picker)")}</span>
                         </label>
                         <label className="flex items-center gap-2 text-sm text-foreground">
                           <input
@@ -327,11 +342,11 @@ export default function WidgetBuilderPage() {
                             onChange={(e) => setFxSparklineEnabled(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <span>Show mini chart (sparkline)</span>
+                          <span>{t("Show mini chart (sparkline)")}</span>
                         </label>
                         {fxSparklineEnabled && (
                           <div className="ml-6 space-y-1">
-                            <p className="text-xs text-muted-foreground">Sparkline position:</p>
+                            <p className="text-xs text-muted-foreground">{t("Sparkline position:")}</p>
                             <label className="flex items-center gap-2 text-sm text-foreground">
                               <input
                                 type="radio"
@@ -341,7 +356,7 @@ export default function WidgetBuilderPage() {
                                 onChange={() => setFxSparklinePosition("above")}
                                 className="h-4 w-4"
                               />
-                              <span>Above converter</span>
+                              <span>{t("Above converter")}</span>
                             </label>
                             <label className="flex items-center gap-2 text-sm text-foreground">
                               <input
@@ -352,7 +367,7 @@ export default function WidgetBuilderPage() {
                                 onChange={() => setFxSparklinePosition("below")}
                                 className="h-4 w-4"
                               />
-                              <span>Below converter</span>
+                              <span>{t("Below converter")}</span>
                             </label>
                           </div>
                         )}
@@ -363,11 +378,11 @@ export default function WidgetBuilderPage() {
                             onChange={(e) => setFxChartEnabled(e.target.checked)}
                             className="h-4 w-4"
                           />
-                          <span>Show full history chart</span>
+                          <span>{t("Show full history chart")}</span>
                         </label>
                         {fxChartEnabled && (
                           <div className="ml-6 space-y-1">
-                            <p className="text-xs text-muted-foreground">Chart position:</p>
+                            <p className="text-xs text-muted-foreground">{t("Chart position:")}</p>
                             <label className="flex items-center gap-2 text-sm text-foreground">
                               <input
                                 type="radio"
@@ -377,7 +392,7 @@ export default function WidgetBuilderPage() {
                                 onChange={() => setFxChartPosition("above")}
                                 className="h-4 w-4"
                               />
-                              <span>Above converter</span>
+                              <span>{t("Above converter")}</span>
                             </label>
                             <label className="flex items-center gap-2 text-sm text-foreground">
                               <input
@@ -388,7 +403,7 @@ export default function WidgetBuilderPage() {
                                 onChange={() => setFxChartPosition("below")}
                                 className="h-4 w-4"
                               />
-                              <span>Below converter</span>
+                              <span>{t("Below converter")}</span>
                             </label>
                           </div>
                         )}
@@ -402,14 +417,35 @@ export default function WidgetBuilderPage() {
             <Separator className="border-border/60" />
 
             <div className="space-y-2">
-              <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Widget size</h3>
+              <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("Language")}</h3>
+              <select
+                value={embedLang}
+                onChange={(e) => {
+                  setEmbedLang(e.target.value as Locale);
+                  setLangTouched(true);
+                }}
+                aria-label={t("Language")}
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-64"
+              >
+                {LOCALES.map((code) => (
+                  <option key={code} value={code}>
+                    {LOCALE_INFO[code].name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Separator className="border-border/60" />
+
+            <div className="space-y-2">
+              <h3 className="text-[0.85rem] font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t("Widget size")}</h3>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <label className="flex flex-col gap-1 text-sm text-foreground">
-                  Width
+                  {t("Width")}
                   <Input value={width} onChange={(e) => setWidth(e.target.value)} />
                 </label>
                 <label className="flex flex-col gap-1 text-sm text-foreground">
-                  Height
+                  {t("Height")}
                   <Input value={height} onChange={(e) => setHeight(e.target.value)} placeholder="550" />
                 </label>
               </div>
@@ -421,7 +457,7 @@ export default function WidgetBuilderPage() {
           <Card className="border-border/60 bg-card/90 md:min-h-[360px]">
             <CardHeader>
               <div className="flex items-center justify-between gap-3">
-                <CardTitle>Embed code</CardTitle>
+                <CardTitle>{t("Embed code")}</CardTitle>
                 <button
                   type="button"
                   onClick={async () => {
@@ -434,17 +470,17 @@ export default function WidgetBuilderPage() {
                     }
                   }}
                   className="inline-flex items-center gap-2 rounded-lg border border-border/60 px-3 py-1.5 text-xs font-medium text-foreground transition hover:border-primary/60 hover:text-primary"
-                  aria-label="Copy iframe code"
+                  aria-label={t("Copy iframe code")}
                 >
                   {copyState === "success" ? (
                     <>
                       <span className="text-emerald-500">✓</span>
-                      Copied
+                      {t("Copied")}
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" aria-hidden="true" />
-                      Copy
+                      {t("Copy")}
                     </>
                   )}
                 </button>
@@ -452,13 +488,13 @@ export default function WidgetBuilderPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <Textarea value={iframeCode} readOnly className="h-48 md:h-64 text-xs font-mono break-all" />
-              <p className="text-xs text-muted-foreground">Powered by SwapUnits</p>
+              <p className="text-xs text-muted-foreground">{t("Powered by SwapUnits")}</p>
             </CardContent>
           </Card>
 
           <Card className="border-dashed border-primary/40 bg-card/70">
             <CardHeader>
-              <CardTitle>Preview</CardTitle>
+              <CardTitle>{t("Preview")}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               {(() => {
@@ -497,11 +533,10 @@ export default function WidgetBuilderPage() {
                 );
               })()}
               <p className="text-xs text-muted-foreground">
-                This is the live widget with your current selections.
+                {t("This is the live widget with your current selections.")}
               </p>
               <p className="text-xs text-muted-foreground">
-                To embed: copy the iframe code above and paste it into your site where you want the converter to appear. The width/height and selected
-                categories/units are encoded in the iframe URL.
+                {t("To embed: copy the iframe code above and paste it into your site where you want the converter to appear. The width/height and selected categories/units are encoded in the iframe URL.")}
               </p>
               <div className="flex justify-end">
                 <a
@@ -510,7 +545,7 @@ export default function WidgetBuilderPage() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-lg border border-border/60 px-3 py-2 text-sm font-medium text-primary transition hover:border-primary/70 hover:bg-primary/5"
                 >
-                  Open full preview
+                  {t("Open full preview")}
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>

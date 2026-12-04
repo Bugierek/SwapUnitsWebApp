@@ -1,0 +1,50 @@
+{
+  "title": "Zużycie paliwa i efektywność: tabela jednostek",
+  "heroTagline": "Porównuj MPG, L/100 km i efektywność aut elektrycznych bez psucia wzorów.",
+  "description": "Jednostki zużycia paliwa przełączają się między „dystansem na jednostkę paliwa” a „paliwem na jednostkę dystansu”. Ten przewodnik wyjaśnia różnicę i pokazuje, jak przechodzić między nimi.",
+  "intro": "Skorzystaj z tabel, aby porównać wartości dla pojazdów spalinowych z miarami efektywności pojazdów elektrycznych. Zwracaj uwagę, czy w danej jednostce lepszy jest wyższy, czy niższy wynik, i przeliczaj odpowiednio.",
+  "quickTips": [
+    "Wyższa wartość jest lepsza dla km/L lub MPG. Niższa jest lepsza dla L/100 km lub kWh/100 km. Tabele przeliczeń pokazują, który kierunek oznacza wzrost efektywności.",
+    "Aby przeliczyć MPG (USA) na L/100 km, podziel 235,214 przez wartość MPG.",
+    "Kierowcy aut elektrycznych często porównują mi/kWh. Pomnóż przez 0,621371, aby przejść między kilometrami a milami w statystykach efektywności."
+  ],
+  "useCases": [
+    "Analitycy motoryzacyjni porównujący flotowe cele efektywności na rynkach podających MPG, km/L lub L/100 km.",
+    "Właściciele aut elektrycznych analizujący rachunki za prąd w kWh, gdy planery tras pokazują zużycie energii w mi/kWh.",
+    "Zespoły ds. zrównoważonego rozwoju w firmach zbierające dane o paliwie różnych marek w jednym globalnym raporcie."
+  ],
+  "seo": {
+    "title": "Przelicznik zużycia paliwa (MPG ⇄ L/100 km ⇄ km/L)",
+    "description": "Poznaj efektywność aut spalinowych i elektrycznych dzięki zestawieniom przeliczeń między MPG, L/100 km, km/L i kWh/100 km."
+  },
+  "faq": [
+    {
+      "question": "Dlaczego w przypadku niektórych jednostek zużycia paliwa lepsze są niższe liczby?",
+      "answer": "Jednostki takie jak L/100 km czy kWh/100 km mierzą zużycie na dystans, więc niższe wartości oznaczają mniejsze zużycie energii. Jednostki takie jak MPG czy km/L mierzą dystans na paliwo, więc lepsze są wyższe wartości."
+    },
+    {
+      "question": "Jak porównać MPG amerykańskie z brytyjskim?",
+      "answer": "Galony brytyjskie (imperialne) są większe. Aby przeliczyć amerykańskie MPG na brytyjskie, pomnóż przez 1,20095. Przeliczenie odwrotne polega na dzieleniu przez ten sam współczynnik."
+    },
+    {
+      "question": "Co oprócz mi/kWh powinni obserwować kierowcy aut elektrycznych?",
+      "answer": "Uwzględnij sprawność ładowania i temperaturę otoczenia. Zimna pogoda i jazda z dużą prędkością obniżają mi/kWh, nawet jeśli deklarowane zużycie pozostaje takie samo."
+    },
+    {
+      "question": "Jaki wynik kWh/100km lub mi/kWh jest dobry dla auta elektrycznego?",
+      "answer": "Orientacyjnie: sprawne sedany i małe crossovery zużywają 14–18 kWh/100km (około 3,7–4,6 mi/kWh), SUV-y średniej wielkości 18–24 kWh/100km (2,7–3,7 mi/kWh), a większe pickupy lub SUV-y często przekraczają 24 kWh/100km (poniżej 2,7 mi/kWh). Niższe kWh/100km i wyższe mi/kWh oznaczają lepszą efektywność."
+    },
+    {
+      "question": "Dlaczego rzeczywista efektywność mojego auta elektrycznego różni się od deklarowanej?",
+      "answer": "Zimna pogoda, jazda z autostradowymi prędkościami, użycie klimatyzacji i ogrzewania oraz degradacja akumulatora zwiększają rzeczywiste zużycie ponad deklarowaną wartość z testu (zwykle przy łagodnej pogodzie i umiarkowanej prędkości). W zimnych warunkach różnica rzędu 20–30% jest częsta."
+    },
+    {
+      "question": "Jak oszacować zasięg na podstawie efektywności?",
+      "answer": "Podziel użyteczną pojemność akumulatora (kWh) przez zużycie na 100 km lub 100 mil, a następnie pomnóż przez 100. Na przykład akumulator 60 kWh przy 18 kWh/100km daje zasięg około 333 km."
+    },
+    {
+      "question": "Dlaczego przeliczenie z paliwa na prąd tutaj nie zgadza się z MPGe na etykiecie EPA?",
+      "answer": "Konsumencka etykieta MPGe agencji EPA używa stałego współczynnika równoważności energii (33 705 Wh na galon benzyny), wyprowadzonego z pięciocyklowych testów na hamowni. Osobna, niezwiązana wartość, czyli Petroleum Equivalency Factor, używana wyłącznie do zaliczania zgodności producentów z wymogami zużycia paliwa, jest stopniowo obniżana z 82 049 Wh/galon w kierunku 28 996 Wh/galon do roku modelowego 2030. Obie stałe służą różnym celom i często się je myli."
+    }
+  ]
+}

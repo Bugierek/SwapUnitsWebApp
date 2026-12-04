@@ -20,6 +20,11 @@ import { SI_MULTIPLES, SI_SUBMULTIPLES, ALL_SI_PREFIXES } from '@/lib/si-prefixe
 import { getConversionSources } from '@/lib/conversion-sources';
 import { formatConversionValue } from '@/lib/number-format';
 import { cn } from '@/lib/utils';
+import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
+import { DocumentTitle } from '@/i18n/components';
+import { msg } from '@/i18n/translate';
+import { renderTemplate } from '@/i18n/render-template';
+import { toDisplayInput, toInputValue } from '@/i18n/numbers';
 
 const formatValue = (exp: number) => `10${exp >= 0 ? `^${exp}` : `^(${exp})`}`;
 
@@ -27,6 +32,11 @@ const formatNumber = (value: number): string =>
   formatConversionValue(value, { precisionBoost: 0 }).formatted;
 
 export default function NistSiTenfoldPage() {
+  const t = useT();
+  const names = useNames();
+  const numbers = useNumbers();
+  const { locale } = useLocale();
+  const prefixName = (prefix: { symbol: string; prefix: string }) => names.unit('SI Prefixes', prefix.symbol, prefix.prefix);
   const prefixOptions = React.useMemo(() => [...ALL_SI_PREFIXES].sort((a, b) => b.exponent - a.exponent), []);
   const searchParams = useSearchParams();
   const searchParamsKey = searchParams.toString();
@@ -53,11 +63,11 @@ export default function NistSiTenfoldPage() {
   }, [numericValue, fromPrefix.exponent, toPrefix.exponent, isValueValid]);
 
   const formattedInput = isValueValid
-    ? formatNumber(numericValue)
+    ? numbers.text(formatNumber(numericValue))
     : inputValue.trim() === ''
       ? '—'
       : inputValue.trim();
-  const formattedOutput = computed !== null && isValueValid ? formatNumber(computed) : '—';
+  const formattedOutput = computed !== null && isValueValid ? numbers.text(formatNumber(computed)) : '—';
   const fromValueFieldId = React.useId();
   const fromPrefixTriggerId = React.useId();
   const toPrefixTriggerId = React.useId();
@@ -112,6 +122,8 @@ export default function NistSiTenfoldPage() {
     <div className="relative flex min-h-screen flex-col bg-background">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.12),transparent_55%),_radial-gradient(ellipse_at_bottom,_rgba(14,165,233,0.08),transparent_60%)]" />
 
+      <DocumentTitle title={msg('NIST SI prefix table')} />
+
       <SiteTopbar
         history={siHistory}
         isLoadingHistory={isLoadingHistory}
@@ -124,21 +136,21 @@ export default function NistSiTenfoldPage() {
             <ol className="flex flex-wrap items-center gap-2">
               <li>
                 <Link href="/" className="transition hover:text-primary">
-                  Home
+                  {t('Home')}
                 </Link>
               </li>
               <li aria-hidden="true">/</li>
               <li>
-                <span className="text-foreground">NIST SI prefix table</span>
+                <span className="text-foreground">{t('NIST SI prefix table')}</span>
               </li>
             </ol>
           </nav>
 
           <header className="space-y-2 text-center">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-muted-foreground">NIST SP 330</p>
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground">Decimal Multiples & Submultiples of SI Units</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-foreground">{t('Decimal Multiples & Submultiples of SI Units')}</h1>
             <p className="text-sm text-muted-foreground">
-              Table 3 from the NIST Guide for the Use of the International System of Units (SI) lists precise decimal scaling factors. Use it whenever you need to convert between kilo-, milli-, micro-, or larger prefixes without guessing.
+              {t('Table 3 from the NIST Guide for the Use of the International System of Units (SI) lists precise decimal scaling factors. Use it whenever you need to convert between kilo-, milli-, micro-, or larger prefixes without guessing.')}
             </p>
           </header>
 
@@ -147,15 +159,14 @@ export default function NistSiTenfoldPage() {
               href="/"
               className="inline-flex items-center gap-2 rounded-full border border-border/60 bg-background px-4 py-2 text-sm font-semibold text-foreground transition hover:border-primary/60 hover:text-primary"
             >
-              Back to main converter
+              {t('Back to main converter')}
             </Link>
           </div>
 
           <section className="rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-foreground">Quick prefix converter</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t('Quick prefix converter')}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Enter a magnitude, pick any prefix on either side, and the converter will scale it using the
-              exact powers of ten defined in Table 3.
+              {t('Enter a magnitude, pick any prefix on either side, and the converter will scale it using the exact powers of ten defined in Table 3.')}
             </p>
             <div className="mt-4 grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
               <div className="space-y-2">
@@ -163,15 +174,15 @@ export default function NistSiTenfoldPage() {
                   htmlFor={fromValueFieldId}
                   className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
                 >
-                  From
+                  {t('From')}
                 </label>
                 <div className="flex h-12 items-center rounded-xl border border-border/60 bg-background">
                   <Input
                     id={fromValueFieldId}
                     name="si-prefix-value"
-                    value={inputValue}
-                    onChange={(event) => setInputValue(event.target.value)}
-                    placeholder="Enter number"
+                    value={toDisplayInput(inputValue, locale)}
+                    onChange={(event) => setInputValue(toInputValue(event.target.value, locale))}
+                    placeholder={t('Enter number')}
                     className="h-full flex-1 min-w-[160px] border-0 bg-transparent px-4 text-base font-semibold text-foreground shadow-none focus-visible:ring-0 focus-visible:ring-offset-0"
                   />
                   <Select
@@ -185,14 +196,14 @@ export default function NistSiTenfoldPage() {
                     <SelectTrigger
                       id={fromPrefixTriggerId}
                       className="h-full min-w-[140px] rounded-none border-l border-border/60 bg-transparent px-4 text-sm font-semibold text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
-                      aria-label="Select the starting SI prefix"
+                      aria-label={t('Select the starting SI prefix')}
                     >
-                      <SelectValue placeholder="Prefix" />
+                      <SelectValue placeholder={t('Prefix')} />
                     </SelectTrigger>
                     <SelectContent>
                       {prefixOptions.map((opt) => (
                         <SelectItem key={opt.symbol} value={opt.symbol}>
-                          {opt.prefix} ({opt.symbol}) · {formatValue(opt.exponent)}
+                          {prefixName(opt)} ({opt.symbol}) · {formatValue(opt.exponent)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -209,7 +220,7 @@ export default function NistSiTenfoldPage() {
                     setIsSwapped((prev) => !prev);
                   }}
                   className="h-12 w-full inline-flex items-center justify-center rounded-[1.75rem] border-0 p-0 text-primary text-base font-semibold transition hover:bg-primary/5 sm:w-14"
-                  aria-label="Swap prefixes"
+                  aria-label={t('Swap prefixes')}
                 >
                   <svg
                     width="18"
@@ -235,7 +246,7 @@ export default function NistSiTenfoldPage() {
                   htmlFor={toPrefixTriggerId}
                   className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground"
                 >
-                  To
+                  {t('To')}
                 </label>
                 <div className="flex h-12 items-center rounded-xl border border-border/60 bg-secondary/60">
                   <div className="flex-1 min-w-[160px] px-4 text-base font-semibold text-foreground">
@@ -252,14 +263,14 @@ export default function NistSiTenfoldPage() {
                     <SelectTrigger
                       id={toPrefixTriggerId}
                       className="h-full min-w-[140px] rounded-none border-l border-border/60 bg-transparent px-4 text-sm font-semibold text-foreground focus-visible:ring-0 focus-visible:ring-offset-0"
-                      aria-label="Select the target SI prefix"
+                      aria-label={t('Select the target SI prefix')}
                     >
-                      <SelectValue placeholder="Prefix" />
+                      <SelectValue placeholder={t('Prefix')} />
                     </SelectTrigger>
                     <SelectContent>
                       {prefixOptions.map((opt) => (
                         <SelectItem key={opt.symbol} value={opt.symbol}>
-                          {opt.prefix} ({opt.symbol}) · {formatValue(opt.exponent)}
+                          {prefixName(opt)} ({opt.symbol}) · {formatValue(opt.exponent)}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -271,15 +282,15 @@ export default function NistSiTenfoldPage() {
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold">
                   {isValueValid
-                    ? `${formattedInput} ${fromPrefix.prefix} = ${formattedOutput} ${toPrefix.prefix}`
-                    : 'Enter a valid number to see the conversion.'}
+                    ? `${formattedInput} ${prefixName(fromPrefix)} = ${formattedOutput} ${prefixName(toPrefix)}`
+                    : t('Enter a valid number to see the conversion.')}
                 </span>
                 <button
                   type="button"
                   onClick={async () => {
                 if (!isValueValid || computed === null) return;
                 await navigator.clipboard.writeText(
-                  `${formattedInput} ${fromPrefix.prefix} = ${formattedOutput} ${toPrefix.prefix}`,
+                  `${formattedInput} ${prefixName(fromPrefix)} = ${formattedOutput} ${prefixName(toPrefix)}`,
                 );
                 addHistoryItem({
                   category: 'SI Prefixes',
@@ -299,7 +310,7 @@ export default function NistSiTenfoldPage() {
               }}
                   disabled={!isValueValid || computed === null}
                   className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-primary/40 text-primary transition hover:bg-primary/10 disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label="Copy textual result"
+                  aria-label={t('Copy textual result')}
                 >
                   {copyState === 'success' ? (
                     <Check className="h-4 w-4 text-emerald-500" />
@@ -312,9 +323,9 @@ export default function NistSiTenfoldPage() {
             {conversionSources.length > 0 && (
               <details className="mt-5 rounded-2xl border border-border/60 bg-background px-4 py-3 text-xs text-muted-foreground">
                 <summary className="flex cursor-pointer items-center justify-between gap-2 text-sm font-semibold text-foreground">
-                  Conversion sources
+                  {t('Conversion sources')}
                   <span className="text-xs font-normal text-muted-foreground">
-                    Tap or click to view references
+                    {t('Tap or click to view references')}
                   </span>
                 </summary>
                 <ul className="mt-3 space-y-3">
@@ -330,7 +341,7 @@ export default function NistSiTenfoldPage() {
                           rel="noreferrer noopener"
                           className="font-semibold text-primary underline-offset-2 hover:underline"
                         >
-                          View source
+                          {t('View source')}
                         </a>
                         {source.id === 'nist-guide-si' && (
                           <>
@@ -340,7 +351,7 @@ export default function NistSiTenfoldPage() {
                               href="/standards/nist-si-tenfold"
                               className="font-semibold text-primary underline-offset-2 hover:underline"
                             >
-                              View SI table
+                              {t('View SI table')}
                             </Link>
                           </>
                         )}
@@ -353,19 +364,19 @@ export default function NistSiTenfoldPage() {
           </section>
 
           <section className="rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-foreground">Decimal Multiples</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t('Decimal Multiples')}</h2>
             <table className="mt-4 w-full table-auto text-left text-sm">
               <thead>
                 <tr className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                  <th className="py-2">Prefix</th>
-                  <th className="py-2">Symbol</th>
-                  <th className="py-2">Factor</th>
+                  <th className="py-2">{t('Prefix')}</th>
+                  <th className="py-2">{t('Symbol')}</th>
+                  <th className="py-2">{t('Factor')}</th>
                 </tr>
               </thead>
               <tbody>
             {SI_MULTIPLES.map((row) => (
                   <tr key={row.prefix} className="border-t border-border/40 text-sm">
-                    <td className="py-2 font-medium text-foreground">{row.prefix}</td>
+                    <td className="py-2 font-medium text-foreground">{prefixName(row)}</td>
                     <td className="py-2 text-muted-foreground">{row.symbol}</td>
                     <td className="py-2 text-foreground">{formatValue(row.exponent)}</td>
                   </tr>
@@ -375,19 +386,19 @@ export default function NistSiTenfoldPage() {
           </section>
 
           <section className="rounded-3xl border border-border/60 bg-card px-6 py-6 shadow-sm">
-            <h2 className="text-xl font-semibold text-foreground">Decimal Submultiples</h2>
+            <h2 className="text-xl font-semibold text-foreground">{t('Decimal Submultiples')}</h2>
             <table className="mt-4 w-full table-auto text-left text-sm">
               <thead>
                 <tr className="text-xs uppercase tracking-[0.2em] text-muted-foreground">
-                  <th className="py-2">Prefix</th>
-                  <th className="py-2">Symbol</th>
-                  <th className="py-2">Factor</th>
+                  <th className="py-2">{t('Prefix')}</th>
+                  <th className="py-2">{t('Symbol')}</th>
+                  <th className="py-2">{t('Factor')}</th>
                 </tr>
               </thead>
               <tbody>
             {SI_SUBMULTIPLES.map((row) => (
                   <tr key={row.prefix} className="border-t border-border/40 text-sm">
-                    <td className="py-2 font-medium text-foreground">{row.prefix}</td>
+                    <td className="py-2 font-medium text-foreground">{prefixName(row)}</td>
                     <td className="py-2 text-muted-foreground">{row.symbol}</td>
                     <td className="py-2 text-foreground">{formatValue(row.exponent)}</td>
                   </tr>
@@ -398,11 +409,13 @@ export default function NistSiTenfoldPage() {
 
           <section className="text-center text-xs text-muted-foreground">
             <p>
-              Source: NIST Special Publication 330. Return to{' '}
-              <Link href="https://www.nist.gov/pml/special-publication-330" className="text-primary underline-offset-2 hover:underline">
-                nist.gov/pml/special-publication-330
-              </Link>
-              .
+              {renderTemplate(t('Source: NIST Special Publication 330. Return to {link}.'), {
+                link: (
+                  <Link href="https://www.nist.gov/pml/special-publication-330" className="text-primary underline-offset-2 hover:underline">
+                    nist.gov/pml/special-publication-330
+                  </Link>
+                ),
+              })}
             </p>
           </section>
         </div>

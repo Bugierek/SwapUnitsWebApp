@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils"; // Import cn utility
 import { GoogleAnalytics } from "@/components/google-analytics"; // Import GoogleAnalytics
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
+import { LocaleProvider } from "@/i18n/locale-provider";
+import { localeInitScript } from "@/i18n/config";
 import { buildWebsiteJsonLd, buildOrganizationJsonLd } from "@/lib/structured-data";
 import { unitData } from "@/lib/unit-data";
 
@@ -118,6 +120,9 @@ const backgroundStyle = `
     background-color: inherit;
     color: inherit;
   }
+  html[data-locale-pending] body {
+    visibility: hidden;
+  }
   html[data-theme-preference="dark"] {
     background-color: ${DARK_BG};
     color: #e2e8f0;
@@ -157,6 +162,10 @@ export default function RootLayout({
           id="swapunits-theme-init"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
         />
+        <script
+          id="swapunits-locale-init"
+          dangerouslySetInnerHTML={{ __html: localeInitScript }}
+        />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWebsiteJsonLd()) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildOrganizationJsonLd()) }} />
       </head>
@@ -167,9 +176,11 @@ export default function RootLayout({
           )}
       >
         <ThemeProvider>
-          <GoogleAnalytics />
-          <Toaster />
-          {children}
+          <LocaleProvider>
+            <GoogleAnalytics />
+            <Toaster />
+            {children}
+          </LocaleProvider>
         </ThemeProvider>
       </body>
     </html>
