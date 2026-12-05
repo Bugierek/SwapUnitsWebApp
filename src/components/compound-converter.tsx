@@ -1,8 +1,9 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from '@/i18n/link';
+import { useSearchParams } from 'next/navigation';
+import { useLocaleRouter } from '@/i18n/link';
 import { ArrowRight, ArrowUpRight, Check, Copy, Info, Lightbulb, TriangleAlert } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -245,7 +246,7 @@ function ErrorCard({ error }: { error: CompoundError }) {
 export function CompoundConverter() {
   const t = useT();
   const sayIt = useSay();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [input, setInput] = React.useState('');
   const [submitted, setSubmitted] = React.useState<string | null>(null);
 

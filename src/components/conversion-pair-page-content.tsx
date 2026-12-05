@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/i18n/link';
+import { useLocaleRouter } from '@/i18n/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import type { CategoryInfo } from '@/lib/category-info';
@@ -59,10 +59,6 @@ type ConversionPairPageContentProps = {
   quickTableHint: PairMessage[];
   /** Server-rendered rate line for currency pages, e.g. "1 USD = 0.92 EUR · 1 EUR = 1.08 USD (...)". */
   rateSummary?: PairMessage[] | null;
-  /** The answer part of the page title ("1 kg = 2.20462 lb"), for the translated tab title. */
-  titleAnswer?: string | null;
-  /** Whether the English title carries "(kg to lb)". */
-  titleWithSymbols?: boolean;
   exampleRows: ExampleRow[];
   reverseExampleRows: ExampleRow[];
   otherUnits: SimpleUnit[];
@@ -109,42 +105,6 @@ const formatHistoryNumber = (num: number): string => {
 const presetValue = (category: UnitCategory): number | undefined =>
   category === 'Fuel Economy' ? undefined : 1;
 
-// The tab title in the chosen language ("Kilograms to Pounds (kg to lb) – 1 kg = 2.20462 lb");
-// the server's <title> is English. The English text is decided by buildPairTitle.
-function PairDocumentTitle({
-  fromUnit,
-  toUnit,
-  category,
-  answer,
-  withSymbols,
-}: {
-  fromUnit: SimpleUnit;
-  toUnit: SimpleUnit;
-  category: UnitCategory;
-  answer: string | null;
-  withSymbols: boolean;
-}) {
-  const t = useT();
-  const names = useNames();
-  const numbers = useNumbers();
-  const { locale } = useLocale();
-  React.useEffect(() => {
-    if (locale === 'en') return;
-    const pair = t('{from} to {to}', {
-      from: names.unitForCount(category, fromUnit.symbol, fromUnit.name, 2),
-      to: names.unitForCount(category, toUnit.symbol, toUnit.name, 2),
-    });
-    const capitalized = pair.charAt(0).toUpperCase() + pair.slice(1);
-    const withUnits = withSymbols
-      ? t('{names} ({fromSymbol} to {toSymbol})', { names: capitalized, fromSymbol: fromUnit.symbol, toSymbol: toUnit.symbol })
-      : capitalized;
-    const translatedAnswer = answer === 'Exchange Rate' ? t('Exchange Rate') : answer ? numbers.text(answer) : null;
-    const title = translatedAnswer ? `${withUnits} – ${translatedAnswer}` : withUnits;
-    document.title = `${title} | SwapUnits`;
-  }, [locale, t, names, numbers, category, fromUnit, toUnit, answer, withSymbols]);
-  return null;
-}
-
 export function ConversionPairPageContent({
   categoryInfo,
   fromSymbol,
@@ -154,8 +114,6 @@ export function ConversionPairPageContent({
   formulaInsight,
   quickTableHint,
   rateSummary,
-  titleAnswer = null,
-  titleWithSymbols = true,
   exampleRows,
   reverseExampleRows,
   otherUnits,
@@ -164,7 +122,7 @@ export function ConversionPairPageContent({
   initialFxRatesRenderedAt,
   initialValue,
 }: ConversionPairPageContentProps) {
-  const router = useRouter();
+  const router = useLocaleRouter();
   const { history, addHistoryItem, clearHistory, isLoading: isLoadingHistory } = useConversionHistory();
   const { favorites, isLoadingFavorites } = useFavorites();
   const pairConverterRef = React.useRef<PairConverterHandle>(null);
@@ -282,14 +240,6 @@ export function ConversionPairPageContent({
   return (
     <div className="relative flex min-h-screen flex-col bg-background">
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top,_rgba(79,70,229,0.12),transparent_55%),_radial-gradient(ellipse_at_bottom,_rgba(14,165,233,0.08),transparent_60%)]" />
-
-      <PairDocumentTitle
-        fromUnit={fromUnit}
-        toUnit={toUnit}
-        category={categoryInfo.category}
-        answer={titleAnswer}
-        withSymbols={titleWithSymbols}
-      />
 
       <SiteTopbar
         presets={navbarPresets}

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
+import { useLocaleRouter } from '@/i18n/link';
 import { SiteTopbar } from "@/components/site-topbar";
 import { useConversionHistory } from "@/hooks/use-conversion-history";
 import { useFavorites } from "@/hooks/use-favorites";
@@ -14,7 +14,7 @@ type Props = {
 };
 
 export function CategoryTopbarBridge({ presets = [] }: Props) {
-  const router = useRouter();
+  const router = useLocaleRouter();
   const { history, clearHistory, isLoading: isLoadingHistory } = useConversionHistory();
   const { favorites, removeFavorite, clearAllFavorites, isLoadingFavorites } = useFavorites();
 

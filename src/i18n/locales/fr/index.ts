@@ -1,5 +1,5 @@
-// Français. Everything the language menu loads for it, as one chunk; category copy loads per page
-// (category-copy/<slug>.json, see loadCategoryCopy).
+// Français. Everything its pages load with them (provider.tsx); category copy is read per page on the
+// server (category-copy/<slug>.json, see getCategoryCopy in src/i18n/server.ts).
 import type { LocaleBundle } from '@/i18n/locale-bundle';
 import ui from './ui.json';
 import units from './units.json';

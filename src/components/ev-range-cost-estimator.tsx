@@ -200,7 +200,7 @@ export function EvRangeCostEstimator({ initialVehicle }: EvRangeCostEstimatorPro
           <Label htmlFor="ev-estimator-vehicle">{t('Vehicle')}</Label>
           <Select name="ev-vehicle" value={selection} onValueChange={setSelection}>
             <SelectTrigger id="ev-estimator-vehicle" className="h-10">
-              <SelectValue>{vehicle ? vehicleLabel(vehicle) : t('Custom vehicle')}</SelectValue>
+              <SelectValue>{vehicle ? <span translate="no">{vehicleLabel(vehicle)}</span> : t('Custom vehicle')}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               {evModels.map((model) => (

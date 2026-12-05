@@ -18,6 +18,10 @@ tmp
 
 # next.js
 /.next/
+/.next-smoke/
+/playwright-report/
+/test-results/
+/playwright/.cache/
 /out/
 
 # production

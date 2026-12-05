@@ -11,6 +11,9 @@ const config = [
     ignores: [
       'node_modules/**',
       '.next/**',
+      '.next-smoke/**',
+      'playwright-report/**',
+      'test-results/**',
       'out/**',
       'build/**',
       'next-env.d.ts',

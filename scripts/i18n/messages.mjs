@@ -1,9 +1,9 @@
 // The interface messages in the source: every t('…'), t.template('…'), t.context('…', '…'), t.plural(n, '…', '…'),
-// msg('…'), <T>…</T> and <DocumentTitle title="…" /> with a string literal (src/i18n/translate.ts, src/i18n/components.tsx). The catalog test
+// msg('…') and <T>…</T> with a string literal (src/i18n/translate.ts, src/i18n/components.tsx). The catalog test
 // (src/lib/__tests__/i18n-catalog.test.ts) checks each language's ui.json against this list.
 //
 //   node scripts/i18n/messages.mjs missing pl   # the messages pl/ui.json lacks, as JSON to translate
-//   node scripts/i18n/messages.mjs missing pl --only src/app/units  # only those used in matching files
+//   node scripts/i18n/messages.mjs missing pl --only src/app/[locale]/units  # only those used in matching files
 //   node scripts/i18n/messages.mjs stale pl     # entries pl/ui.json has that the source no longer uses
 //   node scripts/i18n/messages.mjs merge pl <file.json>  # adds translated entries to pl/ui.json
 
@@ -43,8 +43,6 @@ const string = (group) => `(['"\`])((?:\\\\.|(?!\\${group})[^\\\\])*)\\${group}`
 const CALL = new RegExp(`(?<![\\w.$])(t|t\\.template|msg)\\(\\s*${string(2)}`, 'g');
 // t.context('category menu', 'Current'): keyed "Current [category menu]" (contextKey in translate.ts).
 const CONTEXT = new RegExp(`(?<![\\w.$])t\\.context\\(\\s*${string(1)}\\s*,\\s*${string(3)}`, 'g');
-// <DocumentTitle title="…" /> (src/i18n/components.tsx): the tab title is a message too.
-const TITLE = new RegExp(`<(?:DocumentTitle)\\s+title=(?:${string(1)}|\\{\\s*${string(3)}\\s*\\})`, 'g');
 const PLURAL = new RegExp(`(?<![\\w.$])t\\.plural\\(\\s*[^,()]+(?:\\([^()]*\\))?\\s*,\\s*${string(1)}\\s*,\\s*${string(3)}`, 'g');
 
 /** The <T>…</T> children in `source`: a string literal in braces or JSX text. */
@@ -114,10 +112,9 @@ export function extractMessages(srcDir = SRC) {
     if (file.endsWith(path.join('lib', 'unit-data.ts'))) {
       for (const match of source.matchAll(new RegExp(`\\bwhy:\\s*${string(1)}`, 'g'))) if (!match[2].includes('${')) add(decodeJsString(match[2]), file, false);
     }
-    if (!/\b(t|msg)\(|<T[\s>]|t\.(plural|template|context)\(|<DocumentTitle\s/.test(source)) continue;
+    if (!/\b(t|msg)\(|<T[\s>]|t\.(plural|template|context)\(/.test(source)) continue;
     for (const match of source.matchAll(PLURAL)) add(decodeJsString(match[4]), file, true, decodeJsString(match[2]));
     for (const match of source.matchAll(CALL)) add(decodeJsString(match[3]), file, false);
-    for (const match of source.matchAll(TITLE)) add(decodeJsString(match[2] ?? match[4]), file, false);
     for (const match of source.matchAll(CONTEXT)) add(`${decodeJsString(match[4])} [${decodeJsString(match[2])}]`, file, false);
     // Only files that use the translation component (import { T } from '@/i18n/…').
     if (file.endsWith('.tsx') && /import\s*\{[^}]*\bT\b[^}]*\}\s*from\s*'@\/i18n\//.test(source)) {

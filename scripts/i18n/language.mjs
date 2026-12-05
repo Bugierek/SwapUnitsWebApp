@@ -1,7 +1,8 @@
 // Adding and filling a language (docs/translations.md has the whole workflow):
 //
 //   node scripts/i18n/language.mjs add de --name Deutsch [--intl de-DE] [--date-fns de]
-//       adds the language to src/i18n/config.ts and creates src/i18n/locales/de/ with empty files
+//       adds the language to src/i18n/config.ts (not indexed yet) and src/i18n/locale-providers.tsx, and
+//       creates src/i18n/locales/de/ with empty files and its provider
 //   node scripts/i18n/language.mjs status de
 //       what the language still lacks: interface messages, unit and category names, page copy, finder words
 //   node scripts/i18n/language.mjs export de <dir>
@@ -23,6 +24,7 @@ import { extractMessages, mergeMessages, missingMessages, staleMessages } from '
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SRC = path.join(ROOT, 'src');
 const CONFIG = path.join(SRC, 'i18n', 'config.ts');
+const PROVIDERS = path.join(SRC, 'i18n', 'locale-providers.tsx');
 const FORM_KEYS = ['nom', 'gen', 'nomPl', 'genPl', 'locPl'];
 const COPY_FIELDS = ['title', 'heroTagline', 'description', 'intro'];
 
@@ -93,19 +95,32 @@ async function add(locale, options) {
   const dateFns = options['date-fns'] ?? [`${language}${region ?? ''}`, language].find((name) => name in dateFnsLocales);
   if (!dateFns || !(dateFns in dateFnsLocales)) fail(`No date-fns locale for ${intlLocale}: pass --date-fns <export of date-fns/locale>`);
 
-  const infoLine = `  ${/^[a-z]+$/.test(locale) ? locale : `'${locale}'`}: { name: ${JSON.stringify(options.name).replace(/^"|"$/g, "'")}, intlLocale: '${intlLocale}', decimalComma: ${decimalComma} },\n`;
+  // Not indexed until it's complete and reviewed (src/i18n/rollout.ts); the banner text is a placeholder to translate.
+  const quoted = (text) => `'${text.replace(/'/g, "\\'")}'`;
+  const suggestion = `{ text: ${quoted(`This page is available in ${options.name}.`)}, action: 'Open', dismiss: 'Dismiss' }`;
+  const infoLine = `  ${/^[a-z]+$/.test(locale) ? locale : `'${locale}'`}: { name: ${quoted(options.name)}, intlLocale: '${intlLocale}', decimalComma: ${decimalComma}, ogLocale: '${intlLocale.replace('-', '_')}', indexed: false, suggestion: ${suggestion} },\n`;
   const updated = config
     .replace(localesMatch[0], `export const LOCALES = [${[...existing, locale].map((code) => `'${code}'`).join(', ')}] as const;`)
     .replace(/(export const LOCALE_INFO: Record<Locale, LocaleInfo> = \{\n(?:  .*\n)*?)(\};)/, `$1${infoLine}$2`);
   if (!updated.includes(infoLine)) fail('src/i18n/config.ts: LOCALE_INFO not found');
+
+  const providers = readFileSync(PROVIDERS, 'utf8');
+  const key = /^[a-z]+$/.test(locale) ? locale : `'${locale}'`;
+  const providerLine = `  ${key}: React.lazy(() => import('@/i18n/locales/${locale}/provider')),\n`;
+  const preloadLine = `  ${key}: dynamic(() => import('@/i18n/locales/${locale}/provider').then((module) => module.Preload)),\n`;
+  const updatedProviders = providers
+    .replace(/(const LOCALE_PROVIDERS[^=]*= \{\n(?:  .*\n)*?)(\};)/, `$1${providerLine}$2`)
+    .replace(/(const LOCALE_PRELOADS[^=]*= \{\n(?:  .*\n)*?)(\};)/, `$1${preloadLine}$2`);
+  if (!updatedProviders.includes(providerLine)) fail('src/i18n/locale-providers.tsx: LOCALE_PROVIDERS not found');
+  if (!updatedProviders.includes(preloadLine)) fail('src/i18n/locale-providers.tsx: LOCALE_PRELOADS not found');
 
   const dir = localeDir(locale);
   if (existsSync(dir)) fail(`${path.relative(ROOT, dir)} already exists`);
   mkdirSync(path.join(dir, 'category-copy'), { recursive: true });
   writeFileSync(
     path.join(dir, 'index.ts'),
-    `// ${options.name}. Everything the language menu loads for it, as one chunk; category copy loads per page
-// (category-copy/<slug>.json, see loadCategoryCopy).
+    `// ${options.name}. Everything its pages load with them (provider.tsx); category copy is read per page on the
+// server (category-copy/<slug>.json, see getCategoryCopy in src/i18n/server.ts).
 import type { LocaleBundle } from '@/i18n/locale-bundle';
 import ui from './ui.json';
 import units from './units.json';
@@ -118,17 +133,41 @@ const bundle: LocaleBundle = { locale: '${locale}', ui, units, categories, finde
 export default bundle;
 `,
   );
+  writeFileSync(
+    path.join(dir, 'provider.tsx'),
+    `'use client';
+
+// The provider for pages under /${locale}/: the bundle is imported here, so it loads with those pages
+// (in their first JavaScript, before hydration) and on no others.
+import * as React from 'react';
+import { LocaleProvider } from '@/i18n/locale-provider';
+import bundle from './index';
+
+export default function Provider({ children }: { children: React.ReactNode }) {
+  return <LocaleProvider initialBundle={bundle}>{children}</LocaleProvider>;
+}
+
+// Rendered by next/dynamic in locale-providers.tsx only so that the server HTML tells the browser
+// to download this module's chunk early. It renders nothing.
+export function Preload() {
+  return null;
+}
+`,
+  );
   writeJson(path.join(dir, 'ui.json'), {});
   writeJson(path.join(dir, 'units.json'), {});
   writeJson(path.join(dir, 'categories.json'), { categories: {}, sections: {} });
   writeJson(path.join(dir, 'finder.json'), { connectors: [], fromWords: [], stopWords: [], perWords: [] });
   writeFileSync(CONFIG, updated);
+  writeFileSync(PROVIDERS, updatedProviders);
 
   process.stdout.write(
     [
       `Added ${locale} (${options.name}): intlLocale ${intlLocale}, decimal ${decimalComma ? 'comma' : 'point'}, date-fns ${dateFns}.`,
-      `  src/i18n/config.ts: LOCALES and LOCALE_INFO`,
-      `  ${path.relative(ROOT, dir)}/: index.ts, ui.json, units.json, categories.json, finder.json, category-copy/`,
+      `  src/i18n/config.ts: LOCALES and LOCALE_INFO (indexed: false; translate its suggestion banner text there)`,
+      `  src/i18n/locale-providers.tsx: LOCALE_PROVIDERS and LOCALE_PRELOADS`,
+      `  ${path.relative(ROOT, dir)}/: index.ts, provider.tsx, ui.json, units.json, categories.json, finder.json, category-copy/`,
+      `Its pages exist at /${locale}/... from now on, all noindex until indexed is set to true in config.ts.`,
       `Flag in the language menu: src/components/language-flag.tsx (add one if ${locale} has none there)`,
       `Next: node scripts/i18n/language.mjs export ${locale} <dir>   (then translate, merge, status; see docs/translations.md)`,
       '',
@@ -149,6 +188,8 @@ function lacks(locale) {
   let unitCount = 0;
   Object.entries(unitData).forEach(([category, data]) => {
     data.units.forEach((unit) => {
+      // Bitcoin's currencies are Currency's units, named as there (src/i18n/unit-names.ts).
+      if (unit.unitType === 'currency' && category !== 'Currency') return;
       unitCount += 1;
       const forms = units[category]?.[unit.symbol];
       if (!forms || FORM_KEYS.some((key) => !filled(forms[key]))) missingUnits.push({ category, unit });

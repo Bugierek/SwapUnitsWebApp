@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { useFxHistory } from '@/hooks/use-fx-history';
 import { cn } from '@/lib/utils';
 import { useT, useNumbers } from '@/i18n/hooks';

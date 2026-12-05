@@ -8,6 +8,9 @@ export default defineConfig({
     environment: 'node',
     globals: true,
     dir: 'src',
+    // Several tests go through every pair of units (thousands of parses); they take a few seconds
+    // and crossed the 5 s default when the machine was busy.
+    testTimeout: 60_000,
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },

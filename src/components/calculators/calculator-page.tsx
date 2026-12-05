@@ -1,5 +1,5 @@
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { CategoryName, T } from '@/i18n/components';
@@ -12,7 +12,7 @@ import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
 import { getCategoryPath } from '@/lib/category-slugs';
 import type { ConversionSource } from '@/lib/conversion-sources';
 import { CALCULATORS, CALCULATORS_PATH, getCalculator, type CalculatorSlug } from '@/lib/calculators/registry';
-import { pageMetadata } from '@/lib/page-metadata';
+import { translatedMetadata } from '@/i18n/metadata';
 import { unitData } from '@/lib/unit-data';
 
 // The frame the calculator pages share: breadcrumb, heading, the calculator, the explanation
@@ -21,12 +21,13 @@ import { unitData } from '@/lib/unit-data';
 
 export const LINK_CLASS = 'font-semibold text-primary-text transition hover:text-primary-text/80';
 
-// Breadcrumb names stay English: they go into the page's structured data.
+// Breadcrumb names are messages, shown and put into the structured data in the page's language.
 const HOME_CRUMB = { name: msg('Home'), url: '/' };
 const CALCULATORS_CRUMB = { name: msg('Calculators'), url: CALCULATORS_PATH };
 
+/** A calculator page's generateMetadata; `text` holds msg('…') literals. */
 export const calculatorMetadata = (slug: CalculatorSlug, text: { title: string; description: string }) =>
-  pageMetadata(getCalculator(slug).path, text);
+  translatedMetadata(getCalculator(slug).path, text);
 
 // `title` is a message (msg('…') where it's a literal) shown translated.
 export function PageSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
@@ -143,9 +144,11 @@ export function CalculatorPage({
         <ul className="space-y-3">
           {sources.map((source) => (
             <li key={source.id} className="leading-relaxed">
-              <p className="font-semibold text-foreground">{source.title}</p>
+              <p lang="en" className="font-semibold text-foreground">{source.title}</p>
               <p className="mt-1">
-                <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}{' '}
+                <span lang="en">
+                  <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
+                </span>{' '}
                 <a href={source.url} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
                   <T>View source</T>
                 </a>

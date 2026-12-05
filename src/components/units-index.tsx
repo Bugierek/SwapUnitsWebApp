@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { ArrowRight, Search } from 'lucide-react';
 
 import { Input } from '@/components/ui/input';
@@ -41,6 +41,8 @@ export type UnitsIndexCategory = {
   href: string;
   /** The pair the category's converter opens with. */
   defaultPair: { from: string; to: string; href: string } | null;
+  /** How many currencies the category converts to besides its own units (Bitcoin), else 0. */
+  currencies: number;
 };
 
 export type UnitsIndexSection = { name: string; categories: UnitsIndexCategory[] };
@@ -344,6 +346,15 @@ function CategoryBranch({
                 {option.defaultPair.from}
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />
                 {option.defaultPair.to}
+              </Link>
+            )}
+            {option.currencies > 0 && (
+              <Link
+                href={option.href}
+                prefetch={false}
+                className="mt-1 block text-xs font-semibold text-primary-text transition hover:text-primary-text/80"
+              >
+                {t.plural(option.currencies, 'Converts to {count} currency', 'Converts to {count} currencies')}
               </Link>
             )}
           </div>

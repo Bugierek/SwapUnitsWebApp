@@ -66,15 +66,6 @@ const convertExample = (input: PairCopyInput, value: number): string | null => {
   return converted === null ? null : `${sig(value)} ${input.from.symbol} = ${sig(converted)} ${input.to.symbol}`;
 };
 
-const examplePair = (input: PairCopyInput, values: [number, number]): string | null => {
-  const first = convertExample(input, values[0]);
-  const second = convertExample(input, values[1]);
-  return first && second ? `${first} and ${second}` : null;
-};
-
-const temperatureExamples = (input: PairCopyInput): string | null =>
-  examplePair(input, TEMPERATURE_EXAMPLES[input.from.symbol] ?? [0, 100]);
-
 const proportionalFactor = (relation: ConversionRelation | null): number | null => {
   if (!relation) return null;
   if (relation.kind === 'proportional') return relation.factor;
@@ -108,11 +99,11 @@ export const buildCurrencyRateMessages = (input: PairCopyInput): PairMessage[] |
   if (!rates) return null;
   if (isBtcPricePair(input)) {
     return input.fxBtc && input.fxDate
-      ? [{ message: msg('{rates} (bitcoin price from {source}, ECB rates from {date})'), vars: { rates, source: input.fxBtc.source, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
+      ? [{ message: msg('{rates} (bitcoin price from {source}, ECB rates from {date})'), vars: { rates, source: input.fxBtc.source, date: formatFxDateLabel(input.fxDate, 'en-US') }, dateKey: input.fxDate }]
       : null;
   }
   return input.fxDate
-    ? [{ message: msg('{rates} (ECB reference rate, {date})'), vars: { rates, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
+    ? [{ message: msg('{rates} (ECB reference rate, {date})'), vars: { rates, date: formatFxDateLabel(input.fxDate, 'en-US') }, dateKey: input.fxDate }]
     : [{ message: msg('{rates} (ECB reference rate)'), vars: { rates } }];
 };
 
@@ -150,48 +141,89 @@ export const buildPairTitle = (input: PairCopyInput): string => {
   return full.length > MAX_TITLE_LENGTH ? `${names} – ${answer}` : full;
 };
 
-export const buildPairDescription = (input: PairCopyInput): string => {
+/** "1 kg = 2.20462 lb" and "1 lb = 0.453592 kg" (null unless both directions are known). */
+const ratePair = (input: PairCopyInput): { rate: string; reverseRate: string } | null => {
+  const forward = proportionalFactor(input.relation);
+  const reverse = proportionalFactor(input.reverseRelation);
+  if (forward === null || reverse === null) return null;
+  return {
+    rate: `1 ${input.from.symbol} = ${sig(forward)} ${input.to.symbol}`,
+    reverseRate: `1 ${input.to.symbol} = ${sig(reverse)} ${input.from.symbol}`,
+  };
+};
+
+/** Two worked examples ("0 °C = 32 °F", "100 °C = 212 °F"), or null. */
+const exampleVars = (input: PairCopyInput, values: [number, number]): { example1: string; example2: string } | null => {
+  const example1 = convertExample(input, values[0]);
+  const example2 = convertExample(input, values[1]);
+  return example1 && example2 ? { example1, example2 } : null;
+};
+
+/**
+ * The meta description as a message: `names` is the pair's English name ("Kilograms to Pounds"),
+ * swapped for the translated one by the page; numbers are in `rate`, `reverseRate`, `formula`,
+ * `example1` and `example2`; `date` comes from `dateKey`.
+ */
+export const buildPairDescriptionMessage = (input: PairCopyInput): PairMessage => {
   const { relation, from, to, category } = input;
-  const names = `${from.name} to ${to.name}`;
+  const base = { names: `${from.name} to ${to.name}`, fromSymbol: from.symbol, toSymbol: to.symbol };
 
   if (isBtcPricePair(input)) {
-    const rates = buildRatePairText(input, ' and ');
+    const rates = ratePair(input);
     if (rates && input.fxBtc) {
-      return `Convert ${names}: ${rates} (bitcoin price from ${input.fxBtc.source}). Live and historical prices, a quick conversion table and a free converter.`;
+      return {
+        message: msg('Convert {names}: {rate} and {reverseRate} (bitcoin price from {source}). Live and historical prices, a quick conversion table and a free converter.'),
+        vars: { ...base, ...rates, source: input.fxBtc.source },
+      };
     }
-    return `Convert ${names} (${from.symbol} to ${to.symbol}) at the live bitcoin price, with historical prices and a free converter.`;
+    return { message: msg('Convert {names} ({fromSymbol} to {toSymbol}) at the live bitcoin price, with historical prices and a free converter.'), vars: base };
   }
 
   if (relation?.kind === 'currency') {
-    const rates = buildRatePairText(input, ' and ');
+    const rates = ratePair(input);
     if (rates) {
-      const source = input.fxDate
-        ? `ECB reference rate, ${formatFxDateLabel(input.fxDate)}`
-        : 'ECB reference rate';
-      return `Convert ${names}: ${rates} (${source}). Live and historical exchange rates, a quick conversion table and a free converter.`;
+      return input.fxDate
+        ? {
+            message: msg('Convert {names}: {rate} and {reverseRate} (ECB reference rate, {date}). Live and historical exchange rates, a quick conversion table and a free converter.'),
+            vars: { ...base, ...rates, date: formatFxDateLabel(input.fxDate, 'en-US') },
+            dateKey: input.fxDate,
+          }
+        : {
+            message: msg('Convert {names}: {rate} and {reverseRate} (ECB reference rate). Live and historical exchange rates, a quick conversion table and a free converter.'),
+            vars: { ...base, ...rates },
+          };
     }
     // No rates: the quick table isn't rendered either, so don't promise one.
-    return `Convert ${names} (${from.symbol} to ${to.symbol}) with daily ECB reference exchange rates, historical rates and a free live converter.`;
+    return { message: msg('Convert {names} ({fromSymbol} to {toSymbol}) with daily ECB reference exchange rates, historical rates and a free live converter.'), vars: base };
   }
 
   if (relation?.kind === 'temperature') {
-    const formula = formatPairFormula(relation, from.symbol, to.symbol, category);
-    const examples = temperatureExamples(input);
-    return `${names} formula: ${formula}${examples ? `, so ${examples}` : ''}. Quick conversion table and a free live converter.`;
+    const formula = String(formatPairFormula(relation, from.symbol, to.symbol, category));
+    const examples = exampleVars(input, TEMPERATURE_EXAMPLES[from.symbol] ?? [0, 100]);
+    return examples
+      ? { message: msg('{names} formula: {formula}, so {example1} and {example2}. Quick conversion table and a free live converter.'), vars: { ...base, formula, ...examples } }
+      : { message: msg('{names} formula: {formula}. Quick conversion table and a free live converter.'), vars: { ...base, formula } };
   }
 
   if (relation?.kind === 'reciprocal') {
-    const formula = formatPairFormula(relation, from.symbol, to.symbol, category);
-    const examples = examplePair(input, RECIPROCAL_EXAMPLES);
-    return `${names} formula: ${formula}. Inverse relationship, so doubling one halves the other${examples ? `: ${examples}` : ''}. Quick table and a free live converter.`;
+    const formula = String(formatPairFormula(relation, from.symbol, to.symbol, category));
+    const examples = exampleVars(input, RECIPROCAL_EXAMPLES);
+    return examples
+      ? {
+          message: msg('{names} formula: {formula}. Inverse relationship, so doubling one halves the other: {example1} and {example2}. Quick table and a free live converter.'),
+          vars: { ...base, formula, ...examples },
+        }
+      : { message: msg('{names} formula: {formula}. Inverse relationship, so doubling one halves the other. Quick table and a free live converter.'), vars: { ...base, formula } };
   }
 
-  const rates = buildRatePairText(input, ' and ');
+  const rates = ratePair(input);
   if (rates) {
-    return `Convert ${names}: ${rates}. Exact formula, quick conversion table and a free live converter.`;
+    return { message: msg('Convert {names}: {rate} and {reverseRate}. Exact formula, quick conversion table and a free live converter.'), vars: { ...base, ...rates } };
   }
-  return `Convert ${names} (${from.symbol} to ${to.symbol}) with the exact formula, a quick conversion table and a free live converter.`;
+  return { message: msg('Convert {names} ({fromSymbol} to {toSymbol}) with the exact formula, a quick conversion table and a free live converter.'), vars: base };
 };
+
+export const buildPairDescription = (input: PairCopyInput): string => renderPairMessages([buildPairDescriptionMessage(input)]);
 
 export const buildQuickTableHintMessages = (input: PairCopyInput): PairMessage[] => {
   const { relation, from, to, category } = input;

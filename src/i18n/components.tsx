@@ -1,7 +1,7 @@
 'use client';
 
 // Islands for server components, which can't call hooks: each renders the English the server gave
-// it, then the chosen language on the client.
+// it in the page's language (from the URL), on the server and in the browser alike.
 //
 // <T>Popular conversions</T>: the text must be a single string literal (as JSX text or {'…'}), so
 // the catalog test finds it. Values can be text or elements: <T vars={{ link: <Link …>…</Link> }}>
@@ -11,8 +11,7 @@
 import * as React from 'react';
 import { useLocale, useT } from '@/i18n/locale-provider';
 import { localizeNumberText } from '@/i18n/numbers';
-import { loadCategoryCopy, type CategoryCopy } from '@/i18n/locale-bundle';
-import type { TranslatedLocale } from '@/i18n/config';
+import type { CategoryCopy } from '@/i18n/locale-bundle';
 import { useNames } from '@/i18n/hooks';
 import { localizedCategoryName, localizedUnitName, localizedUnitNameInSentence } from '@/i18n/unit-names';
 import { renderTemplate } from '@/i18n/render-template';
@@ -48,33 +47,12 @@ export function N({ children }: { children: string }) {
   return <>{localizeNumberText(children, locale)}</>;
 }
 
-// Category copy per language and slug, loaded once.
-const copyCache = new Map<string, CategoryCopy | null>();
-const copyRequests = new Map<string, Promise<CategoryCopy | null>>();
+// A category page's copy in the page's language, given by the server page (getCategoryCopy in
+// server.ts), so it's in the server HTML. Without a provider, or in English, the English stays.
+const CategoryCopyContext = React.createContext<Record<string, CategoryCopy | null>>({});
 
-/** A category's copy in the chosen language, or null in English or until it has loaded. */
-function useCategoryCopy(slug: string): { copy: CategoryCopy | null; loading: boolean } {
-  const { locale } = useLocale();
-  const key = `${locale}|${slug}`;
-  const [, rerender] = React.useReducer((count: number) => count + 1, 0);
-  React.useEffect(() => {
-    if (locale === 'en' || copyCache.has(key)) return;
-    let request = copyRequests.get(key);
-    if (!request) {
-      request = loadCategoryCopy(locale as TranslatedLocale, slug);
-      copyRequests.set(key, request);
-    }
-    let active = true;
-    request.then((copy) => {
-      copyCache.set(key, copy);
-      if (active) rerender();
-    });
-    return () => {
-      active = false;
-    };
-  }, [key, locale, slug]);
-  if (locale === 'en') return { copy: null, loading: false };
-  return { copy: copyCache.get(key) ?? null, loading: !copyCache.has(key) };
+export function CategoryCopyProvider({ copies, children }: { copies: Record<string, CategoryCopy | null>; children: React.ReactNode }) {
+  return <CategoryCopyContext.Provider value={copies}>{children}</CategoryCopyContext.Provider>;
 }
 
 type CopyPath =
@@ -101,37 +79,8 @@ function pick(copy: CategoryCopy, path: CopyPath): string | undefined {
   }
 }
 
-/**
- * One text of a category page's copy (category-info.ts) in the chosen language; `children` is the
- * English. Hidden while the language's copy loads, so English doesn't flash.
- */
+/** One text of a category page's copy (category-info.ts) in the page's language; `children` is the English. */
 export function CategoryText({ slug, children, ...path }: { slug: string; children: string } & CopyPath) {
-  const { copy, loading } = useCategoryCopy(slug);
-  if (loading) return <span style={{ visibility: 'hidden' }}>{children}</span>;
+  const copy = React.useContext(CategoryCopyContext)[slug];
   return <>{(copy && pick(copy, path as CopyPath)) ?? children}</>;
-}
-
-/**
- * Sets the tab title in the chosen language (the server's <title> is English). `title` is the
- * page's own part; " | SwapUnits" is added as the layout's template does. Renders nothing.
- */
-export function DocumentTitle({ title, vars }: { title: string; vars?: Record<string, string> }) {
-  const t = useT();
-  const { locale } = useLocale();
-  // By value: callers pass `vars` as an inline object, new on every render.
-  const varsKey = vars ? JSON.stringify(vars) : '';
-  React.useEffect(() => {
-    if (locale === 'en') return;
-    document.title = `${t(title, varsKey ? JSON.parse(varsKey) : undefined)} | SwapUnits`;
-  }, [locale, t, title, varsKey]);
-  return null;
-}
-
-/** The tab title from a category's translated copy (its seo.title). */
-export function CategoryDocumentTitle({ slug }: { slug: string }) {
-  const { copy } = useCategoryCopy(slug);
-  React.useEffect(() => {
-    if (copy) document.title = `${copy.seo.title} | SwapUnits`;
-  }, [copy]);
-  return null;
 }
