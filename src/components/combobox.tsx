@@ -1,8 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import Link from '@/i18n/link';
+import { useLocaleRouter } from '@/i18n/link';
 import { ArrowUpRight, Check, ArrowLeftRight, Calculator, ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { UnitCategory } from '@/types';
@@ -145,7 +145,7 @@ export function ConversionCombobox({
   const t = useT();
   const names = useNames();
   const numbers = useNumbers();
-  const router = useRouter();
+  const router = useLocaleRouter();
   const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState('');
   const [committedInput, setCommittedInput] = React.useState('');

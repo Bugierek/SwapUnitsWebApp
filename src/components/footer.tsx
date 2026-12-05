@@ -2,7 +2,7 @@
 'use client'; // Convert to client component for useEffect and useState
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link, { useLocalizedPath } from '@/i18n/link';
 import { Github, ArrowUpRight } from 'lucide-react';
 import { CryptoTipDialog } from '@/components/crypto-tip-dialog';
 import { FeatureRequestDialog } from '@/components/feature-request-dialog';
@@ -17,6 +17,7 @@ const FOOTER_PILL_CLASS =
 export function Footer() {
   const t = useT();
   const numbers = useNumbers();
+  const localizedPath = useLocalizedPath();
   const currentYear = new Date().getFullYear();
   const [visitCount, setVisitCount] = React.useState<number | null>(null);
 
@@ -66,7 +67,7 @@ export function Footer() {
               <FeatureRequestDialog />
               <BrowserExtensionDialog />
               <a
-                href="/widget-builder"
+                href={localizedPath('/widget-builder')}
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -81,14 +82,14 @@ export function Footer() {
                 {t('All units')}
               </Link>
               <a
-                href="/unit-notations"
+                href={localizedPath('/unit-notations')}
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 {t('Unit notations')}
               </a>
               <a
-                href="/compound-unit-converter"
+                href={localizedPath('/compound-unit-converter')}
                 className={FOOTER_PILL_CLASS}
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />

@@ -390,7 +390,7 @@ describe('calculator registry', () => {
 
   it('has a page for every calculator', () => {
     for (const calculator of CALCULATORS) {
-      expect(existsSync(join(process.cwd(), 'src/app', calculator.path, 'page.tsx')), calculator.path).toBe(true);
+      expect(existsSync(join(process.cwd(), 'src/app/[locale]', calculator.path, 'page.tsx')), calculator.path).toBe(true);
     }
   });
 });

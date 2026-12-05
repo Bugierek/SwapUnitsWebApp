@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { ArrowLeftRight, ArrowUpRight, ChevronsUpDown } from 'lucide-react';
 
 import type { UnitCategory } from '@/types';
@@ -9,7 +9,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import { UnitIcon } from '@/components/unit-icon';
-import { useRouter } from 'next/navigation';
+import { useLocaleRouter } from '@/i18n/link';
 import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
 import { useNames, useT } from '@/i18n/hooks';
 import { msg } from '@/i18n/translate';
@@ -44,7 +44,7 @@ export const MeasurementCategoryDropdown = React.forwardRef<HTMLButtonElement, M
     },
     ref,
   ) => {
-  const router = useRouter();
+  const router = useLocaleRouter();
   const t = useT();
   const names = useNames();
   const prefersTouch = useIsCoarsePointer();

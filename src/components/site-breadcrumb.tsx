@@ -1,15 +1,15 @@
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 
 import { T } from '@/i18n/components';
-import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
+import { BreadcrumbJsonLd } from '@/components/breadcrumb-json-ld';
 
-// The breadcrumb trail and its JSON-LD from one list, so the two can't disagree. The last item is
-// the current page, shown as plain text.
+// The breadcrumb trail and its JSON-LD from one list, so the two can't disagree, both in the
+// page's language (names are messages). The last item is the current page, shown as plain text.
 export function SiteBreadcrumb({ trail }: { trail: Array<{ name: string; url: string }> }) {
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildBreadcrumbJsonLd(trail)) }} />
+      <BreadcrumbJsonLd trail={trail} />
       <nav aria-label="Breadcrumb" className="text-sm text-muted-foreground">
         <ol className="flex flex-wrap items-center gap-2">
           {trail.map((item, index) => (

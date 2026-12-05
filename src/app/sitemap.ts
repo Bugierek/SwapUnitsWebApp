@@ -5,8 +5,29 @@ import { listAllConversionPairs } from "@/lib/conversion-pairs";
 import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
 import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";
 import { CALCULATORS, CALCULATORS_PATH } from "@/lib/calculators/registry";
+import { localizePath } from "@/i18n/config";
+import { indexedTranslations, languageAlternates } from "@/i18n/rollout";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://swapunits.com";
+
+const absolute = (path: string) => `${baseUrl}${path}`;
+
+// One entry per indexable URL. English pages are all listed; a translated page only where
+// src/i18n/rollout.ts allows it (its language is indexed and the page is in the launch set). Each
+// page with translations lists every version as an xhtml:link alternate, English as x-default,
+// the same set as its hreflang tags.
+function withTranslations(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+  return entries.flatMap((entry) => {
+    const path = entry.url.slice(baseUrl.length) || "/";
+    const languages = languageAlternates(path);
+    if (!languages) return [entry];
+    const alternates = { languages: Object.fromEntries(Object.entries(languages).map(([lang, href]) => [lang, absolute(href)])) };
+    return [
+      { ...entry, alternates },
+      ...indexedTranslations(path).map((locale) => ({ url: absolute(localizePath(path, locale)), alternates })),
+    ];
+  });
+}
 
 export default function sitemap(): MetadataRoute.Sitemap {
   // Deliberately no lastModified: we don't track real per-page content-change dates, and
@@ -48,5 +69,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entries.push({ url: `${baseUrl}${path}` });
   });
 
-  return entries;
+  return withTranslations(entries);
 }

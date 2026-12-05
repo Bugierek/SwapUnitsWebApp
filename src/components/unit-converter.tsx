@@ -2,7 +2,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { z } from 'zod';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,7 +31,7 @@ import {
   X,
 } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';
-import { useRouter } from 'next/navigation';
+import { useLocaleRouter } from '@/i18n/link';
 
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -285,7 +285,7 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
   const prefersTouch = useIsCoarsePointer();
   const isTouch = prefersTouch;
   const measurementCanvasRef = React.useRef<HTMLCanvasElement | null>(null);
-  const router = useRouter();
+  const router = useLocaleRouter();
   const fromTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const toTriggerRef = React.useRef<HTMLButtonElement | null>(null);
   const [abbreviateFromTrigger, setAbbreviateFromTrigger] = React.useState(false);

@@ -325,7 +325,7 @@ console.log('   • Mention new units in hero text, quick tips, and FAQ if appro
 console.log('   • Update SEO keywords to include new terminology.');
 
 divider();
-console.log('2. Conversion pair formula insight (src/app/conversions/.../page.tsx and ConversionPairPageContent)');
+console.log('2. Conversion pair formula insight (src/components/pages/pair-page.tsx and ConversionPairPageContent)');
 console.log('   • If the generic description is insufficient, add a branch to formulaDescription.');
 console.log('   • Draft a plain-language explanation for the new pair.');
 

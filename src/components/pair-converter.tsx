@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { useSearchParams } from 'next/navigation';
 import { Copy, Check, Info, Calculator } from 'lucide-react';
 import { DatePicker } from '@/components/ui/date-picker';

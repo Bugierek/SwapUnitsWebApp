@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "chrome-devtools-mcp@latest",
+        "--executablePath",
+        "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser"
+      ]
+    }
+  }
+}

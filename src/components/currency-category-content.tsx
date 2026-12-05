@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { UnitConverter, type UnitConverterHandle } from '@/components/unit-converter';
 import { FxHistoryChart } from '@/components/fx-history-chart';
 import type { UnitCategory } from '@/types';

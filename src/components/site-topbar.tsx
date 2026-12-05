@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 import { format, type Locale } from 'date-fns';
 import {
   Menu,

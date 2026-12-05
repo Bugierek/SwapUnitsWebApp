@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from 'react';
-import Link from 'next/link';
+import Link from '@/i18n/link';
 
 import type { UnitCategory } from '@/types';
 import { Input } from '@/components/ui/input';
@@ -10,8 +10,6 @@ import type { FxContext } from '@/lib/conversion-formula';
 import { formatResultNumber, getDecimalPrecisionFromInput } from '@/lib/number-format';
 import { unitNameInSentence } from '@/lib/unit-label';
 import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
-import { DocumentTitle } from '@/i18n/components';
-import { msg } from '@/i18n/translate';
 import { toDisplayInput, toInputValue } from '@/i18n/numbers';
 
 /** A category's name mid-sentence in the chosen language (English: as unit-pages writes it). */
@@ -19,13 +17,6 @@ export function CategoryInSentence({ category, name }: { category: string; name:
   const names = useNames();
   const { locale } = useLocale();
   return <>{locale === 'en' ? unitNameInSentence(name) : names.categoryInSentence(category, name)}</>;
-}
-
-/** The unit page's tab title in the chosen language (the server's <title> is English). */
-export function UnitDocumentTitle({ category, symbol, name }: { category: string; symbol: string; name: string }) {
-  const names = useNames();
-  const vars = React.useMemo(() => ({ unit: names.unit(category, symbol, name), symbol }), [names, category, symbol, name]);
-  return <DocumentTitle title={msg('{unit} ({symbol}): Definition and Conversions')} vars={vars} />;
 }
 
 type UnitValueTableUnit = {

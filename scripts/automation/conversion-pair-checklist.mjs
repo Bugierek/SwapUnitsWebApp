@@ -55,11 +55,11 @@ divider();
 
 console.log('3. Example Tables & Samples');
 console.log('   - Decide whether fuelEconomySampleSet / temperatureSampleSet need tweaks for this category.');
-console.log('   - If unique sample values are required, extend buildSampleValues in src/app/conversions/[categorySlug]/[pairSlug]/page.tsx.');
+console.log('   - If unique sample values are required, extend buildSampleValues in src/components/pages/pair-page.tsx.');
 divider();
 
 console.log('4. Category Tiles & Marketing Surfaces');
-console.log('   - Check src/app/page.tsx hero copy, docs content, and preset highlights.');
+console.log('   - Check src/components/home-page.tsx hero copy, docs content, and preset highlights.');
 console.log('   - Update marketing material if necessary.');
 divider();
 

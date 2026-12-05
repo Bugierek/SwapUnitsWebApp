@@ -1,16 +1,106 @@
 # Translations
 
-SwapUnits is written in English and translated on the client. Every language uses the same URLs.
-The server always renders English (pages are static, and search engines index English). A visitor
-who picks a language in the top bar's menu has the choice stored in `localStorage`. On every page
-after that, an inline script hides the page until that language's bundle has loaded, and the page
-re-renders in that language. The widget takes `?lang=<code>` instead, without storing it.
+SwapUnits is written in English, and every language has its own URLs: English at the root
+(`/units`), the others under their code (`/pl/units`, `/fr/conversions/mass-conversion/kg-to-lb`;
+slugs stay English). Pages are rendered on the server in their URL's language, metadata and
+breadcrumb JSON-LD included, so search engines can index each language. The language menu links to
+the same page in each language; the choice is remembered in `localStorage` only to offer it in a
+dismissible banner on English pages. Nothing redirects by language. The widget takes
+`?lang=<code>` instead.
 
-Languages (`src/i18n/config.ts`): English (the source) and Polski `pl`. Planned, one at a time:
-Deutsch `de`, Français `fr`, Español `es`, Italiano `it`, 中文 `zh`. Their style is set in the
-tables below.
+Languages (`src/i18n/config.ts`): English (the source), Polski `pl` and Français `fr`. Planned, one
+at a time: Español `es`, Português, Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
+the tables below.
+
+## How translations are stored
+
+English is never stored as a translation: it's the text in the code, and that text is the key every
+other language translates. Each language is one folder of JSON files, and a missing entry shows the
+English.
+
+```
+src/i18n/locales/<code>/
+  index.ts            the bundle: ui, units, categories, finder and the date-fns locale
+  provider.tsx        hands the bundle to the language's pages (client)
+  ui.json             interface messages, keyed by their English text
+  units.json          unit names: category → symbol → five forms (+ aliases)
+  categories.json     category names, lowercase forms and finder keywords; section names
+  finder.json         connectors, ignored words, the "per" word for the finder
+  category-copy/      one file per category page: <slug>.json (title, intro, tips, FAQ, seo…)
+```
+
+What the entries look like (Polish):
+
+```jsonc
+// ui.json: the English message → its translation. Placeholders stay as they are.
+"\"{name}\" added to your favorites.": "Dodano „{name}” do ulubionych.",
+// a message with a count has one form per plural category of the language (Intl.PluralRules)
+"{count} answers in the compound unit converter": { "one": "{count} odpowiedź …", "few": "…", "many": "…", "other": "…" },
+// one English word with two meanings carries its context in brackets
+"Current [category menu]": "Bieżąca",
+
+// units.json: keyed by the category's English name, then the unit's symbol
+"Length": { "mm": { "nom": "milimetr", "gen": "milimetra", "nomPl": "milimetry", "genPl": "milimetrów", "locPl": "milimetrach" } },
+
+// categories.json
+"categories": { "Mass": { "name": "Masa", "nameLower": "masa", "keywords": ["waga", "ciężar"] } },
+"sections": { "Everyday": "Na co dzień" }
+```
+
+The files are explained one by one under [Translating](#translating): unit forms, category copy
+and finder words.
+
+**How a page gets its language.** The code that reads these files lives in `src/i18n/`:
+
+| File | Role |
+|---|---|
+| `config.ts` | `LOCALES`, `LOCALE_INFO` (name, Intl locale, og:locale, `indexed`, banner text) and the URL helpers (`localizePath`, `pathInLocale`). No imports, because `next.config.ts` loads it. |
+| `rollout.ts` | `LAUNCH_PATHS` and `isIndexable`: which translated pages are indexed (see below). |
+| `metadata.ts` | `pageMetadata` / `translatedMetadata`: title, description, canonical, hreflang, robots and og tags for every page. |
+| `server.ts` | `getI18n(locale)` (the bundle with `t`, unit, category and pair names, numbers) and `getCategoryCopy(locale, slug)`, used by server pages and metadata. |
+| `locale-providers.tsx` | One `next/dynamic` line per language, so a page downloads only its own bundle. |
+| `locale-provider.tsx`, `hooks.ts`, `components.tsx` | The client side: `useT`, `useNames`, `useNumbers` and the server islands `<T>`, `<UnitName>`, `<CategoryText>` and the rest. |
+| `link.tsx` | `Link`, `useLocaleRouter`, `useLocalizedPath`: internal links keep the page's language. |
+| `numbers.ts`, `unit-names.ts`, `translate.ts`, `render-template.tsx` | Number localization, unit name forms, message lookup and placeholders. |
+
+A request for `/pl/units` reaches `src/app/[locale]/units/page.tsx` with `locale = 'pl'` (English
+paths are rewritten to `/en/...` in `next.config.ts`). The `[locale]` layout sets `<html lang>`,
+renders the Polish provider, and the page builds its metadata with `getI18n('pl')`. The server HTML
+is Polish, so no JavaScript is needed to read it. Category pages also read
+`category-copy/<slug>.json` on the server and pass it to `<CategoryCopyProvider>`. Translated pair
+and unit pages are served from the internal `t-conversions` / `t-units` routes, which build the
+launch pages ahead and the others on first request.
+
+The source messages are the string literals in the code (`t('…')`, `<T>…</T>`, `msg('…')`), which
+`scripts/i18n/messages.mjs` extracts. `i18n-catalog.test.ts` fails when a language is missing one of
+them or still keeps one the code no longer uses.
+
+## Publishing a language (indexing)
+
+A language's pages exist as soon as it's added, but search engines see them only step by step
+(`src/i18n/rollout.ts`):
+
+- `indexed: false` in `LOCALE_INFO` (what `add` writes): every page of the language is noindex and
+  out of the sitemap. Keep it so until `status` shows nothing missing and the language is reviewed.
+- `indexed: true`: the pages in `LAUNCH_PATHS` (homepage, all units, the calculators, every
+  category page, the homepage's popular pairs) become indexable, get hreflang alternates with the
+  other indexed languages (English as x-default) and are listed in the sitemap. The rest of the
+  language stays noindex.
+- Widen `LAUNCH_PATHS` (for example to more pair pages) once the launched pages show as indexed in
+  Search Console. A translated category page whose copy file is missing is noindex by itself.
 
 ## Adding a language
+
+In short:
+
+1. `add` scaffolds the language: its folder, provider, config entry and menu item. Its pages exist
+   right away as noindex, showing English where nothing is translated yet.
+2. `export` writes what is missing; translate it, then `merge` it back. Repeat until `status`
+   shows nothing left.
+3. In `LOCALE_INFO` (`src/i18n/config.ts`), translate the suggestion banner's text. Then run the
+   tests and review the pages (see the [Review checklist](#review-checklist)).
+4. Set `indexed: true`. The launch pages become indexable and join the sitemap and the hreflang
+   sets (see [Publishing a language](#publishing-a-language-indexing)).
 
 ```
 node scripts/i18n/language.mjs add <code> --name <own name> [--intl <BCP 47>] [--date-fns <export>]
@@ -21,14 +111,18 @@ node scripts/i18n/language.mjs status <code>
 npx vitest run src/lib/__tests__/i18n-catalog.test.ts src/lib/__tests__/i18n-finder.test.ts
 ```
 
-- **`add`** puts the language into `LOCALES` and `LOCALE_INFO` in `src/i18n/config.ts`. Intl decides
-  the decimal separator, and `--intl` defaults to the language's main region. It also creates
-  `src/i18n/locales/<code>/`, holding:
+- **`add`** puts the language into `LOCALES` and `LOCALE_INFO` in `src/i18n/config.ts` (with
+  `indexed: false` and an English placeholder for its suggestion banner, to translate there) and
+  its provider into `src/i18n/locale-providers.tsx`. Intl decides the decimal separator, and
+  `--intl` defaults to the language's main region. It also creates `src/i18n/locales/<code>/`,
+  holding:
   - `index.ts`, the bundle, with the date-fns locale;
+  - `provider.tsx`, which hands the bundle to the language's pages;
   - empty `ui.json`, `units.json`, `categories.json` and `finder.json`;
   - an empty `category-copy/`.
 
-  From then on the language is in the menu, and English shows wherever it lacks a translation.
+  From then on the language is in the menu and its pages exist under `/<code>/` (noindex), with
+  English wherever it lacks a translation.
   Its flag in the menu comes from `src/components/language-flag.tsx`. The planned languages' flags
   are there already; a new one needs its own drawn there.
 - **`export`** writes the English of everything the language lacks:
@@ -145,8 +239,8 @@ as aliases (公斤, `Kilo` is not one: it's the prefix).
 
 ### Category copy (`category-copy/<slug>.json`)
 
-Translate every field. `quickTips`, `useCases` and `faq` keep their length and order. `seo` is used
-for the browser tab title.
+Translate every field. `quickTips`, `useCases` and `faq` keep their length and order. `seo` gives the
+page title and meta description.
 
 ### Finder words (`finder.json`)
 
@@ -189,10 +283,16 @@ toDisplayInput(stored, locale) / toInputValue(typed, locale)   // number fields:
 - `<T vars={{ link }}>{'See {link}.'}</T>`
 - `<T text={item.label} />`, where the literal is marked with `msg('…')` where it's defined
 - `<UnitName>`, `<CategoryName>`, `<PairName>`, `<N>` for numbers
-- `<CategoryText>` for category-info copy
-- `<DocumentTitle title="…" />`
+- `<CategoryText>` for category-info copy (the page passes the copy to `<CategoryCopyProvider>`,
+  from `getCategoryCopy` in `src/i18n/server.ts`)
 
-Metadata, JSON-LD and source citations stay English.
+**Metadata and JSON-LD** are translated on the server: `getI18n(locale)` (`src/i18n/server.ts`)
+gives `t`, name helpers and number formatting; `pageMetadata` / `translatedMetadata`
+(`src/i18n/metadata.ts`) add the canonical, hreflang and robots. Titles and descriptions are
+messages like any other (`t(msg('…'))`). Source citations stay English.
+
+**Links** inside the site use `Link` from `@/i18n/link`, `useLocaleRouter()` and
+`useLocalizedPath()`, which keep the page's language in the URL.
 
 **Rules:**
 - One sentence is one message. Never concatenate translated pieces.

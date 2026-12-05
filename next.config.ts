@@ -1,6 +1,9 @@
 import type {NextConfig} from 'next';
+import { readdirSync } from 'node:fs';
+import path from 'node:path';
 import { categoryDisplayOrder } from './src/lib/unit-data';
 import { getCategorySlug } from './src/lib/category-slugs';
+import { DEFAULT_LOCALE, LOCALES } from './src/i18n/config';
 
 // Category subdomains are shortcuts, not separate sites:
 //   length.swapunits.com/      -> 308 swapunits.com/measurements/length-conversion
@@ -51,9 +54,52 @@ function subdomainRedirects() {
   return rules;
 }
 
+// Languages in the URL (src/i18n/config.ts), with no middleware for the same reason as above.
+// Every page lives under src/app/[locale]/; English is served at the root, so a root path such as
+// /units is rewritten to /en/units internally, and /en/... redirects to the root so English has
+// one URL. Not rewritten: other languages' paths (/pl/...), API routes, Next's own files and
+// everything in public/ (favicon, robots.txt, extensions/...), plus the sitemap.
+const TRANSLATED_LOCALES = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
+const NOT_REWRITTEN = [
+  ...LOCALES,
+  'api',
+  '_next',
+  '__nextjs',
+  'sitemap.xml',
+  'favicon.ico',
+  ...readdirSync(path.join(process.cwd(), 'public')),
+].map(escapeRegex);
+const TRANSLATED = TRANSLATED_LOCALES.join('|');
+
+function localeRedirects() {
+  return [
+    { source: `/${DEFAULT_LOCALE}`, destination: '/', permanent: true },
+    { source: `/${DEFAULT_LOCALE}/:path*`, destination: '/:path*', permanent: true },
+    // Internal routes of translated pair and unit pages (see the rewrites below) have no public URL.
+    { source: `/:locale(${TRANSLATED})/t-conversions/:path*`, destination: '/:locale/conversions/:path*', permanent: true },
+    { source: `/:locale(${TRANSLATED})/t-units/:path*`, destination: '/:locale/units/:path*', permanent: true },
+  ];
+}
+
+function localeRewrites() {
+  return [
+    { source: '/', destination: `/${DEFAULT_LOCALE}` },
+    { source: `/:path((?!(?:${NOT_REWRITTEN.join('|')})(?:/|$)).+)`, destination: `/${DEFAULT_LOCALE}/:path` },
+    // Translated pair and unit pages render on demand: only the launch set is prebuilt
+    // (src/i18n/rollout.ts), so they're routes of their own with dynamicParams on, while the
+    // English routes keep dynamicParams = false (their non-canonical slugs fall through to the
+    // catch-alls, which redirect with the query string intact).
+    { source: `/:locale(${TRANSLATED})/conversions/:category/:pair`, destination: '/:locale/t-conversions/:category/:pair' },
+    { source: `/:locale(${TRANSLATED})/units/:category/:unit`, destination: '/:locale/t-units/:category/:unit' },
+  ];
+}
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return subdomainRedirects();
+    return [...subdomainRedirects(), ...localeRedirects()];
+  },
+  async rewrites() {
+    return { beforeFiles: localeRewrites(), afterFiles: [], fallback: [] };
   },
   /* config options here */
   reactStrictMode: true, // Enable React Strict Mode

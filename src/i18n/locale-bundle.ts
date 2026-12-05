@@ -1,6 +1,7 @@
 // What a translated language ships: interface messages, unit and category names, and the words
-// the finder reads in that language. Loaded on the client only when the language is chosen (one
-// chunk per language), and imported directly by tests.
+// the finder reads in that language. Imported by the language's provider (locales/<locale>/provider.tsx,
+// so it loads with that language's pages), by server code (server.ts) and by tests; the widget
+// loads it on demand (loadLocaleBundle).
 
 import type { Locale as DateFnsLocale } from 'date-fns';
 import type { TranslatedLocale } from '@/i18n/config';
@@ -84,9 +85,3 @@ export type CategoryCopy = {
 
 /** The file name of a category's copy: its slug with "/" as "-" (standards/nist-si-tenfold). */
 export const categoryCopyFile = (slug: string) => slug.replace(/\//g, '-');
-
-export function loadCategoryCopy(locale: TranslatedLocale, slug: string): Promise<CategoryCopy | null> {
-  return import(`@/i18n/locales/${locale}/category-copy/${categoryCopyFile(slug)}.json`)
-    .then((mod) => (mod.default ?? mod) as CategoryCopy)
-    .catch(() => null);
-}
