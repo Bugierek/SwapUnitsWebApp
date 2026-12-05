@@ -58,7 +58,7 @@ and finder words.
 | `rollout.ts` | `LAUNCH_PATHS` and `isIndexable`: which translated pages are indexed (see below). |
 | `metadata.ts` | `pageMetadata` / `translatedMetadata`: title, description, canonical, hreflang, robots and og tags for every page. |
 | `server.ts` | `getI18n(locale)` (the bundle with `t`, unit, category and pair names, numbers) and `getCategoryCopy(locale, slug)`, used by server pages and metadata. |
-| `locale-providers.tsx` | One `next/dynamic` line per language, so a page downloads only its own bundle. |
+| `locale-providers.tsx` | Two lines per language: `React.lazy` for the provider, so a page downloads only its own bundle, and a `next/dynamic` that renders nothing beside it, so the server HTML preloads that bundle. `next/dynamic` must not wrap the page: its server-only extra child shifts every `useId`, a hydration mismatch. |
 | `locale-provider.tsx`, `hooks.ts`, `components.tsx` | The client side: `useT`, `useNames`, `useNumbers` and the server islands `<T>`, `<UnitName>`, `<CategoryText>` and the rest. |
 | `link.tsx` | `Link`, `useLocaleRouter`, `useLocalizedPath`: internal links keep the page's language. |
 | `numbers.ts`, `unit-names.ts`, `translate.ts`, `render-template.tsx` | Number localization, unit name forms, message lookup and placeholders. |
@@ -113,7 +113,7 @@ npx vitest run src/lib/__tests__/i18n-catalog.test.ts src/lib/__tests__/i18n-fin
 
 - **`add`** puts the language into `LOCALES` and `LOCALE_INFO` in `src/i18n/config.ts` (with
   `indexed: false` and an English placeholder for its suggestion banner, to translate there) and
-  its provider into `src/i18n/locale-providers.tsx`. Intl decides the decimal separator, and
+  its provider and preload into `src/i18n/locale-providers.tsx`. Intl decides the decimal separator, and
   `--intl` defaults to the language's main region. It also creates `src/i18n/locales/<code>/`,
   holding:
   - `index.ts`, the bundle, with the date-fns locale;

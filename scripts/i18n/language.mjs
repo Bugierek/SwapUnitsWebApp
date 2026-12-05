@@ -105,9 +105,14 @@ async function add(locale, options) {
   if (!updated.includes(infoLine)) fail('src/i18n/config.ts: LOCALE_INFO not found');
 
   const providers = readFileSync(PROVIDERS, 'utf8');
-  const providerLine = `  ${/^[a-z]+$/.test(locale) ? locale : `'${locale}'`}: dynamic(() => import('@/i18n/locales/${locale}/provider')),\n`;
-  const updatedProviders = providers.replace(/(const LOCALE_PROVIDERS[^=]*= \{\n(?:  .*\n)*?)(\};)/, `$1${providerLine}$2`);
+  const key = /^[a-z]+$/.test(locale) ? locale : `'${locale}'`;
+  const providerLine = `  ${key}: React.lazy(() => import('@/i18n/locales/${locale}/provider')),\n`;
+  const preloadLine = `  ${key}: dynamic(() => import('@/i18n/locales/${locale}/provider').then((module) => module.Preload)),\n`;
+  const updatedProviders = providers
+    .replace(/(const LOCALE_PROVIDERS[^=]*= \{\n(?:  .*\n)*?)(\};)/, `$1${providerLine}$2`)
+    .replace(/(const LOCALE_PRELOADS[^=]*= \{\n(?:  .*\n)*?)(\};)/, `$1${preloadLine}$2`);
   if (!updatedProviders.includes(providerLine)) fail('src/i18n/locale-providers.tsx: LOCALE_PROVIDERS not found');
+  if (!updatedProviders.includes(preloadLine)) fail('src/i18n/locale-providers.tsx: LOCALE_PRELOADS not found');
 
   const dir = localeDir(locale);
   if (existsSync(dir)) fail(`${path.relative(ROOT, dir)} already exists`);
@@ -141,6 +146,12 @@ import bundle from './index';
 export default function Provider({ children }: { children: React.ReactNode }) {
   return <LocaleProvider initialBundle={bundle}>{children}</LocaleProvider>;
 }
+
+// Rendered by next/dynamic in locale-providers.tsx only so that the server HTML tells the browser
+// to download this module's chunk early. It renders nothing.
+export function Preload() {
+  return null;
+}
 `,
   );
   writeJson(path.join(dir, 'ui.json'), {});
@@ -154,7 +165,7 @@ export default function Provider({ children }: { children: React.ReactNode }) {
     [
       `Added ${locale} (${options.name}): intlLocale ${intlLocale}, decimal ${decimalComma ? 'comma' : 'point'}, date-fns ${dateFns}.`,
       `  src/i18n/config.ts: LOCALES and LOCALE_INFO (indexed: false; translate its suggestion banner text there)`,
-      `  src/i18n/locale-providers.tsx: LOCALE_PROVIDERS`,
+      `  src/i18n/locale-providers.tsx: LOCALE_PROVIDERS and LOCALE_PRELOADS`,
       `  ${path.relative(ROOT, dir)}/: index.ts, provider.tsx, ui.json, units.json, categories.json, finder.json, category-copy/`,
       `Its pages exist at /${locale}/... from now on, all noindex until indexed is set to true in config.ts.`,
       `Flag in the language menu: src/components/language-flag.tsx (add one if ${locale} has none there)`,
