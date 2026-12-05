@@ -101,7 +101,9 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return { beforeFiles: localeRewrites(), afterFiles: [], fallback: [] };
   },
-  /* config options here */
+  // The browser smoke test runs `next dev` with NEXT_DIST_DIR=.next-smoke, so it doesn't overwrite
+  // a `next build` in .next (and a `next start` serving it). Unset everywhere else.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   reactStrictMode: true, // Enable React Strict Mode
   // Next 15.2+ "streams" metadata (<title>, meta description, canonical) into <body> for any user
   // agent not matched here - including Googlebot. Google only honors rel=canonical inside <head>,

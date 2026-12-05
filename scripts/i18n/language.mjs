@@ -188,6 +188,8 @@ function lacks(locale) {
   let unitCount = 0;
   Object.entries(unitData).forEach(([category, data]) => {
     data.units.forEach((unit) => {
+      // Bitcoin's currencies are Currency's units, named as there (src/i18n/unit-names.ts).
+      if (unit.unitType === 'currency' && category !== 'Currency') return;
       unitCount += 1;
       const forms = units[category]?.[unit.symbol];
       if (!forms || FORM_KEYS.some((key) => !filled(forms[key]))) missingUnits.push({ category, unit });

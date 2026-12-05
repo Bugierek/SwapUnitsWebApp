@@ -29,7 +29,7 @@ import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
 import { CategoryInSentence, UnitValueTable } from '@/components/unit-value-table';
 import { msg } from '@/i18n/translate';
 import { unitNameInSentence } from '@/lib/unit-label';
-import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
+import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '@/i18n/config';
 import { getI18n } from '@/i18n/server';
 import { capitalize } from '@/i18n/unit-names';
 import { pageMetadata } from '@/i18n/metadata';
@@ -117,7 +117,7 @@ export async function UnitPage({ locale, categorySlug, unitSlug }: { locale: Loc
   const sameUnits = getSameUnits(category, unit.symbol);
   const efficiency = describeEfficiency(unit);
   const leadTemplate = getUnitLeadTemplate(category, unit, definition);
-  const note = definition.note ? getDefinitionNoteMessage(definition.note) : null;
+  const note = getDefinitionNoteMessage(definition, LOCALE_INFO[locale].intlLocale);
   // Popular pairs with the unit on either side, except the default conversion shown above them.
   const presets = getPresetsForCategory(category).filter(
     (preset) =>
@@ -345,7 +345,7 @@ export async function UnitPage({ locale, categorySlug, unitSlug }: { locale: Loc
               {btcRates && (
                 <>
                   {' '}
-                  <T text={btcRates.text} vars={{ ...btcRates.vars, date: formatFxDateLabel(fxRates?.date ?? '') }} />.
+                  <T text={btcRates.text} vars={{ ...btcRates.vars, date: formatFxDateLabel(fxRates?.date ?? '', LOCALE_INFO[locale].intlLocale) }} />.
                 </>
               )}
             </p>

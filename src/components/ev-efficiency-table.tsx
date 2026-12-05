@@ -129,8 +129,10 @@ export function EvEfficiencyTable({ models }: EvEfficiencyTableProps) {
                   href={buildRowHref(vehicle, system)}
                   className="after:absolute after:inset-0 hover:text-primary-text focus-visible:outline-none focus-visible:after:rounded-sm focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
                 >
-                  <span className="text-muted-foreground">{vehicle.modelYear}</span> {vehicle.make} {vehicle.model}
-                  {vehicle.trim ? <span className="text-muted-foreground"> {vehicle.trim}</span> : null}
+                  <span translate="no">
+                    <span className="text-muted-foreground">{vehicle.modelYear}</span> {vehicle.make} {vehicle.model}
+                    {vehicle.trim ? <span className="text-muted-foreground"> {vehicle.trim}</span> : null}
+                  </span>
                 </Link>
               </TableCell>
               {consumptionColumns.map((column) => (

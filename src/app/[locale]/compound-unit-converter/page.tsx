@@ -149,7 +149,8 @@ export default function CompoundUnitConverterPage() {
                   {row.examples.map((example, index) => (
                     <React.Fragment key={example}>
                       {index > 0 && ', '}
-                      <span className="font-semibold text-foreground">{example}</span>
+                      {/* What to type, which the engine reads in English only ("square metre"): not translated. */}
+                      <span translate="no" className="font-semibold text-foreground">{example}</span>
                     </React.Fragment>
                   ))}
                   . <T text={row.text} vars={row.vars} />

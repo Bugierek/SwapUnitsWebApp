@@ -2789,10 +2789,11 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       <ul className="space-y-3 text-xs text-muted-foreground">
         {conversionSources.map((source) => (
           <li key={source.id} className="leading-relaxed">
-            <p className="text-sm font-semibold text-foreground">{source.title}</p>
+            <p lang="en" className="text-sm font-semibold text-foreground">{source.title}</p>
             <p className="mt-1">
-              <span className="font-medium text-foreground">{source.organization}</span>.{' '}
-              {source.summary}{' '}
+              <span lang="en">
+                <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
+              </span>{' '}
               <a
                 href={source.url}
                 target="_blank"

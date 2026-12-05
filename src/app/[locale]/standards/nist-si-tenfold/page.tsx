@@ -328,10 +328,11 @@ export default function NistSiTenfoldPage() {
                 <ul className="mt-3 space-y-3">
                   {conversionSources.map((source) => (
                     <li key={source.id} className="leading-relaxed">
-                      <p className="text-sm font-semibold text-foreground">{source.title}</p>
+                      <p lang="en" className="text-sm font-semibold text-foreground">{source.title}</p>
                       <p className="mt-1">
-                        <span className="font-medium text-foreground">{source.organization}</span>.{' '}
-                        {source.summary}{' '}
+                        <span lang="en">
+                          <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
+                        </span>{' '}
                         <a
                           href={source.url}
                           target="_blank"

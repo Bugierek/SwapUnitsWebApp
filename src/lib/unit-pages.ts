@@ -155,6 +155,8 @@ export type UnitDefinition = {
   text: string | null;
   /** "ECB reference rate, November 28, 2026", "Reference unit for electric vehicles". */
   note: string | null;
+  /** The date (YYYY-MM-DD) of the ECB rate in a currency's note, so a page can write it in its language. */
+  fxDate?: string;
 };
 
 /**
@@ -176,7 +178,8 @@ export function getUnitDefinition(category: UnitCategory, unit: Unit, fx?: FxRat
       : {
           isReference: false,
           text: `1 ${unit.symbol} = ${formatFormulaNumber(relation.rate)} ${reference.symbol}`,
-          note: `ECB reference rate, ${formatFxDateLabel(fx.date)}`,
+          note: `ECB reference rate, ${formatFxDateLabel(fx.date, 'en-US')}`,
+          fxDate: fx.date,
         };
   }
 
@@ -222,10 +225,16 @@ export function getUnitLeadTemplate(category: UnitCategory, unit: Unit, definiti
     : msg('The {unit} ({symbol}) is the unit every other {category} unit is defined in');
 }
 
-const ECB_NOTE = /^ECB reference rate, (.+)$/;
-
-/** A definition's note as a message to translate: its text and values (the ECB note carries its date). */
-export function getDefinitionNoteMessage(note: string): { text: string; vars?: Record<string, string> } {
-  const match = ECB_NOTE.exec(note);
-  return match ? { text: msg('ECB reference rate, {date}'), vars: { date: match[1] } } : { text: note };
+/**
+ * A definition's note as a message to translate: its text and values. The ECB note's date is written
+ * in `intlLocale` ("4 grudnia 2026" on a Polish page).
+ */
+export function getDefinitionNoteMessage(
+  definition: UnitDefinition,
+  intlLocale: string,
+): { text: string; vars?: Record<string, string> } | null {
+  if (!definition.note) return null;
+  return definition.fxDate
+    ? { text: msg('ECB reference rate, {date}'), vars: { date: formatFxDateLabel(definition.fxDate, intlLocale) } }
+    : { text: definition.note };
 }

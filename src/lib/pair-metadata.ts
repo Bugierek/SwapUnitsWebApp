@@ -99,11 +99,11 @@ export const buildCurrencyRateMessages = (input: PairCopyInput): PairMessage[] |
   if (!rates) return null;
   if (isBtcPricePair(input)) {
     return input.fxBtc && input.fxDate
-      ? [{ message: msg('{rates} (bitcoin price from {source}, ECB rates from {date})'), vars: { rates, source: input.fxBtc.source, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
+      ? [{ message: msg('{rates} (bitcoin price from {source}, ECB rates from {date})'), vars: { rates, source: input.fxBtc.source, date: formatFxDateLabel(input.fxDate, 'en-US') }, dateKey: input.fxDate }]
       : null;
   }
   return input.fxDate
-    ? [{ message: msg('{rates} (ECB reference rate, {date})'), vars: { rates, date: formatFxDateLabel(input.fxDate) }, dateKey: input.fxDate }]
+    ? [{ message: msg('{rates} (ECB reference rate, {date})'), vars: { rates, date: formatFxDateLabel(input.fxDate, 'en-US') }, dateKey: input.fxDate }]
     : [{ message: msg('{rates} (ECB reference rate)'), vars: { rates } }];
 };
 
@@ -185,7 +185,7 @@ export const buildPairDescriptionMessage = (input: PairCopyInput): PairMessage =
       return input.fxDate
         ? {
             message: msg('Convert {names}: {rate} and {reverseRate} (ECB reference rate, {date}). Live and historical exchange rates, a quick conversion table and a free converter.'),
-            vars: { ...base, ...rates, date: formatFxDateLabel(input.fxDate) },
+            vars: { ...base, ...rates, date: formatFxDateLabel(input.fxDate, 'en-US') },
             dateKey: input.fxDate,
           }
         : {

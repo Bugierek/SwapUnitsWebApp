@@ -249,6 +249,11 @@
  "Convert {names}: {rate} and {reverseRate} (bitcoin price from {source}). Live and historical prices, a quick conversion table and a free converter.": "{names} : {rate} et {reverseRate} (cours du bitcoin sur {source}). Cours en direct et historiques, table de conversion rapide et convertisseur gratuit.",
  "Convert {names}: {rate} and {reverseRate}. Exact formula, quick conversion table and a free live converter.": "{names} : {rate} et {reverseRate}. Formule exacte, table de conversion rapide et convertisseur gratuit en direct.",
  "Converting at rate from {date}": "Conversion au taux du {date}",
+ "Converts to {count} currencies": {
+  "one": "Convertit en {count} devise",
+  "many": "Convertit en {count} de devises",
+  "other": "Convertit en {count} devises"
+ },
  "Copied": "Copié",
  "Copied \"{result}\"": "« {result} » copié",
  "Copied \"{result}\" • Converting at rate from {date}": "« {result} » copié • Conversion au taux du {date}",

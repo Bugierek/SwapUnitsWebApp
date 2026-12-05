@@ -87,7 +87,8 @@ export function describeBtcRates(fx: Pick<FxRatesResponse, 'btc'> | null | undef
   };
 }
 
-export const formatFxDateLabel = (dateKey: string, intlLocale = 'en-US'): string => {
+/** A rate date ("2026-12-04") written out in `intlLocale`. No default: a page passes its own language. */
+export const formatFxDateLabel = (dateKey: string, intlLocale: string): string => {
   const date = new Date(`${dateKey}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) {
     return dateKey;

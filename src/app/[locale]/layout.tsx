@@ -8,7 +8,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { notFound } from "next/navigation";
 import { LOCALES, LOCALE_INFO, isLocale, type Locale } from "@/i18n/config";
-import { PageLocaleProvider } from "@/i18n/locale-providers";
+import { LocalePreload, PageLocaleProvider } from "@/i18n/locale-providers";
 import { LanguageSuggestion } from "@/components/language-suggestion";
 import { getI18n } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
@@ -180,6 +180,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
         />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildWebsiteJsonLd(locale)) }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(buildOrganizationJsonLd()) }} />
+        <LocalePreload locale={locale} />
       </head>
       <body
         className={cn(

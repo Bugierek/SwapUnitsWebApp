@@ -53,11 +53,6 @@ const numberFormatter = new Intl.NumberFormat('en-US', {
   maximumSignificantDigits: 6,
 });
 
-const largeNumberFormatter = new Intl.NumberFormat('en-US', {
-  notation: 'compact',
-  maximumFractionDigits: 2,
-});
-
 const decimalFormatter = (value: number): string => {
   if (!Number.isFinite(value)) {
     return '—';
@@ -68,10 +63,7 @@ const decimalFormatter = (value: number): string => {
     return value.toExponential(4).replace('e', '×10^');
   }
 
-  if (abs >= 1000) {
-    return largeNumberFormatter.format(value);
-  }
-
+  // Written out in full ("1 Gbps = 1,000 Mbps", not 1K): six significant digits cover up to 999,999.
   return numberFormatter.format(value);
 };
 

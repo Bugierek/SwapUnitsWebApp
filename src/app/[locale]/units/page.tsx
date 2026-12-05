@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from '@/i18n/link';
 
-import { CATEGORY_SECTIONS, unitData } from '@/lib/unit-data';
+import { CATEGORY_SECTIONS, unitData, usesBtcPrice } from '@/lib/unit-data';
 import type { UnitCategory } from '@/types';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { getCategoryDefaultPair } from '@/lib/category-defaults';
@@ -19,6 +19,7 @@ import {
 import { msg } from '@/i18n/translate';
 import { N, T } from '@/i18n/components';
 import { getI18n, localeParam } from '@/i18n/server';
+import { LOCALE_INFO } from '@/i18n/config';
 import { pageMetadata } from '@/i18n/metadata';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
@@ -66,7 +67,7 @@ export default async function UnitsPage({ params }: PageProps) {
         categoryHref: getCategoryPath(category),
         definition: definition.text,
         isReference: definition.isReference,
-        note: definition.note ? getDefinitionNoteMessage(definition.note) : null,
+        note: getDefinitionNoteMessage(definition, LOCALE_INFO[locale].intlLocale),
         target: {
           symbol: target.symbol,
           name: target.name,
@@ -87,6 +88,8 @@ export default async function UnitsPage({ params }: PageProps) {
         to: pair.toUnit,
         href: buildConversionPairUrl(category, pair.fromUnit, pair.toUnit),
       },
+      // Bitcoin's own units are BTC and sat, but it converts to every currency it lists.
+      currencies: usesBtcPrice(category) ? unitData[category].units.filter((unit) => unit.unitType === 'currency').length : 0,
     };
   };
   // The converter menus' sections (CATEGORY_SECTIONS), with the categories that have unit pages.

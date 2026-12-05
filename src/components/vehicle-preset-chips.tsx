@@ -46,7 +46,7 @@ export function VehiclePresetChips({ unitSymbol, selectedId, onSelect }: Vehicle
                 isSelected && 'border-primary/60 bg-primary/5',
               )}
             >
-              <span className="block font-semibold text-foreground">{formatEvModelName(preset)}</span>
+              <span translate="no" className="block font-semibold text-foreground">{formatEvModelName(preset)}</span>
               <span className="text-xs text-muted-foreground">
                 {preset.modelYear} · {numbers.text(formatChipValue(value))} {unitSymbol}
               </span>
