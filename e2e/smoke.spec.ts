@@ -4,7 +4,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { ENGLISH_ONLY, LOCALES, PAGES, ROOT, localized } from './pages';
 
 // Browser smoke test: see playwright.config.ts and pages.ts.
-const catalogs = new Map(
+const catalogs = new Map<string, Record<string, unknown>>(
   LOCALES.filter((locale) => locale !== 'en').map((locale) => [
     locale,
     JSON.parse(readFileSync(path.join(ROOT, 'src/i18n/locales', locale, 'ui.json'), 'utf8')) as Record<string, unknown>,
