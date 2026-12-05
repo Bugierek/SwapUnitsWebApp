@@ -9,7 +9,8 @@ import { UnitPage, unitPageMetadata, type UnitPageParams } from '@/components/pa
 // Translated unit pages: /<locale>/units/<category>/<unit> is rewritten here by next.config.ts
 // (which also redirects this folder's own URL away). Unit pages in the launch set
 // (src/i18n/rollout.ts) are prebuilt; the rest render on their first request and are cached from
-// then on. Unknown slugs 404, non-canonical ones redirect.
+// then on. Unknown slugs 404, non-canonical ones get the canonical page
+// and its canonical link (a cached redirect breaks on App Hosting, see PairPage).
 export const dynamic = 'force-static';
 export const dynamicParams = true;
 

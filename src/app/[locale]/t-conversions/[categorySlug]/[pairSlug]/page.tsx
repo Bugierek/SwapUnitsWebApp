@@ -9,7 +9,8 @@ import { PairPage, pairPageMetadata, type PairPageParams } from '@/components/pa
 // Translated pair pages: /<locale>/conversions/<category>/<pair> is rewritten here by
 // next.config.ts (which also redirects this folder's own URL away). Only the launch pairs
 // (src/i18n/rollout.ts) are prebuilt; every other pair renders on its first request and is cached
-// from then on (force-static with dynamicParams on). Unknown slugs 404, non-canonical ones redirect.
+// from then on (force-static with dynamicParams on). Unknown slugs 404, non-canonical ones get the canonical page
+// and its canonical link (a cached redirect breaks on App Hosting, see PairPage).
 export const dynamic = 'force-static';
 export const dynamicParams = true;
 

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import type { Metadata } from 'next';
 import Link from '@/i18n/link';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
 import { getPresetsForCategory, unitData, usesBtcPrice } from '@/lib/unit-data';
@@ -29,7 +29,7 @@ import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
 import { CategoryInSentence, UnitValueTable } from '@/components/unit-value-table';
 import { msg } from '@/i18n/translate';
 import { unitNameInSentence } from '@/lib/unit-label';
-import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config';
+import { DEFAULT_LOCALE, type Locale } from '@/i18n/config';
 import { getI18n } from '@/i18n/server';
 import { capitalize } from '@/i18n/unit-names';
 import { pageMetadata } from '@/i18n/metadata';
@@ -97,15 +97,14 @@ export async function UnitPage({ locale, categorySlug, unitSlug }: { locale: Loc
   const page = await loadPage(categorySlug, unitSlug);
   if (!page) notFound();
 
-  // Translated pages render on demand (dynamicParams on), so a non-canonical slug lands here.
-  if (locale !== DEFAULT_LOCALE && !page.isCanonical) {
-    permanentRedirect(localizePath(page.canonicalPath, locale));
-  }
-
-  // Only canonical slugs are rendered here. On a case-insensitive disk (macOS, not App Hosting's
+  // Translated pages render on demand (dynamicParams on), so a non-canonical slug lands here and
+  // gets the canonical page, its canonical link naming the canonical URL. Not a redirect: see
+  // PairPage (App Hosting doubles a cached redirect's Location header).
+  //
+  // English: only canonical slugs are rendered here. On a case-insensitive disk (macOS, not App Hosting's
   // Linux), a request for mass/KG finds kg's files and re-renders them under the other slug; fail
   // instead, so Next keeps the cached page (as the pair pages do).
-  if (!page.isCanonical) {
+  if (locale === DEFAULT_LOCALE && !page.isCanonical) {
     throw new Error(`Unit page rendered for non-canonical slug "${categorySlug}/${unitSlug}" (expected "${page.canonicalPath}")`);
   }
 

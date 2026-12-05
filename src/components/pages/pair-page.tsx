@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect } from 'next/navigation';
+import { notFound } from 'next/navigation';
 import {
   listAllConversionPairs,
   resolveConversionPairPage,
@@ -23,7 +23,7 @@ import {
   type PairMessage,
 } from '@/lib/pair-metadata';
 import { formatFxDateLabel } from '@/lib/conversion-formula';
-import { DEFAULT_LOCALE, LOCALE_INFO, localizePath, type Locale } from '@/i18n/config';
+import { DEFAULT_LOCALE, LOCALE_INFO, type Locale } from '@/i18n/config';
 import { getCategoryCopy, getI18n, type ServerI18n } from '@/i18n/server';
 import { pageMetadata } from '@/i18n/metadata';
 import { CategoryCopyProvider } from '@/i18n/components';
@@ -172,21 +172,20 @@ export async function PairPage({ locale, categorySlug, pairSlug }: { locale: Loc
     notFound();
   }
 
-  // Translated pages render on demand (dynamicParams on), so a non-canonical slug lands here:
-  // redirect it, as the English catch-all does (without the query string, which a static page
-  // can't read).
-  if (locale !== DEFAULT_LOCALE && !resolved.isCanonical) {
-    permanentRedirect(localizePath(resolved.canonicalPath, locale));
-  }
-
-  // Only canonical slugs are rendered here (dynamicParams = false); variants such as degc-to-degf
+  // Translated pages render on demand (dynamicParams on), so a non-canonical slug (KG-TO-LB, or a
+  // pair another category owns) lands here. It gets the canonical page, whose canonical link and
+  // hreflang name the canonical URL. Not a redirect: this render is cached, and App Hosting serves
+  // a cached redirect with its Location header doubled ("/a,/a"), which browsers follow to a 404.
+  // English variants are redirected per request by ../[...slug]/page.tsx.
+  //
+  // English: only canonical slugs are rendered here (dynamicParams = false); variants such as degc-to-degf
   // are redirected, with their query string, by ../[...slug]/page.tsx. One exception: on a
   // case-insensitive filesystem (macOS, not the Linux servers App Hosting runs), a request for
   // degc-to-degf finds degC-to-degF's cached files, is served that page, and re-renders it in the
   // background under the lowercase slug. Whatever that render returned would be written over the
   // canonical page's cache files (a redirect would also lose its Location header in the cache),
   // so it fails instead: Next keeps the existing cache entry when a revalidation throws.
-  if (!resolved.isCanonical) {
+  if (locale === DEFAULT_LOCALE && !resolved.isCanonical) {
     throw new Error(`Pair page rendered for non-canonical slug "${pairSlug}" (expected "${resolved.canonicalSlug}")`);
   }
 
