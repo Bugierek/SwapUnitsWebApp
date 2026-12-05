@@ -16,6 +16,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import createJiti from 'jiti';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -23,14 +24,11 @@ const FULL = args.includes('--full');
 const BASE = (args.find((arg) => /^https?:\/\//.test(arg)) ?? 'http://localhost:3000').replace(/\/$/, '');
 const IS_LOCAL = /localhost|127\.0\.0\.1/.test(BASE);
 
-// Languages and their number style, from src/i18n/config.ts (no imports there, but it's TypeScript).
-const configSource = readFileSync(path.join(ROOT, 'src/i18n/config.ts'), 'utf8');
-const LOCALES = [...configSource.match(/export const LOCALES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-const DEFAULT_LOCALE = 'en';
+// Languages, their number style and paths, from src/i18n/config.ts.
+const jiti = createJiti(fileURLToPath(import.meta.url), { interopDefault: true });
+const { LOCALES, DEFAULT_LOCALE, LOCALE_INFO, isEnglishOnlyPath, localizePath } = jiti(path.join(ROOT, 'src/i18n/config.ts'));
 const TRANSLATED = LOCALES.filter((locale) => locale !== DEFAULT_LOCALE);
-const englishOnlyMatch = configSource.match(/const ENGLISH_ONLY_PATH = \/(.+)\/([a-z]*);/);
-const ENGLISH_ONLY_PATH = new RegExp(englishOnlyMatch[1], englishOnlyMatch[2]);
-const decimalComma = (locale) => new RegExp(`\\n\\s*'?${locale}'?: \\{[^\\n]*decimalComma: true`).test(configSource);
+const decimalComma = (locale) => LOCALE_INFO[locale].decimalComma;
 
 // Words a translated page may share with the English one: its own unit symbols and names, and its
 // category and section names (Radian, Bitcoin, Euro, KiB…).
@@ -76,7 +74,6 @@ async function pool(items, size, worker) {
   }));
 }
 
-const localized = (locale, pathname) => (locale === DEFAULT_LOCALE ? pathname : pathname === '/' ? `/${locale}` : `/${locale}${pathname}`);
 const pathOf = (href) => {
   try { return decodeURI(new URL(href).pathname).replace(/\/$/, '') || '/'; } catch { return href; }
 };
@@ -163,12 +160,12 @@ const pages = [...new Set([
   .filter((p) => !IS_LOCAL || englishPaths.filter((other) => other.toLowerCase() === p.toLowerCase()).length === 1);
 
 // ---- Pages ---------------------------------------------------------------------------------
-const pageResults = new Map(); // `${locale} ${path}` -> { alternates }
+const pageResults = new Map(); // url -> { url, alternates }
 const englishRuns = new Map();
 let checked = 0;
 
 async function checkPage(locale, pathname) {
-  const url = localized(locale, pathname);
+  const url = localizePath(pathname, locale);
   const res = await get(BASE + url);
   checked++;
   if (res.status !== 200) return problem(url, `status ${res.status}${res.location ? ` -> ${res.location}` : ''}${res.error ? ` ${res.error}` : ''}`);
@@ -188,7 +185,7 @@ async function checkPage(locale, pathname) {
     if (!/noindex/.test(robots)) problem(url, `not in the sitemap but robots "${robots}"`);
     if (alternates.length) problem(url, 'noindex page with hreflang');
   }
-  pageResults.set(`${locale} ${pathname}`, { url, alternates });
+  pageResults.set(url, { url, alternates });
 
   const runs = textRuns(html);
   if (locale === DEFAULT_LOCALE) {
@@ -216,7 +213,7 @@ async function checkPage(locale, pathname) {
 
 // English first (its text is what the translations are compared with).
 await pool(pages, 8, (p) => checkPage(DEFAULT_LOCALE, p));
-await pool(TRANSLATED.flatMap((locale) => pages.filter((p) => !ENGLISH_ONLY_PATH.test(p)).map((p) => [locale, p])), 8, ([locale, p]) => checkPage(locale, p));
+await pool(TRANSLATED.flatMap((locale) => pages.filter((p) => !isEnglishOnlyPath(p)).map((p) => [locale, p])), 8, ([locale, p]) => checkPage(locale, p));
 
 // Reciprocal hreflang: every alternate of an indexed page lists the same set.
 for (const { url, alternates } of pageResults.values()) {
@@ -224,7 +221,7 @@ for (const { url, alternates } of pageResults.values()) {
   const set = alternates.map(([l, href]) => `${l} ${href}`).sort().join('|');
   for (const [l, href] of alternates) {
     if (l === 'x-default') continue;
-    const other = [...pageResults.values()].find((result) => result.url === href);
+    const other = pageResults.get(href);
     if (other && other.alternates.map(([ol, oh]) => `${ol} ${oh}`).sort().join('|') !== set) problem(url, `hreflang differs from ${href}'s`);
   }
 }

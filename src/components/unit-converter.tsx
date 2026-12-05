@@ -3,6 +3,7 @@
 
 import * as React from 'react';
 import Link from '@/i18n/link';
+import { ConversionSourceItem } from '@/components/conversion-source-item';
 import { z } from 'zod';
 import { useForm, type Resolver } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -2788,37 +2789,11 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     return (
       <ul className="space-y-3 text-xs text-muted-foreground">
         {conversionSources.map((source) => (
-          <li key={source.id} className="leading-relaxed">
-            <p lang="en" className="text-sm font-semibold text-foreground">{source.title}</p>
-            <p className="mt-1">
-              <span lang="en">
-                <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
-              </span>{' '}
-              <a
-                href={source.url}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="font-semibold text-primary-text underline-offset-2 hover:underline"
-              >
-                {t('View source')}
-              </a>
-              {source.id === 'nist-guide-si' && (
-                <>
-                  {' '}·{' '}
-                  <Link
-                    href="/standards/nist-si-tenfold"
-                    className="font-semibold text-primary-text underline-offset-2 hover:underline"
-                  >
-                    {t('View SI table')}
-                  </Link>
-                </>
-              )}
-            </p>
-          </li>
+          <ConversionSourceItem key={source.id} source={source} linkClassName="text-primary-text" />
         ))}
       </ul>
     );
-  }, [conversionSources, t]);
+  }, [conversionSources]);
 
   const formattingTabContent = React.useMemo(() => (
     <div className="space-y-6 text-sm text-foreground">

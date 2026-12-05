@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import Link from '@/i18n/link';
+import { ConversionSourceItem } from '@/components/conversion-source-item';
 import { useSearchParams } from 'next/navigation';
 import { Input } from '@/components/ui/input';
 import {
@@ -327,34 +328,7 @@ export default function NistSiTenfoldPage() {
                 </summary>
                 <ul className="mt-3 space-y-3">
                   {conversionSources.map((source) => (
-                    <li key={source.id} className="leading-relaxed">
-                      <p lang="en" className="text-sm font-semibold text-foreground">{source.title}</p>
-                      <p className="mt-1">
-                        <span lang="en">
-                          <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
-                        </span>{' '}
-                        <a
-                          href={source.url}
-                          target="_blank"
-                          rel="noreferrer noopener"
-                          className="font-semibold text-primary underline-offset-2 hover:underline"
-                        >
-                          {t('View source')}
-                        </a>
-                        {source.id === 'nist-guide-si' && (
-                          <>
-                            {' '}
-                            ·{' '}
-                            <Link
-                              href="/standards/nist-si-tenfold"
-                              className="font-semibold text-primary underline-offset-2 hover:underline"
-                            >
-                              {t('View SI table')}
-                            </Link>
-                          </>
-                        )}
-                      </p>
-                    </li>
+                    <ConversionSourceItem key={source.id} source={source} linkClassName="text-primary" />
                   ))}
                 </ul>
               </details>

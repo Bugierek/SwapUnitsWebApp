@@ -1,14 +1,11 @@
-import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { LOCALES, localizePath, type Locale } from '../src/i18n/config';
 
 // What the smoke test opens. Languages come from src/i18n/config.ts and labels from each language's
 // ui.json, so a new language is tested without editing these files.
 export const ROOT = path.resolve(__dirname, '..');
-const configSource = readFileSync(path.join(ROOT, 'src/i18n/config.ts'), 'utf8');
-export const LOCALES = [...configSource.match(/export const LOCALES = \[([^\]]+)\]/)![1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
-
-export const localized = (locale: string, pathname: string) =>
-  locale === 'en' ? pathname : pathname === '/' ? `/${locale}` : `/${locale}${pathname}`;
+export { LOCALES };
+export const localized = (locale: Locale, pathname: string) => localizePath(pathname, locale);
 
 // One page of every type (and the ones with their own client code: currency, bitcoin, fuel economy).
 export const PAGES = [
