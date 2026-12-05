@@ -18,7 +18,7 @@ import type { MeasurementCategoryOption } from '@/components/measurement-categor
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { unitData, getUnitsForCategory, categoryDisplayOrder, CATEGORY_SECTIONS, isCurrencyCode, pairUsesBtcPrice, pairUsesLiveRates, usesLiveRates } from '@/lib/unit-data';
-import type { UnitCategory, ConversionResult, Preset, NumberFormat, ConversionHistoryItem, FavoriteItem, ConversionHistoryMeta } from '@/types';
+import type { UnitCategory, ConversionResult, Preset, NumberFormat, ConversionHistoryItem, FavoriteItem } from '@/types';
 import {
   Copy,
   Star,
@@ -40,6 +40,7 @@ import { useIsCoarsePointer } from '@/hooks/use-pointer-capabilities';
 import { cn } from '@/lib/utils';
 import { unitNameForCount, unitNameInSentence } from '@/lib/unit-label';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
+import { addHistoryItem } from '@/hooks/use-conversion-history';
 import { useImperativeHandle, forwardRef } from 'react';
 import { Button } from './ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -110,14 +111,6 @@ type FormData = z.infer<typeof formSchema>;
 
 interface UnitConverterProps {
   className?: string;
-  onResultCopied?: (data: {
-    category: UnitCategory;
-    fromValue: number;
-    fromUnit: string;
-    toValue: number;
-    toUnit: string;
-    meta?: ConversionHistoryMeta;
-  }) => void;
   onSaveFavorite?: (favoriteData: Omit<FavoriteItem, 'id'>) => void;
   disableAddFavoriteButton?: boolean;
   initialCategory?: UnitCategory;
@@ -229,7 +222,6 @@ const formatFromValue = (num: number | undefined, precisionMode: PrecisionMode):
 export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConverterProps>(function UnitConverterComponent(
   {
     className,
-    onResultCopied,
     onSaveFavorite: onSaveFavoriteProp,
     disableAddFavoriteButton = false,
     initialCategory = 'Mass',
@@ -2621,14 +2613,13 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (copied) {
       setTextCopyState('success');
       if (
-        onResultCopied &&
         rhfCategory &&
         conversionResult &&
         isFinite(numericFromValue) &&
         String(currentRawFormValue).trim() !== '' &&
         String(currentRawFormValue).trim() !== '-'
       ) {
-        onResultCopied({
+        addHistoryItem({
           category: rhfCategory,
           fromValue: numericFromValue,
           fromUnit: rhfFromUnit,
@@ -2654,7 +2645,6 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     rhfFromUnit,
     getValues,
     toast,
-    onResultCopied,
     rhfCategory,
     precisionMode,
     fxRates,
@@ -3045,13 +3035,12 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     if (copied) {
         setResultCopyState('success');
         if (
-            onResultCopied &&
             rhfCategory &&
             conversionResult &&
             isFinite(numericFromValue) &&
             String(currentRawFormValue).trim() !== '' && String(currentRawFormValue).trim() !== '-'
         ) {
-            onResultCopied({
+            addHistoryItem({
                 category: rhfCategory,
                 fromValue: numericFromValue,
                 fromUnit: rhfFromUnit,
@@ -3069,7 +3058,7 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
             variant: "destructive",
         });
     }
-  }, [showPlaceholder, conversionResult, formattedResultString, rhfToUnit, toast, onResultCopied, rhfCategory, rhfFromUnit, getValues, fxRates, isHistoricalMode, t, numbers, pairNeedsRates]);
+  }, [showPlaceholder, conversionResult, formattedResultString, rhfToUnit, toast, rhfCategory, rhfFromUnit, getValues, fxRates, isHistoricalMode, t, numbers, pairNeedsRates]);
 
 
   const handleSaveToFavoritesInternal = React.useCallback(() => {

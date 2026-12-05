@@ -123,6 +123,15 @@ test.describe('interactions', () => {
     });
   }
 
+  test('copying a result on a category page saves it to history', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await open(page, '/measurements/mass-conversion');
+    await page.getByRole('button', { name: 'Copy textual result to clipboard' }).first().click();
+    await expect
+      .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('swapUnitsConversionHistory') ?? '[]').length))
+      .toBe(1);
+  });
+
   test('client navigation keeps the language', async ({ page }) => {
     const errors = watchErrors(page);
     const locale = LOCALES.find((l) => l !== 'en') ?? 'en';

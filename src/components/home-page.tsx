@@ -10,7 +10,7 @@ import { HistoryList } from '@/components/history-list';
 import { HomeBrowseLinks } from '@/components/home-browse-links';
 import { getFilteredAndSortedPresets } from '@/lib/unit-data';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
-import type { Preset, UnitCategory, ConversionHistoryItem, FavoriteItem, ConversionHistoryMeta } from '@/types';
+import type { Preset, ConversionHistoryItem, FavoriteItem } from '@/types';
 
 import { useConversionHistory } from '@/hooks/use-conversion-history';
 import { useFavorites } from '@/hooks/use-favorites';
@@ -51,7 +51,7 @@ export function HomePage() {
   const { toast } = useToast();
   const t = useT();
   const unitConverterRef = React.useRef<UnitConverterHandle>(null);
-  const { history, addHistoryItem, clearHistory, isLoading: isLoadingHistory } = useConversionHistory();
+  const { history, clearHistory, isLoading: isLoadingHistory } = useConversionHistory();
   const { favorites, addFavorite, removeFavorite, clearAllFavorites, isLoadingFavorites } = useFavorites();
 
   const availablePresets = React.useMemo(() => getFilteredAndSortedPresets(favorites), [favorites]);
@@ -60,25 +60,6 @@ export function HomePage() {
 
   const disableAddFavoriteButton = favorites.length >= MAX_FAVORITES_FOR_BUTTON_DISABLE;
 
-  const handleResultCopied = React.useCallback((data: {
-    category: UnitCategory;
-    fromValue: number;
-    fromUnit: string;
-    toValue: number;
-    toUnit: string;
-    meta?: ConversionHistoryMeta;
-  }) => {
-    const meta: ConversionHistoryMeta | undefined = data.category === 'SI Prefixes'
-      ? {
-          kind: 'si-prefix' as const,
-          route: '/standards/nist-si-tenfold',
-          fromPrefixSymbol: data.fromUnit,
-          toPrefixSymbol: data.toUnit,
-          inputText: `${data.fromValue} ${data.fromUnit} to ${data.toUnit}`,
-        }
-      : data.meta;
-    addHistoryItem(meta ? { ...data, meta } : data);
-  }, [addHistoryItem]);
 
   const onMobileHistoryItemSelect = React.useCallback((item: ConversionHistoryItem) => {
     if (unitConverterRef.current) {
@@ -184,7 +165,6 @@ export function HomePage() {
               <UnitConverter
                 ref={unitConverterRef}
                 className="min-h-[560px] lg:h-full"
-                onResultCopied={handleResultCopied}
                 onToggleFavorite={handleToggleFavorite}
                 favorites={favorites}
                 disableAddFavoriteButton={disableAddFavoriteButton}

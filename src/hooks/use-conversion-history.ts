@@ -1,87 +1,90 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import type { ConversionHistoryItem, UnitCategory, ConversionHistoryMeta } from '@/types';
 
 const HISTORY_KEY = 'swapUnitsConversionHistory';
-const MAX_HISTORY_ITEMS = 8; 
+const MAX_HISTORY_ITEMS = 8;
+// Fired after every change, so every history list on the page (top bar, sidebar) shows it at once.
+const HISTORY_EVENT = 'swapunits-history-change';
+
+function readHistory(): ConversionHistoryItem[] {
+  try {
+    const stored = localStorage.getItem(HISTORY_KEY);
+    return stored ? JSON.parse(stored) : [];
+  } catch (error) {
+    console.error('Error reading conversion history from localStorage:', error);
+    return [];
+  }
+}
+
+function writeHistory(items: ConversionHistoryItem[]) {
+  try {
+    if (items.length) localStorage.setItem(HISTORY_KEY, JSON.stringify(items));
+    else localStorage.removeItem(HISTORY_KEY);
+  } catch (error) {
+    console.error('Error saving conversion history to localStorage:', error);
+  }
+  window.dispatchEvent(new Event(HISTORY_EVENT));
+}
+
+/** Saves a conversion to the recent list (any converter, any page). SI prefix conversions open the NIST table. */
+export function addHistoryItem(itemData: {
+  category: UnitCategory;
+  fromValue: number;
+  fromUnit: string;
+  toValue: number;
+  toUnit: string;
+  meta?: ConversionHistoryMeta;
+}) {
+  const meta: ConversionHistoryMeta | undefined =
+    itemData.category === 'SI Prefixes' && !itemData.meta
+      ? {
+          kind: 'si-prefix',
+          route: '/standards/nist-si-tenfold',
+          fromPrefixSymbol: itemData.fromUnit,
+          toPrefixSymbol: itemData.toUnit,
+          inputText: `${itemData.fromValue} ${itemData.fromUnit} to ${itemData.toUnit}`,
+        }
+      : itemData.meta;
+  const newItem: ConversionHistoryItem = { ...itemData, ...(meta ? { meta } : {}), id: crypto.randomUUID(), timestamp: Date.now() };
+
+  const history = readHistory();
+  const last = history[0];
+  if (
+    last &&
+    last.category === newItem.category &&
+    last.fromUnit === newItem.fromUnit &&
+    last.toUnit === newItem.toUnit &&
+    last.fromValue === newItem.fromValue &&
+    last.toValue === newItem.toValue
+  ) {
+    return;
+  }
+  writeHistory([newItem, ...history].slice(0, MAX_HISTORY_ITEMS));
+}
+
+export function clearHistory() {
+  writeHistory([]);
+}
 
 export function useConversionHistory() {
   const [history, setHistory] = useState<ConversionHistoryItem[]>([]);
-  // Not a real fetch - just "has the mount effect read localStorage yet" (sub-millisecond).
-  // Starts false so SSR/first paint shows the real empty state instead of a loading placeholder.
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    // Load history from localStorage on initial mount
-    if (typeof window !== 'undefined') {
-      try {
-        const storedHistory = localStorage.getItem(HISTORY_KEY);
-        if (storedHistory) {
-          setHistory(JSON.parse(storedHistory));
-        }
-      } catch (error) {
-        console.error("Error reading conversion history from localStorage:", error);
-        setHistory([]);
-      } finally {
-        setIsLoading(false); // Set loading to false after attempting to load
-      }
-    } else {
-      setIsLoading(false); // Fallback for non-browser environments (though this is a client hook)
-    }
-  }, []);
-
-  const addHistoryItem = useCallback((itemData: {
-    category: UnitCategory;
-    fromValue: number;
-    fromUnit: string;
-    toValue: number;
-    toUnit: string;
-    meta?: ConversionHistoryMeta;
-  }) => {
-    const newItem: ConversionHistoryItem = {
-      ...itemData,
-      id: crypto.randomUUID(), 
-      timestamp: Date.now(),
+    const load = () => setHistory(readHistory());
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === HISTORY_KEY || event.key === null) load();
     };
-
-    setHistory(prevHistory => {
-      if (prevHistory.length > 0) {
-        const lastItem = prevHistory[0];
-        const isDuplicate =
-          lastItem.category === newItem.category &&
-          lastItem.fromUnit === newItem.fromUnit &&
-          lastItem.toUnit === newItem.toUnit &&
-          lastItem.fromValue === newItem.fromValue &&
-          lastItem.toValue === newItem.toValue;
-        if (isDuplicate) {
-          return prevHistory;
-        }
-      }
-
-      const updatedHistory = [newItem, ...prevHistory].slice(0, MAX_HISTORY_ITEMS);
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem(HISTORY_KEY, JSON.stringify(updatedHistory));
-        } catch (error) {
-          console.error("Error saving conversion history to localStorage:", error);
-        }
-      }
-      return updatedHistory;
-    });
-  }, []);
-  
-  const clearHistory = useCallback(() => {
-    setHistory([]);
-    if (typeof window !== 'undefined') {
-        try {
-            localStorage.removeItem(HISTORY_KEY);
-        } catch (error) {
-            console.error("Error clearing conversion history from localStorage:", error);
-        }
-    }
+    load();
+    window.addEventListener(HISTORY_EVENT, load);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(HISTORY_EVENT, load);
+      window.removeEventListener('storage', onStorage);
+    };
   }, []);
 
-
-  return { history, addHistoryItem, clearHistory, isLoading }; // Return isLoading
+  // isLoading: reading localStorage is synchronous, so there is never a loading state to show.
+  return { history, addHistoryItem, clearHistory, isLoading: false };
 }
