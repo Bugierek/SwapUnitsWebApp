@@ -6,6 +6,7 @@ import { msg } from '@/i18n/translate';
 import { GRAVEL_MATERIALS, GRAVEL_SHAPES, gravel, volumeIn, type BaseShape, type GravelMaterial } from '@/lib/calculators/measure';
 import { CALCULATOR_CARD_CLASS, ResultHeadline, ResultPanel, ResultRows, SelectField, Toggle } from './calculator-ui';
 import { Formula } from './formula';
+import { SolidDiagram } from './shape-diagram';
 import { DEPTH_UNITS, FeetInchesNote, LENGTH_UNITS, MeasureField, SystemToggle, amountText, useAmount, useMeasureFields } from './measure-ui';
 
 const MATERIAL_OPTIONS: ReadonlyArray<{ key: GravelMaterial; label: string }> = [
@@ -61,6 +62,13 @@ export function GravelCalculator() {
         <SelectField id="gravel-material" label={msg('Material')} value={material} onChange={setMaterial} options={MATERIAL_OPTIONS} />
         {material === 'custom' && <MeasureField id="gravel" name="density" fields={fields} />}
       </div>
+      <SolidDiagram
+        shape={shape}
+        length={fields.dim('length', 'L')}
+        width={fields.dim('width', 'W')}
+        diameter={fields.dim('diameter', 'D')}
+        height={fields.dim('depth', 'h')}
+      />
       <ResultPanel empty={result.ok ? undefined : result.message}>
         {result.ok && volume && (
           <>

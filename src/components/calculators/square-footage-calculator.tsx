@@ -6,6 +6,7 @@ import { msg } from '@/i18n/translate';
 import { SQUARE_FOOTAGE_SHAPES, areaIn, shapeArea } from '@/lib/calculators/measure';
 import { CALCULATOR_CARD_CLASS, ResultHeadline, ResultPanel, ResultRows, Toggle } from './calculator-ui';
 import { Formula } from './formula';
+import { PlanDiagram } from './shape-diagram';
 import { FeetInchesNote, LENGTH_UNITS, MeasureField, SystemToggle, amountText, useAmount, useMeasureFields } from './measure-ui';
 
 type Shape = (typeof SQUARE_FOOTAGE_SHAPES)[number]['key'];
@@ -28,12 +29,8 @@ export function SquareFootageCalculator() {
   const { amount } = useAmount(fields.us);
   const [shape, setShape] = React.useState<Shape>('rectangle');
   // A triangle's base and height are its length and width (lib/calculators/measure).
-  const result = shapeArea(
-    shape,
-    shape === 'triangle'
-      ? { length: fields.si('base'), width: fields.si('height') }
-      : { length: fields.si('length'), width: fields.si('width'), diameter: fields.si('diameter') },
-  );
+  const [lengthKey, widthKey] = shape === 'triangle' ? (['base', 'height'] as const) : (['length', 'width'] as const);
+  const result = shapeArea(shape, { length: fields.si(lengthKey), width: fields.si(widthKey), diameter: fields.si('diameter') });
   const area = result.ok ? areaIn(result.area) : null;
 
   return (
@@ -48,6 +45,12 @@ export function SquareFootageCalculator() {
         ))}
       </div>
       <FeetInchesNote fields={fields} />
+      <PlanDiagram
+        shape={shape}
+        length={fields.dim(lengthKey, shape === 'triangle' ? 'B' : 'L')}
+        width={fields.dim(widthKey, shape === 'triangle' ? 'H' : 'W')}
+        diameter={fields.dim('diameter', 'D')}
+      />
       <ResultPanel empty={result.ok ? undefined : result.message}>
         {result.ok && area && (
           <>

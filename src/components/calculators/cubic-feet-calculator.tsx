@@ -6,6 +6,7 @@ import { msg } from '@/i18n/translate';
 import { CUBIC_SHAPES, solidVolume, volumeIn, type BaseShape } from '@/lib/calculators/measure';
 import { CALCULATOR_CARD_CLASS, ResultHeadline, ResultPanel, ResultRows, Toggle } from './calculator-ui';
 import { Formula } from './formula';
+import { SolidDiagram } from './shape-diagram';
 import { FeetInchesNote, LENGTH_UNITS, MeasureField, SystemToggle, amountText, useAmount, useMeasureFields } from './measure-ui';
 
 const FIELDS = {
@@ -43,6 +44,13 @@ export function CubicFeetCalculator() {
         ))}
       </div>
       <FeetInchesNote fields={fields} />
+      <SolidDiagram
+        shape={shape}
+        length={fields.dim('length', 'L')}
+        width={fields.dim('width', 'W')}
+        diameter={fields.dim('diameter', 'D')}
+        height={fields.dim('height', 'H')}
+      />
       <ResultPanel empty={result.ok ? undefined : result.message}>
         {result.ok && volume && (
           <>

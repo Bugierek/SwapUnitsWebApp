@@ -4,9 +4,11 @@ import * as React from 'react';
 
 import { msg } from '@/i18n/translate';
 import { useT } from '@/i18n/hooks';
+import { isPositive } from '@/lib/calculators/format';
 import { M_PER_FT, POOL_SHAPES, poolVolume, volumeIn, type PoolShape } from '@/lib/calculators/measure';
 import { CALCULATOR_CARD_CLASS, ResultHeadline, ResultPanel, ResultRows, Toggle } from './calculator-ui';
 import { Formula } from './formula';
+import { PlanDiagram, PoolSectionDiagram } from './shape-diagram';
 import { FeetInchesNote, LENGTH_UNITS, MeasureField, SystemToggle, amountText, useAmount, useMeasureFields } from './measure-ui';
 
 const FIELDS = {
@@ -42,6 +44,9 @@ export function PoolVolumeCalculator() {
     deep: fields.si('deep'),
   });
   const volume = result.ok ? volumeIn(result.volume) : null;
+  // The same test poolVolume uses to choose between h and h₁, h₂ in its formula.
+  const sloped = isPositive(fields.si('deep'));
+  const length = shape === 'circle' ? fields.dim('diameter', 'D') : fields.dim('length', 'L');
 
   return (
     <div className={CALCULATOR_CARD_CLASS}>
@@ -60,6 +65,10 @@ export function PoolVolumeCalculator() {
         </p>
       )}
       <FeetInchesNote fields={fields} />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PlanDiagram shape={shape} length={length} width={fields.dim('width', 'W')} diameter={length} />
+        <PoolSectionDiagram length={length} shallow={fields.dim('shallow', sloped ? 'h₁' : 'h')} deep={sloped ? fields.dim('deep', 'h₂') : null} />
+      </div>
       <ResultPanel empty={result.ok ? undefined : result.message}>
         {result.ok && volume && (
           <>

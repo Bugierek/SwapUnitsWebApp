@@ -7,6 +7,7 @@ import { useNumbers, useT } from '@/i18n/hooks';
 import { CONCRETE_BAGS, CONCRETE_SHAPES, KG_PER_LB, concrete, volumeIn, type BaseShape } from '@/lib/calculators/measure';
 import { CALCULATOR_CARD_CLASS, ResultHeadline, ResultPanel, ResultRows, Toggle } from './calculator-ui';
 import { Formula } from './formula';
+import { SolidDiagram } from './shape-diagram';
 import { DEPTH_UNITS, FeetInchesNote, LENGTH_UNITS, MeasureField, SystemToggle, amountText, useAmount, useMeasureFields } from './measure-ui';
 
 const FIELDS = {
@@ -35,12 +36,14 @@ export function ConcreteCalculator() {
   const fields = useMeasureFields(FIELDS);
   const { amount } = useAmount(fields.us);
   const [shape, setShape] = React.useState<BaseShape>('rectangle');
+  // A slab's thickness or a hole's depth: H in both formulas.
+  const heightKey = shape === 'rectangle' ? 'thickness' : 'depth';
   const result = concrete({
     shape,
     length: fields.si('length'),
     width: fields.si('width'),
     diameter: fields.si('diameter'),
-    depth: shape === 'rectangle' ? fields.si('thickness') : fields.si('depth'),
+    depth: fields.si(heightKey),
     count: fields.si('count'),
     overagePercent: fields.si('overage'),
   });
@@ -62,6 +65,14 @@ export function ConcreteCalculator() {
         ))}
       </div>
       <FeetInchesNote fields={fields} />
+      <SolidDiagram
+        shape={shape}
+        length={fields.dim('length', 'L')}
+        width={fields.dim('width', 'W')}
+        diameter={fields.dim('diameter', 'D')}
+        height={fields.dim(heightKey, 'H')}
+        count={fields.si('count')}
+      />
       <ResultPanel empty={result.ok ? undefined : result.message}>
         {result.ok && (
           <>

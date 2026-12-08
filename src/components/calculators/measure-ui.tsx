@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { msg } from '@/i18n/translate';
+import { isPositive } from '@/lib/calculators/format';
 import { useLocale, useNumbers, useT } from '@/i18n/hooks';
 import {
   FIELD_UNITS,
@@ -15,6 +16,7 @@ import {
   type MeasureSystem,
 } from '@/lib/calculators/measure';
 import { NumberField, Toggle, numberFieldState } from './calculator-ui';
+import type { Dim } from './shape-diagram';
 
 // Fields for the home and building calculators, which take US or metric units. Each field has a
 // unit and a starting value per system. Switching systems converts what was typed and gives
@@ -32,6 +34,7 @@ const defaultSystem = (locale: string): MeasureSystem => (locale === 'en' ? 'us'
 
 export function useMeasureFields<K extends string>(defs: Record<K, MeasureFieldDef>) {
   const { locale } = useLocale();
+  const numbers = useNumbers();
   const keys = Object.keys(defs) as K[];
   const [state, setState] = React.useState(() => {
     const system = defaultSystem(locale);
@@ -73,7 +76,15 @@ export function useMeasureFields<K extends string>(defs: Record<K, MeasureFieldD
     return text.trim() === '' || value === null ? null : value * FIELD_UNITS[unit(key)];
   };
 
-  return { system, us: system === 'us', setSystem, unit, field, si, defs };
+  // A field as a diagram size: its value in metres for the proportions, and as typed ("12 ft")
+  // for the label; null for both when the field is empty, unreadable or not above zero.
+  const dim = (key: K, symbol: string): Dim => {
+    const { value } = field(key);
+    const ok = isPositive(value);
+    return { symbol, size: ok ? value * FIELD_UNITS[unit(key)] : null, text: ok ? numbers.text(amountText(value, unit(key))) : null };
+  };
+
+  return { system, us: system === 'us', setSystem, unit, field, si, dim, defs };
 }
 
 type MeasureFields<K extends string> = ReturnType<typeof useMeasureFields<K>>;

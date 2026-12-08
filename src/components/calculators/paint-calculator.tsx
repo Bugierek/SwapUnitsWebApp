@@ -7,6 +7,7 @@ import { useNumbers } from '@/i18n/hooks';
 import { paint } from '@/lib/calculators/measure';
 import { CALCULATOR_CARD_CLASS, ResultHeadline, ResultPanel, ResultRows, Toggle } from './calculator-ui';
 import { Formula } from './formula';
+import { RoomDiagram } from './shape-diagram';
 import { FeetInchesNote, LENGTH_UNITS, MeasureField, SystemToggle, amountText, useAmount, useMeasureFields } from './measure-ui';
 
 const SURFACES = [
@@ -67,6 +68,13 @@ export function PaintCalculator() {
         <MeasureField id="paint" name="coats" fields={fields} />
         <MeasureField id="paint" name="coverage" fields={fields} />
       </div>
+      <RoomDiagram
+        length={fields.dim('length', 'L')}
+        width={fields.dim('width', 'W')}
+        height={fields.dim('height', 'H')}
+        ceiling={surface === 'ceiling'}
+        door={(fields.si('leaveOut') ?? 0) > 0}
+      />
       <ResultPanel empty={result.ok ? undefined : result.message}>
         {result.ok && (
           <>
