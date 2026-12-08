@@ -59,7 +59,8 @@ const WITH_PREFIX = new RegExp(`^(\\d*)([${PREFIX_LETTERS}])(\\d*)$|^([\\d.,]+)(
 
 // What someone types into a calculator field: "1500", "1,500", "1.5", "1,5", and with
 // `allowPrefix` "4.7k", "4k7", "2.2 M", "0R47". The field's own unit may follow ("10 kΩ", "5 A").
-// A comma is a thousands separator when three digits follow it, otherwise a decimal comma. Null
+// A comma is a thousands separator when three digits follow it (and the number doesn't start
+// with 0), otherwise a decimal comma. Null
 // for anything else, including an empty field.
 export const parseCalculatorNumber = (
   raw: string,
@@ -76,7 +77,8 @@ export const parseCalculatorNumber = (
     multiplier = 10 ** TYPED_PREFIXES[letter ?? trailingLetter];
     text = number ?? (fraction ? `${whole || '0'}.${fraction}` : whole);
   }
-  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, '');
+  // Thousands only when the first group doesn't start with 0: "0,125" is a decimal comma.
+  if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, '');
   else if (/^\d*,\d+$/.test(text)) text = text.replace(',', '.');
   if (!/^(\d+\.?\d*|\.\d+)(e[+-]?\d+)?$/i.test(text)) return null;
   const value = Number(text) * multiplier;
