@@ -16,6 +16,9 @@ const PREFIX_EXPONENTS = Object.fromEntries(
 export const isPositive = (value: number | null | undefined): value is number =>
   typeof value === 'number' && Number.isFinite(value) && value > 0;
 
+export const isNonNegative = (value: number | null | undefined): value is number =>
+  typeof value === 'number' && Number.isFinite(value) && value >= 0;
+
 // One formatter per precision: building an Intl.NumberFormat costs about 50 times a format call.
 const formatters = new Map<number, Intl.NumberFormat>();
 export const formatPlain = (value: number, significantDigits = 4): string => {

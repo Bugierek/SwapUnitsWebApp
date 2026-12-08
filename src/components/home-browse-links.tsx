@@ -6,7 +6,7 @@ import { ArrowRight } from 'lucide-react';
 
 import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
 import { UnitIcon } from '@/components/unit-icon';
-import { CALCULATORS } from '@/lib/calculators/registry';
+import { CALCULATOR_GROUPS, CALCULATORS, getCalculatorsInGroup } from '@/lib/calculators/registry';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
@@ -88,26 +88,33 @@ export function HomeBrowseLinks() {
         <SectionHeader
           id="home-calculators"
           title={t('Calculators')}
-          description={t('Electrical calculators with the formula, a worked example and sources.')}
+          description={t('Home, building and electrical calculators with the formula, a worked example and sources.')}
           count={t.plural(CALCULATORS.length, '{count} calculator', '{count} calculators')}
         />
-        <ul className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          {CALCULATORS.map((calculator) => {
-            const Icon = CALCULATOR_ICONS[calculator.slug];
-            return (
-              <li key={calculator.slug}>
-                <Link href={calculator.path} className={tileClassName}>
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    <Icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <span className="text-sm font-semibold leading-tight text-foreground transition group-hover:text-primary">
-                    {t(calculator.title)}
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-4 space-y-4">
+          {CALCULATOR_GROUPS.map((group) => (
+            <div key={group.key}>
+              <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">{t(group.name)}</h3>
+              <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                {getCalculatorsInGroup(group.key).map((calculator) => {
+                  const Icon = CALCULATOR_ICONS[calculator.slug];
+                  return (
+                    <li key={calculator.slug}>
+                      <Link href={calculator.path} className={tileClassName}>
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <Icon className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <span className="text-sm font-semibold leading-tight text-foreground transition group-hover:text-primary">
+                          {t(calculator.title)}
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section aria-labelledby="home-browse-categories" className={cardClassName}>

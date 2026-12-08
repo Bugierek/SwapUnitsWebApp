@@ -7,33 +7,81 @@ import type { UnitCategory } from '@/types';
 
 export const CALCULATORS_PATH = '/calculators';
 
-type CalculatorDetails = { title: string; summary: string; categories: UnitCategory[] };
+// The groups the index page and the homepage list them under, in this order.
+export const CALCULATOR_GROUPS = [
+  { key: 'home', name: msg('Home and building') },
+  { key: 'electrical', name: msg('Electrical') },
+] as const;
+export type CalculatorGroup = (typeof CALCULATOR_GROUPS)[number]['key'];
+
+type CalculatorDetails = { title: string; summary: string; categories: UnitCategory[]; group: CalculatorGroup };
 
 const DETAILS = {
+  concrete: {
+    title: msg('Concrete calculator'),
+    summary: msg('Cubic yards or cubic meters of concrete for a slab, footing or post holes, with the extra to order and the number of bags.'),
+    categories: ['Volume'],
+    group: 'home',
+  },
+  'square-footage': {
+    title: msg('Square footage calculator'),
+    summary: msg('The area of a rectangle, circle or triangle in square feet, square meters, square yards and acres.'),
+    categories: ['Area', 'Length'],
+    group: 'home',
+  },
+  'cubic-feet': {
+    title: msg('Cubic feet calculator'),
+    summary: msg('The volume of a box or cylinder in cubic feet, cubic yards, cubic meters, liters and gallons.'),
+    categories: ['Volume', 'Length'],
+    group: 'home',
+  },
+  gravel: {
+    title: msg('Gravel calculator'),
+    summary: msg('Cubic yards and tons of gravel, stone or soil to cover an area to a given depth.'),
+    categories: ['Volume', 'Mass', 'Density'],
+    group: 'home',
+  },
+  paint: {
+    title: msg('Paint calculator'),
+    summary: msg('Gallons or liters of paint for the walls and ceiling of a room, leaving out doors and windows.'),
+    categories: ['Area', 'Volume'],
+    group: 'home',
+  },
+  'pool-volume': {
+    title: msg('Pool volume calculator'),
+    summary: msg('How many gallons or liters a rectangular, round or oval pool holds, with a shallow and a deep end.'),
+    categories: ['Volume'],
+    group: 'home',
+  },
   'watts-to-amps': {
     title: msg('Watts to amps calculator'),
     summary: msg('Amps from watts and volts, watts from amps, or volts, for DC and single- or three-phase AC with a power factor.'),
     categories: ['Power', 'Electric Current', 'Voltage'],
+    group: 'electrical',
   },
   'voltage-drop': {
     title: msg('Voltage drop calculator'),
     summary: msg('Voltage drop and voltage at the load for a copper or aluminum cable, by AWG or mm², length and current.'),
     categories: ['Voltage', 'Resistance'],
+    group: 'electrical',
   },
   'resistor-color-code': {
     title: msg('Resistor color code calculator'),
     summary: msg('Read the value of a 3-, 4-, 5- or 6-band resistor, or find the bands for a value.'),
     categories: ['Resistance'],
+    group: 'electrical',
   },
   'ohms-law': {
     title: msg("Ohm's law calculator"),
     summary: msg('Enter any two of voltage, current, resistance and power to get the other two.'),
     categories: ['Voltage', 'Electric Current', 'Resistance', 'Power'],
+    group: 'electrical',
   },
   'wire-gauge': {
     title: msg('Wire gauge calculator (AWG to mm²)'),
     summary: msg('Every AWG size in mm, inches, mm² and circular mils with its resistance, and the AWG size for a metric cable.'),
     categories: ['Length', 'Area', 'Resistance'],
+    group: 'electrical',
   },
 } satisfies Record<string, CalculatorDetails>;
 
@@ -49,6 +97,9 @@ export const CALCULATORS: CalculatorEntry[] = (Object.keys(DETAILS) as Calculato
 const BY_SLUG = Object.fromEntries(CALCULATORS.map((calculator) => [calculator.slug, calculator])) as Record<CalculatorSlug, CalculatorEntry>;
 
 export const getCalculator = (slug: CalculatorSlug): CalculatorEntry => BY_SLUG[slug];
+
+export const getCalculatorsInGroup = (group: CalculatorGroup): CalculatorEntry[] =>
+  CALCULATORS.filter((calculator) => calculator.group === group);
 
 export const getCalculatorsForCategory = (category: UnitCategory): CalculatorEntry[] =>
   CALCULATORS.filter((calculator) => calculator.categories.includes(category));

@@ -8,7 +8,7 @@ import { isPositive } from './format';
 // What a calculator shows when it can't give an answer.
 export type Refusal = { ok: false; message: string };
 // The message is a msg() literal: the calculators show it translated.
-const refuse = (message: string): Refusal => ({ ok: false, message });
+export const refuse = (message: string): Refusal => ({ ok: false, message });
 
 // For inputs known to be valid (the pages' worked examples, tests): the answer, or a thrown error.
 export const expectAnswer = <T extends { ok: true }>(result: T | Refusal): T => {

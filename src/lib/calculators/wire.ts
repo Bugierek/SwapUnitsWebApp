@@ -1,6 +1,7 @@
 import { interpolate, msg } from '@/i18n/translate';
 import { formatPlain, isPositive } from './format';
 import { phaseFactor, type PowerSystem, type Refusal } from './electrical';
+import { M_PER_FT } from './measure';
 
 // American Wire Gage sizes, conductor resistance and voltage drop, from NBS Handbook 100 (Copper
 // Wire Tables) and Handbook 109 (Aluminum Wire Tables).
@@ -19,7 +20,7 @@ export const AWG_SIZES = [
 export type AwgSize = (typeof AWG_SIZES)[number];
 
 const MM_PER_INCH = 25.4;
-export const METERS_PER_FOOT = (12 * MM_PER_INCH) / 1000;
+export const METERS_PER_FOOT = M_PER_FT;
 const MM2_PER_CIRCULAR_MIL = (Math.PI / 4) * (MM_PER_INCH / 1000) ** 2;
 
 const awgNumber = (gauge: AwgSize): number => (/^0+$/.test(gauge) ? 1 - gauge.length : Number(gauge));

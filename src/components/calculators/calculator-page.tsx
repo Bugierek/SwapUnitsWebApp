@@ -9,9 +9,10 @@ import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
 import { SiteBreadcrumb } from '@/components/site-breadcrumb';
 import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
+import { Formula } from '@/components/calculators/formula';
 import { getCategoryPath } from '@/lib/category-slugs';
 import type { ConversionSource } from '@/lib/conversion-sources';
-import { CALCULATORS, CALCULATORS_PATH, getCalculator, type CalculatorSlug } from '@/lib/calculators/registry';
+import { CALCULATORS_PATH, getCalculator, getCalculatorsInGroup, type CalculatorSlug } from '@/lib/calculators/registry';
 import { translatedMetadata } from '@/i18n/metadata';
 import { unitData } from '@/lib/unit-data';
 
@@ -38,6 +39,24 @@ export function PageSection({ id, title, children }: { id: string; title: string
       </h2>
       {children}
     </section>
+  );
+}
+
+// Formulas, each after its label ("Rectangle: A = L × W"); an item without a label is the formula alone.
+export function FormulaList({ items }: { items: ReadonlyArray<{ label?: string; formula: string }> }) {
+  return (
+    <ul className="space-y-2">
+      {items.map(({ label, formula }) => (
+        <li key={formula}>
+          {label && (
+            <span className="font-medium text-foreground">
+              <T text={label} />:{' '}
+            </span>
+          )}
+          <Formula>{formula}</Formula>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -113,7 +132,8 @@ export function CalculatorPage({
   children?: React.ReactNode;
 }) {
   const entry = getCalculator(slug);
-  const others = CALCULATORS.filter((item) => item.slug !== slug);
+  // The other calculators of its group: concrete links to gravel and paint, not to resistors.
+  const others = getCalculatorsInGroup(entry.group).filter((item) => item.slug !== slug);
 
   return (
     <CalculatorShell

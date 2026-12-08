@@ -49,3 +49,51 @@ export const IEC_60062: ConversionSource = {
   url: 'https://www.vde-verlag.de/iec-normen/preview-pdf/info_iec60062%7Bed6.0%7Db.pdf',
   summary: 'Black, brown, red, orange, yellow, green, blue, violet, grey and white code the figures 0 to 9; the 2016 edition introduced pink for the multiplier 10⁻³. The first band is the one nearest the end of the resistor, and the tolerance band is at least 1.5 times as wide as the others. Its figures mark 6.8 kΩ ±20 %, 750 kΩ ±5 % and 249 kΩ ±1 %.',
 };
+
+export const NIST_HB44_APPENDIX_C: ConversionSource = {
+  id: 'nist-handbook-44-2026-appendix-c',
+  title: 'NIST Handbook 44 (2026), Appendix C: General Tables of Units of Measurement',
+  organization: 'National Institute of Standards and Technology (NIST)',
+  url: 'https://www.nist.gov/document/2026-nist-handbook-44-appendix-c',
+  summary: 'Defines 1 foot as 0.3048 meter exactly, 27 cubic feet as 1 cubic yard, 1 acre as 43,560 square feet, the US gallon as 231 cubic inches (3.785 411 784 liters, so 1 cubic foot is 7.480 519 gallons), the short ton as 2,000 pounds and the avoirdupois pound as 0.453 592 37 kilogram.',
+};
+
+export const QUIKRETE_CONCRETE_MIX: ConversionSource = {
+  id: 'quikrete-concrete-mix-1101-data-sheet',
+  title: 'QUIKRETE Concrete Mix (No. 1101) data sheet, revised October 2022',
+  organization: 'The QUIKRETE Companies',
+  url: 'https://www.quikrete.com/PDFs/DATA_SHEET-Concrete%20Mix%201101.pdf',
+  summary: 'Gives the yield of each bag size: a 40 lb (18.1 kg) bag yields approximately 0.30 ft³ (8.5 L), 50 lb 0.375 ft³ (10.6 L), 60 lb 0.45 ft³ (12.7 L), 80 lb (36.2 kg) 0.60 ft³ (17 L) and 90 lb 0.675 ft³ (19.1 L).',
+};
+
+export const NRMCA_CIP8_YIELD: ConversionSource = {
+  id: 'nrmca-cip-8-discrepancies-in-yield',
+  title: 'Concrete in Practice 8: Discrepancies in Yield',
+  organization: 'National Ready Mixed Concrete Association (NRMCA)',
+  url: 'https://www.nrmca.org/wp-content/uploads/2021/01/08pr.pdf',
+  summary: 'Concrete is ordered by the volume of freshly mixed concrete in cubic yards or cubic meters, and hardened concrete in place may be about 2 percent less. To cover waste, extra thickness, form deflection and other contingencies, order more than the original volume estimate by at least 4 to 10 percent.',
+};
+
+export const LACPW_VOLUME_TO_WEIGHT: ConversionSource = {
+  id: 'la-county-public-works-volume-to-weight',
+  title: 'Converting from Volume to Weight',
+  organization: 'Los Angeles County Public Works',
+  url: 'https://ladpw.org/epd/CD/cd_attachments/Attachment%203.pdf',
+  summary: 'A table for when weighing the material is not feasible, using the California Integrated Waste Management Board\'s factors (1 ton = 2,000 lb): a cubic yard of stone or gravel weighs approximately 2,632.5 lb, loose rock 2,570 lb, dry soil 2,025 lb and wet soil 2,106 lb.',
+};
+
+export const SHERWIN_WILLIAMS_COVERAGE: ConversionSource = {
+  id: 'sherwin-williams-paint-calculator',
+  title: 'Paint calculator: how many square feet does a gallon of paint cover?',
+  organization: 'Sherwin-Williams',
+  url: 'https://www.sherwin-williams.com/en-us/color/color-tools/paint-calculator',
+  summary: 'A gallon of paint typically covers about 350 to 400 square feet and a quart 100 square feet; depending on wall texture and the coverage wanted, having a little more on hand may be best.',
+};
+
+export const SHERWIN_WILLIAMS_HOW_MUCH: ConversionSource = {
+  id: 'sherwin-williams-faq-how-much-paint',
+  title: 'FAQ: How do I calculate how much paint I need for a given surface?',
+  organization: 'Sherwin-Williams',
+  url: 'https://www.sherwin-williams.com/about/contact-us',
+  summary: 'Divide the area to be coated by what a gallon of the product covers: at 400 square feet per gallon, 1,000 square feet takes 2.5 gallons. The 400 square feet is theoretical, because the texture of the surface and the paint left on the applicator and tools are not part of the calculation.',
+};
