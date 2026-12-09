@@ -3,8 +3,7 @@ import Link from '@/i18n/link';
 
 import { N, T } from '@/i18n/components';
 import { msg } from '@/i18n/translate';
-import { CalculatorPage, CalculatorSection, LINK_CLASS, calculatorMetadata } from '@/components/calculators/calculator-page';
-import { Formula } from '@/components/calculators/formula';
+import { CalculatorPage, CalculatorSection, FormulaList, LINK_CLASS, calculatorMetadata } from '@/components/calculators/calculator-page';
 import { VoltageDropCalculator } from '@/components/calculators/voltage-drop-calculator';
 import { formatPlain } from '@/lib/calculators/format';
 import { getCalculator } from '@/lib/calculators/registry';
@@ -129,22 +128,12 @@ export default function VoltageDropPage() {
       sources={[NBS_HB100_COPPER, NBS_HB109_ALUMINUM, SP330_OHM_WATT]}
     >
       <CalculatorSection id="vd-formula" title={msg('Formula')}>
-        <ul className="space-y-2">
-          {VOLTAGE_DROP_CIRCUITS.map(({ label, system }) => (
-            <li key={label}>
-              <span className="font-medium text-foreground">
-                <T text={label} />:{' '}
-              </span>
-              <Formula>{`VD = I × R × ${lengthFactor(system).label} × L`}</Formula>
-            </li>
-          ))}
-          <li>
-            <span className="font-medium text-foreground">
-              <T>Resistance per metre</T>:{' '}
-            </span>
-            <Formula>{`R = ρ ÷ A × (1 + α × (T − ${REFERENCE_TEMPERATURE_C} °C))`}</Formula>
-          </li>
-        </ul>
+        <FormulaList
+          items={[
+            ...VOLTAGE_DROP_CIRCUITS.map(({ label, system }) => ({ label, formula: `VD = I × R × ${lengthFactor(system).label} × L` })),
+            { label: msg('Resistance per metre'), formula: `R = ρ ÷ A × (1 + α × (T − ${REFERENCE_TEMPERATURE_C} °C))` },
+          ]}
+        />
         <p>
           <T
             vars={{

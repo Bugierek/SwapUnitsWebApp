@@ -20,10 +20,16 @@ const SELECT_CLASS =
 // A field's text plus what it reads as; `invalid` only once something unreadable has been typed.
 // `unit` may be typed after the number ("12 V").
 export type NumberFieldState = { text: string; setText: (text: string) => void; value: number | null; invalid: boolean };
+export const numberFieldState = (text: string, value: number | null, setText: (text: string) => void): NumberFieldState => ({
+  text,
+  setText,
+  value,
+  invalid: text.trim() !== '' && value === null,
+});
+
 export function useNumberField(initial: string, options: { allowPrefix?: boolean; unit?: string } = {}): NumberFieldState {
   const [text, setText] = React.useState(initial);
-  const value = parseCalculatorNumber(text, options);
-  return { text, setText, value, invalid: text.trim() !== '' && value === null };
+  return numberFieldState(text, parseCalculatorNumber(text, options), setText);
 }
 
 // Fields where any two give the rest (lib/calculators/linked-fields): `inputs` and `values` are the
@@ -38,13 +44,9 @@ export function useLinkedFields<K extends string>(units: Record<K, string>, init
   const isCalculated = (key: K) => !state.order.includes(key);
   const field = (key: K, calculatedText: string): NumberFieldState => {
     const text = isCalculated(key) ? calculatedText : (state.texts[key] ?? '');
-    const value = readLinkedField(text, units[key]);
-    return {
-      text,
-      setText: (next: string) => setState((current) => editLinkedField(current, key, next, units)),
-      value,
-      invalid: text.trim() !== '' && value === null,
-    };
+    return numberFieldState(text, readLinkedField(text, units[key]), (next: string) =>
+      setState((current) => editLinkedField(current, key, next, units)),
+    );
   };
   const clear = () => setState({ order: [], texts: {} });
   return { inputs, values, isCalculated, field, clear };
