@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de caudal másico y referencia",
+  "heroTagline": "Convierte kg/h, kg/s, lb/h, toneladas por hora y gramos por segundo.",
+  "description": "El caudal másico es la masa de material que pasa por unidad de tiempo. Esta página relaciona las unidades métricas y basadas en la libra que se usan para vapor, combustible, aire y materiales a granel.",
+  "intro": "Las plantas de proceso especifican el vapor y el combustible en kg/h o lb/h, las cintas transportadoras y las trituradoras en toneladas por hora, y los sensores de caudal de aire de los motores en gramos por segundo. Todas las unidades de abajo se convierten a través del kilogramo por segundo (kg/s); 1 lb son exactamente 0,45359237 kg.",
+  "quickTips": [
+    "1 kg/h ≈ 2,20462 lb/h, y 1 lb/h = 0,45359237 kg/h.",
+    "1 t/h = 1000 kg/h ≈ 0,2778 kg/s.",
+    "El sensor de caudal másico de aire de un coche lee en g/s: 20 g/s son 72 kg/h."
+  ],
+  "useCases": [
+    "Ingenieros de proceso que convierten las especificaciones de vapor de calderas entre kg/h y lb/h.",
+    "Operarios de planta que leen el rendimiento de cintas transportadoras en toneladas por hora.",
+    "Mecánicos que interpretan lecturas de caudal másico de aire en gramos por segundo."
+  ],
+  "seo": {
+    "title": "Conversor de caudal másico (kg/h, lb/h, t/h, g/s)",
+    "description": "Convierte caudal másico entre kilogramos por hora, kilogramos por segundo, libras por hora, toneladas por hora y gramos por segundo, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿En qué se diferencia el caudal másico del caudal volumétrico?",
+      "answer": "El caudal másico cuenta kilogramos por unidad de tiempo; el caudal volumétrico cuenta metros cúbicos o litros. Pasar de uno a otro requiere la densidad del fluido, que cambia con la temperatura y la presión, así que esta página solo convierte unidades de caudal másico."
+    },
+    {
+      "question": "¿Qué es una tonelada por hora?",
+      "answer": "Una tonelada métrica (1000 kg) por hora, unos 0,2778 kg/s o 2204,6 lb/h. Es la unidad habitual para cintas transportadoras, trituradoras y manejo de materiales a granel."
+    }
+  ]
+}

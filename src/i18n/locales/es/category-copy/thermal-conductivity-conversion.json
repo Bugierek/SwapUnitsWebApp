@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de conductividad térmica y referencia",
+  "heroTagline": "Convierte W/(m·K), BTU/(h·ft·°F) y valores k de aislamiento.",
+  "description": "La conductividad térmica (k o λ) indica lo bien que un material conduce el calor: el flujo de calor a través de un espesor unitario por unidad de área y de diferencia de temperatura. Esta página relaciona el vatio por metro kelvin del SI con las unidades basadas en el BTU y la caloría.",
+  "intro": "El aislamiento europeo se etiqueta con un valor lambda en W/(m·K) o mW/(m·K); las fichas técnicas de EE. UU. dan un valor k en BTU·in/(h·ft²·°F), la conductividad de una capa de 1 pulgada. Todas las unidades de abajo se convierten a través del vatio por metro kelvin (W/(m·K)); los °F y °C de aquí son diferencias de temperatura.",
+  "quickTips": [
+    "1 W/(m·K) ≈ 6,9335 BTU·in/(h·ft²·°F) ≈ 0,5779 BTU/(h·ft·°F).",
+    "La lana mineral de 0,035 W/(m·K) (35 mW/(m·K)) tiene un valor k de unos 0,24.",
+    "El valor R por pulgada es 1 ÷ valor k: k = 0,24 da cerca de R-4,2 por pulgada."
+  ],
+  "useCases": [
+    "Constructores que comparan valores lambda europeos con valores k de EE. UU.",
+    "Ingenieros que pasan datos de materiales a W/(m·K) para calcular pérdidas de calor.",
+    "Estudiantes que convierten valores de manuales entre BTU y unidades del SI."
+  ],
+  "seo": {
+    "title": "Conversor de conductividad térmica (W/mK, BTU/hr·ft·°F)",
+    "description": "Convierte conductividad térmica entre W/(m·K), mW/(m·K), BTU/(h·ft·°F), BTU·in/(h·ft²·°F), kcal/(h·m·°C) y cal/(s·cm·°C)."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué el °F de estas unidades es una diferencia?",
+      "answer": "La conductividad térmica relaciona el flujo de calor con una diferencia de temperatura a través de un material, así que °F y °C representan tamaños de grado: una diferencia de 1 °C es 1 K, una diferencia de 1 °F es 5/9 K. No interviene ningún desfase."
+    },
+    {
+      "question": "¿Qué diferencia hay entre BTU/(h·ft·°F) y BTU·in/(h·ft²·°F)?",
+      "answer": "Ambas son conductividad térmica. La primera usa un espesor en pies, la segunda en pulgadas, así que 1 BTU/(h·ft·°F) = 12 BTU·in/(h·ft²·°F). Los valores k de aislamiento de EE. UU. usan la forma en pulgadas."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de capacitancia y referencia",
+  "heroTagline": "Convierte microfaradios, nanofaradios, picofaradios y faradios.",
+  "description": "La capacitancia es la carga que almacena un componente por cada voltio. Esta página convierte entre el faradio y los microfaradios, nanofaradios y picofaradios con los que se marcan los condensadores.",
+  "intro": "Los condensadores electrolíticos se marcan en microfaradios (µF), los cerámicos y de película en nanofaradios (nF) y picofaradios (pF), y los supercondensadores en faradios (F). Un faradio almacena un culombio por voltio. Todas las unidades de abajo se convierten a través del faradio (F).",
+  "quickTips": [
+    "1 µF = 1000 nF, y 1 nF = 1000 pF.",
+    "El código de tres dígitos está en picofaradios: 104 es 10 × 10⁴ pF = 100 nF = 0,1 µF.",
+    "Escribe uF en lugar de µF si tu teclado no tiene µ."
+  ],
+  "useCases": [
+    "Hacer coincidir valores de condensadores marcados en µF, nF y pF.",
+    "Leer los códigos de tres dígitos de los condensadores cerámicos.",
+    "Dimensionar supercondensadores en faradios."
+  ],
+  "seo": {
+    "title": "Conversor de capacitancia (µF, nF, pF, F)",
+    "description": "Convierte capacitancia entre faradios, milifaradios, microfaradios, nanofaradios y picofaradios, con factores exactos de los prefijos del SI."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos nanofaradios hay en un microfaradio?",
+      "answer": "1 µF = 1000 nF = 1 000 000 pF, así que 0,1 µF son 100 nF."
+    },
+    {
+      "question": "¿Qué significa el código 104 en un condensador?",
+      "answer": "Las dos primeras cifras son el valor y la tercera el número de ceros, en picofaradios: 104 es 10 seguido de cuatro ceros, 100 000 pF = 100 nF = 0,1 µF."
+    }
+  ]
+}

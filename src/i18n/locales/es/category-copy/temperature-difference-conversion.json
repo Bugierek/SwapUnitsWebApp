@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de diferencia de temperatura y referencia",
+  "heroTagline": "Convierte una variación de temperatura entre °C, °F, K y °R.",
+  "description": "Una diferencia de temperatura es el tamaño de un cambio o de la distancia entre dos temperaturas, no una lectura. Convertirla solo usa el tamaño del grado, sin los desfases de las escalas de temperatura.",
+  "intro": "Una subida de 10 °C es una subida de 18 °F, aunque una lectura de 10 °C sean 50 °F: las diferencias no llevan el desfase de 32 grados. Los grados Kelvin y Celsius tienen el mismo tamaño, igual que los Fahrenheit y Rankine. Todas las unidades de abajo se convierten a través del kelvin (ΔK); usa el conversor de temperatura para las lecturas.",
+  "quickTips": [
+    "Un cambio de 1 °C = un cambio de 1 K = un cambio de 1,8 °F.",
+    "Un cambio de 1 °F = 5/9 °C ≈ 0,5556 °C.",
+    "Una oscilación de 20 °F son unos 11,1 °C; una subida de 5 K son 9 °F."
+  ],
+  "useCases": [
+    "Ingenieros de climatización que convierten diferencias de temperatura de diseño entre °F y K.",
+    "Leer cifras climáticas, como un calentamiento de 1,5 °C, como 2,7 °F.",
+    "Trabajo de laboratorio que indica velocidades de calentamiento y tolerancias en cualquiera de las dos escalas."
+  ],
+  "seo": {
+    "title": "Conversor de diferencia de temperatura (Δ°C, Δ°F, K)",
+    "description": "Convierte un cambio o intervalo de temperatura entre grados Celsius, Fahrenheit, kelvin y Rankine: una subida de 10 °C es una subida de 18 °F."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué una subida de 10 °C son 18 °F y no 50 °F?",
+      "answer": "Al convertir una lectura se suma el desfase de 32 grados: 10 °C son 50 °F. Una diferencia no tiene desfase, solo el tamaño del grado: un grado Celsius son 1,8 grados Fahrenheit, así que una subida de 10 °C es una subida de 18 °F."
+    },
+    {
+      "question": "¿Son iguales las diferencias en kelvin y en Celsius?",
+      "answer": "Sí. El kelvin y el grado Celsius tienen el mismo tamaño, así que un cambio de 1 K es un cambio de 1 °C. Solo difieren los puntos cero (0 °C = 273,15 K), y las diferencias no los usan."
+    }
+  ]
+}

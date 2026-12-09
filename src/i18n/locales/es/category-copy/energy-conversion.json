@@ -1,0 +1,34 @@
+{
+  "title": "Guía de conversión de energía",
+  "heroTagline": "Sigue julios, calorías, BTU y kWh en un mismo panel.",
+  "description": "Las unidades de energía aparecen en las pulseras de actividad, en la facturación eléctrica y en la calefacción industrial. Esta guía mantiene claras las relaciones para que puedas conciliar informes en cualquier sistema.",
+  "intro": "Como la energía abarca tanto el trabajo mecánico como el calor, conviven unidades antiguas y modernas. Usa la tabla para relacionarlas todas con el julio y luego comprueba las conversiones más habituales de tu ámbito.",
+  "quickTips": [
+    "1 kilovatio-hora equivale a 3,6 millones de julios (3,6 MJ). Tenlo presente al comparar el consumo de electricidad con el de gas natural o gasóleo.",
+    "Las calorías de los alimentos que figuran en las etiquetas son en realidad kilocalorías. Multiplica el valor nutricional en «Calorías» por 4,184 para convertirlo en kilojulios.",
+    "El BTU (unidad térmica británica) se sigue usando para dimensionar la climatización: 12 000 BTU por hora equivalen a una tonelada de refrigeración."
+  ],
+  "useCases": [
+    "Analistas de sostenibilidad que traducen facturas de suministros a una métrica unificada de huella de carbono.",
+    "Deportistas que comparan las lecturas de los equipos del gimnasio (a menudo en calorías) con objetivos científicos en julios.",
+    "Ingenieros mecánicos que equilibran especificaciones de calefactores en BTU con sistemas eléctricos diseñados en kWh."
+  ],
+  "seo": {
+    "title": "Conversor de energía (julios, calorías, BTU, kWh)",
+    "description": "Convierte energía entre julios, calorías, BTU y kilovatios-hora. Entiende cuándo se aplica cada unidad y cómo compararlas."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué las etiquetas nutricionales usan Calorías con C mayúscula?",
+      "answer": "Una «Caloría» nutricional es una kilocaloría: la energía necesaria para elevar 1 °C la temperatura de 1 kilogramo de agua. Los científicos suelen escribir kcal, mientras que los envases de consumo lo simplifican a Caloría."
+    },
+    {
+      "question": "¿Cuántos BTU hay en un kilovatio-hora?",
+      "answer": "Un kilovatio-hora equivale a aproximadamente 3412 BTU. Los diseñadores de climatización usan esta conversión al comparar la eficiencia de la calefacción eléctrica y la de gas."
+    },
+    {
+      "question": "¿Es un julio lo mismo que un newton-metro?",
+      "answer": "Sí. Un julio equivale al trabajo realizado por una fuerza de un newton que actúa a lo largo de un metro. Es la unidad de energía del SI."
+    }
+  ]
+}

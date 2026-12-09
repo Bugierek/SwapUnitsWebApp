@@ -1,0 +1,38 @@
+{
+  "title": "Conversor de volumen y referencia de líquidos",
+  "heroTagline": "Vierte con seguridad entre litros, galones, tazas, cucharas y medidas cúbicas.",
+  "description": "El volumen une la cocina diaria con la dosificación industrial. Esta página aclara cómo se relacionan las unidades de volumen y da contexto rápido sobre los sistemas métrico y de uso corriente en EE. UU.",
+  "intro": "Usa la tabla de volumen para llevar la cuenta de litros, galones y medidas cúbicas al diseñar recetas, lotes químicos o recipientes de almacenamiento. Convertir de forma coherente mantiene los rendimientos y los costes bajo control.",
+  "quickTips": [
+    "Un litro son 1,05669 cuartos de galón líquidos de EE. UU. Comprueba si una receta usa unidades de EE. UU. o imperiales; los galones del RU son un 20 % mayores aproximadamente.",
+    "Los mililitros (mL) y los centímetros cúbicos (cm³) son intercambiables: un centímetro cúbico de agua es exactamente un mililitro.",
+    "Para depósitos de transporte, los metros cúbicos (m³) pasan a litros multiplicando por 1000."
+  ],
+  "useCases": [
+    "Baristas que pasan recetas de jarabe de lotes de prueba métricos a cartas de cafetería en onzas.",
+    "Cerveceros que ajustan volúmenes de mosto en galones a equipos que miden en litros.",
+    "Técnicos de laboratorio que dosifican reactivos cuando el equipo está calibrado en centímetros cúbicos."
+  ],
+  "seo": {
+    "title": "Conversor de volumen (litros, galones, mL)",
+    "description": "Convierte litros a galones, mililitros, tazas y metros cúbicos. Consulta consejos y tablas prácticas de volumen para la cocina, el laboratorio y la industria."
+  },
+  "faq": [
+    {
+      "question": "¿Son iguales los galones de EE. UU. y del RU?",
+      "answer": "No. Un galón de EE. UU. son 3,78541 litros, mientras que un galón imperial son 4,54609 litros. Confirma siempre con qué medida estás trabajando."
+    },
+    {
+      "question": "¿Cómo convierto cucharaditas a mililitros?",
+      "answer": "En el sistema de EE. UU., 1 cucharadita equivale aproximadamente a 4,92892 mL. Muchas conversiones de cocina lo redondean a 5 mL por comodidad."
+    },
+    {
+      "question": "¿Qué representa un metro cúbico?",
+      "answer": "Un metro cúbico equivale a 1000 litros. Imagina una caja de un metro por cada lado. Es una unidad habitual en empresas de agua, logística y vertidos de hormigón en construcción."
+    },
+    {
+      "question": "¿Cuántos mililitros hay en una taza?",
+      "answer": "Una taza de uso corriente de EE. UU. son 8 onzas líquidas de EE. UU., 236,588 mL. Las etiquetas nutricionales de EE. UU. la redondean a 240 mL, y las recetas de Australia, Canadá y Nueva Zelanda suelen usar una taza métrica de 250 mL, así que comprueba de dónde viene la receta."
+    }
+  ]
+}

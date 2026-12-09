@@ -1,0 +1,34 @@
+{
+  "title": "Conversor y guía de temperatura",
+  "heroTagline": "Pasa entre Celsius, Fahrenheit y Kelvin sin dudar de los desfases.",
+  "description": "Convertir temperaturas requiere tanto un cambio de escala como un ajuste de desfase. Esta página explica las fórmulas y da puntos de referencia útiles para la vida diaria y el laboratorio.",
+  "intro": "A diferencia de la distancia o la masa, las escalas de temperatura no son simples múltiplos unas de otras. Celsius y Fahrenheit incluyen desfases, mientras que Kelvin parte del cero absoluto. Usa las indicaciones de abajo para tener claras las fórmulas y evitar errores costosos.",
+  "quickTips": [
+    "De Fahrenheit a Celsius: resta 32 y multiplica por 5/9. De Celsius a Fahrenheit: multiplica por 9/5 y suma 32.",
+    "Kelvin y Celsius tienen el mismo tamaño de grado; suma o resta 273,15 para pasar de una a otra.",
+    "Las recetas en Fahrenheit suelen redondear a múltiplos de 5 grados: convierte y redondea de nuevo para ajustarte a los diales del horno."
+  ],
+  "useCases": [
+    "Técnicos de climatización que alinean los ajustes del termostato entre interfaces en Celsius y Fahrenheit.",
+    "Investigadores que registran datos ambientales en Kelvin para simulaciones mientras el equipo de campo mide en Celsius.",
+    "Cocineros domésticos que adaptan recetas internacionales a los ajustes de su horno."
+  ],
+  "seo": {
+    "title": "Conversor de temperatura (°C ⇄ °F ⇄ K)",
+    "description": "Convierte Celsius, Fahrenheit y Kelvin con fórmulas claras, tablas de referencia y consejos prácticos sobre temperatura."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué la conversión de temperatura necesita un desfase?",
+      "answer": "Celsius y Fahrenheit fijan el cero en fenómenos físicos distintos (agua que se congela frente a una salmuera). Por ese desplazamiento, hay que ajustar 32° antes de escalar el valor en Fahrenheit."
+    },
+    {
+      "question": "¿Cuándo debo usar Kelvin en lugar de Celsius?",
+      "answer": "Kelvin es esencial en cálculos científicos con leyes de los gases, termodinámica o diferencias de temperatura absoluta. Elimina los valores negativos y encaja directamente con las ecuaciones de energía."
+    },
+    {
+      "question": "¿0 °C es lo mismo que 273 K?",
+      "answer": "0 °C equivale a 273,15 K. Kelvin está desplazado 273,15 grados respecto a Celsius, así que incluye siempre los decimales si tu trabajo requiere precisión."
+    }
+  ]
+}

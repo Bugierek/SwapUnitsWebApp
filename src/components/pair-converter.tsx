@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { convertNumericValue } from '@/lib/conversion-math';
+import { feetInchesSuffix } from '@/lib/feet-inches';
 import { firstRateDate, type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
 import { getUnitsForCategory, pairUsesBtcPrice, pairUsesLiveRates } from '@/lib/unit-data';
 import { getConversionSources } from '@/lib/conversion-sources';
@@ -503,10 +504,13 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
       return null;
     }
 
-    // The entered value and its result, e.g. "1 kg = 2.2046 lb" or "2 kWh/100mi = 50 mi/kWh".
+    // The entered value and its result, e.g. "1 kg = 2.2046 lb" or "2 kWh/100mi = 50 mi/kWh", with
+    // feet and inches beside an amount in ft or in: "190 cm = 74.8031 in (6 ft 2.8 in)".
     const inputFormatted = formatValue(parsedInput).formatted;
-    return numbers.text(`${inputFormatted} ${activeFrom.symbol} = ${formattedResult?.formatted ?? '—'} ${activeTo.symbol}`);
-  }, [parsedInput, formattedResult, activeFrom.symbol, activeTo.symbol, formatValue, result, numbers, usesRates]);
+    return numbers.text(
+      `${inputFormatted} ${activeFrom.symbol}${feetInchesSuffix(category, activeFrom.symbol, parsedInput)} = ${formattedResult?.formatted ?? '—'} ${activeTo.symbol}${feetInchesSuffix(category, activeTo.symbol, result)}`,
+    );
+  }, [parsedInput, formattedResult, activeFrom.symbol, activeTo.symbol, formatValue, result, numbers, usesRates, category]);
 
   // Shared by both FxHistoryChart instances (mobile and desktop layouts).
   const chartHighlightDate = React.useMemo(

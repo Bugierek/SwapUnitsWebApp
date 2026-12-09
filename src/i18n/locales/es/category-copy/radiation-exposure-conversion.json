@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de exposición a la radiación (roentgen, C/kg)",
+  "heroTagline": "Convierte roentgens, milirroentgens, microrroentgens y culombios por kilogramo.",
+  "description": "La exposición mide cuánto ioniza el aire la radiación X o gamma: la carga que libera por kilogramo de aire. Esta página convierte entre el roentgen y el culombio por kilogramo del SI.",
+  "intro": "Los medidores de radiación y la dosimetría antigua dan la exposición en roentgens (R), milirroentgens (mR) o microrroentgens (µR); la unidad del SI es el culombio por kilogramo (C/kg). Un roentgen son exactamente 2,58 × 10⁻⁴ C/kg. Todas las unidades de abajo se convierten a través del culombio por kilogramo (C/kg).",
+  "quickTips": [
+    "1 R = 2,58 × 10⁻⁴ C/kg exactamente.",
+    "1 C/kg son unos 3876 R.",
+    "1 R = 1000 mR = 1 000 000 µR."
+  ],
+  "useCases": [
+    "Convertir lecturas de medidores de radiación entre R, mR y µR.",
+    "Expresar cifras de exposición en unidades del SI (C/kg).",
+    "Leer documentos antiguos de protección radiológica."
+  ],
+  "seo": {
+    "title": "Conversor de roentgen a C/kg (exposición a la radiación)",
+    "description": "Convierte la exposición a la radiación entre roentgens, milirroentgens, microrroentgens y culombios por kilogramo, con 1 R = 2,58 × 10⁻⁴ C/kg exactamente."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos culombios por kilogramo es un roentgen?",
+      "answer": "Exactamente 2,58 × 10⁻⁴ C/kg, así que 1 C/kg son unos 3876 R."
+    },
+    {
+      "question": "¿El roentgen es una dosis?",
+      "answer": "No. El roentgen mide la exposición: la ionización que producen en el aire los rayos X o gamma. La dosis absorbida (gray, rad) y la dosis equivalente (sievert, rem) son magnitudes distintas."
+    }
+  ]
+}

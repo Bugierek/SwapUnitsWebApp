@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de aceleración y referencia",
+  "heroTagline": "Convierte m/s², g, ft/s² y los aumentos de velocidad por segundo que se usan en los coches.",
+  "description": "La aceleración es la rapidez con la que cambia la velocidad. Esta página relaciona la unidad del SI, la gravedad estándar y las unidades habituales en EE. UU. y en automoción.",
+  "intro": "La física y la ingeniería usan metros por segundo al cuadrado (m/s²), las pruebas de choque y la aviación expresan la aceleración en g, las referencias de EE. UU. usan ft/s², y el rendimiento de un coche se entiende mejor en km/h o mph ganados por segundo. Todas las unidades de abajo se convierten a través de m/s²; la gravedad estándar g₀ es exactamente 9,80665 m/s².",
+  "quickTips": [
+    "1 g₀ = 9,80665 m/s² ≈ 32,174 ft/s², un valor fijo y no la gravedad local.",
+    "De 0 a 100 km/h en 5 s equivale de media a 20 km/h/s, unos 5,56 m/s² o 0,57 g₀.",
+    "1 cm/s² (el gal de la geofísica) = 0,01 m/s²."
+  ],
+  "useCases": [
+    "Aficionados al motor que convierten tiempos de 0–100 km/h o 0–60 mph en g.",
+    "Ingenieros que convierten especificaciones de vibración y choque entre m/s² y g.",
+    "Estudiantes que comprueban problemas de física en unidades del SI y de EE. UU."
+  ],
+  "seo": {
+    "title": "Conversor de aceleración (m/s², g, ft/s², km/h/s)",
+    "description": "Convierte aceleración entre m/s², gravedad estándar (g), ft/s², cm/s² y km/h o mph por segundo, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Es g₀ lo mismo que la gravedad del lugar donde estoy?",
+      "answer": "No. La gravedad estándar es un valor fijo, 9,80665 m/s², adoptado en 1901 para definir unidades como el kilogramo-fuerza. La gravedad real varía desde unos 9,78 m/s² en el ecuador hasta unos 9,83 m/s² en los polos."
+    },
+    {
+      "question": "¿Cómo convierto un tiempo de 0–60 mph en g?",
+      "answer": "Divide 60 mph entre el tiempo para obtener mph por segundo y luego convierte: 60 mph en 4 s son 15 mph/s, es decir, 6,7056 m/s² o unos 0,68 g₀."
+    }
+  ]
+}

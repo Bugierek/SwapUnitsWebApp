@@ -1,0 +1,35 @@
+{
+  "title": "Conversor de potencia y referencia",
+  "heroTagline": "Compara milivatios, vatios, kilovatios, caballos de fuerza y BTU por hora.",
+  "description": "La potencia es la rapidez con la que se usa o se entrega energía. Esta página reúne las unidades eléctricas, mecánicas y de calefacción que aparecen en las fichas técnicas de motores, equipos y climatización.",
+  "intro": "Los motores se indican en caballos de fuerza o PS, los motores eléctricos y los cargadores en kilovatios, los equipos de calefacción y refrigeración en BTU por hora, y los láseres y la electrónica pequeña en milivatios. Todas las unidades de abajo se convierten a través del vatio, un julio por segundo.",
+  "quickTips": [
+    "1 kW son unos 1,341 caballos de fuerza mecánicos (hp), y 1 hp son 745,7 W.",
+    "El caballo de vapor métrico (PS, también escrito CV o pk) son 735,5 W, un 1,4 % menos que el hp mecánico, así que 100 PS son unos 98,6 hp.",
+    "Multiplica los BTU/h por 0,29307 para obtener vatios: un aire acondicionado de 12 000 BTU/h mueve calor a unos 3,52 kW."
+  ],
+  "useCases": [
+    "Quien compra coche y compara la potencia del motor indicada en hp, PS y kW según el mercado.",
+    "Quien compara bombas de calor y aires acondicionados en BTU/h con calefactores en kW.",
+    "Ingenieros que pasan cifras de generadores, inversores solares y red eléctrica entre W, kW, MW y GW.",
+    "Aficionados a la electrónica que comparan la potencia de láseres, LED y radio dada en milivatios (1 W = 1000 mW)."
+  ],
+  "seo": {
+    "title": "Conversor de potencia (W, kW, hp, PS, BTU/h)",
+    "description": "Convierte potencia entre milivatios, vatios, kilovatios, megavatios, caballos de fuerza, caballos de vapor métricos (PS) y BTU por hora, con factores exactos y tablas de referencia rápida."
+  },
+  "faq": [
+    {
+      "question": "¿Cuál es la diferencia entre hp y PS?",
+      "answer": "El caballo de fuerza mecánico (hp) es 550 libras-fuerza pie por segundo, unos 745,70 W. El caballo de vapor métrico (PS en alemán; CV en francés, italiano y español) es 75 kilogramos-fuerza metro por segundo, exactamente 735,49875 W. 1 PS son unos 0,986 hp."
+    },
+    {
+      "question": "¿Cuántos vatios hay en un caballo de fuerza?",
+      "answer": "Un caballo de fuerza mecánico son 745,7 vatios (0,7457 kW). Las placas de los motores eléctricos usan a veces el caballo eléctrico, de exactamente 746 W; SwapUnits usa la definición mecánica."
+    },
+    {
+      "question": "¿La potencia es lo mismo que la energía?",
+      "answer": "No. La potencia es la rapidez con que se usa la energía. El kilovatio (kW) es potencia, y el kilovatio hora (kWh) es la energía que entrega un kilovatio en una hora: un calefactor de 2 kW encendido 3 horas consume 6 kWh. Las unidades de energía están en la categoría Energía."
+    }
+  ]
+}

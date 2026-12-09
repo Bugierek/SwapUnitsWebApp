@@ -1,0 +1,34 @@
+{
+  "title": "Referencia de conversión de tiempo",
+  "heroTagline": "Sincroniza calendarios desde nanosegundos hasta hojas de ruta de varios años.",
+  "description": "Las conversiones de tiempo están detrás de todo, desde la electrónica integrada hasta los proyectos internacionales. La tabla de abajo sitúa cada unidad en relación con el segundo del SI.",
+  "intro": "Los sistemas modernos dependen de una temporización precisa. Ya programes compilaciones, calcules latencias o resumas periodos históricos, usar unidades coherentes evita malentendidos.",
+  "quickTips": [
+    "Los milisegundos (ms) son ideales para objetivos de rendimiento de la experiencia de usuario; por debajo de 100 ms, a la mayoría de los usuarios les parece instantáneo.",
+    "Usa marcas de tiempo ISO 8601 para evitar ambigüedades al compartir datos entre zonas horarias.",
+    "Los años bisiestos añaden 86 400 segundos; al construir modelos financieros o científicos, confirma si el conjunto de datos los tiene en cuenta."
+  ],
+  "useCases": [
+    "Responsables de producto que traducen sprints de scrum en planes trimestrales para la dirección.",
+    "Ingenieros que miden la latencia de peticiones en milisegundos mientras los paneles muestran segundos.",
+    "Docentes que comparan hechos históricos a lo largo de siglos con la misma base temporal."
+  ],
+  "seo": {
+    "title": "Conversor de tiempo y tabla de unidades",
+    "description": "Convierte entre segundos, minutos, horas, días y unidades de tiempo científicas, con consejos prácticos sobre dónde encaja mejor cada unidad."
+  },
+  "faq": [
+    {
+      "question": "¿Cuál es la unidad base del tiempo?",
+      "answer": "El segundo (s) es la unidad base del SI para el tiempo. Todas las demás duraciones (minutos, horas, días) son múltiplos del segundo."
+    },
+    {
+      "question": "¿Cuántos segundos hay en un año?",
+      "answer": "Una aproximación habitual es 31 536 000 segundos (365 días). En los años bisiestos, suma 86 400 segundos a ese total."
+    },
+    {
+      "question": "¿Cuándo uso milisegundos y cuándo microsegundos?",
+      "answer": "Los milisegundos son un buen punto intermedio para métricas de rendimiento a nivel de aplicación. Los microsegundos se reservan para sistemas integrados, algoritmos de trading o instrumentación científica."
+    }
+  ]
+}

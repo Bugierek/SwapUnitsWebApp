@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { unitData, CATEGORY_ORDER, isCurrencyCode, pairUsesBtcPrice, pairUsesLiveRates, usesBtcPrice, usesLiveRates } from "@/lib/unit-data";
 import type { UnitCategory } from "@/types";
 import { convertUnitsDetailed } from "@/lib/conversion-math";
+import { feetInchesSuffix } from "@/lib/feet-inches";
 import { formatConversionValue } from "@/lib/number-format";
 import { useT, useNames, useNumbers, useLocale } from "@/i18n/hooks";
 import { msg } from "@/i18n/translate";
@@ -411,8 +412,10 @@ export default function WidgetPage() {
       : category
         ? names.unit(category, symbol, name)
         : name;
+  // Feet and inches beside an amount in ft or in: "74.8 inches (6 ft 2.8 in)".
+  const feetInches = (symbol: string, amount: number) => numbers.text(feetInchesSuffix(category, symbol, amount));
   const resultSentence = result
-    ? `${numbers.text(fromValueDisplay)} ${nameForCount(fromUnitName, fromUnit, Number(value))} = ${numbers.text(formatWidgetNumber(result.value, usesRates, locale))} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}`
+    ? `${numbers.text(fromValueDisplay)} ${nameForCount(fromUnitName, fromUnit, Number(value))}${feetInches(fromUnit, Number(value))} = ${numbers.text(formatWidgetNumber(result.value, usesRates, locale))} ${nameForCount(toUnitName, toUnit, displayedWidgetCount(result.value))}${feetInches(toUnit, result.value)}`
     : "";
 
   return (

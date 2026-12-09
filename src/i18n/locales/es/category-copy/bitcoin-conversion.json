@@ -1,0 +1,34 @@
+{
+  "title": "Guía de conversión de bitcoin y satoshis",
+  "heroTagline": "Mantén coherentes BTC, satoshis y comparaciones con divisas.",
+  "description": "Las denominaciones del bitcoin van desde monedas enteras para hablar de tesorería hasta satoshis para los micropagos. Esta referencia aclara las cuentas y muestra usos cotidianos.",
+  "intro": "Un bitcoin contiene 100 000 000 de satoshis, y las facturas de la red Lightning suelen usar esas unidades más pequeñas. Usa las tablas de abajo para entender las subdivisiones del BTC y compararlas con el valor de las monedas tradicionales.",
+  "quickTips": [
+    "1 BTC = 100 000 000 sat (satoshis). Para convertir BTC en sat, multiplica por 1e8.",
+    "El miliBTC (mBTC) equivale a 0,001 BTC. El microBTC (µBTC) equivale a 0,000001 BTC. Son prácticos para mostrarlos en la interfaz de un monedero.",
+    "Al indicar precios, decide de antemano si usarás BTC, sat o una divisa, para evitar confusiones en una negociación."
+  ],
+  "useCases": [
+    "Tesoreros de criptomonedas que concilian saldos en BTC con facturas Lightning enviadas en satoshis.",
+    "Desarrolladores que fijan el precio de las llamadas a una API en sat para admitir microtransacciones.",
+    "Analistas que traducen el volumen en cadena a divisas para los informes."
+  ],
+  "seo": {
+    "title": "Conversor de unidades de bitcoin (BTC ⇄ sat)",
+    "description": "Convierte entre bitcoin, satoshis y subunidades como el mBTC. Consejos prácticos para fijar precios, elaborar informes y hacer pagos en la red Lightning."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos satoshis forman un bitcoin?",
+      "answer": "Un bitcoin equivale exactamente a 100 000 000 de satoshis. El satoshi es la unidad más pequeña con la que se puede operar actualmente en la red Bitcoin."
+    },
+    {
+      "question": "¿Cuáles son las subdivisiones habituales del bitcoin?",
+      "answer": "El mBTC representa una milésima de bitcoin (0,001 BTC). El µBTC o «bits» representa una millonésima (0,000001 BTC). Las facturas Lightning suelen usar directamente satoshis."
+    },
+    {
+      "question": "¿Por qué algunos monederos muestran BTC y otros sat?",
+      "answer": "Mostrar BTC mantiene los saldos compactos cuando son grandes. Mostrar satoshis es más cómodo para pagos pequeños. Muchos monederos permiten alternar la unidad de visualización preferida."
+    }
+  ]
+}

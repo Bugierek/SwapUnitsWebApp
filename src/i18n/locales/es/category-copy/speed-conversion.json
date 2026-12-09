@@ -1,0 +1,34 @@
+{
+  "title": "Resumen de conversión de velocidad",
+  "heroTagline": "Pasa entre km/h, mph, m/s y nudos sin salir del panel.",
+  "description": "Las conversiones de velocidad sirven para comparar salpicaderos, especificaciones de vehículos y datos meteorológicos. Esta guía explica las diferencias y reúne los cálculos en un solo lugar.",
+  "intro": "Cada sector prefiere unas unidades de velocidad: los cuadros de mandos de los coches muestran millas o kilómetros por hora, los pilotos usan nudos y los modelos físicos metros por segundo. Usa la referencia de abajo para mantenerlas alineadas.",
+  "quickTips": [
+    "Multiplica los metros por segundo por 3,6 para obtener kilómetros por hora. Multiplica por 2,23694 para obtener millas por hora.",
+    "Los nudos miden millas náuticas por hora. 1 nudo equivale a 1,15078 mph o 1,852 km/h.",
+    "Las tablas de ritmo al correr invierten la velocidad; un ritmo de 4:00 min/km equivale a 15 km/h. Convertir primero la velocidad facilita el cálculo del ritmo."
+  ],
+  "useCases": [
+    "Gestores de flotas que concilian datos de telemática en km/h con estadísticas de combustible en mph.",
+    "Pilotos y marinos que pasan avisos meteorológicos a la unidad de los instrumentos de a bordo.",
+    "Deportistas que comparan entrenamientos en cinta (a menudo en mph) con carreras al aire libre con GPS (frecuentemente en km/h)."
+  ],
+  "seo": {
+    "title": "Conversor de velocidad (mph, km/h, m/s, nudos)",
+    "description": "Convierte velocidades entre millas por hora, kilómetros por hora, metros por segundo y nudos con referencias listas para usar."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué usan nudos los pilotos?",
+      "answer": "Los nudos se basan en millas náuticas, que están ligadas directamente a la latitud y la longitud. Usar nudos mantiene coherentes los cálculos de navegación en todo el mundo."
+    },
+    {
+      "question": "¿Cómo paso del ritmo a la velocidad?",
+      "answer": "Primero convierte el ritmo (minutos por distancia) en segundos totales, divide la distancia entre el tiempo para obtener la velocidad y luego conviértela a la unidad que prefieras (km/h o mph)."
+    },
+    {
+      "question": "¿Para qué se usan habitualmente los metros por segundo?",
+      "answer": "El metro por segundo es la unidad de velocidad del SI y aparece en problemas de física, ensayos en túnel de viento e instrumentación científica."
+    }
+  ]
+}

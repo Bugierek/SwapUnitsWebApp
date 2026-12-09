@@ -8,8 +8,8 @@ the same page in each language; the choice is remembered in `localStorage` only 
 dismissible banner on English pages. Nothing redirects by language. The widget takes
 `?lang=<code>` instead.
 
-Languages (`src/i18n/config.ts`): English (the source), Polski `pl` and Français `fr`. Planned, one
-at a time: Español `es`, Português, Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
+Languages (`src/i18n/config.ts`): English (the source), Polski `pl`, Français `fr` and Español `es`
+(not indexed yet). Planned, one at a time: Português, Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
 the tables below.
 
 ## How translations are stored
@@ -193,7 +193,7 @@ npx vitest run src/lib/__tests__/i18n-catalog.test.ts src/lib/__tests__/i18n-fin
 | pl | informal imperative (Wpisz) | `1234,5`, `12 345,6` (no-break space from 5 digits) | „…” | na | (USA) / (UK) |
 | de | informal du (Gib … ein) | `1 234,5` (no-break space from 4 digits) | „…“ | in | (US) / (UK) |
 | fr | vous (Saisissez) | `1 234,5` (narrow no-break space U+202F from 4 digits; also before ; : ! ? and inside « ») | « … » | en | (US) / (UK) |
-| es | informal tú (Escribe) | `1234,5`, `12 345,6` (no-break space from 5 digits) | «…» | a | (EE. UU.) / (RU) |
+| es | informal tú (Escribe) | `1234,5`, `12 345,6` (no-break space from 5 digits) | «…» | a | (EE. UU.) with a no-break space after EE. / (RU) |
 | it | informal tu (Inserisci) | `1234,5`, `12 345,6` (no-break space from 5 digits) | «…» | in | (USA) / (UK) |
 | zh | neutral (请输入, or no pronoun) | `1,234.5` (as English) | “…” | 到 | (美制) / (英制) |
 

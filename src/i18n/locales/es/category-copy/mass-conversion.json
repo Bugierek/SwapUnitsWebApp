@@ -1,0 +1,38 @@
+{
+  "title": "Conversor de masa y referencia",
+  "heroTagline": "Pasa de gramos a kilogramos, onzas y toneladas con seguridad.",
+  "description": "Esta guía de masa reúne en un solo lugar las unidades de peso métricas y habituales de EE. UU. para que verifiques recetas, notas de laboratorio y especificaciones de envío en segundos.",
+  "intro": "Las conversiones de masa aparecen en todo, desde la repostería hasta el transporte de mercancías. Usa la referencia de abajo para ver cómo se relaciona cada unidad con el kilogramo del SI y para conocer los atajos en los que confían los profesionales.",
+  "quickTips": [
+    "Un kilogramo equivale a 2,20462 libras avoirdupois, el estándar que se usa en la mayoría de la documentación de envíos de EE. UU.",
+    "Los miligramos y las onzas rara vez se mezclan; pasa primero a gramos para evitar errores de redondeo en química o farmacología.",
+    "La tonelada métrica (t) y la tonelada corta de EE. UU. difieren en cerca de un 9 %; comprueba la unidad siempre que veas «ton» en un contrato."
+  ],
+  "useCases": [
+    "Científicos de alimentos que escalan formulaciones entre lotes métricos de laboratorio y recetas de producción en unidades imperiales.",
+    "Equipos de carga que concilian los límites de peso de contenedores indicados en kilogramos y libras.",
+    "Deportistas que registran sus avances de fuerza en kilogramos mientras las competiciones indican los intentos en libras."
+  ],
+  "seo": {
+    "title": "Tabla de conversión de masa y peso",
+    "description": "Convierte al instante entre gramos, kilogramos, libras, onzas y toneladas. Consulta consejos rápidos, casos de uso y tablas de masa detalladas."
+  },
+  "faq": [
+    {
+      "question": "¿Qué diferencia hay entre masa y peso?",
+      "answer": "La masa mide cuánta materia contiene un objeto, mientras que el peso es la fuerza que ejerce la gravedad sobre esa masa. En las conversiones cotidianas se tratan de forma parecida, pero los cálculos científicos distinguen ambos conceptos."
+    },
+    {
+      "question": "¿Por qué el kilogramo es la unidad base del SI en lugar del gramo?",
+      "answer": "El Sistema Internacional de Unidades eligió el kilogramo como unidad base para que la unidad derivada de fuerza (el newton) mantenga magnitudes prácticas en física e ingeniería."
+    },
+    {
+      "question": "¿Qué precisión tiene la relación entre gramo y onza?",
+      "answer": "La conversión 1 onza = 28,3495 gramos es lo bastante exacta para la repostería gourmet y las etiquetas nutricionales. Para la precisión farmacéutica, convierte a miligramos y trabaja con balanzas de masa."
+    },
+    {
+      "question": "¿Cuántas libras hay en un stone?",
+      "answer": "Un stone son exactamente 14 libras, 6,35029 kg. Aún se usa para el peso corporal en el Reino Unido e Irlanda, a menudo como stone más libras (11 st 4 lb = 158 lb)."
+    }
+  ]
+}

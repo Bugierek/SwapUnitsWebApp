@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de ángulos y referencia",
+  "heroTagline": "Convierte grados, radianes, gradianes, minutos de arco y milésimas para matemáticas, mapas y mecanizado.",
+  "description": "Un ángulo mide el giro entre dos direcciones. Esta página relaciona el grado, el radián (la unidad del SI) y las demás unidades de ángulo que se usan en topografía, astronomía y óptica.",
+  "intro": "Las calculadoras y el código trabajan en radianes, los planos y los mapas en grados, minutos y segundos, los topógrafos en gradianes y la óptica militar en milésimas (mils). Todas las unidades de abajo se convierten a través del radián (rad); una vuelta completa es 2π rad = 360° = 400 gon = 6400 mils.",
+  "quickTips": [
+    "1 rad = 180/π ≈ 57,2958°, y 1° ≈ 0,0174533 rad.",
+    "1° = 60 minutos de arco = 3600 segundos de arco, así que 0,5° son 30 minutos de arco.",
+    "Un mil de la OTAN es 1/6400 de vuelta (0,05625°); un mil abarca aproximadamente 1 m a 1000 m."
+  ],
+  "useCases": [
+    "Programadores que convierten grados en radianes para las funciones trigonométricas.",
+    "Topógrafos e ingenieros que trabajan con gradianes o con grados, minutos y segundos.",
+    "Tiradores y observadores que leen miras graduadas en millirradianes o mils."
+  ],
+  "seo": {
+    "title": "Conversor de ángulos (grados, radianes, gradianes, mils)",
+    "description": "Convierte ángulos entre grados, radianes, gradianes, minutos de arco, segundos de arco, vueltas y mils, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué las calculadoras usan radianes?",
+      "answer": "Un radián es el ángulo cuyo arco mide lo mismo que el radio, lo que simplifica el cálculo: la derivada de sen x es cos x solo cuando x está en radianes. La mayoría de los lenguajes de programación esperan radianes en sus funciones trigonométricas."
+    },
+    {
+      "question": "¿Cuál es la diferencia entre un mil y un milirradián?",
+      "answer": "Un milirradián es exactamente 0,001 rad, unos 6283 por vuelta. El mil de la OTAN lo redondea a 6400 por vuelta, de modo que 1 mil = 2π/6400 rad ≈ 0,98175 mrad. Las miras marcadas como MIL o MRAD usan milirradianes."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de velocidad angular y referencia",
+  "heroTagline": "Convierte rpm, rad/s, grados por segundo y revoluciones por segundo.",
+  "description": "La velocidad angular es la rapidez con la que algo gira. Esta página relaciona las revoluciones por minuto con el radián por segundo, la unidad del SI, y con los grados por segundo.",
+  "intro": "Los motores y los accionamientos se especifican en rpm, la física y el software de control usan rad/s, y los giroscopios y los sensores de movimiento dan grados por segundo. Todas las unidades de abajo se convierten a través del radián por segundo (rad/s); una revolución son 2π rad.",
+  "quickTips": [
+    "1 rpm = 2π/60 ≈ 0,10472 rad/s, y 1 rad/s ≈ 9,5493 rpm.",
+    "1 rpm = 6 °/s, así que un disco de 33⅓ rpm gira 200° cada segundo.",
+    "1 rev/s = 60 rpm."
+  ],
+  "useCases": [
+    "Ingenieros que convierten las rpm de un motor en rad/s para las fórmulas de par y potencia (P = T × ω).",
+    "Constructores de drones y de robots que leen la velocidad de un giroscopio en grados por segundo.",
+    "Estudiantes que pasan de rpm a rad/s en dinámica de rotación."
+  ],
+  "seo": {
+    "title": "Conversor de velocidad angular (rpm, rad/s, °/s)",
+    "description": "Convierte velocidad angular entre rpm, radianes por segundo, grados por segundo y revoluciones por segundo, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Cómo obtengo la potencia a partir del par y las rpm?",
+      "answer": "La potencia es el par por la velocidad angular en rad/s: P (W) = T (N·m) × rpm × 2π/60. 200 N·m a 3000 rpm son 200 × 314,16 rad/s ≈ 62,8 kW."
+    },
+    {
+      "question": "¿Son lo mismo las rpm y el hercio?",
+      "answer": "Como ritmo de giro, 60 rpm es una revolución por segundo, que como frecuencia son 1 Hz. En rad/s esa misma rotación es 2π rad/s, así que el hercio y el rad/s no son intercambiables; la categoría Frecuencia convierte rpm a Hz."
+    }
+  ]
+}

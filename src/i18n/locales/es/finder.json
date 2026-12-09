@@ -1,0 +1,82 @@
+{
+ "connectors": [
+  "a",
+  "en"
+ ],
+ "fromWords": [
+  "de",
+  "del"
+ ],
+ "stopWords": [
+  "cuántos son",
+  "cuántas son",
+  "cuantos son",
+  "cuantas son",
+  "cuántos hay en",
+  "cuántas hay en",
+  "cuantos hay en",
+  "cuantas hay en",
+  "cuánto es",
+  "cuanto es",
+  "cuánto son",
+  "cuanto son",
+  "cuántos",
+  "cuántas",
+  "cuantos",
+  "cuantas",
+  "cuánto",
+  "cuanto",
+  "conversor",
+  "conversión",
+  "conversion",
+  "convertir",
+  "convierte",
+  "pasar",
+  "pasa",
+  "calcular",
+  "calcula",
+  "equivale",
+  "equivalen",
+  "igual",
+  "son",
+  "es"
+ ],
+ "perWords": [
+  "por"
+ ],
+ "exactCase": {
+  "CV": "PS",
+  "cv": "PS"
+ },
+ "compoundTokens": {
+  "ft": [
+   "pies",
+   "pie"
+  ],
+  "in": [
+   "pulgadas",
+   "pulgada"
+  ],
+  "lb": [
+   "libras",
+   "libra"
+  ],
+  "oz": [
+   "onzas",
+   "onza"
+  ],
+  "h": [
+   "horas",
+   "hora"
+  ],
+  "min": [
+   "minutos",
+   "minuto"
+  ],
+  "s": [
+   "segundos",
+   "segundo",
+   "seg"
+  ]
+ }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de energía específica y referencia",
+  "heroTagline": "Convierte MJ/kg, BTU/lb, Wh/kg y otras unidades de energía por masa.",
+  "description": "La energía específica es la energía por unidad de masa: el poder calorífico de un combustible, o lo que almacena una batería por kilogramo. Esta página relaciona el julio por kilogramo del SI con las unidades de vatio hora, BTU y kilocaloría.",
+  "intro": "Los poderes caloríficos de los combustibles se indican en MJ/kg o BTU/lb, las celdas de batería en Wh/kg, y la energía de piensos y alimentos en kcal/kg. Todas las unidades de abajo se convierten a través del julio por kilogramo (J/kg); el BTU es el BTU de las Tablas Internacionales y la kilocaloría la termoquímica (4184 J).",
+  "quickTips": [
+    "1 BTU/lb = 2,326 kJ/kg exactamente, y 1 MJ/kg ≈ 429,92 BTU/lb.",
+    "1 kWh/kg = 3,6 MJ/kg; una celda de batería de 250 Wh/kg almacena 0,9 MJ/kg.",
+    "1 kcal/kg = 4,184 kJ/kg, lo mismo que 1 cal/g."
+  ],
+  "useCases": [
+    "Comparar poderes caloríficos de combustibles entre MJ/kg y BTU/lb.",
+    "Ingenieros de baterías que convierten la energía de las celdas entre Wh/kg y MJ/kg.",
+    "Nutricionistas y fabricantes de piensos que pasan kcal/kg al SI."
+  ],
+  "seo": {
+    "title": "Conversor de energía específica (MJ/kg, BTU/lb, Wh/kg)",
+    "description": "Convierte energía específica y poderes caloríficos entre J/kg, kJ/kg, MJ/kg, Wh/kg, kWh/kg, BTU/lb y kcal/kg, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿La energía específica es lo mismo que la densidad de energía?",
+      "answer": "No exactamente. La energía específica es por masa (MJ/kg, Wh/kg); la densidad de energía suele ser por volumen (MJ/L, Wh/L). Los fabricantes de baterías hablan a veces de densidad de energía gravimétrica y volumétrica para las dos. El conversor de densidad de energía se ocupa de las unidades por volumen."
+    },
+    {
+      "question": "¿Cuántos BTU por libra son 1 MJ/kg?",
+      "answer": "Unos 429,92 BTU/lb, porque 1 BTU/lb son exactamente 2326 J/kg."
+    }
+  ]
+}

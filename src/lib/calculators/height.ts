@@ -2,6 +2,7 @@ import { msg } from '@/i18n/translate';
 import { refuse } from './electrical';
 import { formatPlain, isNonNegative, isPositive } from './format';
 import { CALCULATORS_PATH } from './registry';
+import { IN_PER_FT, roundFeetInches, splitInches } from '@/lib/feet-inches';
 
 // Heights in feet and inches and in centimetres. 1 inch is 2.54 cm exactly and 1 foot 12 inches
 // (NIST Handbook 44, Appendix C). How a height compares with US adults comes from the CDC's
@@ -9,7 +10,7 @@ import { CALCULATORS_PATH } from './registry';
 // Statistics Series 3 No. 50, Table 7).
 
 export const CM_PER_IN = 2.54;
-export const IN_PER_FT = 12;
+export { IN_PER_FT };
 
 export const HEIGHT_PATH = `${CALCULATORS_PATH}/height`;
 
@@ -21,20 +22,11 @@ export const cmFromFeetInches = (feet: number, inches: number): number => (feet 
 
 export const feetInchesFromCm = (cm: number): FeetAndInches => {
   const totalInches = cm / CM_PER_IN;
-  // Floating point: 182.88 cm is 72 inches, not 71.999…
-  const feet = Math.floor(totalInches / IN_PER_FT + 1e-9);
   const wholeInches = Math.round(totalInches);
   return {
-    feet,
-    inches: Math.max(totalInches - feet * IN_PER_FT, 0),
+    ...splitInches(totalInches),
     rounded: { feet: Math.floor(wholeInches / IN_PER_FT), inches: wholeInches % IN_PER_FT },
   };
-};
-
-// Feet and inches with the inches to one decimal, carried into the feet: 5′ 11.96″ is 6′ 0″, not 5′ 12″.
-export const roundFeetInches = (feet: number, inches: number): { feet: number; inches: number } => {
-  const shown = Math.round(inches * 10) / 10;
-  return shown >= IN_PER_FT ? { feet: feet + 1, inches: shown - IN_PER_FT } : { feet, inches: shown };
 };
 
 // 5′ 6″, 5′ 10.9″ (one decimal at most), 6′ (no inches); a no-break space keeps the two together.
