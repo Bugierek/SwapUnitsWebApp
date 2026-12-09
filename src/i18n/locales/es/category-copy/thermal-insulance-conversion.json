@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de valor R y aislamiento térmico",
+  "heroTagline": "Convierte valores R de EE. UU., RSI, tog y clo.",
+  "description": "El aislamiento térmico, que suele llamarse valor R, indica cuánto resiste una capa el paso del calor: la diferencia de temperatura a través de ella por unidad de flujo de calor. Cuanto más alto, mejor aislado.",
+  "intro": "El aislamiento en EE. UU. se vende por valor R en ft²·°F·h/BTU; Canadá, Australia y el SI usan RSI en m²·K/W. Los edredones y los sacos de dormir de bebé se clasifican en tog, y la ropa en clo. Todas las unidades de abajo se convierten a través del metro cuadrado kelvin por vatio (m²·K/W).",
+  "quickTips": [
+    "R-13 (EE. UU.) ≈ RSI 2,29, y RSI 1 ≈ R-5,678.",
+    "1 tog = 0,1 m²·K/W, así que un edredón de 13,5 tog son 1,35 m²·K/W.",
+    "1 clo = 0,155 m²·K/W = 1,55 tog."
+  ],
+  "useCases": [
+    "Comparar el aislamiento con valor R de EE. UU. con valores RSI.",
+    "Convertir las clasificaciones en tog de edredones y sacos de dormir a clo o al SI.",
+    "Diseñadores que relacionan el aislamiento de la ropa en clo con la resistencia térmica."
+  ],
+  "seo": {
+    "title": "Conversor de valor R (R de EE. UU. a RSI, tog, clo)",
+    "description": "Convierte aislamiento térmico entre valores R de EE. UU. (ft²·°F·h/BTU), RSI (m²·K/W), tog y clo, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Cómo convierto un valor R de EE. UU. a RSI?",
+      "answer": "Multiplica por aproximadamente 0,17611: R-19 es RSI 3,35 y R-30 es RSI 5,28. Para volver, multiplica el RSI por aproximadamente 5,678."
+    },
+    {
+      "question": "¿Qué es un tog?",
+      "answer": "Una unidad británica para el abrigo de edredones, sacos de dormir y tejidos: 1 tog = 0,1 m²·K/W. Los edredones de verano rondan los 4,5 tog; los de invierno, de 10,5 a 13,5 tog."
+    }
+  ]
+}

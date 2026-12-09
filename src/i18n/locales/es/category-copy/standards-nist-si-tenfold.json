@@ -1,0 +1,34 @@
+{
+  "title": "Referencia de prefijos de unidades del SI",
+  "heroTagline": "Escala cualquier magnitud del SI con potencias exactas de diez.",
+  "description": "La tabla de prefijos del SI muestra cómo moverse en factores de 10 desde yocto hasta yotta. Úsala para mantener correctas las hojas de datos, las notas de laboratorio y las especificaciones de hardware.",
+  "intro": "Cuando conviertes «micro» a «mega», en realidad multiplicas por 10¹². Las tablas rápidas de abajo, adaptadas de la Publicación Especial 330 del NIST, ayudan a no perder la cuenta de esos saltos para que puedas comprobar lecturas de sensores o calcular tolerancias sin adivinar.",
+  "quickTips": [
+    "Cada prefijo cambia la magnitud en 10³ o en una subdivisión de ese valor. Por ejemplo, de mili → micro hay un salto de 10³ porque −3 − (−6) = 3.",
+    "Usa la misma aritmética de exponentes sea cual sea la unidad. Las conversiones de prefijos valen para metros, gramos, bytes o voltios.",
+    "µ (micro) puede aparecer como la letra latina «u» en algunas herramientas CAD o en firmware, pero el exponente es el mismo (10⁻⁶)."
+  ],
+  "useCases": [
+    "Equipos de hardware que escalan valores de componentes desde la notación de las hojas de datos (nF, µH, kΩ).",
+    "Científicos que comparan mediciones registradas con distintos prefijos durante los experimentos.",
+    "Docentes que muestran cómo se aplican los prefijos del SI de forma coherente a masa, longitud, almacenamiento digital y más."
+  ],
+  "seo": {
+    "title": "Conversor y tabla de prefijos SI (NIST SP 330)",
+    "description": "Convierte entre prefijos del SI como micro, mili, kilo y giga con potencias exactas de diez. Incluye una tabla de referencia rápida basada en la NIST SP 330."
+  },
+  "faq": [
+    {
+      "question": "¿Los prefijos del SI cambian la unidad de fondo?",
+      "answer": "No. Los prefijos solo escalan la magnitud. «Milivatio» sigue midiendo potencia en vatios; es simplemente 10⁻³ vatios."
+    },
+    {
+      "question": "¿Cómo convierto entre dos prefijos?",
+      "answer": "Resta los exponentes. Por ejemplo, pasar de mili (10⁻³) a nano (10⁻⁹) supone un salto de −3 − (−9) = 6 en el exponente, así que multiplicas por 10⁶, un millón."
+    },
+    {
+      "question": "¿De dónde salen estos valores?",
+      "answer": "Los valores están normalizados por la Oficina Internacional de Pesas y Medidas (BIPM) y publicados en la Guía del NIST para el uso del Sistema Internacional de Unidades (SP 330)."
+    }
+  ]
+}

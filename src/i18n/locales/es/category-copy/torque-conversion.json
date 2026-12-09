@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de par y referencia",
+  "heroTagline": "Pasa entre newton metros, libras-fuerza pie y kilogramos-fuerza metro para cualquier ficha técnica.",
+  "description": "El par es una fuerza de giro: una fuerza aplicada a cierta distancia de un pivote. Esta página reúne las unidades de par métricas e imperiales que se usan en motores, tornillos y motores eléctricos.",
+  "intro": "Los folletos de coches indican el par en N·m o lb-ft, las especificaciones japonesas y coreanas más antiguas usan kgf·m, y los motores pequeños y los servos usan N·cm, kgf·cm u oz-in. Todas las unidades de abajo se convierten a través del newton metro (N·m).",
+  "quickTips": [
+    "1 lbf·ft (libra-fuerza pie) son 1,35582 N·m, y 1 N·m son 0,737562 lbf·ft.",
+    "Las libras-pulgada son 12 veces más pequeñas que las libras-fuerza pie: 120 lbf·in = 10 lbf·ft.",
+    "Multiplica los kgf·m por 9,80665 para obtener N·m, así que 25 kgf·m son unos 245 N·m."
+  ],
+  "useCases": [
+    "Mecánicos que ajustan una llave dinamométrica a una especificación impresa en el otro sistema de unidades.",
+    "Compradores de coches y de vehículos eléctricos que comparan el par del motor en folletos estadounidenses, europeos y asiáticos.",
+    "Aficionados a la robótica que relacionan clasificaciones de servos en kgf·cm u oz-in con cálculos en N·m."
+  ],
+  "seo": {
+    "title": "Conversor de par (N·m, lb-ft, kgf·m, in-lb)",
+    "description": "Convierte par entre newton metros, libras-fuerza pie, libras-pulgada, kilogramos-fuerza metro y onzas-pulgada, con factores exactos y consejos sobre llaves dinamométricas."
+  },
+  "faq": [
+    {
+      "question": "¿lb-ft es lo mismo que ft-lb?",
+      "answer": "Para el par, sí: ambas significan una libra-fuerza que actúa a un pie del pivote, 1,35582 N·m. Los ingenieros suelen escribir lbf·ft para el par y ft·lbf para el trabajo o la energía, pero el número es el mismo."
+    },
+    {
+      "question": "¿Por qué el par no se mide en julios?",
+      "answer": "El par y la energía comparten la dimensión newton por metro, pero el par es un efecto de giro, no trabajo realizado. El folleto del SI indica el newton metro como unidad de par y señala que no se usa el julio para ello."
+    },
+    {
+      "question": "¿Qué es kgf·m?",
+      "answer": "Un kilogramo-fuerza metro es el par de un kilogramo-fuerza (9,80665 N) que actúa a un metro del pivote, así que 1 kgf·m = 9,80665 N·m. Aparece en especificaciones antiguas de coches japoneses y coreanos, a menudo escrito \"kgm\"."
+    }
+  ]
+}

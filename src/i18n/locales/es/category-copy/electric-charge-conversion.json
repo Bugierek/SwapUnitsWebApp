@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de carga eléctrica (mAh, Ah, C)",
+  "heroTagline": "Convierte mAh, amperios-hora, culombios y sus fracciones.",
+  "description": "La carga eléctrica es la corriente multiplicada por el tiempo. Las baterías se especifican en miliamperios-hora o amperios-hora, y la física usa el culombio; esta página convierte entre ellos y las fracciones del culombio en el SI.",
+  "intro": "Las baterías de móviles y portátiles se especifican en miliamperios-hora (mAh), las de coches y solares en amperios-hora (Ah), y la física y la electrostática trabajan en culombios (C), hasta nanoculombios (nC) y picoculombios (pC). Un amperio-hora es un amperio durante una hora, 3600 C. Todas las unidades de abajo se convierten a través del culombio (C).",
+  "quickTips": [
+    "1 Ah = 1000 mAh = 3600 C exactamente.",
+    "El mAh mide carga, no energía: multiplica por la tensión para obtener vatios-hora (3000 mAh a 3,7 V son 11,1 Wh).",
+    "1 mAh = 3,6 C."
+  ],
+  "useCases": [
+    "Comparar capacidades de baterías dadas en mAh y Ah.",
+    "Convertir la especificación de una batería en culombios para cálculos de física.",
+    "Convertir cargas electrostáticas entre µC, nC y pC."
+  ],
+  "seo": {
+    "title": "Conversor de mAh a Ah y culombios (carga eléctrica)",
+    "description": "Convierte carga eléctrica entre miliamperios-hora, amperios-hora, culombios y desde miliculombios hasta picoculombios, con el valor exacto 1 Ah = 3600 C."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos culombios hay en un amperio-hora?",
+      "answer": "Exactamente 3600: un amperio circulando durante 3600 segundos. Así, 1 mAh son 3,6 C y una batería de 5000 mAh almacena 18 000 C."
+    },
+    {
+      "question": "¿Es el mAh una medida de energía?",
+      "answer": "No, mide carga. La energía en vatios-hora es la carga en amperios-hora por la tensión: 3000 mAh a 3,7 V son 3 Ah × 3,7 V = 11,1 Wh."
+    }
+  ]
+}

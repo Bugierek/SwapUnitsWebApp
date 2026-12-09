@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de intensidad de campo magnético (Oe, A/m, kA/m)",
+  "heroTagline": "Convierte oersted, amperios por metro y kiloamperios por metro.",
+  "description": "La intensidad de campo magnético (el campo H) la determinan las corrientes que producen el campo. Las hojas de datos de imanes dan la coercitividad en oersted o kA/m; esta página convierte entre ellos y el amperio por metro del SI.",
+  "intro": "La coercitividad de los imanes permanentes se da en kilo-oersted (kOe) o kiloamperios por metro (kA/m), y los campos de electroimanes y bobinas en amperios por metro (A/m), la unidad del SI. Un oersted son 1000/(4π) A/m, unos 79,577 A/m. Todas las unidades de abajo se convierten a través del amperio por metro (A/m).",
+  "quickTips": [
+    "1 Oe = 1000/(4π) A/m ≈ 79,577 A/m.",
+    "1 kA/m ≈ 12,566 Oe (4π), así que 1 kOe ≈ 79,577 kA/m.",
+    "En el aire, un campo de 1 Oe corresponde a una densidad de flujo muy cercana a 1 G (0,1 mT)."
+  ],
+  "useCases": [
+    "Comparar la coercitividad de imanes en kOe y kA/m.",
+    "Convertir cálculos de campo de bobinas entre A/m y Oe.",
+    "Leer literatura antigua sobre magnetismo en oersted."
+  ],
+  "seo": {
+    "title": "Conversor de oersted a A/m (intensidad de campo magnético)",
+    "description": "Convierte la intensidad de campo magnético entre oersted, amperios por metro y kiloamperios por metro, con 1 Oe = 1000/(4π) A/m."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos amperios por metro es un oersted?",
+      "answer": "Exactamente 1000/(4π) A/m, unos 79,577 A/m. Así que 10 kOe de coercitividad son unos 795,8 kA/m."
+    },
+    {
+      "question": "¿Qué diferencia hay entre oersted y gauss?",
+      "answer": "El oersted mide la intensidad de campo H y el gauss la densidad de flujo B. En el aire son casi iguales en valor numérico (1 Oe corresponde a unos 1 G); dentro de los materiales magnéticos difieren."
+    }
+  ]
+}

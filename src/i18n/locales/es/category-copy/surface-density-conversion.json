@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidad superficial (GSM, oz/yd², kg/m²)",
+  "heroTagline": "Convierte GSM, oz/yd², oz/ft², kg/m² y lb/ft².",
+  "description": "La densidad superficial (o por área) es la masa por unidad de área. Así se indican los gramajes de tejidos y papel, y cómo se reparten cargas y recubrimientos sobre una superficie.",
+  "intro": "Los gramajes de papel y tejidos se dan en gramos por metro cuadrado (GSM) en casi todo el mundo y en onzas por yarda cuadrada en EE. UU.; los tejados, el chapado y las cargas de suelos usan kg/m² o lb/ft². Todas las unidades de abajo se convierten a través del kilogramo por metro cuadrado (kg/m²).",
+  "quickTips": [
+    "1 oz/yd² ≈ 33,906 g/m², y 100 g/m² ≈ 2,949 oz/yd².",
+    "El papel de oficina es de 80 g/m² (unos 2,36 oz/yd²); el denim de 12 oz son unos 407 g/m².",
+    "1 lb/ft² ≈ 4,8824 kg/m²."
+  ],
+  "useCases": [
+    "Compradores de tejidos que convierten pesos entre GSM y oz/yd².",
+    "Impresores que comparan el gramaje del papel.",
+    "Ingenieros que convierten cargas superficiales y pesos de recubrimiento entre kg/m² y lb/ft²."
+  ],
+  "seo": {
+    "title": "Conversor de GSM a oz/yd² (peso de tejido y papel)",
+    "description": "Convierte densidad superficial entre g/m² (GSM), oz/yd², oz/ft², kg/m² y lb/ft²: pesos de tejidos, papel y recubrimientos."
+  },
+  "faq": [
+    {
+      "question": "¿Cómo convierto GSM a onzas por yarda cuadrada?",
+      "answer": "Divide entre aproximadamente 33,906: 200 GSM son unas 5,9 oz/yd², 340 GSM unas 10 oz/yd². Multiplica las oz/yd² por 33,906 para obtener GSM."
+    },
+    {
+      "question": "¿GSM es lo mismo que g/m²?",
+      "answer": "Sí. GSM significa gramos por metro cuadrado (grams per square meter), el gramaje del papel y el peso de un tejido."
+    }
+  ]
+}

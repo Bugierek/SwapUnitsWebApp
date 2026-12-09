@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de resistencia y referencia",
+  "heroTagline": "Convierte ohmios, kiloohmios, megaohmios y miliohmios.",
+  "description": "La resistencia eléctrica se opone al paso de la corriente. Esta página convierte entre el ohmio y sus múltiplos decimales, desde los miliohmios de contactos y celdas de batería hasta los gigaohmios del aislamiento.",
+  "intro": "Las resistencias se marcan en ohmios (Ω), kiloohmios (kΩ) y megaohmios (MΩ), las pruebas de aislamiento se leen en megaohmios o gigaohmios (GΩ), y el cableado, los contactos y las celdas de batería en miliohmios (mΩ). Un ohmio deja pasar un amperio con un voltio. Todas las unidades de abajo se convierten a través del ohmio (Ω).",
+  "quickTips": [
+    "1 kΩ = 1000 Ω, y 1 MΩ = 1000 kΩ.",
+    "mΩ es un miliohmio y MΩ un megaohmio, con un factor de 10⁹ entre ellos.",
+    "Los códigos de resistencias ponen el prefijo donde va la coma decimal: 4k7 es 4,7 kΩ."
+  ],
+  "useCases": [
+    "Leer valores y códigos de colores de resistencias en Ω, kΩ y MΩ.",
+    "Registrar pruebas de resistencia de aislamiento en MΩ o GΩ.",
+    "Comprobar la resistencia de contactos, cables y celdas de batería en mΩ."
+  ],
+  "seo": {
+    "title": "Conversor de resistencia (Ω, kΩ, MΩ, mΩ)",
+    "description": "Convierte resistencia eléctrica entre ohmios, kiloohmios, megaohmios, gigaohmios, miliohmios y microohmios, con factores exactos de prefijos SI."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos ohmios hay en un kiloohmio?",
+      "answer": "1 kΩ = 1000 Ω, así que una resistencia de 4,7 kΩ son 4700 Ω, y 1 MΩ = 1000 kΩ = 1 000 000 Ω."
+    },
+    {
+      "question": "¿Qué es un ohmio?",
+      "answer": "La unidad de resistencia del SI: un voltio por amperio (Ω = V/A). Una resistencia de 1 Ω deja pasar 1 A cuando tiene 1 V entre sus extremos."
+    }
+  ]
+}

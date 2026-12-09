@@ -1,0 +1,34 @@
+{
+  "title": "Conversor tipográfico (px, pt, pc, mm)",
+  "heroTagline": "Convierte píxeles CSS, puntos, picas, milímetros y pulgadas para impresión y pantalla.",
+  "description": "La tipografía usa sus propias unidades de longitud para los tamaños de letra y las maquetas. Esta página convierte píxeles CSS, puntos y picas a milímetros y pulgadas con las proporciones fijas del estándar CSS.",
+  "intro": "Los diseñadores fijan el texto en puntos, las hojas de estilo web usan píxeles CSS, las maquetas de impresión usan picas, milímetros o pulgadas, y la composición japonesa usa el Q (un cuarto de milímetro). CSS fija 1 in = 96 px = 72 pt = 6 pc = 25,4 mm, y todas las unidades de abajo se convierten a través del milímetro (mm).",
+  "quickTips": [
+    "12 pt = 16 px = 1 pc ≈ 4,233 mm.",
+    "1 px = 0,75 pt ≈ 0,2646 mm; 1 pt ≈ 0,3528 mm.",
+    "Un píxel CSS es una longitud de referencia, no un píxel de pantalla: en una pantalla 2× cubre cuatro píxeles del dispositivo."
+  ],
+  "useCases": [
+    "Diseñadores web que pasan especificaciones de impresión en puntos a píxeles CSS.",
+    "Diseñadores gráficos que convierten texto y márgenes entre puntos, picas y milímetros.",
+    "Desarrolladores que comprueban cuánto mide al imprimir un tamaño de fuente en px."
+  ],
+  "seo": {
+    "title": "Conversor tipográfico (px a pt, pt a mm, picas)",
+    "description": "Convierte píxeles CSS, puntos, picas, Q, milímetros, centímetros y pulgadas con el estándar CSS: 1 in = 96 px = 72 pt."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos píxeles son 12 pt?",
+      "answer": "16 px. CSS define 1 pt como 1/72 in y 1 px como 1/96 in, así que 1 pt = 4/3 px."
+    },
+    {
+      "question": "¿Un píxel CSS es lo mismo que un píxel de pantalla?",
+      "answer": "No. Un píxel CSS es 1/96 de pulgada a una distancia de visión de referencia; los teléfonos y las pantallas de alta densidad asignan a cada píxel CSS dos o tres píxeles del dispositivo en cada dirección. En impresión, 96 píxeles CSS son una pulgada."
+    },
+    {
+      "question": "¿Es este el punto tipográfico tradicional?",
+      "answer": "No. Este es el punto de autoedición que usan CSS y la mayoría del software, exactamente 1/72 in. El punto tradicional de imprenta estadounidense era algo menor, de unos 0,3515 mm."
+    }
+  ]
+}

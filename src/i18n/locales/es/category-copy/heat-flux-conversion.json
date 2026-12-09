@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de flujo de calor y referencia",
+  "heroTagline": "Convierte W/m², kW/m², BTU/(h·ft²) y otras unidades de flujo de calor.",
+  "description": "El flujo de calor es la velocidad a la que fluye el calor a través de una unidad de superficie, y la irradiancia es la misma magnitud para la luz y la radiación solar. Esta página relaciona los vatios por metro cuadrado con las unidades basadas en el BTU y la caloría.",
+  "intro": "Las cifras solares y de seguridad contra incendios usan W/m² y kW/m², las cargas de calefacción y refrigeración de EE. UU. usan BTU por hora por pie cuadrado, y la literatura europea antigua usa kcal/(h·m²). Todas las unidades de abajo se convierten a través del vatio por metro cuadrado (W/m²); el BTU es el BTU de las Tablas Internacionales y la caloría es la termoquímica (4,184 J).",
+  "quickTips": [
+    "1 BTU/(h·ft²) ≈ 3,1546 W/m², y 1 W/m² ≈ 0,3170 BTU/(h·ft²).",
+    "Los paneles solares se especifican con una irradiancia de 1000 W/m², unos 317 BTU/(h·ft²).",
+    "1 kcal/(h·m²) ≈ 1,1622 W/m²."
+  ],
+  "useCases": [
+    "Diseñadores solares que convierten la irradiancia entre W/m² y BTU/(h·ft²).",
+    "Ingenieros de protección contra incendios que leen límites de calor radiante en kW/m².",
+    "Ingenieros de climatización que comparan cargas térmicas por superficie."
+  ],
+  "seo": {
+    "title": "Conversor de flujo de calor (W/m², BTU/(h·ft²), kW/m²)",
+    "description": "Convierte flujo de calor e irradiancia entre W/m², kW/m², W/cm², BTU por hora y pie cuadrado, kcal/(h·m²) y cal/(s·cm²)."
+  },
+  "faq": [
+    {
+      "question": "¿La irradiancia es lo mismo que el flujo de calor?",
+      "answer": "Tienen la misma unidad: potencia por superficie. Irradiancia es el término para la luz y la radiación solar que llegan a una superficie; el flujo de calor abarca el calor transmitido por cualquier medio. Ambos se convierten igual."
+    },
+    {
+      "question": "¿Cuántos W/m² son 1 BTU por hora y pie cuadrado?",
+      "answer": "Unos 3,1546 W/m²: un BTU de las Tablas Internacionales (1055,05585262 J) por hora (3600 s) a través de un pie cuadrado (0,09290304 m²)."
+    }
+  ]
+}

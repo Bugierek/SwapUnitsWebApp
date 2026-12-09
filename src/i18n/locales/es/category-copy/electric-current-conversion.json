@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de corriente eléctrica y referencia",
+  "heroTagline": "Convierte amperios, miliamperios, microamperios y kiloamperios.",
+  "description": "La corriente eléctrica es la rapidez con la que fluye la carga. Esta página convierte entre el amperio del SI y sus múltiplos decimales, desde los nanoamperios de los sensores hasta los kiloamperios de los sistemas de potencia.",
+  "intro": "Las especificaciones de los dispositivos dan la corriente en miliamperios (mA), el cableado y los interruptores automáticos en amperios (A), las corrientes de fuga y de los sensores en microamperios (µA) o nanoamperios (nA), y las corrientes de falta en kiloamperios (kA). Todas las unidades de abajo se convierten a través del amperio (A).",
+  "quickTips": [
+    "1 A = 1000 mA, y 1 mA = 1000 µA.",
+    "La m minúscula es mili y la M mayúscula es mega: mA es un miliamperio.",
+    "Corriente por tensión es potencia: 2 A a 5 V son 10 W."
+  ],
+  "useCases": [
+    "Leer las especificaciones de corriente de cargadores y USB en mA o A.",
+    "Comprobar el consumo de un circuito frente al valor de un fusible o un interruptor automático.",
+    "Convertir corrientes de sensores y de fuga entre µA y nA."
+  ],
+  "seo": {
+    "title": "Conversor de corriente eléctrica (A, mA, µA, kA)",
+    "description": "Convierte corriente eléctrica entre amperios, miliamperios, microamperios, nanoamperios y kiloamperios, con factores exactos de los prefijos del SI."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos miliamperios hay en un amperio?",
+      "answer": "1 A = 1000 mA, así que 0,5 A son 500 mA y 2400 mA son 2,4 A."
+    },
+    {
+      "question": "¿Qué es un amperio?",
+      "answer": "La unidad básica de corriente eléctrica del SI. Desde 2019 se define mediante la carga elemental, exactamente 1,602 176 634 × 10⁻¹⁹ C: un amperio es el flujo de unas 6,241 509 × 10¹⁸ cargas elementales por segundo."
+    }
+  ]
+}

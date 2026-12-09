@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidad de energía y referencia",
+  "heroTagline": "Convierte MJ/m³, BTU/ft³, MJ/L y BTU/gal.",
+  "description": "Aquí la densidad de energía es la energía por unidad de volumen: el poder calorífico de un combustible gaseoso o líquido, o cuánto almacena una batería por litro. Esta página relaciona el julio por metro cúbico del SI con las unidades de kilovatio-hora y BTU.",
+  "intro": "Los poderes caloríficos del gas natural se dan en MJ/m³ o BTU/ft³ (a menudo escrito BTU/scf), los combustibles líquidos en MJ/L o BTU por galón estadounidense, y las baterías en Wh/L. Todas las unidades de abajo se convierten a través del julio por metro cúbico (J/m³); el BTU es el BTU de la Tabla Internacional.",
+  "quickTips": [
+    "1 MJ/m³ ≈ 26,839 BTU/ft³, y 1 BTU/ft³ ≈ 0,037259 MJ/m³.",
+    "1 MJ/L ≈ 3587,9 BTU/gal (EE. UU.).",
+    "1 kWh/m³ = 1 Wh/L = 3,6 MJ/m³."
+  ],
+  "useCases": [
+    "Empresas de gas que convierten poderes caloríficos entre MJ/m³ y BTU/ft³.",
+    "Comparar combustibles líquidos en MJ/L y BTU por galón.",
+    "Ingenieros de baterías que convierten la densidad de energía volumétrica a partir de Wh/L."
+  ],
+  "seo": {
+    "title": "Conversor de densidad de energía (MJ/m³, BTU/ft³, MJ/L, BTU/gal)",
+    "description": "Convierte densidad de energía y poderes caloríficos de combustibles entre J/m³, MJ/m³, kWh/m³, MJ/L, kWh/L, BTU/ft³ y BTU por galón estadounidense."
+  },
+  "faq": [
+    {
+      "question": "¿Es la energía por volumen la misma magnitud que la presión?",
+      "answer": "Tiene la misma unidad del SI: 1 J/m³ = 1 Pa. Sin embargo, son magnitudes distintas, por lo que SwapUnits las mantiene separadas; el conversor de unidades compuestas muestra una nota cuando convierte una en la otra."
+    },
+    {
+      "question": "¿Depende el poder calorífico de un gas de las condiciones?",
+      "answer": "Sí. El volumen de un gas depende de la temperatura y la presión, por lo que los poderes caloríficos se indican en condiciones de referencia (metros cúbicos estándar o normales, pies cúbicos estándar). Convierte valores dados en las mismas condiciones."
+    }
+  ]
+}

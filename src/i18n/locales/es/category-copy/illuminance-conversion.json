@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de iluminancia y referencia",
+  "heroTagline": "Convierte lux, kilolux y pies-candela para el diseño de iluminación.",
+  "description": "La iluminancia es la cantidad de luz que cae sobre una superficie. Esta página relaciona el lux, la unidad del SI, con el pie-candela que se usa en la iluminación de EE. UU.",
+  "intro": "Las normas internacionales de iluminación usan lux (lúmenes por metro cuadrado), y la iluminación y la fotografía de EE. UU. suelen usar pies-candela (lúmenes por pie cuadrado). Todas las unidades de abajo se convierten a través del lux (lx).",
+  "quickTips": [
+    "1 fc ≈ 10,7639 lx, y 1 lx ≈ 0,0929 fc.",
+    "Las oficinas suelen iluminarse con unos 300–500 lx, aproximadamente 30–50 fc.",
+    "La luz solar directa ronda los 100 000 lx, o 100 klx."
+  ],
+  "useCases": [
+    "Diseñadores de iluminación que convierten normas entre lux y pies-candela.",
+    "Fotógrafos y cultivadores que leen luxómetros en cualquiera de las dos unidades.",
+    "Responsables de instalaciones que comprueban los niveles de iluminación del lugar de trabajo."
+  ],
+  "seo": {
+    "title": "Conversor de iluminancia (lux, pies-candela)",
+    "description": "Convierte iluminancia entre lux, kilolux y pies-candela, con factores exactos a partir del lumen por metro cuadrado y por pie cuadrado."
+  },
+  "faq": [
+    {
+      "question": "¿Qué diferencia hay entre lux y lúmenes?",
+      "answer": "Los lúmenes miden la luz total que emite una fuente; el lux mide cuánta de esa luz llega a cada metro cuadrado. 1000 lúmenes repartidos uniformemente sobre 10 m² dan 100 lx."
+    },
+    {
+      "question": "¿Por qué un pie-candela son unos 10,76 lux?",
+      "answer": "Un pie-candela es un lumen por pie cuadrado, y un metro cuadrado son unos 10,7639 pies cuadrados, así que un lumen sobre un pie cuadrado es 10,7639 veces más denso que sobre un metro cuadrado."
+    }
+  ]
+}

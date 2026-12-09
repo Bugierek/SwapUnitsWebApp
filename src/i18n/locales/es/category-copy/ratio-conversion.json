@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de porcentaje y ppm",
+  "heroTagline": "Convierte porcentaje, por mil, puntos básicos, ppm y ppb.",
+  "description": "Estas unidades expresan la razón entre dos cantidades de la misma clase. Esta página convierte entre porcentaje, por mil, puntos básicos y partes por millón o por mil millones.",
+  "intro": "Las finanzas indican los cambios de tipos en puntos básicos, la química y los límites ambientales usan ppm y ppb, y las proporciones cotidianas, el porcentaje. Todas son razones puras: 1 % es una parte entre 100, 1 ppm una parte entre un millón. Todas las unidades de abajo se convierten a través del porcentaje (%).",
+  "quickTips": [
+    "1 % = 10 ‰ = 100 puntos básicos = 10 000 ppm.",
+    "1 ppm = 1000 ppb = 0,0001 %.",
+    "Una subida de tipos de 0,25 puntos porcentuales son 25 puntos básicos."
+  ],
+  "useCases": [
+    "Inversores y analistas que pasan variaciones de tipos entre puntos porcentuales y puntos básicos.",
+    "Químicos e ingenieros ambientales que convierten entre ppm, ppb y porcentaje.",
+    "Cualquiera que quiera comprobar una concentración o proporción escrita de otra forma."
+  ],
+  "seo": {
+    "title": "Conversor de porcentaje, ppm y puntos básicos",
+    "description": "Convierte razones entre porcentaje, por mil, puntos básicos, partes por millón y partes por mil millones, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Es ppm lo mismo que mg/L?",
+      "answer": "Solo de forma aproximada, y solo en disoluciones diluidas en agua, donde un litro pesa casi un kilogramo. El ppm es una razón pura (por ejemplo, mg por kg); mg/L es una masa por volumen. Esta página convierte solo las razones."
+    },
+    {
+      "question": "¿Qué es un punto básico?",
+      "answer": "Una centésima de punto porcentual, 0,01 %. Los tipos de interés y los rendimientos de los bonos se mueven en puntos básicos: pasar de 4,00 % a 4,25 % son 25 puntos básicos. SwapUnits lo escribe bp, porque bps se lee como bits por segundo."
+    }
+  ]
+}

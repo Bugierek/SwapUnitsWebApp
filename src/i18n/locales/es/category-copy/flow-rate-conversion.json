@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de caudal y referencia",
+  "heroTagline": "Convierte L/min, m³/h, galones por minuto, CFM y barriles por día.",
+  "description": "El caudal volumétrico es el volumen de fluido que pasa por unidad de tiempo. Esta página relaciona las unidades de caudal métricas, estadounidenses e imperiales que se usan en bombas, ventiladores, tuberías y petróleo.",
+  "intro": "Las bombas y los grifos se especifican en L/min o galones por minuto, la ventilación en m³/h o CFM, los ríos en m³/s o pies cúbicos por segundo, y la producción de petróleo en barriles por día. Todas las unidades de abajo se convierten a través del metro cúbico por segundo (m³/s). Los galones son galones estadounidenses salvo que se indique lo contrario (imperial).",
+  "quickTips": [
+    "1 gal (EE. UU.)/min = 3,785411784 L/min; 1 gal imperial/min = 4,54609 L/min.",
+    "1 CFM (ft³/min) = 28,316846592 L/min ≈ 1,699 m³/h.",
+    "1 m³/h ≈ 16,667 L/min, y un barril de petróleo son 42 galones estadounidenses (158,987 L)."
+  ],
+  "useCases": [
+    "Fontaneros e instaladores de riego que dimensionan bombas en L/min o GPM.",
+    "Técnicos de climatización que convierten la potencia de ventiladores entre CFM y m³/h.",
+    "Ingenieros y analistas que trabajan con caudales de ríos o tasas de producción de petróleo."
+  ],
+  "seo": {
+    "title": "Conversor de caudal (L/min, m³/h, GPM, CFM)",
+    "description": "Convierte caudal volumétrico entre litros por minuto, metros cúbicos por hora, galones por minuto estadounidenses e imperiales, CFM y barriles por día, con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿GPM es estadounidense o imperial?",
+      "answer": "En EE. UU., GPM significa galones estadounidenses por minuto (3,785 L/min). Los equipos británicos antiguos y algunos de la Commonwealth usan galones imperiales (4,546 L/min), cerca de un 20 % mayores. Este conversor incluye ambos; los galones son estadounidenses salvo que se indique imperial."
+    },
+    {
+      "question": "¿Qué es CFM?",
+      "answer": "Pies cúbicos por minuto, la unidad estadounidense habitual para el caudal de aire de ventiladores, soplantes y sistemas de climatización. 100 CFM son unos 169,9 m³/h o 47,2 L/s."
+    }
+  ]
+}

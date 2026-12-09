@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de longitud y referencia",
+  "heroTagline": "Compara distancias desde nanómetros hasta vuelos intercontinentales.",
+  "description": "La referencia de longitud reúne las medidas métricas e imperiales para que pases de metros a pies y a millas sin necesidad de recurrir a un libro de texto.",
+  "intro": "La longitud es la base de la ingeniería, la construcción, la cartografía y los proyectos de bricolaje del día a día. Las tablas y la guía de abajo destacan la unidad base del SI (el metro), cómo se relacionan con ella las demás unidades y las conversiones que más se consultan.",
+  "quickTips": [
+    "Para pasar entre métrico e imperial, recuerda que 1 metro son aproximadamente 3,28084 pies y 1 pulgada son exactamente 25,4 milímetros.",
+    "Al escalar planos, revisa bien las potencias: pasar de longitud a superficie o volumen exige elevar el factor de conversión al cuadrado o al cubo.",
+    "Usa kilómetros para distancias por carretera, metros para planos de obra y milímetros para tolerancias de mecanizado o impresión 3D."
+  ],
+  "useCases": [
+    "Arquitectos que traducen planos de obra entre tamaños estándar métricos e imperiales.",
+    "Equipos de logística que comprueban la longitud de los palés con las dimensiones del contenedor.",
+    "Viajeros que comparan rutas de carrera o senderos compartidos en otro sistema de unidades."
+  ],
+  "seo": {
+    "title": "Conversor y tabla de longitud",
+    "description": "Convierte entre metros, pies, millas, pulgadas y más, con tablas de referencia rápidas y consejos sobre cuándo usar cada unidad de longitud."
+  },
+  "faq": [
+    {
+      "question": "¿Cuál es la unidad base de la longitud?",
+      "answer": "El metro (m) es la unidad base del SI. Todas las demás medidas de longitud de la tabla se convierten a metros, lo que mantiene la coherencia de los cálculos."
+    },
+    {
+      "question": "¿Cómo convierto pulgadas a milímetros rápidamente?",
+      "answer": "Multiplica las pulgadas por 25,4 para obtener milímetros. Como esta relación es exacta, es fiable para trabajos de ingeniería y mecanizado."
+    },
+    {
+      "question": "¿Por qué los topógrafos prefieren los metros a los pies?",
+      "answer": "El metro está vinculado directamente al sistema de referencia geodésico global, lo que facilita mucho integrar los datos del GPS con los instrumentos topográficos."
+    }
+  ]
+}

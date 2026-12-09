@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de divisas y referencia de tipos de cambio",
+  "heroTagline": "Tipos de referencia diarios del BCE a través de Frankfurter (base EUR).",
+  "description": "Cambia entre las principales divisas con los tipos de referencia del Banco Central Europeo que ofrece la API de código abierto Frankfurter. Los tipos se actualizan una vez por día hábil (hacia las 16:00 CET) y las conversiones pasan por el EUR para ser coherentes.",
+  "intro": "Usa este conversor para comprobar rápidamente cambios entre divisas sin preocuparte por claves de API. La aplicación solicita los últimos tipos disponibles del BCE y muestra cuándo se publicaron, para que sepas a qué día corresponden los precios.",
+  "quickTips": [
+    "Los tipos de referencia del BCE se actualizan una vez por día laborable. Si consultas fuera del horario de mercado o en fin de semana, se usa el último día hábil.",
+    "Las conversiones cruzadas (por ejemplo, USD → AUD) pasan por la base EUR para que los tipos sean coherentes en todos los pares.",
+    "Confirma siempre la fecha del tipo al indicar precios o al presupuestar viajes: la liquidación real puede diferir de la referencia mostrada."
+  ],
+  "useCases": [
+    "Viajeros que presupuestan gastos entre EUR, USD, GBP, AUD y otras divisas principales.",
+    "Equipos financieros que concilian facturas con precios en EUR y pagos en USD.",
+    "Ingenieros que necesitan una referencia de cambio sencilla sin abrir un terminal de trading."
+  ],
+  "seo": {
+    "title": "Conversor de divisas (BCE/Frankfurter)",
+    "description": "Convierte entre USD, EUR, GBP, AUD, CAD y más con los tipos de referencia diarios del BCE a través de la API abierta Frankfurter. Sin claves."
+  },
+  "faq": [
+    {
+      "question": "¿Con qué frecuencia se actualizan los tipos?",
+      "answer": "Frankfurter replica el feed del BCE, que se actualiza una vez por día laborable (normalmente hacia las 16:00 CET). La aplicación obtiene datos nuevos una vez al día y muestra la fecha de publicación."
+    },
+    {
+      "question": "¿Qué divisa base se usa?",
+      "answer": "Los tipos se publican con el EUR como base. Las conversiones cruzadas (por ejemplo, USD → AUD) se calculan a través del EUR para que cada par sea coherente con los demás."
+    },
+    {
+      "question": "¿Puedo alojar yo mismo la API de divisas?",
+      "answer": "Sí. Frankfurter ofrece una imagen de Docker. Apunta la URL base de divisas de la aplicación a tu propia instancia si necesitas control total o funcionamiento sin conexión."
+    }
+  ]
+}

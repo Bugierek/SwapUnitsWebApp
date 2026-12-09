@@ -1,0 +1,50 @@
+{
+  "title": "Referencia de consumo y eficiencia de combustible",
+  "heroTagline": "Compara MPG, L/100 km y la eficiencia de los vehículos eléctricos sin equivocarte con las fórmulas.",
+  "description": "Las unidades de consumo de combustible se dividen entre «distancia por unidad de combustible» y «combustible por unidad de distancia». Esta guía aclara la diferencia y te muestra cómo pasar de unas a otras.",
+  "intro": "Usa las tablas para comparar los consumos de vehículos de combustión con las métricas de eficiencia de los vehículos eléctricos. Fíjate en si una unidad premia los valores altos o los bajos y convierte en consecuencia.",
+  "quickTips": [
+    "Más alto es mejor en km/L o MPG. Más bajo es mejor en L/100 km o kWh/100 km. Las tablas de conversión indican en qué dirección mejora la eficiencia.",
+    "Para convertir MPG (EE. UU.) a L/100 km, divide 235,214 entre el valor en MPG.",
+    "Los conductores de vehículos eléctricos suelen comparar mi/kWh; multiplica por 0,621371 para pasar de kilómetros a millas en las estadísticas de eficiencia."
+  ],
+  "useCases": [
+    "Analistas del sector del automóvil que comparan objetivos de eficiencia de flotas en mercados que usan MPG, km/L o L/100 km.",
+    "Propietarios de vehículos eléctricos que revisan facturas en kWh mientras los planificadores de viajes muestran el consumo en mi/kWh.",
+    "Equipos de sostenibilidad de empresas que reúnen datos de combustible de varias marcas en un único informe global."
+  ],
+  "seo": {
+    "title": "Conversor de consumo de combustible (MPG ⇄ L/100 km ⇄ km/L)",
+    "description": "Entiende la eficiencia de los vehículos de combustión y eléctricos con conversiones lado a lado entre MPG, L/100 km, km/L y kWh/100 km."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué en algunas cifras de consumo es mejor un valor más bajo?",
+      "answer": "Unidades como L/100 km o kWh/100 km miden el consumo por distancia, así que un valor más bajo significa menos energía gastada. Unidades como MPG o km/L miden la distancia por combustible, así que un valor más alto es mejor."
+    },
+    {
+      "question": "¿Cómo comparo las MPG de EE. UU. con las del Reino Unido?",
+      "answer": "Los galones británicos (imperiales) son más grandes. Para convertir MPG de EE. UU. a MPG del Reino Unido, multiplica por 1,20095. La conversión inversa divide entre el mismo factor."
+    },
+    {
+      "question": "¿Qué deben vigilar los conductores de vehículos eléctricos además de mi/kWh?",
+      "answer": "Ten en cuenta la eficiencia de carga y la temperatura ambiente. El frío y la conducción a alta velocidad reducen los mi/kWh aunque el consumo homologado se mantenga igual."
+    },
+    {
+      "question": "¿Qué se considera una buena cifra de kWh/100km o mi/kWh en un vehículo eléctrico?",
+      "answer": "Aproximadamente: los sedanes eficientes y los crossover pequeños gastan 14-18 kWh/100km (unos 3,7-4,6 mi/kWh), los SUV medianos 18-24 kWh/100km (2,7-3,7 mi/kWh), y las camionetas o SUV grandes suelen superar los 24 kWh/100km (menos de 2,7 mi/kWh). Un kWh/100km más bajo y unos mi/kWh más altos significan mejor eficiencia."
+    },
+    {
+      "question": "¿Por qué la eficiencia real de mi vehículo eléctrico difiere de la cifra homologada?",
+      "answer": "El frío, las velocidades de autopista, el uso de la climatización y la degradación de la batería elevan el consumo real por encima de la cifra de la prueba homologada (normalmente con clima templado y velocidad moderada). Una diferencia del 20-30 % en frío es habitual."
+    },
+    {
+      "question": "¿Cómo estimo la autonomía a partir de una cifra de eficiencia?",
+      "answer": "Divide la capacidad útil de la batería (kWh) entre el consumo por 100 km o 100 mi y multiplica por 100. Por ejemplo, una batería de 60 kWh con 18 kWh/100km da una autonomía aproximada de 333 km."
+    },
+    {
+      "question": "¿Por qué una conversión de gasolina a eléctrico aquí no coincide con las MPGe de una etiqueta de la EPA?",
+      "answer": "La etiqueta MPGe de la EPA para consumidores usa una constante fija de equivalencia energética (33 705 Wh por galón de gasolina) derivada de pruebas de dinamómetro de cinco ciclos. Una cifra distinta e independiente, el Factor de Equivalencia del Petróleo, que se usa solo para los créditos de cumplimiento de consumo de los fabricantes, se está reduciendo gradualmente de 82 049 Wh/galón hacia 28 996 Wh/galón para el año modelo 2030. Las dos constantes sirven para fines distintos y a menudo se confunden."
+    }
+  ]
+}

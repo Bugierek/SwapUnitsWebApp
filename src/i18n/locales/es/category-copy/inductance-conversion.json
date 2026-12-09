@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de inductancia y referencia",
+  "heroTagline": "Convierte henrios, milihenrios, microhenrios y nanohenrios.",
+  "description": "La inductancia es el flujo magnético que una bobina enlaza por amperio de corriente. Esta página convierte entre el henrio y los milihenrios, microhenrios y nanohenrios en los que se especifican los inductores.",
+  "intro": "Los inductores de potencia y las bobinas de choque se especifican en microhenrios (µH) y milihenrios (mH), las bobinas de RF y las pistas de circuito impreso en nanohenrios (nH), y las bobinas de choque grandes en henrios (H). Un henrio es un weber por amperio. Todas las unidades de abajo se convierten a través del henrio (H).",
+  "quickTips": [
+    "1 H = 1000 mH, 1 mH = 1000 µH y 1 µH = 1000 nH.",
+    "El plural es henrios: 5 henrios, 220 microhenrios.",
+    "Una H mayúscula sola es el henrio; una h minúscula es la hora."
+  ],
+  "useCases": [
+    "Hacer coincidir valores de inductores entre H, mH, µH y nH.",
+    "Diseñar filtros y convertidores conmutados.",
+    "Estimar la inductancia de pistas y bobinas de RF en nH."
+  ],
+  "seo": {
+    "title": "Conversor de inductancia (H, mH, µH, nH)",
+    "description": "Convierte inductancia entre henrios, milihenrios, microhenrios y nanohenrios, con factores exactos de los prefijos SI."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos microhenrios hay en un milihenrio?",
+      "answer": "1 mH = 1000 µH, así que una bobina de choque de 0,47 mH son 470 µH, y 1 µH = 1000 nH."
+    },
+    {
+      "question": "¿Qué es un henrio?",
+      "answer": "La unidad de inductancia del SI: un weber de flujo magnético por amperio (H = Wb/A). Una corriente que cambia a razón de 1 A por segundo en un inductor de 1 H induce 1 V entre sus terminales."
+    }
+  ]
+}

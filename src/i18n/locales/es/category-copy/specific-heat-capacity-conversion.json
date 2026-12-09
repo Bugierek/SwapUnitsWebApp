@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de capacidad calorífica específica y referencia",
+  "heroTagline": "Convierte J/(kg·K), kJ/(kg·K), cal/(g·°C) y BTU/(lb·°F).",
+  "description": "La capacidad calorífica específica es el calor necesario para calentar una unidad de masa un grado. Esta página relaciona el julio por kilogramo kelvin del SI con las unidades basadas en la caloría y el BTU.",
+  "intro": "Las tablas de ingeniería dan el calor específico en kJ/(kg·K), la química en J/(g·°C) o cal/(g·°C), y las referencias de EE. UU. en BTU/(lb·°F). Todas las unidades de abajo se convierten a través del julio por kilogramo kelvin (J/(kg·K)); la caloría es la termoquímica (4,184 J) y el BTU el de las Tablas Internacionales.",
+  "quickTips": [
+    "El agua tiene unos 4,18 kJ/(kg·K), o unos 1 cal/(g·°C).",
+    "1 BTU/(lb·°F) = 4,1868 kJ/(kg·K) exactamente.",
+    "1 cal/(g·°C) = 4,184 kJ/(kg·K) ≈ 0,99933 BTU/(lb·°F)."
+  ],
+  "useCases": [
+    "Ingenieros que dimensionan calefactores e intercambiadores de calor con datos de propiedades en SI.",
+    "Estudiantes que convierten valores de libros de texto entre cal/(g·°C) y J/(kg·K).",
+    "Comparar tablas de propiedades estadounidenses en BTU con las métricas."
+  ],
+  "seo": {
+    "title": "Conversor de capacidad calorífica específica (kJ/kg·K, BTU/lb·°F)",
+    "description": "Convierte capacidad calorífica específica entre J/(kg·K), kJ/(kg·K), cal/(g·°C) y BTU/(lb·°F), con factores exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Por qué 1 cal/(g·°C) no es exactamente 1 BTU/(lb·°F)?",
+      "answer": "Proceden de calorías distintas. El BTU de las Tablas Internacionales se definió para coincidir con la caloría IT, así que 1 cal_IT/(g·°C) = 1 BTU/(lb·°F) = 4186,8 J/(kg·K). La caloría usada aquí es la termoquímica (4,184 J), que es un 0,067 % menor."
+    },
+    {
+      "question": "¿J/(kg·K) es lo mismo que J/(kg·°C)?",
+      "answer": "Sí. El calor específico usa una diferencia de temperatura, y una diferencia de 1 K equivale a una diferencia de 1 °C."
+    }
+  ]
+}

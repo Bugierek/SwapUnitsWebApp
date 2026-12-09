@@ -4,7 +4,7 @@
 // (`node scripts/i18n/language.mjs add <code>` adds the entry here, its folder and its provider).
 // No imports: next.config.ts loads this file to build the locale rewrites.
 
-export const LOCALES = ['en', 'pl', 'fr'] as const;
+export const LOCALES = ['en', 'pl', 'fr', 'es'] as const;
 export type Locale = (typeof LOCALES)[number];
 export type TranslatedLocale = Exclude<Locale, 'en'>;
 
@@ -35,6 +35,7 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   en: { name: 'English', intlLocale: 'en-US', decimalComma: false, ogLocale: 'en_US', indexed: true, suggestion: { text: 'This page is available in English.', action: 'Open', dismiss: 'Dismiss' } },
   pl: { name: 'Polski', intlLocale: 'pl-PL', decimalComma: true, ogLocale: 'pl_PL', indexed: true, suggestion: { text: 'Ta strona jest dostępna po polsku.', action: 'Otwórz', dismiss: 'Zamknij' } },
   fr: { name: 'Français', intlLocale: 'fr-FR', decimalComma: true, ogLocale: 'fr_FR', indexed: true, suggestion: { text: 'Cette page existe en français.', action: 'Ouvrir', dismiss: 'Fermer' } },
+  es: { name: 'Español', intlLocale: 'es-ES', decimalComma: true, ogLocale: 'es_ES', indexed: false, suggestion: { text: 'Esta página está disponible en español.', action: 'Abrir', dismiss: 'Cerrar' } },
 };
 
 export const isLocale = (value: unknown): value is Locale =>

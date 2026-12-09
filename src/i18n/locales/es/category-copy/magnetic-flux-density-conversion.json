@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidad de flujo magnético (tesla, gauss)",
+  "heroTagline": "Convierte tesla, gauss, militesla, microtesla y miligauss.",
+  "description": "La densidad de flujo magnético (el campo B) es lo que lee un magnetómetro, un gaussímetro o un medidor de campos electromagnéticos. Esta página convierte entre el tesla del SI y el gauss del sistema CGS y sus fracciones.",
+  "intro": "Los resonadores de RM y los imanes de laboratorio se especifican en tesla (T), los imanes permanentes en gauss (G) o kilogauss (kG), el campo terrestre en microtesla (µT) o nanotesla (nT), y la exposición a campos electromagnéticos en miligauss (mG). Un tesla son exactamente 10 000 gauss. Todas las unidades de abajo se convierten a través del tesla (T).",
+  "quickTips": [
+    "1 T = 10 000 G, y 1 mT = 10 G.",
+    "1 µT = 10 mG: una lectura de 2 mG en un medidor de campos electromagnéticos son 0,2 µT.",
+    "Una G mayúscula sola es el gauss y una g minúscula el gramo; T es el tesla y t la tonelada."
+  ],
+  "useCases": [
+    "Convertir intensidades de campo de imanes y de RM entre T y G.",
+    "Leer los resultados de un medidor de campos electromagnéticos en mG o µT.",
+    "Trabajar con datos geomagnéticos en nT."
+  ],
+  "seo": {
+    "title": "Conversor de tesla a gauss (T, G, mT, µT, mG)",
+    "description": "Convierte densidad de flujo magnético entre tesla, gauss, kilogauss, militesla, microtesla, nanotesla y miligauss, con 1 T = 10 000 G exactos."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos gauss hay en un tesla?",
+      "answer": "Exactamente 10 000. Así que un resonador de RM de 1,5 T son 15 000 G, y un imán de 3000 G son 0,3 T."
+    },
+    {
+      "question": "¿Cómo convierto miligauss a microtesla?",
+      "answer": "Divide entre 10: 1 mG = 0,1 µT, así que 5 mG son 0,5 µT y 1 µT son 10 mG."
+    }
+  ]
+}

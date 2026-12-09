@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de conductancia y referencia",
+  "heroTagline": "Convierte siemens, milisiemens, microsiemens y nanosiemens.",
+  "description": "La conductancia eléctrica indica con qué facilidad circula la corriente: es la inversa de la resistencia. Esta página convierte entre el siemens (antes llamado mho) y sus submúltiplos.",
+  "intro": "La transconductancia de los transistores y las celdas de electrólisis se dan en milisiemens (mS); los sensores y el aislamiento, en microsiemens (µS) y nanosiemens (nS). El siemens es un amperio por voltio, la inversa del ohmio: 2 mS es la conductancia de 500 Ω. Todas las unidades de abajo se convierten a través del siemens (S).",
+  "quickTips": [
+    "1 S = 1000 mS, y 1 mS = 1000 µS.",
+    "La conductancia es 1/resistencia: 1 kΩ son 1 mS.",
+    "El mho es el nombre antiguo del siemens: 1 mho = 1 S."
+  ],
+  "useCases": [
+    "Convertir entre resistencia y conductancia en el análisis de circuitos.",
+    "Leer la transconductancia en mS.",
+    "Convertir la conductancia de un sensor entre µS y nS."
+  ],
+  "seo": {
+    "title": "Conversor de conductancia (S, mS, µS, nS, mho)",
+    "description": "Convierte conductancia eléctrica entre siemens, milisiemens, microsiemens y nanosiemens; el mho es lo mismo que el siemens."
+  },
+  "faq": [
+    {
+      "question": "¿Es un siemens lo mismo que un mho?",
+      "answer": "Sí. El mho (ohm escrito al revés) es el nombre más antiguo; el NIST establece que 1 mho = 1 S exactamente."
+    },
+    {
+      "question": "¿Cómo paso de resistencia a conductancia?",
+      "answer": "Calcula la inversa: G = 1/R. 1 Ω es 1 S, 1 kΩ es 1 mS y 1 MΩ es 1 µS."
+    }
+  ]
+}

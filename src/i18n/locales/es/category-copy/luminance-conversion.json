@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de luminancia (nits, cd/m², pies-lambert)",
+  "heroTagline": "Convierte nits (cd/m²), pies-lambert, candelas por pie cuadrado y estilbios.",
+  "description": "La luminancia es lo brillante que parece una superficie: la luz que emite o refleja por unidad de superficie en una dirección. Las pantallas se especifican en nits (cd/m²) y las pantallas de cine en pies-lambert; esta página convierte entre ellos.",
+  "intro": "El brillo de móviles, monitores y televisores se indica en nits, el nombre cotidiano de las candelas por metro cuadrado (cd/m²); la proyección de cine usa pies-lambert (fL); los textos de iluminación de EE. UU. usan candelas por pie o por pulgada cuadrados; el estilbio y el lambert son unidades antiguas del sistema CGS. Todas las unidades de abajo se convierten a través de la candela por metro cuadrado (cd/m²).",
+  "quickTips": [
+    "1 nit = 1 cd/m², y 1 fL ≈ 3,426 cd/m².",
+    "Un pie-lambert es 1/π candela por pie cuadrado, así que 14 fL son unos 48 cd/m².",
+    "1 estilbio = 10 000 cd/m², y 1 lambert = 10⁴/π ≈ 3183 cd/m²."
+  ],
+  "useCases": [
+    "Comparar las especificaciones de brillo de pantallas en nits.",
+    "Convertir la luminancia de pantallas de cine entre fL y cd/m².",
+    "Leer datos de fotometría en cd/ft², cd/in² o estilbios."
+  ],
+  "seo": {
+    "title": "Conversor de nits a pies-lambert (luminancia)",
+    "description": "Convierte luminancia entre nits (cd/m²), pies-lambert, candelas por pie y por pulgada cuadrados, lamberts y estilbios."
+  },
+  "faq": [
+    {
+      "question": "¿Qué es un nit?",
+      "answer": "Un nombre cotidiano para la candela por metro cuadrado (cd/m²), la unidad de luminancia del SI. Una pantalla de 1000 nits tiene una luminancia máxima de 1000 cd/m²."
+    },
+    {
+      "question": "¿Cuántos nits es un pie-lambert?",
+      "answer": "Unos 3,426 cd/m²: un pie-lambert es 1/π candela por pie cuadrado, y un pie cuadrado son 0,3048² m². Así que 14 fL son unos 48 nits."
+    }
+  ]
+}

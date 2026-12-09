@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de fuerza y referencia",
+  "heroTagline": "Convierte newtons, kilonewtons, libras-fuerza y kilogramos-fuerza en un solo lugar.",
+  "description": "La fuerza es masa por aceleración. Esta página alinea el newton del SI con las unidades basadas en la gravedad que aún se usan para cargas, empuje y equipos de elevación.",
+  "intro": "Las cargas estructurales se dan en kN o kips, los equipos de elevación y las especificaciones antiguas en kilogramos-fuerza, y las cifras de empuje y tensión de EE. UU. en libras-fuerza. Todas las unidades de abajo se convierten a través del newton (1 kg·m/s²).",
+  "quickTips": [
+    "1 kilogramo-fuerza (kgf) son exactamente 9,80665 N, el peso de 1 kg bajo gravedad estándar.",
+    "1 libra-fuerza (lbf) son 4,44822 N, así que 1 kN son unas 224,81 lbf.",
+    "Un kip son 1000 lbf (4,44822 kN), una unidad habitual en la ingeniería estructural de EE. UU."
+  ],
+  "useCases": [
+    "Ingenieros de estructuras que convierten cargas de diseño entre kN y kips.",
+    "Escaladores y aparejadores que comparan resistencias en kN con kgf o lbf.",
+    "Estudiantes que comprueban problemas de física que mezclan dinas, newtons y libras-fuerza."
+  ],
+  "seo": {
+    "title": "Conversor de fuerza (N, kN, lbf, kgf, kip)",
+    "description": "Convierte fuerza entre newtons, kilonewtons, libras-fuerza, kilogramos-fuerza, kips y dinas, con definiciones exactas y tablas de referencia rápidas."
+  },
+  "faq": [
+    {
+      "question": "¿Un kilogramo es una unidad de fuerza?",
+      "answer": "No, el kilogramo mide masa. El kilogramo-fuerza (kgf) es la fuerza que la gravedad ejerce sobre 1 kg bajo la gravedad estándar (9,80665 m/s²), así que 1 kgf = 9,80665 N. Las básculas de baño muestran kilogramos porque suponen la gravedad estándar."
+    },
+    {
+      "question": "¿Qué significa una resistencia de 22 kN en un mosquetón?",
+      "answer": "Es la carga de rotura medida en laboratorio: 22 kN son unos 2243 kgf o 4946 lbf. No es la carga que el equipo debe soportar en uso normal."
+    },
+    {
+      "question": "¿Qué es una dina?",
+      "answer": "La dina es la unidad de fuerza del sistema CGS: 1 dyn = 1 g·cm/s² = 0,00001 N. Todavía aparece en cifras de tensión superficial expresadas en dyn/cm."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de tensión y referencia",
+  "heroTagline": "Convierte voltios, kilovoltios, milivoltios y microvoltios.",
+  "description": "La tensión (diferencia de potencial eléctrico) impulsa la corriente por un circuito. Esta página convierte entre el voltio y sus múltiplos decimales, desde las señales de microvoltios hasta el transporte en megavoltios y los rayos.",
+  "intro": "La electrónica trabaja en voltios (V) y milivoltios (mV), los sensores y las señales biológicas en microvoltios (µV), y las redes eléctricas en kilovoltios (kV). El voltio es un vatio por amperio. Todas las unidades de abajo se convierten a través del voltio (V).",
+  "quickTips": [
+    "1 kV = 1000 V, y 1 V = 1000 mV.",
+    "mV es un milivoltio y MV un megavoltio: la mayúscula o minúscula de la m importa.",
+    "La potencia es tensión por corriente: 230 V a 10 A son 2300 W."
+  ],
+  "useCases": [
+    "Convertir valores de líneas eléctricas y subestaciones entre kV y V.",
+    "Leer salidas de sensores y termopares en mV o µV.",
+    "Comparar tensiones de baterías y fuentes de alimentación."
+  ],
+  "seo": {
+    "title": "Conversor de tensión (V, kV, mV, µV, MV)",
+    "description": "Convierte tensión entre voltios, kilovoltios, milivoltios, microvoltios y megavoltios, con factores exactos de prefijos SI."
+  },
+  "faq": [
+    {
+      "question": "¿Cuántos voltios hay en un kilovoltio?",
+      "answer": "1 kV = 1000 V, así que una línea de distribución de 11 kV está a 11 000 V."
+    },
+    {
+      "question": "¿Qué es un voltio?",
+      "answer": "La unidad de diferencia de potencial eléctrico del SI: un vatio por amperio (V = W/A). Una diferencia de potencial de 1 V hace pasar 1 A por una resistencia de 1 Ω."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidad lineal (denier, tex, decitex)",
+  "heroTagline": "Convierte denier, tex, decitex, g/m y lb/ft.",
+  "description": "La densidad lineal es la masa por unidad de longitud. La industria textil la usa para la finura de fibras e hilos; la ingeniería, para el peso por longitud de carriles, cables, tuberías y barras.",
+  "intro": "Los hilos y las fibras se clasifican en tex (gramos por kilómetro), decitex y denier (gramos por 9000 metros); las medias y los tejidos suelen etiquetarse en denier. Los carriles, las barras y los cables se pesan en kg/m o lb/ft. Todas las unidades de abajo se convierten a través del kilogramo por metro (kg/m).",
+  "quickTips": [
+    "1 tex = 10 dtex = 9 denier, y 1 denier ≈ 1,111 dtex.",
+    "Las medias de 15 denier se fabrican con 15 g por cada 9 km de hilo, unos 16,7 dtex.",
+    "1 lb/ft ≈ 1,4882 kg/m, y 1 kg/m ≈ 0,67197 lb/ft."
+  ],
+  "useCases": [
+    "Compradores textiles que convierten especificaciones de hilo entre denier y dtex.",
+    "Fabricantes de cuerdas y sedal que comparan valores en tex y denier.",
+    "Ingenieros que convierten pesos de carriles, cables y barras entre kg/m y lb/ft."
+  ],
+  "seo": {
+    "title": "Conversor de denier a dtex (tex, densidad lineal)",
+    "description": "Convierte densidad lineal entre denier, tex, decitex, g/m, kg/m, lb/ft y lb/in: 1 tex = 10 dtex = 9 denier."
+  },
+  "faq": [
+    {
+      "question": "¿Cómo convierto denier a dtex?",
+      "answer": "Multiplica por 10/9 (aproximadamente 1,111): 20 denier son 22,2 dtex y 70 denier son 77,8 dtex. Para volver, multiplica los dtex por 0,9."
+    },
+    {
+      "question": "¿Qué miden el tex y el denier?",
+      "answer": "Ambos son la masa por longitud de una fibra o un hilo. El tex son gramos por 1000 metros, el decitex gramos por 10 000 metros y el denier gramos por 9000 metros. Un número más alto significa un hilo más pesado y grueso."
+    }
+  ]
+}
