@@ -1081,6 +1081,16 @@ export function isCompoundQuantityQuery(rawQuery: string): boolean {
   return matchAnyCompoundShape(normalizeLocaleQuery(rawQuery)) !== null;
 }
 
+/**
+ * A compound amount written with its units' symbols, "5 ft 7 in", "1 h 32 min" (English number
+ * format), for showing what was typed as "5ft7in" or "5' 7\"" without collapsing it to 5.583 ft.
+ * Null when the text isn't a compound amount, so it also answers isCompoundQuantityQuery.
+ */
+export function describeCompoundAmount(rawQuery: string): string | null {
+  const shape = matchAnyCompoundShape(normalizeLocaleQuery(rawQuery));
+  return shape ? shape.parts.map(({ symbol, amount }) => `${amount} ${symbol}`).join(' ') : null;
+}
+
 export function parseConversionQuery(query: string): ParseResult {
   if (!query || !query.trim()) {
     return { ok: false, error: 'Empty query' };
@@ -1267,10 +1277,15 @@ const POWER_SHORTHAND: Array<[RegExp, string]> = [
   ...['m', 'cm', 'mm', 'ft', 'in', 'yd'].map((unit): [RegExp, string] => [new RegExp(`(^|[\\s\\d])cu\\s*${unit}\\b`, 'gi'), `$1${unit}³`]),
 ];
 
-/** Keyboard shorthand, the same for the parser and the finder's list: "um" -> µm, "sqft" -> ft². */
+// "74 in", "74\"": a value and nothing but "in" or an inch mark is inches, not a connector with
+// nothing after it.
+const LONE_INCH = /^(\s*[-+]?\d[\d.,]*(?:e[+-]?\d+)?)\s*(?:in|["”″])\s*$/i;
+
+/** Keyboard shorthand, the same for the parser and the finder's list: "um" -> µm, "sqft" -> ft², "74 in" -> 74 inch. */
 export function rewriteTypedShorthand(text: string): string {
   const withMicro = KEYBOARD_MICRO.reduce((result, pattern) => result.replace(pattern, toMicro), text);
-  return POWER_SHORTHAND.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), withMicro);
+  const withPowers = POWER_SHORTHAND.reduce((result, [pattern, replacement]) => result.replace(pattern, replacement), withMicro);
+  return withPowers.replace(LONE_INCH, '$1 inch');
 }
 
 // Letters a unit can start or end with, for spacing numbers from units (μ is folded to µ
@@ -1955,6 +1970,8 @@ type CompoundShapeMatch = {
   collapseSymbol: string;
   collapsedValue: number;
   remainder: string;
+  // The amounts as typed, largest unit first: [{ ft, 5 }, { in, 7 }].
+  parts: { symbol: string; amount: number }[];
 };
 
 // Matches the VALUE shape only (e.g. "5 ft 7 in") - deliberately does not care whether the
@@ -2002,7 +2019,7 @@ function matchCompoundShape(normalized: string, chain: CompoundChainDef): Compou
     totalBase += part.amount * factor;
   }
 
-  return { category: chain.category, collapseSymbol, collapsedValue: totalBase / collapseFactor, remainder: rest };
+  return { category: chain.category, collapseSymbol, collapsedValue: totalBase / collapseFactor, remainder: rest, parts };
 }
 
 // Feet/inches prime notation, e.g. 6' 2" - a distinct grammar from the word-token chains above
@@ -2029,6 +2046,10 @@ function matchPrimeShape(normalized: string): CompoundShapeMatch | null {
     collapseSymbol: 'ft',
     collapsedValue: totalBase / ftFactor,
     remainder: primeMatch[3],
+    parts: [
+      { symbol: 'ft', amount: feet },
+      { symbol: 'in', amount: inches },
+    ],
   };
 }
 

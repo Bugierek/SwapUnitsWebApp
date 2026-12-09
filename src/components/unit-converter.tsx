@@ -54,6 +54,8 @@ import {
 import SimpleCalculator from '@/components/simple-calculator';
 import { getCategoryPath, getCategorySlug } from '@/lib/category-slugs';
 import { convertNumericValue, convertUnitsDetailed } from '@/lib/conversion-math';
+import { feetInchesReading } from '@/lib/feet-inches';
+import { FeetInches } from '@/components/feet-inches';
 import {
   buildConversionFormula,
   buildWorkedFormula,
@@ -2494,6 +2496,10 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
       : formatNumber(conversionResult.value, numberFormat, inputPrecisionHint, precisionMode);
   }, [showPlaceholder, conversionResult, numberFormat, inputPrecisionHint, precisionMode]);
 
+  // Feet and inches beside an amount in ft or in: "74.8031 in (6 ft 2.8 in)".
+  const fromFeetInches = showPlaceholder ? null : feetInchesReading(rhfCategory, rhfFromUnit, Number(rhfValue));
+  const toFeetInches = showPlaceholder || !conversionResult ? null : feetInchesReading(rhfCategory, rhfToUnit, conversionResult.value);
+
   React.useEffect(() => {
       handleActualFormatChange(actualFormatUsed, scientificReason);
   }, [actualFormatUsed, scientificReason, handleActualFormatChange]);
@@ -3237,13 +3243,17 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
         >
           <div className="flex flex-1 flex-col gap-1 text-left">
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              {numbers.text(formatFromValue(Number(rhfValue), precisionMode))} {fromUnitLabel}
+              <span>
+                {numbers.text(formatFromValue(Number(rhfValue), precisionMode))} {fromUnitLabel}
+                {fromFeetInches && <FeetInches text={numbers.text(fromFeetInches)} />}
+              </span>
               <span> {t('equals')}</span>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-2xl font-semibold leading-tight text-primary">
               <span className="text-primary">
                 {numbers.text(formattedResultString)}
                 <span className="ml-2 text-lg text-foreground">{toUnitLabel}</span>
+                {toFeetInches && <FeetInches text={numbers.text(toFeetInches)} className="text-lg" />}
               </span>
               <button
                 type="button"
@@ -3324,6 +3334,8 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
   }, [
     conversionResult,
     currentConversionPairUrl,
+    fromFeetInches,
+    toFeetInches,
     formattedResultString,
     handleCopyTextualResult,
     precisionMode,

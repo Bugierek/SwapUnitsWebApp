@@ -33,6 +33,7 @@ import { describeAnswer, renderSay } from '@/lib/compound-units';
 import { EVERYDAY_NAME_HINTS } from '@/lib/conversion-query-parser';
 import type { Translator } from '@/i18n/translate';
 import { getFinderAnswer } from '@/lib/finder-answer';
+import { FeetInches } from '@/components/feet-inches';
 import { getUnitsForCategory } from '@/lib/unit-data';
 import { getFinderLocale, getFinderLocaleVersion, normalizeLocaleQuery } from '@/lib/finder-locale';
 import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
@@ -867,10 +868,14 @@ export function ConversionCombobox({
                     />
                     <div className="flex min-w-0 flex-col">
                       <span className="truncate text-base font-semibold text-foreground">
-                        {numbers.text(formatTypedValue(answer.value))} {answer.fromUnit} ={' '}
+                        {answer.compoundAmount
+                          ? numbers.text(answer.compoundAmount)
+                          : `${numbers.text(formatTypedValue(answer.value))} ${answer.fromUnit}`}
+                        {answer.fromReading && <FeetInches text={numbers.text(answer.fromReading)} />} ={' '}
                         <span className="text-primary-text">
                           {numbers.text(answer.result)} {answer.toUnit}
                         </span>
+                        {answer.toReading && <FeetInches text={numbers.text(answer.toReading)} />}
                       </span>
                       <span className="truncate text-xs text-muted-foreground">
                         {answer.fromName} → {answer.toName} · {answer.categoryLabel}
