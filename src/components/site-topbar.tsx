@@ -414,7 +414,8 @@ export function SiteTopbar({
           </Sheet>
         </div>
 
-        {/* Right of the centered logo: the tagline only on wide screens, where it can't reach the logo in any language. */}
+        {/* Right of the centered logo: the tagline only on wide screens. At 1536 px it clears the logo only if
+            its translation is no longer than Polish's (41 characters); keep new languages' wording that short. */}
         <div className="hidden items-center gap-3 sm:flex">
           <div className="hidden text-right 2xl:block">
             <p className="text-[0.65rem] uppercase tracking-[0.2em] text-muted-foreground">{t('Built for accuracy')}</p>
