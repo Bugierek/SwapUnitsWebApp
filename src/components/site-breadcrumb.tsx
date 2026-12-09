@@ -5,8 +5,11 @@ import { T } from '@/i18n/components';
 import { BreadcrumbJsonLd } from '@/components/breadcrumb-json-ld';
 
 // The breadcrumb trail and its JSON-LD from one list, so the two can't disagree, both in the
-// page's language (names are messages). The last item is the current page, shown as plain text.
-export function SiteBreadcrumb({ trail }: { trail: Array<{ name: string; url: string }> }) {
+// page's language (names are messages, with `vars` for their placeholders). The last item is the
+// current page, shown as plain text.
+export type Crumb = { name: string; url: string; vars?: Record<string, string> };
+
+export function SiteBreadcrumb({ trail }: { trail: Crumb[] }) {
   return (
     <>
       <BreadcrumbJsonLd trail={trail} />
@@ -18,10 +21,10 @@ export function SiteBreadcrumb({ trail }: { trail: Array<{ name: string; url: st
               <li>
                 {index < trail.length - 1 ? (
                   <Link href={item.url} className="transition hover:text-primary-text">
-                    <T text={item.name} />
+                    <T text={item.name} vars={item.vars} />
                   </Link>
                 ) : (
-                  <span className="text-foreground"><T text={item.name} /></span>
+                  <span className="text-foreground"><T text={item.name} vars={item.vars} /></span>
                 )}
               </li>
             </React.Fragment>

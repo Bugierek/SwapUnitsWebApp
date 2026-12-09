@@ -5,6 +5,7 @@ import { listAllConversionPairs } from "@/lib/conversion-pairs";
 import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
 import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";
 import { CALCULATORS, CALCULATORS_PATH } from "@/lib/calculators/registry";
+import { HEIGHT_PAGES } from "@/lib/calculators/height";
 import { localizePath } from "@/i18n/config";
 import { indexedTranslations, languageAlternates } from "@/i18n/rollout";
 
@@ -43,6 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}${UNITS_PATH}` },
     { url: `${baseUrl}${CALCULATORS_PATH}` },
     ...CALCULATORS.map((calculator) => ({ url: `${baseUrl}${calculator.path}` })),
+    // The height converter's pages (/calculators/height/5-feet-6-inches-in-cm, …/180-cm-in-feet).
+    ...HEIGHT_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
   ];
 
   categoryDisplayOrder.forEach((category) => {

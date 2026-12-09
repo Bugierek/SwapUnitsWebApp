@@ -49,6 +49,9 @@ export type FieldUnit = keyof typeof FIELD_UNITS;
 const FEET_AND_INCHES = /^(\d+(?:\.\d+)?)\s*(?:'|’|′|ft|feet|foot)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|”|″|''|in|inch|inches)?)?$/i;
 const INCH_MARK = /["”″]$/;
 
+// Whether a feet field's text holds inches too (5' 6"), so a separate inches field is left out.
+export const carriesInches = (raw: string): boolean => FEET_AND_INCHES.exec(raw.trim())?.[2] !== undefined;
+
 // What a field reads as, in its own unit: feet and inches in a feet field, a trailing " in an
 // inch field, otherwise the calculators' usual numbers ("1,500", "1,5", the unit after it).
 export const parseMeasure = (raw: string, unit: FieldUnit): number | null => {

@@ -14,6 +14,7 @@ import {
   M_PER_FT,
   M_PER_IN,
   areaIn,
+  carriesInches,
   concrete,
   convertFieldText,
   formatAmount,
@@ -25,7 +26,7 @@ import {
   solidVolume,
   volumeIn,
 } from '@/lib/calculators/measure';
-import { CALCULATORS, getCalculatorsInGroup } from '@/lib/calculators/registry';
+import { CALCULATORS, CALCULATOR_GROUPS, getCalculatorsInGroup } from '@/lib/calculators/registry';
 import { unitData } from '@/lib/unit-data';
 
 const factor = (category: keyof typeof unitData, symbol: string) => unitData[category].units.find((unit) => unit.symbol === symbol)!.factor;
@@ -72,6 +73,13 @@ describe('measure: typed values', () => {
     expect(parseMeasure('12 m', 'ft')).toBeNull();
     expect(parseMeasure("6'", 'in')).toBeNull();
     expect(parseMeasure('abc', 'ft')).toBeNull();
+  });
+
+  it('tells when a feet field holds inches too', () => {
+    expect(carriesInches(`5' 6"`)).toBe(true);
+    expect(carriesInches('5 ft 6')).toBe(true);
+    expect(carriesInches("5'")).toBe(false);
+    expect(carriesInches('5.5')).toBe(false);
   });
 
   it('converts a field between systems', () => {
@@ -222,7 +230,7 @@ describe('pool volume', () => {
 
 describe('calculator groups', () => {
   it('puts every calculator in a group', () => {
-    const grouped = [...getCalculatorsInGroup('home'), ...getCalculatorsInGroup('electrical')];
+    const grouped = CALCULATOR_GROUPS.flatMap((group) => getCalculatorsInGroup(group.key));
     expect(grouped.map((calculator) => calculator.slug).sort()).toEqual(CALCULATORS.map((calculator) => calculator.slug).sort());
     expect(getCalculatorsInGroup('home').map((calculator) => calculator.slug)).toEqual([
       'concrete',
@@ -232,5 +240,6 @@ describe('calculator groups', () => {
       'paint',
       'pool-volume',
     ]);
+    expect(getCalculatorsInGroup('everyday').map((calculator) => calculator.slug)).toEqual(['height']);
   });
 });
