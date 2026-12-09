@@ -65,5 +65,9 @@ CLAUDE.md describes the architecture and the checks; this file is the order to d
 ## 9. Commit on dev
 - On `dev` only. Short message per the commit memory: `+` or `~` subject, a few lines at most, no
   test logs, no competitor names. Don't commit `.vscode/settings.json` or other unrelated changes.
-- Then ask one question: push `dev` (deploys unitswap.xyz)? Pushing to `master` (production) is a
-  separate yes, asked after dev is checked with `npm run check:pages https://unitswap.xyz`.
+- Then show it on a local server before any push, even if the user already said "push when done":
+  `npm run start` (the build from step 7, rebuilt if anything changed since) in the background, and
+  give the URLs of the changed pages, English and one other language. Leave it running.
+- Push `dev` (deploys unitswap.xyz) only after the user has looked and says so. Pushing to
+  `master` (production) is a separate yes, asked after dev is checked with
+  `npm run check:pages https://unitswap.xyz`.
