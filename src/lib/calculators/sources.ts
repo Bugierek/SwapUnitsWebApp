@@ -55,7 +55,7 @@ export const NIST_HB44_APPENDIX_C: ConversionSource = {
   title: 'NIST Handbook 44 (2026), Appendix C: General Tables of Units of Measurement',
   organization: 'National Institute of Standards and Technology (NIST)',
   url: 'https://www.nist.gov/document/2026-nist-handbook-44-appendix-c',
-  summary: 'Defines 1 foot as 0.3048 meter exactly, 27 cubic feet as 1 cubic yard, 1 acre as 43,560 square feet, the US gallon as 231 cubic inches (3.785 411 784 liters, so 1 cubic foot is 7.480 519 gallons), the short ton as 2,000 pounds and the avoirdupois pound as 0.453 592 37 kilogram.',
+  summary: 'Defines 1 inch as 2.54 centimeters exactly, 12 inches as 1 foot, 1 foot as 0.3048 meter exactly, 27 cubic feet as 1 cubic yard, 1 acre as 43,560 square feet, the US gallon as 231 cubic inches (3.785 411 784 liters, so 1 cubic foot is 7.480 519 gallons), the short ton as 2,000 pounds and the avoirdupois pound as 0.453 592 37 kilogram.',
 };
 
 export const QUIKRETE_CONCRETE_MIX: ConversionSource = {
@@ -96,4 +96,13 @@ export const SHERWIN_WILLIAMS_HOW_MUCH: ConversionSource = {
   organization: 'Sherwin-Williams',
   url: 'https://www.sherwin-williams.com/about/contact-us',
   summary: 'Divide the area to be coated by what a gallon of the product covers: at 400 square feet per gallon, 1,000 square feet takes 2.5 gallons. The 400 square feet is theoretical, because the texture of the surface and the paint left on the applicator and tools are not part of the calculation.',
+};
+
+export const CDC_ANTHROPOMETRIC_2021_2023: ConversionSource = {
+  id: 'cdc-nchs-anthropometric-reference-data-2021-2023',
+  title: 'Anthropometric Reference Data for Children and Adults: United States, August 2021–August 2023 (Vital and Health Statistics, Series 3, No. 50, 2025)',
+  organization: 'National Center for Health Statistics (NCHS), Centers for Disease Control and Prevention',
+  url: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-050.pdf',
+  summary:
+    'Table 7 gives the measured height of US adults age 20 and older: for 2,690 men a mean of 175.1 cm with percentiles from 162.2 cm (5th) to 187.2 cm (95th), median 175.2 cm; for 3,307 women a mean of 161.2 cm with percentiles from 149.6 cm (5th) to 172.5 cm (95th), median 161.2 cm.',
 };

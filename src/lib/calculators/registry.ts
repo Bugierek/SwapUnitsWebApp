@@ -9,6 +9,7 @@ export const CALCULATORS_PATH = '/calculators';
 
 // The groups the index page and the homepage list them under, in this order.
 export const CALCULATOR_GROUPS = [
+  { key: 'everyday', name: msg('Everyday') },
   { key: 'home', name: msg('Home and building') },
   { key: 'electrical', name: msg('Electrical') },
 ] as const;
@@ -17,6 +18,12 @@ export type CalculatorGroup = (typeof CALCULATOR_GROUPS)[number]['key'];
 type CalculatorDetails = { title: string; summary: string; categories: UnitCategory[]; group: CalculatorGroup };
 
 const DETAILS = {
+  height: {
+    title: msg('Height converter (feet and inches to cm)'),
+    summary: msg('Feet and inches to centimeters and back, with how the height compares with US adults.'),
+    categories: ['Length'],
+    group: 'everyday',
+  },
   concrete: {
     title: msg('Concrete calculator'),
     summary: msg('Cubic yards or cubic meters of concrete for a slab, footing or post holes, with the extra to order and the number of bags.'),

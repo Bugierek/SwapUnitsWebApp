@@ -16,6 +16,8 @@ export const PAGES = [
   '/calculators',
   '/calculators/ohms-law',
   '/calculators/wire-gauge',
+  '/calculators/height',
+  '/calculators/height/180-cm-in-feet',
   '/measurements/length-conversion',
   '/measurements/mass-conversion',
   '/measurements/temperature-conversion',

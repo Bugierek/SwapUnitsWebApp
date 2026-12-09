@@ -2,12 +2,12 @@ import * as React from 'react';
 import Link from '@/i18n/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 
-import { CategoryName, T } from '@/i18n/components';
+import { CategoryName, N, T } from '@/i18n/components';
 import { msg } from '@/i18n/translate';
 import { Badge } from '@/components/ui/badge';
 import { Footer } from '@/components/footer';
 import { CategoryTopbarBridge } from '@/components/category-topbar-bridge';
-import { SiteBreadcrumb } from '@/components/site-breadcrumb';
+import { SiteBreadcrumb, type Crumb } from '@/components/site-breadcrumb';
 import { CALCULATOR_ICONS } from '@/components/calculators/calculator-icons';
 import { Formula } from '@/components/calculators/formula';
 import { getCategoryPath } from '@/lib/category-slugs';
@@ -43,6 +43,7 @@ export function PageSection({ id, title, children }: { id: string; title: string
 }
 
 // Formulas, each after its label ("Rectangle: A = L × W"); an item without a label is the formula alone.
+// Numbers in them are written in the page's language (2,54 in French).
 export function FormulaList({ items }: { items: ReadonlyArray<{ label?: string; formula: string }> }) {
   return (
     <ul className="space-y-2">
@@ -53,7 +54,9 @@ export function FormulaList({ items }: { items: ReadonlyArray<{ label?: string; 
               <T text={label} />:{' '}
             </span>
           )}
-          <Formula>{formula}</Formula>
+          <Formula>
+            <N>{formula}</N>
+          </Formula>
         </li>
       ))}
     </ul>
@@ -76,14 +79,16 @@ export function CalculatorSection({ id, title, children }: { id: string; title: 
 function CalculatorShell({
   badge,
   title,
+  titleVars,
   intro,
   trail,
   children,
 }: {
   badge: string;
   title: string;
+  titleVars?: Record<string, string>;
   intro: React.ReactNode;
-  trail: Array<{ name: string; url: string }>;
+  trail: Crumb[];
   children: React.ReactNode;
 }) {
   return (
@@ -96,7 +101,7 @@ function CalculatorShell({
             <T text={badge} />
           </Badge>
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            <T text={title} />
+            <T text={title} vars={titleVars} />
           </h1>
           <div className="space-y-2 text-base text-muted-foreground sm:text-lg">{intro}</div>
         </section>
@@ -121,9 +126,13 @@ export function CalculatorPage({
   calculator,
   faq,
   sources,
+  subpage,
   children,
 }: {
   slug: CalculatorSlug;
+  // A page below the calculator's (a height page): its heading, a message with its placeholders'
+  // values, which is also its breadcrumb.
+  subpage?: { title: string; vars: Record<string, string>; path: string };
   intro: React.ReactNode;
   calculator: React.ReactNode;
   faq: Array<{ question: React.ReactNode; answer: React.ReactNode }>;
@@ -132,15 +141,22 @@ export function CalculatorPage({
   children?: React.ReactNode;
 }) {
   const entry = getCalculator(slug);
-  // The other calculators of its group: concrete links to gravel and paint, not to resistors.
-  const others = getCalculatorsInGroup(entry.group).filter((item) => item.slug !== slug);
+  // The other calculators of its group: concrete links to gravel and paint, not to resistors. A
+  // subpage also links its own calculator.
+  const others = getCalculatorsInGroup(entry.group).filter((item) => subpage || item.slug !== slug);
 
   return (
     <CalculatorShell
       badge={msg('Calculator')}
-      title={entry.title}
+      title={subpage?.title ?? entry.title}
+      titleVars={subpage?.vars}
       intro={intro}
-      trail={[HOME_CRUMB, CALCULATORS_CRUMB, { name: entry.title, url: entry.path }]}
+      trail={[
+        HOME_CRUMB,
+        CALCULATORS_CRUMB,
+        { name: entry.title, url: entry.path },
+        ...(subpage ? [{ name: subpage.title, vars: subpage.vars, url: subpage.path }] : []),
+      ]}
     >
       {calculator}
 
@@ -179,24 +195,26 @@ export function CalculatorPage({
       </CalculatorSection>
 
       <PageSection id="calculator-related" title={msg('Related')}>
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {others.map((item) => {
-            const Icon = CALCULATOR_ICONS[item.slug];
-            return (
-              <li key={item.slug}>
-                <Link
-                  href={item.path}
-                  className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm transition hover:border-primary/60 hover:bg-primary/5"
-                >
-                  <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                  <span className="font-medium text-foreground">
-                    <T text={item.title} />
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        {others.length > 0 && (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {others.map((item) => {
+              const Icon = CALCULATOR_ICONS[item.slug];
+              return (
+                <li key={item.slug}>
+                  <Link
+                    href={item.path}
+                    className="flex items-center gap-3 rounded-2xl border border-border/60 bg-card px-4 py-3 text-sm transition hover:border-primary/60 hover:bg-primary/5"
+                  >
+                    <Icon className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span className="font-medium text-foreground">
+                      <T text={item.title} />
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {/* No prefetch: a category page brings the full converter's JavaScript with it. */}
         <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {entry.categories.map((category) => (
