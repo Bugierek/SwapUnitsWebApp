@@ -3,15 +3,16 @@
 import * as React from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
+import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
 import { useLocale, useNumbers, useT } from '@/i18n/hooks';
 import { msg } from '@/i18n/translate';
 import { formatPlain } from '@/lib/calculators/format';
 import { formatClockTime, parseIsoDate, toIsoDate, toUtcDate, type CalendarDate, type Weekday } from '@/lib/calculators/time';
 
-// Controls and wording shared by the time and date calculators: the browser's own date and time
-// pickers (they suit phones best), today's date, dates written in the page's language, and counts
-// of days, weeks, months and years with their plural.
+// Controls and wording shared by the time and date calculators: the site's date picker (the FX
+// rates' one, in the page's language), the browser's own time field, today's date, dates written
+// in the page's language, and counts of days, weeks, months and years with their plural.
 
 /** Today in the visitor's time zone, once the page runs in the browser (null on the server). */
 export function useToday(): CalendarDate | null {
@@ -39,14 +40,38 @@ export const DIRECTIONS = [
   { key: -1, label: msg('Subtract') },
 ] as const;
 
+// The picker's year menu: births from 1900, plans a century ahead.
+const FIRST_PICKER_YEAR = 1900;
+const PICKER_YEARS_AHEAD = 100;
+
+// The calendar works in local dates; what it returns is midnight UTC of the day picked.
+const toPickerDate = ({ year, month, day }: CalendarDate) => {
+  const date = new Date(2000, 0, 1);
+  date.setFullYear(year, month - 1, day);
+  return date;
+};
+const fromPickedDate = (date: Date): CalendarDate => ({ year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() });
+
+/** A date field holding "2026-12-10" (empty until picked); "Today" in the picker picks today. */
 export function DateField({ id, label, value, onChange, hint }: { id: string; label: string; value: string; onChange: (value: string) => void; hint?: string }) {
   const t = useT();
+  const today = useToday();
+  const date = parseIsoDate(value);
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className="text-sm font-medium text-foreground">
         {t(label)}
       </label>
-      <Input id={id} type="date" min="0001-01-01" max="9999-12-31" value={value} onChange={(event) => onChange(event.target.value)} className={FIELD_CLASS} />
+      <DatePicker
+        id={id}
+        date={date ? toPickerDate(date) : undefined}
+        onDateChange={(picked) => onChange(picked ? toIsoDate(fromPickedDate(picked)) : '')}
+        onToday={() => today && onChange(toIsoDate(today))}
+        fromYear={FIRST_PICKER_YEAR}
+        toYear={(today?.year ?? new Date().getFullYear()) + PICKER_YEARS_AHEAD}
+        placeholder={t('Pick date')}
+        className="h-10 w-full px-3"
+      />
       {hint && <p className="text-xs text-muted-foreground">{t(hint)}</p>}
     </div>
   );

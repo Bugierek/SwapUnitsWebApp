@@ -29,6 +29,13 @@ export interface DatePickerProps {
   placeholder?: string
   className?: string
   disabled?: boolean
+  /** The trigger button's id, for a <label htmlFor>. */
+  id?: string
+  /** The calendar's year menu (default 1999 to this year, the FX rates' range). */
+  fromYear?: number
+  toYear?: number
+  /** The "Today" button; by default it clears the date (the FX pickers' live rates). */
+  onToday?: () => void
 }
 
 export function DatePicker({
@@ -39,6 +46,10 @@ export function DatePicker({
   placeholder = "Pick a date",
   className,
   disabled,
+  id,
+  fromYear,
+  toYear,
+  onToday,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
@@ -62,12 +73,14 @@ export function DatePicker({
   }
 
   const handleToday = () => {
-    onDateChange(undefined)
+    if (onToday) onToday()
+    else onDateChange(undefined)
     setOpen(false)
   }
 
   const triggerButton = (
     <Button
+      id={id}
       variant="outline"
       disabled={disabled}
       className={cn(
@@ -93,6 +106,8 @@ export function DatePicker({
           return false
         }}
         defaultMonth={date}
+        fromYear={fromYear}
+        toYear={toYear}
         initialFocus
       />
       <div className="border-t p-3">
@@ -112,6 +127,7 @@ export function DatePicker({
     return (
       <>
         <Button
+          id={id}
           variant="outline"
           disabled={disabled}
           onClick={() => setOpen(true)}
