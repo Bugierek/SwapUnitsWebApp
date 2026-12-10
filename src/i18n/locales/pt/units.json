@@ -1,0 +1,3430 @@
+{
+ "Currency": {
+  "EUR": {
+   "nom": "euro",
+   "gen": "euros",
+   "nomPl": "euros",
+   "genPl": "euros",
+   "locPl": "euros"
+  },
+  "USD": {
+   "nom": "dólar americano",
+   "gen": "dólares americanos",
+   "nomPl": "dólares americanos",
+   "genPl": "dólares americanos",
+   "locPl": "dólares americanos",
+   "aliases": [
+    "dólar",
+    "dólares",
+    "dólar estadunidense",
+    "dólares estadunidenses"
+   ]
+  },
+  "GBP": {
+   "nom": "libra esterlina",
+   "gen": "libras esterlinas",
+   "nomPl": "libras esterlinas",
+   "genPl": "libras esterlinas",
+   "locPl": "libras esterlinas"
+  },
+  "CHF": {
+   "nom": "franco suíço",
+   "gen": "francos suíços",
+   "nomPl": "francos suíços",
+   "genPl": "francos suíços",
+   "locPl": "francos suíços"
+  },
+  "JPY": {
+   "nom": "iene japonês",
+   "gen": "ienes japoneses",
+   "nomPl": "ienes japoneses",
+   "genPl": "ienes japoneses",
+   "locPl": "ienes japoneses",
+   "aliases": [
+    "iene",
+    "ienes"
+   ]
+  },
+  "PLN": {
+   "nom": "zloty polonês",
+   "gen": "zlotys poloneses",
+   "nomPl": "zlotys poloneses",
+   "genPl": "zlotys poloneses",
+   "locPl": "zlotys poloneses",
+   "aliases": [
+    "zloty",
+    "zlotys",
+    "złoty"
+   ]
+  },
+  "CAD": {
+   "nom": "dólar canadense",
+   "gen": "dólares canadenses",
+   "nomPl": "dólares canadenses",
+   "genPl": "dólares canadenses",
+   "locPl": "dólares canadenses"
+  },
+  "AUD": {
+   "nom": "dólar australiano",
+   "gen": "dólares australianos",
+   "nomPl": "dólares australianos",
+   "genPl": "dólares australianos",
+   "locPl": "dólares australianos"
+  },
+  "NZD": {
+   "nom": "dólar neozelandês",
+   "gen": "dólares neozelandeses",
+   "nomPl": "dólares neozelandeses",
+   "genPl": "dólares neozelandeses",
+   "locPl": "dólares neozelandeses"
+  },
+  "SEK": {
+   "nom": "coroa sueca",
+   "gen": "coroas suecas",
+   "nomPl": "coroas suecas",
+   "genPl": "coroas suecas",
+   "locPl": "coroas suecas"
+  },
+  "NOK": {
+   "nom": "coroa norueguesa",
+   "gen": "coroas norueguesas",
+   "nomPl": "coroas norueguesas",
+   "genPl": "coroas norueguesas",
+   "locPl": "coroas norueguesas"
+  },
+  "DKK": {
+   "nom": "coroa dinamarquesa",
+   "gen": "coroas dinamarquesas",
+   "nomPl": "coroas dinamarquesas",
+   "genPl": "coroas dinamarquesas",
+   "locPl": "coroas dinamarquesas"
+  },
+  "BRL": {
+   "nom": "real brasileiro",
+   "gen": "reais brasileiros",
+   "nomPl": "reais brasileiros",
+   "genPl": "reais brasileiros",
+   "locPl": "reais brasileiros",
+   "aliases": [
+    "real",
+    "reais"
+   ]
+  },
+  "CNY": {
+   "nom": "yuan chinês",
+   "gen": "yuans chineses",
+   "nomPl": "yuans chineses",
+   "genPl": "yuans chineses",
+   "locPl": "yuans chineses",
+   "aliases": [
+    "yuan",
+    "yuans",
+    "iuane",
+    "renminbi"
+   ]
+  },
+  "CZK": {
+   "nom": "coroa tcheca",
+   "gen": "coroas tchecas",
+   "nomPl": "coroas tchecas",
+   "genPl": "coroas tchecas",
+   "locPl": "coroas tchecas"
+  },
+  "HKD": {
+   "nom": "dólar de Hong Kong",
+   "gen": "dólares de Hong Kong",
+   "nomPl": "dólares de Hong Kong",
+   "genPl": "dólares de Hong Kong",
+   "locPl": "dólares de Hong Kong"
+  },
+  "HUF": {
+   "nom": "florim húngaro",
+   "gen": "florins húngaros",
+   "nomPl": "florins húngaros",
+   "genPl": "florins húngaros",
+   "locPl": "florins húngaros",
+   "aliases": [
+    "florim",
+    "forint",
+    "forints"
+   ]
+  },
+  "IDR": {
+   "nom": "rupia indonésia",
+   "gen": "rupias indonésias",
+   "nomPl": "rupias indonésias",
+   "genPl": "rupias indonésias",
+   "locPl": "rupias indonésias"
+  },
+  "ILS": {
+   "nom": "shekel israelense",
+   "gen": "shekels israelenses",
+   "nomPl": "shekels israelenses",
+   "genPl": "shekels israelenses",
+   "locPl": "shekels israelenses",
+   "aliases": [
+    "shekel",
+    "shekels"
+   ]
+  },
+  "INR": {
+   "nom": "rupia indiana",
+   "gen": "rupias indianas",
+   "nomPl": "rupias indianas",
+   "genPl": "rupias indianas",
+   "locPl": "rupias indianas"
+  },
+  "ISK": {
+   "nom": "coroa islandesa",
+   "gen": "coroas islandesas",
+   "nomPl": "coroas islandesas",
+   "genPl": "coroas islandesas",
+   "locPl": "coroas islandesas"
+  },
+  "KRW": {
+   "nom": "won sul-coreano",
+   "gen": "wons sul-coreanos",
+   "nomPl": "wons sul-coreanos",
+   "genPl": "wons sul-coreanos",
+   "locPl": "wons sul-coreanos",
+   "aliases": [
+    "won",
+    "wons"
+   ]
+  },
+  "MXN": {
+   "nom": "peso mexicano",
+   "gen": "pesos mexicanos",
+   "nomPl": "pesos mexicanos",
+   "genPl": "pesos mexicanos",
+   "locPl": "pesos mexicanos"
+  },
+  "MYR": {
+   "nom": "ringgit malaio",
+   "gen": "ringgits malaios",
+   "nomPl": "ringgits malaios",
+   "genPl": "ringgits malaios",
+   "locPl": "ringgits malaios",
+   "aliases": [
+    "ringgit",
+    "ringgits"
+   ]
+  },
+  "PHP": {
+   "nom": "peso filipino",
+   "gen": "pesos filipinos",
+   "nomPl": "pesos filipinos",
+   "genPl": "pesos filipinos",
+   "locPl": "pesos filipinos"
+  },
+  "RON": {
+   "nom": "leu romeno",
+   "gen": "leus romenos",
+   "nomPl": "leus romenos",
+   "genPl": "leus romenos",
+   "locPl": "leus romenos",
+   "aliases": [
+    "leu"
+   ]
+  },
+  "SGD": {
+   "nom": "dólar de Cingapura",
+   "gen": "dólares de Cingapura",
+   "nomPl": "dólares de Cingapura",
+   "genPl": "dólares de Cingapura",
+   "locPl": "dólares de Cingapura",
+   "aliases": [
+    "dólar de Singapura",
+    "dólares de Singapura"
+   ]
+  },
+  "THB": {
+   "nom": "baht tailandês",
+   "gen": "bahts tailandeses",
+   "nomPl": "bahts tailandeses",
+   "genPl": "bahts tailandeses",
+   "locPl": "bahts tailandeses",
+   "aliases": [
+    "baht",
+    "bahts"
+   ]
+  },
+  "TRY": {
+   "nom": "lira turca",
+   "gen": "liras turcas",
+   "nomPl": "liras turcas",
+   "genPl": "liras turcas",
+   "locPl": "liras turcas"
+  },
+  "ZAR": {
+   "nom": "rand sul-africano",
+   "gen": "rands sul-africanos",
+   "nomPl": "rands sul-africanos",
+   "genPl": "rands sul-africanos",
+   "locPl": "rands sul-africanos",
+   "aliases": [
+    "rand",
+    "rands"
+   ]
+  }
+ },
+ "Length": {
+  "nm": {
+   "nom": "nanômetro",
+   "gen": "nanômetros",
+   "nomPl": "nanômetros",
+   "genPl": "nanômetros",
+   "locPl": "nanômetros",
+   "aliases": [
+    "nanómetro",
+    "nanómetros"
+   ]
+  },
+  "µm": {
+   "nom": "micrômetro",
+   "gen": "micrômetros",
+   "nomPl": "micrômetros",
+   "genPl": "micrômetros",
+   "locPl": "micrômetros",
+   "aliases": [
+    "micrómetro",
+    "micrómetros",
+    "mícron",
+    "mícrons",
+    "micron"
+   ]
+  },
+  "mm": {
+   "nom": "milímetro",
+   "gen": "milímetros",
+   "nomPl": "milímetros",
+   "genPl": "milímetros",
+   "locPl": "milímetros",
+   "aliases": [
+    "milimetro",
+    "milimetros"
+   ]
+  },
+  "cm": {
+   "nom": "centímetro",
+   "gen": "centímetros",
+   "nomPl": "centímetros",
+   "genPl": "centímetros",
+   "locPl": "centímetros",
+   "aliases": [
+    "centimetro",
+    "centimetros"
+   ]
+  },
+  "in": {
+   "nom": "polegada",
+   "gen": "polegadas",
+   "nomPl": "polegadas",
+   "genPl": "polegadas",
+   "locPl": "polegadas"
+  },
+  "ft": {
+   "nom": "pé",
+   "gen": "pés",
+   "nomPl": "pés",
+   "genPl": "pés",
+   "locPl": "pés"
+  },
+  "yd": {
+   "nom": "jarda",
+   "gen": "jardas",
+   "nomPl": "jardas",
+   "genPl": "jardas",
+   "locPl": "jardas"
+  },
+  "m": {
+   "nom": "metro",
+   "gen": "metros",
+   "nomPl": "metros",
+   "genPl": "metros",
+   "locPl": "metros"
+  },
+  "km": {
+   "nom": "quilômetro",
+   "gen": "quilômetros",
+   "nomPl": "quilômetros",
+   "genPl": "quilômetros",
+   "locPl": "quilômetros",
+   "aliases": [
+    "quilómetro",
+    "quilómetros",
+    "quilometro",
+    "quilometros"
+   ]
+  },
+  "mi": {
+   "nom": "milha",
+   "gen": "milhas",
+   "nomPl": "milhas",
+   "genPl": "milhas",
+   "locPl": "milhas"
+  }
+ },
+ "Mass": {
+  "mg": {
+   "nom": "miligrama",
+   "gen": "miligramas",
+   "nomPl": "miligramas",
+   "genPl": "miligramas",
+   "locPl": "miligramas"
+  },
+  "g": {
+   "nom": "grama",
+   "gen": "gramas",
+   "nomPl": "gramas",
+   "genPl": "gramas",
+   "locPl": "gramas"
+  },
+  "oz": {
+   "nom": "onça",
+   "gen": "onças",
+   "nomPl": "onças",
+   "genPl": "onças",
+   "locPl": "onças"
+  },
+  "lb": {
+   "nom": "libra",
+   "gen": "libras",
+   "nomPl": "libras",
+   "genPl": "libras",
+   "locPl": "libras"
+  },
+  "kg": {
+   "nom": "quilograma",
+   "gen": "quilogramas",
+   "nomPl": "quilogramas",
+   "genPl": "quilogramas",
+   "locPl": "quilogramas",
+   "aliases": [
+    "quilos"
+   ]
+  },
+  "st": {
+   "nom": "stone",
+   "gen": "stones",
+   "nomPl": "stones",
+   "genPl": "stones",
+   "locPl": "stones"
+  },
+  "ton (US)": {
+   "nom": "tonelada curta (EUA)",
+   "gen": "toneladas curtas (EUA)",
+   "nomPl": "toneladas curtas (EUA)",
+   "genPl": "toneladas curtas (EUA)",
+   "locPl": "toneladas curtas (EUA)",
+   "aliases": [
+    "tonelada curta",
+    "toneladas curtas"
+   ]
+  },
+  "t": {
+   "nom": "tonelada métrica",
+   "gen": "toneladas métricas",
+   "nomPl": "toneladas métricas",
+   "genPl": "toneladas métricas",
+   "locPl": "toneladas métricas",
+   "aliases": [
+    "tonelada",
+    "toneladas"
+   ]
+  },
+  "ton (UK)": {
+   "nom": "tonelada longa (RU)",
+   "gen": "toneladas longas (RU)",
+   "nomPl": "toneladas longas (RU)",
+   "genPl": "toneladas longas (RU)",
+   "locPl": "toneladas longas (RU)",
+   "aliases": [
+    "tonelada longa",
+    "toneladas longas"
+   ]
+  }
+ },
+ "Temperature": {
+  "°C": {
+   "nom": "grau Celsius",
+   "gen": "graus Celsius",
+   "nomPl": "graus Celsius",
+   "genPl": "graus Celsius",
+   "locPl": "graus Celsius",
+   "aliases": [
+    "grau centígrado",
+    "graus centígrados",
+    "centígrado"
+   ]
+  },
+  "°F": {
+   "nom": "grau Fahrenheit",
+   "gen": "graus Fahrenheit",
+   "nomPl": "graus Fahrenheit",
+   "genPl": "graus Fahrenheit",
+   "locPl": "graus Fahrenheit"
+  },
+  "K": {
+   "nom": "kelvin",
+   "gen": "kelvins",
+   "nomPl": "kelvins",
+   "genPl": "kelvins",
+   "locPl": "kelvins"
+  }
+ },
+ "Time": {
+  "fs": {
+   "nom": "femtossegundo",
+   "gen": "femtossegundos",
+   "nomPl": "femtossegundos",
+   "genPl": "femtossegundos",
+   "locPl": "femtossegundos"
+  },
+  "ps": {
+   "nom": "picossegundo",
+   "gen": "picossegundos",
+   "nomPl": "picossegundos",
+   "genPl": "picossegundos",
+   "locPl": "picossegundos"
+  },
+  "ns": {
+   "nom": "nanossegundo",
+   "gen": "nanossegundos",
+   "nomPl": "nanossegundos",
+   "genPl": "nanossegundos",
+   "locPl": "nanossegundos"
+  },
+  "µs": {
+   "nom": "microssegundo",
+   "gen": "microssegundos",
+   "nomPl": "microssegundos",
+   "genPl": "microssegundos",
+   "locPl": "microssegundos",
+   "aliases": [
+    "microsegundo",
+    "microsegundos"
+   ]
+  },
+  "ms": {
+   "nom": "milissegundo",
+   "gen": "milissegundos",
+   "nomPl": "milissegundos",
+   "genPl": "milissegundos",
+   "locPl": "milissegundos",
+   "aliases": [
+    "milisegundo",
+    "milisegundos"
+   ]
+  },
+  "s": {
+   "nom": "segundo",
+   "gen": "segundos",
+   "nomPl": "segundos",
+   "genPl": "segundos",
+   "locPl": "segundos"
+  },
+  "min": {
+   "nom": "minuto",
+   "gen": "minutos",
+   "nomPl": "minutos",
+   "genPl": "minutos",
+   "locPl": "minutos"
+  },
+  "h": {
+   "nom": "hora",
+   "gen": "horas",
+   "nomPl": "horas",
+   "genPl": "horas",
+   "locPl": "horas"
+  },
+  "d": {
+   "nom": "dia",
+   "gen": "dias",
+   "nomPl": "dias",
+   "genPl": "dias",
+   "locPl": "dias"
+  },
+  "a": {
+   "nom": "ano",
+   "gen": "anos",
+   "nomPl": "anos",
+   "genPl": "anos",
+   "locPl": "anos"
+  }
+ },
+ "Pressure": {
+  "Pa": {
+   "nom": "pascal",
+   "gen": "pascals",
+   "nomPl": "pascals",
+   "genPl": "pascals",
+   "locPl": "pascals"
+  },
+  "hPa": {
+   "nom": "hectopascal",
+   "gen": "hectopascals",
+   "nomPl": "hectopascals",
+   "genPl": "hectopascals",
+   "locPl": "hectopascals"
+  },
+  "mbar": {
+   "nom": "milibar",
+   "gen": "milibars",
+   "nomPl": "milibars",
+   "genPl": "milibars",
+   "locPl": "milibars"
+  },
+  "Torr": {
+   "nom": "torr",
+   "gen": "torr",
+   "nomPl": "torr",
+   "genPl": "torr",
+   "locPl": "torr"
+  },
+  "mmHg": {
+   "nom": "milímetro de mercúrio",
+   "gen": "milímetros de mercúrio",
+   "nomPl": "milímetros de mercúrio",
+   "genPl": "milímetros de mercúrio",
+   "locPl": "milímetros de mercúrio"
+  },
+  "kPa": {
+   "nom": "quilopascal",
+   "gen": "quilopascals",
+   "nomPl": "quilopascals",
+   "genPl": "quilopascals",
+   "locPl": "quilopascals"
+  },
+  "inHg": {
+   "nom": "polegada de mercúrio",
+   "gen": "polegadas de mercúrio",
+   "nomPl": "polegadas de mercúrio",
+   "genPl": "polegadas de mercúrio",
+   "locPl": "polegadas de mercúrio"
+  },
+  "psi": {
+   "nom": "libra por polegada quadrada",
+   "gen": "libras por polegada quadrada",
+   "nomPl": "libras por polegada quadrada",
+   "genPl": "libras por polegada quadrada",
+   "locPl": "libras por polegada quadrada",
+   "aliases": [
+    "libra-força por polegada quadrada",
+    "libras-força por polegada quadrada"
+   ]
+  },
+  "bar": {
+   "nom": "bar",
+   "gen": "bars",
+   "nomPl": "bars",
+   "genPl": "bars",
+   "locPl": "bars"
+  },
+  "atm": {
+   "nom": "atmosfera",
+   "gen": "atmosferas",
+   "nomPl": "atmosferas",
+   "genPl": "atmosferas",
+   "locPl": "atmosferas"
+  },
+  "MPa": {
+   "nom": "megapascal",
+   "gen": "megapascals",
+   "nomPl": "megapascals",
+   "genPl": "megapascals",
+   "locPl": "megapascals"
+  }
+ },
+ "Area": {
+  "mm²": {
+   "nom": "milímetro quadrado",
+   "gen": "milímetros quadrados",
+   "nomPl": "milímetros quadrados",
+   "genPl": "milímetros quadrados",
+   "locPl": "milímetros quadrados"
+  },
+  "cm²": {
+   "nom": "centímetro quadrado",
+   "gen": "centímetros quadrados",
+   "nomPl": "centímetros quadrados",
+   "genPl": "centímetros quadrados",
+   "locPl": "centímetros quadrados"
+  },
+  "in²": {
+   "nom": "polegada quadrada",
+   "gen": "polegadas quadradas",
+   "nomPl": "polegadas quadradas",
+   "genPl": "polegadas quadradas",
+   "locPl": "polegadas quadradas"
+  },
+  "ft²": {
+   "nom": "pé quadrado",
+   "gen": "pés quadrados",
+   "nomPl": "pés quadrados",
+   "genPl": "pés quadrados",
+   "locPl": "pés quadrados"
+  },
+  "yd²": {
+   "nom": "jarda quadrada",
+   "gen": "jardas quadradas",
+   "nomPl": "jardas quadradas",
+   "genPl": "jardas quadradas",
+   "locPl": "jardas quadradas"
+  },
+  "m²": {
+   "nom": "metro quadrado",
+   "gen": "metros quadrados",
+   "nomPl": "metros quadrados",
+   "genPl": "metros quadrados",
+   "locPl": "metros quadrados"
+  },
+  "acre": {
+   "nom": "acre",
+   "gen": "acres",
+   "nomPl": "acres",
+   "genPl": "acres",
+   "locPl": "acres"
+  },
+  "ha": {
+   "nom": "hectare",
+   "gen": "hectares",
+   "nomPl": "hectares",
+   "genPl": "hectares",
+   "locPl": "hectares"
+  },
+  "km²": {
+   "nom": "quilômetro quadrado",
+   "gen": "quilômetros quadrados",
+   "nomPl": "quilômetros quadrados",
+   "genPl": "quilômetros quadrados",
+   "locPl": "quilômetros quadrados",
+   "aliases": [
+    "quilómetro quadrado",
+    "quilómetros quadrados"
+   ]
+  },
+  "mi²": {
+   "nom": "milha quadrada",
+   "gen": "milhas quadradas",
+   "nomPl": "milhas quadradas",
+   "genPl": "milhas quadradas",
+   "locPl": "milhas quadradas"
+  }
+ },
+ "Volume": {
+  "mm³": {
+   "nom": "milímetro cúbico",
+   "gen": "milímetros cúbicos",
+   "nomPl": "milímetros cúbicos",
+   "genPl": "milímetros cúbicos",
+   "locPl": "milímetros cúbicos"
+  },
+  "mL": {
+   "nom": "mililitro",
+   "gen": "mililitros",
+   "nomPl": "mililitros",
+   "genPl": "mililitros",
+   "locPl": "mililitros"
+  },
+  "cm³": {
+   "nom": "centímetro cúbico",
+   "gen": "centímetros cúbicos",
+   "nomPl": "centímetros cúbicos",
+   "genPl": "centímetros cúbicos",
+   "locPl": "centímetros cúbicos"
+  },
+  "tsp": {
+   "nom": "colher de chá (EUA)",
+   "gen": "colheres de chá (EUA)",
+   "nomPl": "colheres de chá (EUA)",
+   "genPl": "colheres de chá (EUA)",
+   "locPl": "colheres de chá (EUA)",
+   "aliases": [
+    "colher de chá",
+    "colheres de chá"
+   ]
+  },
+  "tbsp": {
+   "nom": "colher de sopa (EUA)",
+   "gen": "colheres de sopa (EUA)",
+   "nomPl": "colheres de sopa (EUA)",
+   "genPl": "colheres de sopa (EUA)",
+   "locPl": "colheres de sopa (EUA)",
+   "aliases": [
+    "colher de sopa",
+    "colheres de sopa"
+   ]
+  },
+  "in³": {
+   "nom": "polegada cúbica",
+   "gen": "polegadas cúbicas",
+   "nomPl": "polegadas cúbicas",
+   "genPl": "polegadas cúbicas",
+   "locPl": "polegadas cúbicas"
+  },
+  "fl oz (UK)": {
+   "nom": "onça fluida imperial",
+   "gen": "onças fluidas imperiais",
+   "nomPl": "onças fluidas imperiais",
+   "genPl": "onças fluidas imperiais",
+   "locPl": "onças fluidas imperiais"
+  },
+  "fl oz": {
+   "nom": "onça fluida (EUA)",
+   "gen": "onças fluidas (EUA)",
+   "nomPl": "onças fluidas (EUA)",
+   "genPl": "onças fluidas (EUA)",
+   "locPl": "onças fluidas (EUA)",
+   "aliases": [
+    "onça fluida",
+    "onças fluidas"
+   ]
+  },
+  "cup": {
+   "nom": "xícara (EUA)",
+   "gen": "xícaras (EUA)",
+   "nomPl": "xícaras (EUA)",
+   "genPl": "xícaras (EUA)",
+   "locPl": "xícaras (EUA)",
+   "aliases": [
+    "xícara",
+    "xícaras"
+   ]
+  },
+  "pt": {
+   "nom": "pinta (EUA)",
+   "gen": "pintas (EUA)",
+   "nomPl": "pintas (EUA)",
+   "genPl": "pintas (EUA)",
+   "locPl": "pintas (EUA)",
+   "aliases": [
+    "pinta",
+    "pintas"
+   ]
+  },
+  "pt (UK)": {
+   "nom": "pinta imperial",
+   "gen": "pintas imperiais",
+   "nomPl": "pintas imperiais",
+   "genPl": "pintas imperiais",
+   "locPl": "pintas imperiais"
+  },
+  "qt": {
+   "nom": "quarto de galão (EUA)",
+   "gen": "quartos de galão (EUA)",
+   "nomPl": "quartos de galão (EUA)",
+   "genPl": "quartos de galão (EUA)",
+   "locPl": "quartos de galão (EUA)",
+   "aliases": [
+    "quarto de galão",
+    "quartos de galão"
+   ]
+  },
+  "L": {
+   "nom": "litro",
+   "gen": "litros",
+   "nomPl": "litros",
+   "genPl": "litros",
+   "locPl": "litros"
+  },
+  "gal": {
+   "nom": "galão (EUA)",
+   "gen": "galões (EUA)",
+   "nomPl": "galões (EUA)",
+   "genPl": "galões (EUA)",
+   "locPl": "galões (EUA)",
+   "aliases": [
+    "galão",
+    "galões"
+   ]
+  },
+  "gal (UK)": {
+   "nom": "galão imperial",
+   "gen": "galões imperiais",
+   "nomPl": "galões imperiais",
+   "genPl": "galões imperiais",
+   "locPl": "galões imperiais"
+  },
+  "ft³": {
+   "nom": "pé cúbico",
+   "gen": "pés cúbicos",
+   "nomPl": "pés cúbicos",
+   "genPl": "pés cúbicos",
+   "locPl": "pés cúbicos"
+  },
+  "yd³": {
+   "nom": "jarda cúbica",
+   "gen": "jardas cúbicas",
+   "nomPl": "jardas cúbicas",
+   "genPl": "jardas cúbicas",
+   "locPl": "jardas cúbicas"
+  },
+  "m³": {
+   "nom": "metro cúbico",
+   "gen": "metros cúbicos",
+   "nomPl": "metros cúbicos",
+   "genPl": "metros cúbicos",
+   "locPl": "metros cúbicos"
+  }
+ },
+ "Energy": {
+  "eV": {
+   "nom": "elétron-volt",
+   "gen": "elétrons-volt",
+   "nomPl": "elétrons-volt",
+   "genPl": "elétrons-volt",
+   "locPl": "elétrons-volt",
+   "aliases": [
+    "eletronvolt",
+    "eletronvolts",
+    "elétron-volts"
+   ]
+  },
+  "J": {
+   "nom": "joule",
+   "gen": "joules",
+   "nomPl": "joules",
+   "genPl": "joules",
+   "locPl": "joules"
+  },
+  "cal": {
+   "nom": "pequena caloria",
+   "gen": "pequenas calorias",
+   "nomPl": "pequenas calorias",
+   "genPl": "pequenas calorias",
+   "locPl": "pequenas calorias"
+  },
+  "kJ": {
+   "nom": "quilojoule",
+   "gen": "quilojoules",
+   "nomPl": "quilojoules",
+   "genPl": "quilojoules",
+   "locPl": "quilojoules"
+  },
+  "BTU": {
+   "nom": "unidade térmica britânica",
+   "gen": "unidades térmicas britânicas",
+   "nomPl": "unidades térmicas britânicas",
+   "genPl": "unidades térmicas britânicas",
+   "locPl": "unidades térmicas britânicas"
+  },
+  "Wh": {
+   "nom": "watt-hora",
+   "gen": "watts-hora",
+   "nomPl": "watts-hora",
+   "genPl": "watts-hora",
+   "locPl": "watts-hora"
+  },
+  "kcal": {
+   "nom": "quilocaloria",
+   "gen": "quilocalorias",
+   "nomPl": "quilocalorias",
+   "genPl": "quilocalorias",
+   "locPl": "quilocalorias",
+   "aliases": [
+    "caloria",
+    "calorias",
+    "caloria alimentar",
+    "calorias alimentares"
+   ]
+  },
+  "MJ": {
+   "nom": "megajoule",
+   "gen": "megajoules",
+   "nomPl": "megajoules",
+   "genPl": "megajoules",
+   "locPl": "megajoules"
+  },
+  "kWh": {
+   "nom": "quilowatt-hora",
+   "gen": "quilowatts-hora",
+   "nomPl": "quilowatts-hora",
+   "genPl": "quilowatts-hora",
+   "locPl": "quilowatts-hora",
+   "aliases": [
+    "kilowatt-hora",
+    "kilowatts-hora"
+   ]
+  },
+  "thm": {
+   "nom": "therm",
+   "gen": "therms",
+   "nomPl": "therms",
+   "genPl": "therms",
+   "locPl": "therms"
+  }
+ },
+ "Speed": {
+  "km/h": {
+   "nom": "quilômetro por hora",
+   "gen": "quilômetros por hora",
+   "nomPl": "quilômetros por hora",
+   "genPl": "quilômetros por hora",
+   "locPl": "quilômetros por hora",
+   "aliases": [
+    "quilómetro por hora",
+    "quilómetros por hora"
+   ]
+  },
+  "ft/s": {
+   "nom": "pé por segundo",
+   "gen": "pés por segundo",
+   "nomPl": "pés por segundo",
+   "genPl": "pés por segundo",
+   "locPl": "pés por segundo"
+  },
+  "mph": {
+   "nom": "milha por hora",
+   "gen": "milhas por hora",
+   "nomPl": "milhas por hora",
+   "genPl": "milhas por hora",
+   "locPl": "milhas por hora"
+  },
+  "kn": {
+   "nom": "nó",
+   "gen": "nós",
+   "nomPl": "nós",
+   "genPl": "nós",
+   "locPl": "nós"
+  },
+  "m/s": {
+   "nom": "metro por segundo",
+   "gen": "metros por segundo",
+   "nomPl": "metros por segundo",
+   "genPl": "metros por segundo",
+   "locPl": "metros por segundo"
+  }
+ },
+ "Fuel Economy": {
+  "km/L": {
+   "nom": "quilômetro por litro",
+   "gen": "quilômetros por litro",
+   "nomPl": "quilômetros por litro",
+   "genPl": "quilômetros por litro",
+   "locPl": "quilômetros por litro"
+  },
+  "L/100km": {
+   "nom": "litro por 100 km",
+   "gen": "litros por 100 km",
+   "nomPl": "litros por 100 km",
+   "genPl": "litros por 100 km",
+   "locPl": "litros por 100 km",
+   "aliases": [
+    "litro por 100 quilômetros",
+    "litros por 100 quilômetros"
+   ]
+  },
+  "L/100mi": {
+   "nom": "litro por 100 milhas",
+   "gen": "litros por 100 milhas",
+   "nomPl": "litros por 100 milhas",
+   "genPl": "litros por 100 milhas",
+   "locPl": "litros por 100 milhas"
+  },
+  "MPG (US)": {
+   "nom": "milha por galão (EUA)",
+   "gen": "milhas por galão (EUA)",
+   "nomPl": "milhas por galão (EUA)",
+   "genPl": "milhas por galão (EUA)",
+   "locPl": "milhas por galão (EUA)",
+   "aliases": [
+    "milha por galão",
+    "milhas por galão"
+   ]
+  },
+  "MPG (UK)": {
+   "nom": "milha por galão (RU)",
+   "gen": "milhas por galão (RU)",
+   "nomPl": "milhas por galão (RU)",
+   "genPl": "milhas por galão (RU)",
+   "locPl": "milhas por galão (RU)"
+  },
+  "MPGe": {
+   "nom": "milha por galão equivalente",
+   "gen": "milhas por galão equivalente",
+   "nomPl": "milhas por galão equivalente",
+   "genPl": "milhas por galão equivalente",
+   "locPl": "milhas por galão equivalente"
+  },
+  "km/kWh": {
+   "nom": "quilômetro por kWh",
+   "gen": "quilômetros por kWh",
+   "nomPl": "quilômetros por kWh",
+   "genPl": "quilômetros por kWh",
+   "locPl": "quilômetros por kWh"
+  },
+  "mi/kWh": {
+   "nom": "milha por kWh",
+   "gen": "milhas por kWh",
+   "nomPl": "milhas por kWh",
+   "genPl": "milhas por kWh",
+   "locPl": "milhas por kWh"
+  },
+  "kWh/100km": {
+   "nom": "kWh por 100 km",
+   "gen": "kWh por 100 km",
+   "nomPl": "kWh por 100 km",
+   "genPl": "kWh por 100 km",
+   "locPl": "kWh por 100 km"
+  },
+  "kWh/100mi": {
+   "nom": "kWh por 100 milhas",
+   "gen": "kWh por 100 milhas",
+   "nomPl": "kWh por 100 milhas",
+   "genPl": "kWh por 100 milhas",
+   "locPl": "kWh por 100 milhas"
+  },
+  "Wh/km": {
+   "nom": "watt-hora por quilômetro",
+   "gen": "watts-hora por quilômetro",
+   "nomPl": "watts-hora por quilômetro",
+   "genPl": "watts-hora por quilômetro",
+   "locPl": "watts-hora por quilômetro"
+  },
+  "Wh/mi": {
+   "nom": "watt-hora por milha",
+   "gen": "watts-hora por milha",
+   "nomPl": "watts-hora por milha",
+   "genPl": "watts-hora por milha",
+   "locPl": "watts-hora por milha"
+  }
+ },
+ "Data Storage": {
+  "B": {
+   "nom": "byte",
+   "gen": "bytes",
+   "nomPl": "bytes",
+   "genPl": "bytes",
+   "locPl": "bytes",
+   "aliases": [
+    "octeto",
+    "octetos"
+   ]
+  },
+  "KB": {
+   "nom": "quilobyte",
+   "gen": "quilobytes",
+   "nomPl": "quilobytes",
+   "genPl": "quilobytes",
+   "locPl": "quilobytes"
+  },
+  "KiB": {
+   "nom": "kibibyte",
+   "gen": "kibibytes",
+   "nomPl": "kibibytes",
+   "genPl": "kibibytes",
+   "locPl": "kibibytes"
+  },
+  "MB": {
+   "nom": "megabyte",
+   "gen": "megabytes",
+   "nomPl": "megabytes",
+   "genPl": "megabytes",
+   "locPl": "megabytes"
+  },
+  "MiB": {
+   "nom": "mebibyte",
+   "gen": "mebibytes",
+   "nomPl": "mebibytes",
+   "genPl": "mebibytes",
+   "locPl": "mebibytes"
+  },
+  "GB": {
+   "nom": "gigabyte",
+   "gen": "gigabytes",
+   "nomPl": "gigabytes",
+   "genPl": "gigabytes",
+   "locPl": "gigabytes"
+  },
+  "GiB": {
+   "nom": "gibibyte",
+   "gen": "gibibytes",
+   "nomPl": "gibibytes",
+   "genPl": "gibibytes",
+   "locPl": "gibibytes"
+  },
+  "TB": {
+   "nom": "terabyte",
+   "gen": "terabytes",
+   "nomPl": "terabytes",
+   "genPl": "terabytes",
+   "locPl": "terabytes"
+  },
+  "TiB": {
+   "nom": "tebibyte",
+   "gen": "tebibytes",
+   "nomPl": "tebibytes",
+   "genPl": "tebibytes",
+   "locPl": "tebibytes"
+  }
+ },
+ "Data Transfer Rate": {
+  "bps": {
+   "nom": "bit por segundo",
+   "gen": "bits por segundo",
+   "nomPl": "bits por segundo",
+   "genPl": "bits por segundo",
+   "locPl": "bits por segundo"
+  },
+  "B/s": {
+   "nom": "byte por segundo",
+   "gen": "bytes por segundo",
+   "nomPl": "bytes por segundo",
+   "genPl": "bytes por segundo",
+   "locPl": "bytes por segundo"
+  },
+  "Kbps": {
+   "nom": "quilobit por segundo",
+   "gen": "quilobits por segundo",
+   "nomPl": "quilobits por segundo",
+   "genPl": "quilobits por segundo",
+   "locPl": "quilobits por segundo",
+   "aliases": [
+    "kilobit por segundo",
+    "kilobits por segundo"
+   ]
+  },
+  "KB/s": {
+   "nom": "quilobyte por segundo",
+   "gen": "quilobytes por segundo",
+   "nomPl": "quilobytes por segundo",
+   "genPl": "quilobytes por segundo",
+   "locPl": "quilobytes por segundo",
+   "aliases": [
+    "kilobyte por segundo",
+    "kilobytes por segundo"
+   ]
+  },
+  "Mbps": {
+   "nom": "megabit por segundo",
+   "gen": "megabits por segundo",
+   "nomPl": "megabits por segundo",
+   "genPl": "megabits por segundo",
+   "locPl": "megabits por segundo"
+  },
+  "MB/s": {
+   "nom": "megabyte por segundo",
+   "gen": "megabytes por segundo",
+   "nomPl": "megabytes por segundo",
+   "genPl": "megabytes por segundo",
+   "locPl": "megabytes por segundo"
+  },
+  "Gbps": {
+   "nom": "gigabit por segundo",
+   "gen": "gigabits por segundo",
+   "nomPl": "gigabits por segundo",
+   "genPl": "gigabits por segundo",
+   "locPl": "gigabits por segundo"
+  }
+ },
+ "SI Prefixes": {
+  "y": {
+   "nom": "iocto",
+   "gen": "iocto",
+   "nomPl": "iocto",
+   "genPl": "iocto",
+   "locPl": "iocto"
+  },
+  "z": {
+   "nom": "zepto",
+   "gen": "zepto",
+   "nomPl": "zepto",
+   "genPl": "zepto",
+   "locPl": "zepto"
+  },
+  "a": {
+   "nom": "ato",
+   "gen": "ato",
+   "nomPl": "ato",
+   "genPl": "ato",
+   "locPl": "ato"
+  },
+  "f": {
+   "nom": "femto",
+   "gen": "femto",
+   "nomPl": "femto",
+   "genPl": "femto",
+   "locPl": "femto"
+  },
+  "p": {
+   "nom": "pico",
+   "gen": "pico",
+   "nomPl": "pico",
+   "genPl": "pico",
+   "locPl": "pico"
+  },
+  "n": {
+   "nom": "nano",
+   "gen": "nano",
+   "nomPl": "nano",
+   "genPl": "nano",
+   "locPl": "nano"
+  },
+  "µ": {
+   "nom": "micro",
+   "gen": "micro",
+   "nomPl": "micro",
+   "genPl": "micro",
+   "locPl": "micro"
+  },
+  "m": {
+   "nom": "mili",
+   "gen": "mili",
+   "nomPl": "mili",
+   "genPl": "mili",
+   "locPl": "mili"
+  },
+  "c": {
+   "nom": "centi",
+   "gen": "centi",
+   "nomPl": "centi",
+   "genPl": "centi",
+   "locPl": "centi"
+  },
+  "d": {
+   "nom": "deci",
+   "gen": "deci",
+   "nomPl": "deci",
+   "genPl": "deci",
+   "locPl": "deci"
+  },
+  "da": {
+   "nom": "deca",
+   "gen": "deca",
+   "nomPl": "deca",
+   "genPl": "deca",
+   "locPl": "deca"
+  },
+  "h": {
+   "nom": "hecto",
+   "gen": "hecto",
+   "nomPl": "hecto",
+   "genPl": "hecto",
+   "locPl": "hecto"
+  },
+  "k": {
+   "nom": "quilo",
+   "gen": "quilo",
+   "nomPl": "quilo",
+   "genPl": "quilo",
+   "locPl": "quilo"
+  },
+  "M": {
+   "nom": "mega",
+   "gen": "mega",
+   "nomPl": "mega",
+   "genPl": "mega",
+   "locPl": "mega"
+  },
+  "G": {
+   "nom": "giga",
+   "gen": "giga",
+   "nomPl": "giga",
+   "genPl": "giga",
+   "locPl": "giga"
+  },
+  "T": {
+   "nom": "tera",
+   "gen": "tera",
+   "nomPl": "tera",
+   "genPl": "tera",
+   "locPl": "tera"
+  },
+  "P": {
+   "nom": "peta",
+   "gen": "peta",
+   "nomPl": "peta",
+   "genPl": "peta",
+   "locPl": "peta"
+  },
+  "E": {
+   "nom": "exa",
+   "gen": "exa",
+   "nomPl": "exa",
+   "genPl": "exa",
+   "locPl": "exa"
+  },
+  "Z": {
+   "nom": "zeta",
+   "gen": "zeta",
+   "nomPl": "zeta",
+   "genPl": "zeta",
+   "locPl": "zeta"
+  },
+  "Y": {
+   "nom": "iota",
+   "gen": "iota",
+   "nomPl": "iota",
+   "genPl": "iota",
+   "locPl": "iota"
+  }
+ },
+ "Bitcoin": {
+  "sat": {
+   "nom": "satoshi",
+   "gen": "satoshis",
+   "nomPl": "satoshis",
+   "genPl": "satoshis",
+   "locPl": "satoshis"
+  },
+  "BTC": {
+   "nom": "bitcoin",
+   "gen": "bitcoins",
+   "nomPl": "bitcoins",
+   "genPl": "bitcoins",
+   "locPl": "bitcoins"
+  }
+ },
+ "Power": {
+  "mW": {
+   "nom": "miliwatt",
+   "gen": "miliwatts",
+   "nomPl": "miliwatts",
+   "genPl": "miliwatts",
+   "locPl": "miliwatts"
+  },
+  "BTU/h": {
+   "nom": "BTU por hora",
+   "gen": "BTU por hora",
+   "nomPl": "BTU por hora",
+   "genPl": "BTU por hora",
+   "locPl": "BTU por hora"
+  },
+  "W": {
+   "nom": "watt",
+   "gen": "watts",
+   "nomPl": "watts",
+   "genPl": "watts",
+   "locPl": "watts"
+  },
+  "PS": {
+   "nom": "cavalo-vapor",
+   "gen": "cavalos-vapor",
+   "nomPl": "cavalos-vapor",
+   "genPl": "cavalos-vapor",
+   "locPl": "cavalos-vapor",
+   "aliases": [
+    "cavalo vapor",
+    "cavalos vapor",
+    "cavalo-vapor métrico",
+    "cavalos-vapor métricos"
+   ]
+  },
+  "hp": {
+   "nom": "horse-power (mecânico)",
+   "gen": "horse-powers (mecânicos)",
+   "nomPl": "horse-powers (mecânicos)",
+   "genPl": "horse-powers (mecânicos)",
+   "locPl": "horse-powers (mecânicos)",
+   "aliases": [
+    "horse-power",
+    "horse-powers",
+    "cavalo-força",
+    "cavalos-força"
+   ]
+  },
+  "kW": {
+   "nom": "quilowatt",
+   "gen": "quilowatts",
+   "nomPl": "quilowatts",
+   "genPl": "quilowatts",
+   "locPl": "quilowatts",
+   "aliases": [
+    "kilowatt",
+    "kilowatts"
+   ]
+  },
+  "MW": {
+   "nom": "megawatt",
+   "gen": "megawatts",
+   "nomPl": "megawatts",
+   "genPl": "megawatts",
+   "locPl": "megawatts"
+  },
+  "GW": {
+   "nom": "gigawatt",
+   "gen": "gigawatts",
+   "nomPl": "gigawatts",
+   "genPl": "gigawatts",
+   "locPl": "gigawatts"
+  }
+ },
+ "Force": {
+  "dyn": {
+   "nom": "dina",
+   "gen": "dinas",
+   "nomPl": "dinas",
+   "genPl": "dinas",
+   "locPl": "dinas"
+  },
+  "N": {
+   "nom": "newton",
+   "gen": "newtons",
+   "nomPl": "newtons",
+   "genPl": "newtons",
+   "locPl": "newtons"
+  },
+  "lbf": {
+   "nom": "libra-força",
+   "gen": "libras-força",
+   "nomPl": "libras-força",
+   "genPl": "libras-força",
+   "locPl": "libras-força"
+  },
+  "kgf": {
+   "nom": "quilograma-força",
+   "gen": "quilogramas-força",
+   "nomPl": "quilogramas-força",
+   "genPl": "quilogramas-força",
+   "locPl": "quilogramas-força"
+  },
+  "kN": {
+   "nom": "quilonewton",
+   "gen": "quilonewtons",
+   "nomPl": "quilonewtons",
+   "genPl": "quilonewtons",
+   "locPl": "quilonewtons"
+  },
+  "kip": {
+   "nom": "kip",
+   "gen": "kips",
+   "nomPl": "kips",
+   "genPl": "kips",
+   "locPl": "kips"
+  }
+ },
+ "Torque": {
+  "ozf·in": {
+   "nom": "onça-força polegada",
+   "gen": "onças-força polegada",
+   "nomPl": "onças-força polegada",
+   "genPl": "onças-força polegada",
+   "locPl": "onças-força polegada"
+  },
+  "N·cm": {
+   "nom": "newton-centímetro",
+   "gen": "newtons-centímetro",
+   "nomPl": "newtons-centímetro",
+   "genPl": "newtons-centímetro",
+   "locPl": "newtons-centímetro",
+   "aliases": [
+    "newton centímetro",
+    "newtons centímetro"
+   ]
+  },
+  "kgf·cm": {
+   "nom": "quilograma-força centímetro",
+   "gen": "quilogramas-força centímetro",
+   "nomPl": "quilogramas-força centímetro",
+   "genPl": "quilogramas-força centímetro",
+   "locPl": "quilogramas-força centímetro"
+  },
+  "lbf·in": {
+   "nom": "libra-força polegada",
+   "gen": "libras-força polegada",
+   "nomPl": "libras-força polegada",
+   "genPl": "libras-força polegada",
+   "locPl": "libras-força polegada"
+  },
+  "N·m": {
+   "nom": "newton-metro",
+   "gen": "newtons-metro",
+   "nomPl": "newtons-metro",
+   "genPl": "newtons-metro",
+   "locPl": "newtons-metro",
+   "aliases": [
+    "newton metro",
+    "newtons metro"
+   ]
+  },
+  "lbf·ft": {
+   "nom": "libra-força pé",
+   "gen": "libras-força pé",
+   "nomPl": "libras-força pé",
+   "genPl": "libras-força pé",
+   "locPl": "libras-força pé"
+  },
+  "kgf·m": {
+   "nom": "quilograma-força metro",
+   "gen": "quilogramas-força metro",
+   "nomPl": "quilogramas-força metro",
+   "genPl": "quilogramas-força metro",
+   "locPl": "quilogramas-força metro"
+  }
+ },
+ "Density": {
+  "kg/m³": {
+   "nom": "quilograma por metro cúbico",
+   "gen": "quilogramas por metro cúbico",
+   "nomPl": "quilogramas por metro cúbico",
+   "genPl": "quilogramas por metro cúbico",
+   "locPl": "quilogramas por metro cúbico"
+  },
+  "g/L": {
+   "nom": "grama por litro",
+   "gen": "gramas por litro",
+   "nomPl": "gramas por litro",
+   "genPl": "gramas por litro",
+   "locPl": "gramas por litro"
+  },
+  "lb/ft³": {
+   "nom": "libra por pé cúbico",
+   "gen": "libras por pé cúbico",
+   "nomPl": "libras por pé cúbico",
+   "genPl": "libras por pé cúbico",
+   "locPl": "libras por pé cúbico"
+  },
+  "lb/gal": {
+   "nom": "libra por galão (EUA)",
+   "gen": "libras por galão (EUA)",
+   "nomPl": "libras por galão (EUA)",
+   "genPl": "libras por galão (EUA)",
+   "locPl": "libras por galão (EUA)"
+  },
+  "g/cm³": {
+   "nom": "grama por centímetro cúbico",
+   "gen": "gramas por centímetro cúbico",
+   "nomPl": "gramas por centímetro cúbico",
+   "genPl": "gramas por centímetro cúbico",
+   "locPl": "gramas por centímetro cúbico"
+  },
+  "g/mL": {
+   "nom": "grama por mililitro",
+   "gen": "gramas por mililitro",
+   "nomPl": "gramas por mililitro",
+   "genPl": "gramas por mililitro",
+   "locPl": "gramas por mililitro"
+  },
+  "kg/L": {
+   "nom": "quilograma por litro",
+   "gen": "quilogramas por litro",
+   "nomPl": "quilogramas por litro",
+   "genPl": "quilogramas por litro",
+   "locPl": "quilogramas por litro"
+  },
+  "lb/in³": {
+   "nom": "libra por polegada cúbica",
+   "gen": "libras por polegada cúbica",
+   "nomPl": "libras por polegada cúbica",
+   "genPl": "libras por polegada cúbica",
+   "locPl": "libras por polegada cúbica"
+  }
+ },
+ "Angle": {
+  "arcsec": {
+   "nom": "segundo de arco",
+   "gen": "segundos de arco",
+   "nomPl": "segundos de arco",
+   "genPl": "segundos de arco",
+   "locPl": "segundos de arco"
+  },
+  "arcmin": {
+   "nom": "minuto de arco",
+   "gen": "minutos de arco",
+   "nomPl": "minutos de arco",
+   "genPl": "minutos de arco",
+   "locPl": "minutos de arco"
+  },
+  "mil (NATO)": {
+   "nom": "milésimo angular (OTAN)",
+   "gen": "milésimos angulares (OTAN)",
+   "nomPl": "milésimos angulares (OTAN)",
+   "genPl": "milésimos angulares (OTAN)",
+   "locPl": "milésimos angulares (OTAN)"
+  },
+  "mrad": {
+   "nom": "milirradiano",
+   "gen": "milirradianos",
+   "nomPl": "milirradianos",
+   "genPl": "milirradianos",
+   "locPl": "milirradianos",
+   "aliases": [
+    "miliradiano",
+    "miliradianos"
+   ]
+  },
+  "gon": {
+   "nom": "grado",
+   "gen": "grados",
+   "nomPl": "grados",
+   "genPl": "grados",
+   "locPl": "grados",
+   "aliases": [
+    "grau centesimal",
+    "graus centesimais",
+    "gradiano"
+   ]
+  },
+  "°": {
+   "nom": "grau",
+   "gen": "graus",
+   "nomPl": "graus",
+   "genPl": "graus",
+   "locPl": "graus"
+  },
+  "rad": {
+   "nom": "radiano",
+   "gen": "radianos",
+   "nomPl": "radianos",
+   "genPl": "radianos",
+   "locPl": "radianos"
+  },
+  "turn": {
+   "nom": "volta",
+   "gen": "voltas",
+   "nomPl": "voltas",
+   "genPl": "voltas",
+   "locPl": "voltas"
+  }
+ },
+ "Acceleration": {
+  "mm/s²": {
+   "nom": "milímetro por segundo ao quadrado",
+   "gen": "milímetros por segundo ao quadrado",
+   "nomPl": "milímetros por segundo ao quadrado",
+   "genPl": "milímetros por segundo ao quadrado",
+   "locPl": "milímetros por segundo ao quadrado"
+  },
+  "cm/s²": {
+   "nom": "centímetro por segundo ao quadrado",
+   "gen": "centímetros por segundo ao quadrado",
+   "nomPl": "centímetros por segundo ao quadrado",
+   "genPl": "centímetros por segundo ao quadrado",
+   "locPl": "centímetros por segundo ao quadrado"
+  },
+  "km/h/s": {
+   "nom": "quilômetro por hora por segundo",
+   "gen": "quilômetros por hora por segundo",
+   "nomPl": "quilômetros por hora por segundo",
+   "genPl": "quilômetros por hora por segundo",
+   "locPl": "quilômetros por hora por segundo"
+  },
+  "ft/s²": {
+   "nom": "pé por segundo ao quadrado",
+   "gen": "pés por segundo ao quadrado",
+   "nomPl": "pés por segundo ao quadrado",
+   "genPl": "pés por segundo ao quadrado",
+   "locPl": "pés por segundo ao quadrado"
+  },
+  "mph/s": {
+   "nom": "milha por hora por segundo",
+   "gen": "milhas por hora por segundo",
+   "nomPl": "milhas por hora por segundo",
+   "genPl": "milhas por hora por segundo",
+   "locPl": "milhas por hora por segundo"
+  },
+  "m/s²": {
+   "nom": "metro por segundo ao quadrado",
+   "gen": "metros por segundo ao quadrado",
+   "nomPl": "metros por segundo ao quadrado",
+   "genPl": "metros por segundo ao quadrado",
+   "locPl": "metros por segundo ao quadrado"
+  },
+  "g₀": {
+   "nom": "gravidade padrão",
+   "gen": "gravidades padrão",
+   "nomPl": "gravidades padrão",
+   "genPl": "gravidades padrão",
+   "locPl": "gravidades padrão",
+   "aliases": [
+    "gravidade normal",
+    "aceleração da gravidade"
+   ]
+  }
+ },
+ "Angular Velocity": {
+  "rad/min": {
+   "nom": "radiano por minuto",
+   "gen": "radianos por minuto",
+   "nomPl": "radianos por minuto",
+   "genPl": "radianos por minuto",
+   "locPl": "radianos por minuto"
+  },
+  "°/s": {
+   "nom": "grau por segundo",
+   "gen": "graus por segundo",
+   "nomPl": "graus por segundo",
+   "genPl": "graus por segundo",
+   "locPl": "graus por segundo"
+  },
+  "rpm": {
+   "nom": "rotação por minuto",
+   "gen": "rotações por minuto",
+   "nomPl": "rotações por minuto",
+   "genPl": "rotações por minuto",
+   "locPl": "rotações por minuto",
+   "aliases": [
+    "revolução por minuto",
+    "revoluções por minuto"
+   ]
+  },
+  "rad/s": {
+   "nom": "radiano por segundo",
+   "gen": "radianos por segundo",
+   "nomPl": "radianos por segundo",
+   "genPl": "radianos por segundo",
+   "locPl": "radianos por segundo"
+  },
+  "rev/s": {
+   "nom": "rotação por segundo",
+   "gen": "rotações por segundo",
+   "nomPl": "rotações por segundo",
+   "genPl": "rotações por segundo",
+   "locPl": "rotações por segundo",
+   "aliases": [
+    "revolução por segundo",
+    "revoluções por segundo"
+   ]
+  }
+ },
+ "Frequency": {
+  "rpm": {
+   "nom": "rotação por minuto",
+   "gen": "rotações por minuto",
+   "nomPl": "rotações por minuto",
+   "genPl": "rotações por minuto",
+   "locPl": "rotações por minuto",
+   "aliases": []
+  },
+  "Hz": {
+   "nom": "hertz",
+   "gen": "hertz",
+   "nomPl": "hertz",
+   "genPl": "hertz",
+   "locPl": "hertz"
+  },
+  "kHz": {
+   "nom": "quilohertz",
+   "gen": "quilohertz",
+   "nomPl": "quilohertz",
+   "genPl": "quilohertz",
+   "locPl": "quilohertz",
+   "aliases": [
+    "kilohertz"
+   ]
+  },
+  "MHz": {
+   "nom": "megahertz",
+   "gen": "megahertz",
+   "nomPl": "megahertz",
+   "genPl": "megahertz",
+   "locPl": "megahertz"
+  },
+  "GHz": {
+   "nom": "gigahertz",
+   "gen": "gigahertz",
+   "nomPl": "gigahertz",
+   "genPl": "gigahertz",
+   "locPl": "gigahertz"
+  },
+  "THz": {
+   "nom": "terahertz",
+   "gen": "terahertz",
+   "nomPl": "terahertz",
+   "genPl": "terahertz",
+   "locPl": "terahertz"
+  }
+ },
+ "Flow Rate": {
+  "mL/min": {
+   "nom": "mililitro por minuto",
+   "gen": "mililitros por minuto",
+   "nomPl": "mililitros por minuto",
+   "genPl": "mililitros por minuto",
+   "locPl": "mililitros por minuto"
+  },
+  "L/h": {
+   "nom": "litro por hora",
+   "gen": "litros por hora",
+   "nomPl": "litros por hora",
+   "genPl": "litros por hora",
+   "locPl": "litros por hora"
+  },
+  "gal/h": {
+   "nom": "galão por hora (EUA)",
+   "gen": "galões por hora (EUA)",
+   "nomPl": "galões por hora (EUA)",
+   "genPl": "galões por hora (EUA)",
+   "locPl": "galões por hora (EUA)"
+  },
+  "bbl/d": {
+   "nom": "barril por dia (petróleo)",
+   "gen": "barris por dia (petróleo)",
+   "nomPl": "barris por dia (petróleo)",
+   "genPl": "barris por dia (petróleo)",
+   "locPl": "barris por dia (petróleo)"
+  },
+  "L/min": {
+   "nom": "litro por minuto",
+   "gen": "litros por minuto",
+   "nomPl": "litros por minuto",
+   "genPl": "litros por minuto",
+   "locPl": "litros por minuto"
+  },
+  "gal/min": {
+   "nom": "galão por minuto (EUA)",
+   "gen": "galões por minuto (EUA)",
+   "nomPl": "galões por minuto (EUA)",
+   "genPl": "galões por minuto (EUA)",
+   "locPl": "galões por minuto (EUA)"
+  },
+  "gal (UK)/min": {
+   "nom": "galão imperial por minuto",
+   "gen": "galões imperiais por minuto",
+   "nomPl": "galões imperiais por minuto",
+   "genPl": "galões imperiais por minuto",
+   "locPl": "galões imperiais por minuto"
+  },
+  "m³/h": {
+   "nom": "metro cúbico por hora",
+   "gen": "metros cúbicos por hora",
+   "nomPl": "metros cúbicos por hora",
+   "genPl": "metros cúbicos por hora",
+   "locPl": "metros cúbicos por hora"
+  },
+  "ft³/min": {
+   "nom": "pé cúbico por minuto",
+   "gen": "pés cúbicos por minuto",
+   "nomPl": "pés cúbicos por minuto",
+   "genPl": "pés cúbicos por minuto",
+   "locPl": "pés cúbicos por minuto"
+  },
+  "L/s": {
+   "nom": "litro por segundo",
+   "gen": "litros por segundo",
+   "nomPl": "litros por segundo",
+   "genPl": "litros por segundo",
+   "locPl": "litros por segundo"
+  },
+  "ft³/s": {
+   "nom": "pé cúbico por segundo",
+   "gen": "pés cúbicos por segundo",
+   "nomPl": "pés cúbicos por segundo",
+   "genPl": "pés cúbicos por segundo",
+   "locPl": "pés cúbicos por segundo"
+  },
+  "m³/s": {
+   "nom": "metro cúbico por segundo",
+   "gen": "metros cúbicos por segundo",
+   "nomPl": "metros cúbicos por segundo",
+   "genPl": "metros cúbicos por segundo",
+   "locPl": "metros cúbicos por segundo"
+  }
+ },
+ "Mass Flow Rate": {
+  "lb/h": {
+   "nom": "libra por hora",
+   "gen": "libras por hora",
+   "nomPl": "libras por hora",
+   "genPl": "libras por hora",
+   "locPl": "libras por hora"
+  },
+  "kg/h": {
+   "nom": "quilograma por hora",
+   "gen": "quilogramas por hora",
+   "nomPl": "quilogramas por hora",
+   "genPl": "quilogramas por hora",
+   "locPl": "quilogramas por hora"
+  },
+  "g/s": {
+   "nom": "grama por segundo",
+   "gen": "gramas por segundo",
+   "nomPl": "gramas por segundo",
+   "genPl": "gramas por segundo",
+   "locPl": "gramas por segundo"
+  },
+  "lb/min": {
+   "nom": "libra por minuto",
+   "gen": "libras por minuto",
+   "nomPl": "libras por minuto",
+   "genPl": "libras por minuto",
+   "locPl": "libras por minuto"
+  },
+  "kg/min": {
+   "nom": "quilograma por minuto",
+   "gen": "quilogramas por minuto",
+   "nomPl": "quilogramas por minuto",
+   "genPl": "quilogramas por minuto",
+   "locPl": "quilogramas por minuto"
+  },
+  "t/h": {
+   "nom": "tonelada métrica por hora",
+   "gen": "toneladas métricas por hora",
+   "nomPl": "toneladas métricas por hora",
+   "genPl": "toneladas métricas por hora",
+   "locPl": "toneladas métricas por hora",
+   "aliases": [
+    "tonelada por hora",
+    "toneladas por hora"
+   ]
+  },
+  "lb/s": {
+   "nom": "libra por segundo",
+   "gen": "libras por segundo",
+   "nomPl": "libras por segundo",
+   "genPl": "libras por segundo",
+   "locPl": "libras por segundo"
+  },
+  "kg/s": {
+   "nom": "quilograma por segundo",
+   "gen": "quilogramas por segundo",
+   "nomPl": "quilogramas por segundo",
+   "genPl": "quilogramas por segundo",
+   "locPl": "quilogramas por segundo"
+  }
+ },
+ "Illuminance": {
+  "lx": {
+   "nom": "lux",
+   "gen": "lux",
+   "nomPl": "lux",
+   "genPl": "lux",
+   "locPl": "lux"
+  },
+  "fc": {
+   "nom": "pé-vela",
+   "gen": "pés-vela",
+   "nomPl": "pés-vela",
+   "genPl": "pés-vela",
+   "locPl": "pés-vela"
+  },
+  "klx": {
+   "nom": "quilolux",
+   "gen": "quilolux",
+   "nomPl": "quilolux",
+   "genPl": "quilolux",
+   "locPl": "quilolux"
+  }
+ },
+ "Ratio": {
+  "ppb": {
+   "nom": "parte por bilhão",
+   "gen": "partes por bilhão",
+   "nomPl": "partes por bilhão",
+   "genPl": "partes por bilhão",
+   "locPl": "partes por bilhão"
+  },
+  "ppm": {
+   "nom": "parte por milhão",
+   "gen": "partes por milhão",
+   "nomPl": "partes por milhão",
+   "genPl": "partes por milhão",
+   "locPl": "partes por milhão"
+  },
+  "bp": {
+   "nom": "ponto-base",
+   "gen": "pontos-base",
+   "nomPl": "pontos-base",
+   "genPl": "pontos-base",
+   "locPl": "pontos-base",
+   "aliases": [
+    "ponto base",
+    "pontos base"
+   ]
+  },
+  "‰": {
+   "nom": "por mil",
+   "gen": "por mil",
+   "nomPl": "por mil",
+   "genPl": "por mil",
+   "locPl": "por mil"
+  },
+  "%": {
+   "nom": "por cento",
+   "gen": "por cento",
+   "nomPl": "por cento",
+   "genPl": "por cento",
+   "locPl": "por cento",
+   "aliases": [
+    "porcentagem",
+    "percentagem"
+   ]
+  }
+ },
+ "Typography": {
+  "Q": {
+   "nom": "quarto de milímetro",
+   "gen": "quartos de milímetro",
+   "nomPl": "quartos de milímetro",
+   "genPl": "quartos de milímetro",
+   "locPl": "quartos de milímetro"
+  },
+  "px": {
+   "nom": "pixel (CSS)",
+   "gen": "pixels (CSS)",
+   "nomPl": "pixels (CSS)",
+   "genPl": "pixels (CSS)",
+   "locPl": "pixels (CSS)"
+  },
+  "pt": {
+   "nom": "ponto",
+   "gen": "pontos",
+   "nomPl": "pontos",
+   "genPl": "pontos",
+   "locPl": "pontos",
+   "aliases": [
+    "ponto tipográfico",
+    "pontos tipográficos"
+   ]
+  },
+  "mm": {
+   "nom": "milímetro",
+   "gen": "milímetros",
+   "nomPl": "milímetros",
+   "genPl": "milímetros",
+   "locPl": "milímetros"
+  },
+  "pc": {
+   "nom": "paica",
+   "gen": "paicas",
+   "nomPl": "paicas",
+   "genPl": "paicas",
+   "locPl": "paicas"
+  },
+  "cm": {
+   "nom": "centímetro",
+   "gen": "centímetros",
+   "nomPl": "centímetros",
+   "genPl": "centímetros",
+   "locPl": "centímetros"
+  },
+  "in": {
+   "nom": "polegada",
+   "gen": "polegadas",
+   "nomPl": "polegadas",
+   "genPl": "polegadas",
+   "locPl": "polegadas"
+  }
+ },
+ "Dynamic Viscosity": {
+  "mPa·s": {
+   "nom": "milipascal-segundo",
+   "gen": "milipascals-segundo",
+   "nomPl": "milipascals-segundo",
+   "genPl": "milipascals-segundo",
+   "locPl": "milipascals-segundo"
+  },
+  "cP": {
+   "nom": "centipoise",
+   "gen": "centipoises",
+   "nomPl": "centipoises",
+   "genPl": "centipoises",
+   "locPl": "centipoises"
+  },
+  "P": {
+   "nom": "poise",
+   "gen": "poises",
+   "nomPl": "poises",
+   "genPl": "poises",
+   "locPl": "poises"
+  },
+  "Pa·s": {
+   "nom": "pascal-segundo",
+   "gen": "pascals-segundo",
+   "nomPl": "pascals-segundo",
+   "genPl": "pascals-segundo",
+   "locPl": "pascals-segundo"
+  },
+  "lb/(ft·s)": {
+   "nom": "libra por pé-segundo",
+   "gen": "libras por pé-segundo",
+   "nomPl": "libras por pé-segundo",
+   "genPl": "libras por pé-segundo",
+   "locPl": "libras por pé-segundo"
+  },
+  "lbf·s/ft²": {
+   "nom": "libra-força segundo por pé quadrado",
+   "gen": "libras-força segundo por pé quadrado",
+   "nomPl": "libras-força segundo por pé quadrado",
+   "genPl": "libras-força segundo por pé quadrado",
+   "locPl": "libras-força segundo por pé quadrado"
+  },
+  "reyn": {
+   "nom": "reyn",
+   "gen": "reyns",
+   "nomPl": "reyns",
+   "genPl": "reyns",
+   "locPl": "reyns"
+  }
+ },
+ "Kinematic Viscosity": {
+  "mm²/s": {
+   "nom": "milímetro quadrado por segundo",
+   "gen": "milímetros quadrados por segundo",
+   "nomPl": "milímetros quadrados por segundo",
+   "genPl": "milímetros quadrados por segundo",
+   "locPl": "milímetros quadrados por segundo"
+  },
+  "cSt": {
+   "nom": "centistokes",
+   "gen": "centistokes",
+   "nomPl": "centistokes",
+   "genPl": "centistokes",
+   "locPl": "centistokes"
+  },
+  "cm²/s": {
+   "nom": "centímetro quadrado por segundo",
+   "gen": "centímetros quadrados por segundo",
+   "nomPl": "centímetros quadrados por segundo",
+   "genPl": "centímetros quadrados por segundo",
+   "locPl": "centímetros quadrados por segundo"
+  },
+  "St": {
+   "nom": "stokes",
+   "gen": "stokes",
+   "nomPl": "stokes",
+   "genPl": "stokes",
+   "locPl": "stokes"
+  },
+  "in²/s": {
+   "nom": "polegada quadrada por segundo",
+   "gen": "polegadas quadradas por segundo",
+   "nomPl": "polegadas quadradas por segundo",
+   "genPl": "polegadas quadradas por segundo",
+   "locPl": "polegadas quadradas por segundo"
+  },
+  "ft²/s": {
+   "nom": "pé quadrado por segundo",
+   "gen": "pés quadrados por segundo",
+   "nomPl": "pés quadrados por segundo",
+   "genPl": "pés quadrados por segundo",
+   "locPl": "pés quadrados por segundo"
+  },
+  "m²/s": {
+   "nom": "metro quadrado por segundo",
+   "gen": "metros quadrados por segundo",
+   "nomPl": "metros quadrados por segundo",
+   "genPl": "metros quadrados por segundo",
+   "locPl": "metros quadrados por segundo"
+  }
+ },
+ "Temperature Difference": {
+  "Δ°F": {
+   "nom": "grau Fahrenheit (diferença)",
+   "gen": "graus Fahrenheit (diferença)",
+   "nomPl": "graus Fahrenheit (diferença)",
+   "genPl": "graus Fahrenheit (diferença)",
+   "locPl": "graus Fahrenheit (diferença)"
+  },
+  "Δ°R": {
+   "nom": "grau Rankine (diferença)",
+   "gen": "graus Rankine (diferença)",
+   "nomPl": "graus Rankine (diferença)",
+   "genPl": "graus Rankine (diferença)",
+   "locPl": "graus Rankine (diferença)"
+  },
+  "ΔK": {
+   "nom": "kelvin (diferença)",
+   "gen": "kelvins (diferença)",
+   "nomPl": "kelvins (diferença)",
+   "genPl": "kelvins (diferença)",
+   "locPl": "kelvins (diferença)"
+  },
+  "Δ°C": {
+   "nom": "grau Celsius (diferença)",
+   "gen": "graus Celsius (diferença)",
+   "nomPl": "graus Celsius (diferença)",
+   "genPl": "graus Celsius (diferença)",
+   "locPl": "graus Celsius (diferença)"
+  }
+ },
+ "Heat Flux": {
+  "W/m²": {
+   "nom": "watt por metro quadrado",
+   "gen": "watts por metro quadrado",
+   "nomPl": "watts por metro quadrado",
+   "genPl": "watts por metro quadrado",
+   "locPl": "watts por metro quadrado"
+  },
+  "kcal/(h·m²)": {
+   "nom": "quilocaloria por hora metro quadrado",
+   "gen": "quilocalorias por hora metro quadrado",
+   "nomPl": "quilocalorias por hora metro quadrado",
+   "genPl": "quilocalorias por hora metro quadrado",
+   "locPl": "quilocalorias por hora metro quadrado"
+  },
+  "BTU/(h·ft²)": {
+   "nom": "BTU por hora pé quadrado",
+   "gen": "BTU por hora pé quadrado",
+   "nomPl": "BTU por hora pé quadrado",
+   "genPl": "BTU por hora pé quadrado",
+   "locPl": "BTU por hora pé quadrado"
+  },
+  "kW/m²": {
+   "nom": "quilowatt por metro quadrado",
+   "gen": "quilowatts por metro quadrado",
+   "nomPl": "quilowatts por metro quadrado",
+   "genPl": "quilowatts por metro quadrado",
+   "locPl": "quilowatts por metro quadrado"
+  },
+  "W/cm²": {
+   "nom": "watt por centímetro quadrado",
+   "gen": "watts por centímetro quadrado",
+   "nomPl": "watts por centímetro quadrado",
+   "genPl": "watts por centímetro quadrado",
+   "locPl": "watts por centímetro quadrado"
+  },
+  "cal/(s·cm²)": {
+   "nom": "caloria por segundo centímetro quadrado",
+   "gen": "calorias por segundo centímetro quadrado",
+   "nomPl": "calorias por segundo centímetro quadrado",
+   "genPl": "calorias por segundo centímetro quadrado",
+   "locPl": "calorias por segundo centímetro quadrado"
+  }
+ },
+ "Thermal Conductivity": {
+  "mW/(m·K)": {
+   "nom": "miliwatt por metro kelvin",
+   "gen": "miliwatts por metro kelvin",
+   "nomPl": "miliwatts por metro kelvin",
+   "genPl": "miliwatts por metro kelvin",
+   "locPl": "miliwatts por metro kelvin"
+  },
+  "BTU·in/(h·ft²·°F)": {
+   "nom": "BTU polegada por hora pé quadrado °F",
+   "gen": "BTU polegada por hora pé quadrado °F",
+   "nomPl": "BTU polegada por hora pé quadrado °F",
+   "genPl": "BTU polegada por hora pé quadrado °F",
+   "locPl": "BTU polegada por hora pé quadrado °F"
+  },
+  "W/(m·K)": {
+   "nom": "watt por metro kelvin",
+   "gen": "watts por metro kelvin",
+   "nomPl": "watts por metro kelvin",
+   "genPl": "watts por metro kelvin",
+   "locPl": "watts por metro kelvin"
+  },
+  "kcal/(h·m·°C)": {
+   "nom": "quilocaloria por hora metro °C",
+   "gen": "quilocalorias por hora metro °C",
+   "nomPl": "quilocalorias por hora metro °C",
+   "genPl": "quilocalorias por hora metro °C",
+   "locPl": "quilocalorias por hora metro °C"
+  },
+  "BTU/(h·ft·°F)": {
+   "nom": "BTU por hora pé °F",
+   "gen": "BTU por hora pé °F",
+   "nomPl": "BTU por hora pé °F",
+   "genPl": "BTU por hora pé °F",
+   "locPl": "BTU por hora pé °F"
+  },
+  "cal/(s·cm·°C)": {
+   "nom": "caloria por segundo centímetro °C",
+   "gen": "calorias por segundo centímetro °C",
+   "nomPl": "calorias por segundo centímetro °C",
+   "genPl": "calorias por segundo centímetro °C",
+   "locPl": "calorias por segundo centímetro °C"
+  }
+ },
+ "Heat Transfer Coefficient": {
+  "W/(m²·K)": {
+   "nom": "watt por metro quadrado kelvin",
+   "gen": "watts por metro quadrado kelvin",
+   "nomPl": "watts por metro quadrado kelvin",
+   "genPl": "watts por metro quadrado kelvin",
+   "locPl": "watts por metro quadrado kelvin"
+  },
+  "kcal/(h·m²·°C)": {
+   "nom": "quilocaloria por hora metro quadrado °C",
+   "gen": "quilocalorias por hora metro quadrado °C",
+   "nomPl": "quilocalorias por hora metro quadrado °C",
+   "genPl": "quilocalorias por hora metro quadrado °C",
+   "locPl": "quilocalorias por hora metro quadrado °C"
+  },
+  "BTU/(h·ft²·°F)": {
+   "nom": "BTU por hora pé quadrado °F",
+   "gen": "BTU por hora pé quadrado °F",
+   "nomPl": "BTU por hora pé quadrado °F",
+   "genPl": "BTU por hora pé quadrado °F",
+   "locPl": "BTU por hora pé quadrado °F"
+  },
+  "cal/(s·cm²·°C)": {
+   "nom": "caloria por segundo centímetro quadrado °C",
+   "gen": "calorias por segundo centímetro quadrado °C",
+   "nomPl": "calorias por segundo centímetro quadrado °C",
+   "genPl": "calorias por segundo centímetro quadrado °C",
+   "locPl": "calorias por segundo centímetro quadrado °C"
+  }
+ },
+ "Thermal Insulance": {
+  "tog": {
+   "nom": "tog",
+   "gen": "togs",
+   "nomPl": "togs",
+   "genPl": "togs",
+   "locPl": "togs"
+  },
+  "clo": {
+   "nom": "clo",
+   "gen": "clos",
+   "nomPl": "clos",
+   "genPl": "clos",
+   "locPl": "clos"
+  },
+  "ft²·°F·h/BTU": {
+   "nom": "pé quadrado °F hora por BTU",
+   "gen": "pés quadrados °F hora por BTU",
+   "nomPl": "pés quadrados °F hora por BTU",
+   "genPl": "pés quadrados °F hora por BTU",
+   "locPl": "pés quadrados °F hora por BTU"
+  },
+  "m²·K/W": {
+   "nom": "metro quadrado kelvin por watt",
+   "gen": "metros quadrados kelvin por watt",
+   "nomPl": "metros quadrados kelvin por watt",
+   "genPl": "metros quadrados kelvin por watt",
+   "locPl": "metros quadrados kelvin por watt"
+  }
+ },
+ "Specific Heat Capacity": {
+  "J/(kg·K)": {
+   "nom": "joule por quilograma kelvin",
+   "gen": "joules por quilograma kelvin",
+   "nomPl": "joules por quilograma kelvin",
+   "genPl": "joules por quilograma kelvin",
+   "locPl": "joules por quilograma kelvin"
+  },
+  "kJ/(kg·K)": {
+   "nom": "quilojoule por quilograma kelvin",
+   "gen": "quilojoules por quilograma kelvin",
+   "nomPl": "quilojoules por quilograma kelvin",
+   "genPl": "quilojoules por quilograma kelvin",
+   "locPl": "quilojoules por quilograma kelvin"
+  },
+  "cal/(g·°C)": {
+   "nom": "caloria por grama °C",
+   "gen": "calorias por grama °C",
+   "nomPl": "calorias por grama °C",
+   "genPl": "calorias por grama °C",
+   "locPl": "calorias por grama °C"
+  },
+  "BTU/(lb·°F)": {
+   "nom": "BTU por libra °F",
+   "gen": "BTU por libra °F",
+   "nomPl": "BTU por libra °F",
+   "genPl": "BTU por libra °F",
+   "locPl": "BTU por libra °F"
+  }
+ },
+ "Specific Energy": {
+  "J/kg": {
+   "nom": "joule por quilograma",
+   "gen": "joules por quilograma",
+   "nomPl": "joules por quilograma",
+   "genPl": "joules por quilograma",
+   "locPl": "joules por quilograma"
+  },
+  "kJ/kg": {
+   "nom": "quilojoule por quilograma",
+   "gen": "quilojoules por quilograma",
+   "nomPl": "quilojoules por quilograma",
+   "genPl": "quilojoules por quilograma",
+   "locPl": "quilojoules por quilograma"
+  },
+  "BTU/lb": {
+   "nom": "BTU por libra",
+   "gen": "BTU por libra",
+   "nomPl": "BTU por libra",
+   "genPl": "BTU por libra",
+   "locPl": "BTU por libra"
+  },
+  "Wh/kg": {
+   "nom": "watt-hora por quilograma",
+   "gen": "watts-hora por quilograma",
+   "nomPl": "watts-hora por quilograma",
+   "genPl": "watts-hora por quilograma",
+   "locPl": "watts-hora por quilograma"
+  },
+  "kcal/kg": {
+   "nom": "quilocaloria por quilograma",
+   "gen": "quilocalorias por quilograma",
+   "nomPl": "quilocalorias por quilograma",
+   "genPl": "quilocalorias por quilograma",
+   "locPl": "quilocalorias por quilograma"
+  },
+  "MJ/kg": {
+   "nom": "megajoule por quilograma",
+   "gen": "megajoules por quilograma",
+   "nomPl": "megajoules por quilograma",
+   "genPl": "megajoules por quilograma",
+   "locPl": "megajoules por quilograma"
+  },
+  "kWh/kg": {
+   "nom": "quilowatt-hora por quilograma",
+   "gen": "quilowatts-hora por quilograma",
+   "nomPl": "quilowatts-hora por quilograma",
+   "genPl": "quilowatts-hora por quilograma",
+   "locPl": "quilowatts-hora por quilograma"
+  }
+ },
+ "Energy Density": {
+  "J/m³": {
+   "nom": "joule por metro cúbico",
+   "gen": "joules por metro cúbico",
+   "nomPl": "joules por metro cúbico",
+   "genPl": "joules por metro cúbico",
+   "locPl": "joules por metro cúbico"
+  },
+  "BTU/ft³": {
+   "nom": "BTU por pé cúbico",
+   "gen": "BTU por pé cúbico",
+   "nomPl": "BTU por pé cúbico",
+   "genPl": "BTU por pé cúbico",
+   "locPl": "BTU por pé cúbico"
+  },
+  "BTU/gal": {
+   "nom": "BTU por galão (EUA)",
+   "gen": "BTU por galão (EUA)",
+   "nomPl": "BTU por galão (EUA)",
+   "genPl": "BTU por galão (EUA)",
+   "locPl": "BTU por galão (EUA)"
+  },
+  "MJ/m³": {
+   "nom": "megajoule por metro cúbico",
+   "gen": "megajoules por metro cúbico",
+   "nomPl": "megajoules por metro cúbico",
+   "genPl": "megajoules por metro cúbico",
+   "locPl": "megajoules por metro cúbico"
+  },
+  "kWh/m³": {
+   "nom": "quilowatt-hora por metro cúbico",
+   "gen": "quilowatts-hora por metro cúbico",
+   "nomPl": "quilowatts-hora por metro cúbico",
+   "genPl": "quilowatts-hora por metro cúbico",
+   "locPl": "quilowatts-hora por metro cúbico"
+  },
+  "MJ/L": {
+   "nom": "megajoule por litro",
+   "gen": "megajoules por litro",
+   "nomPl": "megajoules por litro",
+   "genPl": "megajoules por litro",
+   "locPl": "megajoules por litro"
+  },
+  "kWh/L": {
+   "nom": "quilowatt-hora por litro",
+   "gen": "quilowatts-hora por litro",
+   "nomPl": "quilowatts-hora por litro",
+   "genPl": "quilowatts-hora por litro",
+   "locPl": "quilowatts-hora por litro"
+  }
+ },
+ "Linear Density": {
+  "dtex": {
+   "nom": "decitex",
+   "gen": "decitex",
+   "nomPl": "decitex",
+   "genPl": "decitex",
+   "locPl": "decitex"
+  },
+  "den": {
+   "nom": "denier",
+   "gen": "deniers",
+   "nomPl": "deniers",
+   "genPl": "deniers",
+   "locPl": "deniers"
+  },
+  "tex": {
+   "nom": "tex",
+   "gen": "tex",
+   "nomPl": "tex",
+   "genPl": "tex",
+   "locPl": "tex"
+  },
+  "g/m": {
+   "nom": "grama por metro",
+   "gen": "gramas por metro",
+   "nomPl": "gramas por metro",
+   "genPl": "gramas por metro",
+   "locPl": "gramas por metro"
+  },
+  "kg/m": {
+   "nom": "quilograma por metro",
+   "gen": "quilogramas por metro",
+   "nomPl": "quilogramas por metro",
+   "genPl": "quilogramas por metro",
+   "locPl": "quilogramas por metro"
+  },
+  "lb/ft": {
+   "nom": "libra por pé",
+   "gen": "libras por pé",
+   "nomPl": "libras por pé",
+   "genPl": "libras por pé",
+   "locPl": "libras por pé"
+  },
+  "lb/in": {
+   "nom": "libra por polegada",
+   "gen": "libras por polegada",
+   "nomPl": "libras por polegada",
+   "genPl": "libras por polegada",
+   "locPl": "libras por polegada"
+  }
+ },
+ "Surface Density": {
+  "g/m²": {
+   "nom": "grama por metro quadrado",
+   "gen": "gramas por metro quadrado",
+   "nomPl": "gramas por metro quadrado",
+   "genPl": "gramas por metro quadrado",
+   "locPl": "gramas por metro quadrado"
+  },
+  "oz/yd²": {
+   "nom": "onça por jarda quadrada",
+   "gen": "onças por jarda quadrada",
+   "nomPl": "onças por jarda quadrada",
+   "genPl": "onças por jarda quadrada",
+   "locPl": "onças por jarda quadrada"
+  },
+  "oz/ft²": {
+   "nom": "onça por pé quadrado",
+   "gen": "onças por pé quadrado",
+   "nomPl": "onças por pé quadrado",
+   "genPl": "onças por pé quadrado",
+   "locPl": "onças por pé quadrado"
+  },
+  "kg/m²": {
+   "nom": "quilograma por metro quadrado",
+   "gen": "quilogramas por metro quadrado",
+   "nomPl": "quilogramas por metro quadrado",
+   "genPl": "quilogramas por metro quadrado",
+   "locPl": "quilogramas por metro quadrado"
+  },
+  "lb/ft²": {
+   "nom": "libra por pé quadrado",
+   "gen": "libras por pé quadrado",
+   "nomPl": "libras por pé quadrado",
+   "genPl": "libras por pé quadrado",
+   "locPl": "libras por pé quadrado"
+  }
+ },
+ "Electric Current": {
+  "nA": {
+   "nom": "nanoampere",
+   "gen": "nanoamperes",
+   "nomPl": "nanoamperes",
+   "genPl": "nanoamperes",
+   "locPl": "nanoamperes"
+  },
+  "µA": {
+   "nom": "microampere",
+   "gen": "microamperes",
+   "nomPl": "microamperes",
+   "genPl": "microamperes",
+   "locPl": "microamperes"
+  },
+  "mA": {
+   "nom": "miliampere",
+   "gen": "miliamperes",
+   "nomPl": "miliamperes",
+   "genPl": "miliamperes",
+   "locPl": "miliamperes",
+   "aliases": [
+    "miliampère",
+    "miliampères"
+   ]
+  },
+  "A": {
+   "nom": "ampere",
+   "gen": "amperes",
+   "nomPl": "amperes",
+   "genPl": "amperes",
+   "locPl": "amperes",
+   "aliases": [
+    "ampère",
+    "ampères"
+   ]
+  },
+  "kA": {
+   "nom": "quiloampere",
+   "gen": "quiloamperes",
+   "nomPl": "quiloamperes",
+   "genPl": "quiloamperes",
+   "locPl": "quiloamperes"
+  }
+ },
+ "Voltage": {
+  "µV": {
+   "nom": "microvolt",
+   "gen": "microvolts",
+   "nomPl": "microvolts",
+   "genPl": "microvolts",
+   "locPl": "microvolts"
+  },
+  "mV": {
+   "nom": "milivolt",
+   "gen": "milivolts",
+   "nomPl": "milivolts",
+   "genPl": "milivolts",
+   "locPl": "milivolts"
+  },
+  "V": {
+   "nom": "volt",
+   "gen": "volts",
+   "nomPl": "volts",
+   "genPl": "volts",
+   "locPl": "volts"
+  },
+  "kV": {
+   "nom": "quilovolt",
+   "gen": "quilovolts",
+   "nomPl": "quilovolts",
+   "genPl": "quilovolts",
+   "locPl": "quilovolts"
+  },
+  "MV": {
+   "nom": "megavolt",
+   "gen": "megavolts",
+   "nomPl": "megavolts",
+   "genPl": "megavolts",
+   "locPl": "megavolts"
+  }
+ },
+ "Resistance": {
+  "µΩ": {
+   "nom": "micro-ohm",
+   "gen": "micro-ohms",
+   "nomPl": "micro-ohms",
+   "genPl": "micro-ohms",
+   "locPl": "micro-ohms"
+  },
+  "mΩ": {
+   "nom": "miliohm",
+   "gen": "miliohms",
+   "nomPl": "miliohms",
+   "genPl": "miliohms",
+   "locPl": "miliohms"
+  },
+  "Ω": {
+   "nom": "ohm",
+   "gen": "ohms",
+   "nomPl": "ohms",
+   "genPl": "ohms",
+   "locPl": "ohms"
+  },
+  "kΩ": {
+   "nom": "quilo-ohm",
+   "gen": "quilo-ohms",
+   "nomPl": "quilo-ohms",
+   "genPl": "quilo-ohms",
+   "locPl": "quilo-ohms",
+   "aliases": [
+    "quiloohm",
+    "quiloohms"
+   ]
+  },
+  "MΩ": {
+   "nom": "megaohm",
+   "gen": "megaohms",
+   "nomPl": "megaohms",
+   "genPl": "megaohms",
+   "locPl": "megaohms"
+  },
+  "GΩ": {
+   "nom": "gigaohm",
+   "gen": "gigaohms",
+   "nomPl": "gigaohms",
+   "genPl": "gigaohms",
+   "locPl": "gigaohms"
+  }
+ },
+ "Electric Charge": {
+  "pC": {
+   "nom": "picocoulomb",
+   "gen": "picocoulombs",
+   "nomPl": "picocoulombs",
+   "genPl": "picocoulombs",
+   "locPl": "picocoulombs"
+  },
+  "nC": {
+   "nom": "nanocoulomb",
+   "gen": "nanocoulombs",
+   "nomPl": "nanocoulombs",
+   "genPl": "nanocoulombs",
+   "locPl": "nanocoulombs"
+  },
+  "µC": {
+   "nom": "microcoulomb",
+   "gen": "microcoulombs",
+   "nomPl": "microcoulombs",
+   "genPl": "microcoulombs",
+   "locPl": "microcoulombs"
+  },
+  "mC": {
+   "nom": "milicoulomb",
+   "gen": "milicoulombs",
+   "nomPl": "milicoulombs",
+   "genPl": "milicoulombs",
+   "locPl": "milicoulombs"
+  },
+  "C": {
+   "nom": "coulomb",
+   "gen": "coulombs",
+   "nomPl": "coulombs",
+   "genPl": "coulombs",
+   "locPl": "coulombs"
+  },
+  "mAh": {
+   "nom": "miliampere-hora",
+   "gen": "miliamperes-hora",
+   "nomPl": "miliamperes-hora",
+   "genPl": "miliamperes-hora",
+   "locPl": "miliamperes-hora",
+   "aliases": [
+    "miliampère-hora",
+    "miliampères-hora"
+   ]
+  },
+  "Ah": {
+   "nom": "ampere-hora",
+   "gen": "amperes-hora",
+   "nomPl": "amperes-hora",
+   "genPl": "amperes-hora",
+   "locPl": "amperes-hora",
+   "aliases": [
+    "ampère-hora",
+    "ampères-hora"
+   ]
+  }
+ },
+ "Capacitance": {
+  "pF": {
+   "nom": "picofarad",
+   "gen": "picofarads",
+   "nomPl": "picofarads",
+   "genPl": "picofarads",
+   "locPl": "picofarads"
+  },
+  "nF": {
+   "nom": "nanofarad",
+   "gen": "nanofarads",
+   "nomPl": "nanofarads",
+   "genPl": "nanofarads",
+   "locPl": "nanofarads"
+  },
+  "µF": {
+   "nom": "microfarad",
+   "gen": "microfarads",
+   "nomPl": "microfarads",
+   "genPl": "microfarads",
+   "locPl": "microfarads"
+  },
+  "mF": {
+   "nom": "milifarad",
+   "gen": "milifarads",
+   "nomPl": "milifarads",
+   "genPl": "milifarads",
+   "locPl": "milifarads"
+  },
+  "F": {
+   "nom": "farad",
+   "gen": "farads",
+   "nomPl": "farads",
+   "genPl": "farads",
+   "locPl": "farads"
+  }
+ },
+ "Inductance": {
+  "nH": {
+   "nom": "nanohenry",
+   "gen": "nanohenrys",
+   "nomPl": "nanohenrys",
+   "genPl": "nanohenrys",
+   "locPl": "nanohenrys"
+  },
+  "µH": {
+   "nom": "microhenry",
+   "gen": "microhenrys",
+   "nomPl": "microhenrys",
+   "genPl": "microhenrys",
+   "locPl": "microhenrys"
+  },
+  "mH": {
+   "nom": "milihenry",
+   "gen": "milihenrys",
+   "nomPl": "milihenrys",
+   "genPl": "milihenrys",
+   "locPl": "milihenrys"
+  },
+  "H": {
+   "nom": "henry",
+   "gen": "henrys",
+   "nomPl": "henrys",
+   "genPl": "henrys",
+   "locPl": "henrys"
+  }
+ },
+ "Conductance": {
+  "nS": {
+   "nom": "nanosiemens",
+   "gen": "nanosiemens",
+   "nomPl": "nanosiemens",
+   "genPl": "nanosiemens",
+   "locPl": "nanosiemens"
+  },
+  "µS": {
+   "nom": "microsiemens",
+   "gen": "microsiemens",
+   "nomPl": "microsiemens",
+   "genPl": "microsiemens",
+   "locPl": "microsiemens"
+  },
+  "mS": {
+   "nom": "milisiemens",
+   "gen": "milisiemens",
+   "nomPl": "milisiemens",
+   "genPl": "milisiemens",
+   "locPl": "milisiemens"
+  },
+  "S": {
+   "nom": "siemens",
+   "gen": "siemens",
+   "nomPl": "siemens",
+   "genPl": "siemens",
+   "locPl": "siemens"
+  }
+ },
+ "Electrical Conductivity": {
+  "µS/cm": {
+   "nom": "microsiemens por centímetro",
+   "gen": "microsiemens por centímetro",
+   "nomPl": "microsiemens por centímetro",
+   "genPl": "microsiemens por centímetro",
+   "locPl": "microsiemens por centímetro"
+  },
+  "mS/m": {
+   "nom": "milisiemens por metro",
+   "gen": "milisiemens por metro",
+   "nomPl": "milisiemens por metro",
+   "genPl": "milisiemens por metro",
+   "locPl": "milisiemens por metro"
+  },
+  "dS/m": {
+   "nom": "decisiemens por metro",
+   "gen": "decisiemens por metro",
+   "nomPl": "decisiemens por metro",
+   "genPl": "decisiemens por metro",
+   "locPl": "decisiemens por metro"
+  },
+  "mS/cm": {
+   "nom": "milisiemens por centímetro",
+   "gen": "milisiemens por centímetro",
+   "nomPl": "milisiemens por centímetro",
+   "genPl": "milisiemens por centímetro",
+   "locPl": "milisiemens por centímetro"
+  },
+  "S/m": {
+   "nom": "siemens por metro",
+   "gen": "siemens por metro",
+   "nomPl": "siemens por metro",
+   "genPl": "siemens por metro",
+   "locPl": "siemens por metro"
+  }
+ },
+ "Magnetic Flux Density": {
+  "nT": {
+   "nom": "nanotesla",
+   "gen": "nanoteslas",
+   "nomPl": "nanoteslas",
+   "genPl": "nanoteslas",
+   "locPl": "nanoteslas"
+  },
+  "mG": {
+   "nom": "miligauss",
+   "gen": "miligauss",
+   "nomPl": "miligauss",
+   "genPl": "miligauss",
+   "locPl": "miligauss"
+  },
+  "µT": {
+   "nom": "microtesla",
+   "gen": "microteslas",
+   "nomPl": "microteslas",
+   "genPl": "microteslas",
+   "locPl": "microteslas"
+  },
+  "G": {
+   "nom": "gauss",
+   "gen": "gauss",
+   "nomPl": "gauss",
+   "genPl": "gauss",
+   "locPl": "gauss"
+  },
+  "mT": {
+   "nom": "militesla",
+   "gen": "militeslas",
+   "nomPl": "militeslas",
+   "genPl": "militeslas",
+   "locPl": "militeslas"
+  },
+  "kG": {
+   "nom": "quilogauss",
+   "gen": "quilogauss",
+   "nomPl": "quilogauss",
+   "genPl": "quilogauss",
+   "locPl": "quilogauss"
+  },
+  "T": {
+   "nom": "tesla",
+   "gen": "teslas",
+   "nomPl": "teslas",
+   "genPl": "teslas",
+   "locPl": "teslas"
+  }
+ },
+ "Magnetic Field Strength": {
+  "A/m": {
+   "nom": "ampere por metro",
+   "gen": "amperes por metro",
+   "nomPl": "amperes por metro",
+   "genPl": "amperes por metro",
+   "locPl": "amperes por metro"
+  },
+  "Oe": {
+   "nom": "oersted",
+   "gen": "oersteds",
+   "nomPl": "oersteds",
+   "genPl": "oersteds",
+   "locPl": "oersteds"
+  },
+  "kA/m": {
+   "nom": "quiloampere por metro",
+   "gen": "quiloamperes por metro",
+   "nomPl": "quiloamperes por metro",
+   "genPl": "quiloamperes por metro",
+   "locPl": "quiloamperes por metro"
+  }
+ },
+ "Magnetic Flux": {
+  "Mx": {
+   "nom": "maxwell",
+   "gen": "maxwells",
+   "nomPl": "maxwells",
+   "genPl": "maxwells",
+   "locPl": "maxwells"
+  },
+  "µWb": {
+   "nom": "microweber",
+   "gen": "microwebers",
+   "nomPl": "microwebers",
+   "genPl": "microwebers",
+   "locPl": "microwebers"
+  },
+  "mWb": {
+   "nom": "miliweber",
+   "gen": "miliwebers",
+   "nomPl": "miliwebers",
+   "genPl": "miliwebers",
+   "locPl": "miliwebers"
+  },
+  "Wb": {
+   "nom": "weber",
+   "gen": "webers",
+   "nomPl": "webers",
+   "genPl": "webers",
+   "locPl": "webers"
+  }
+ },
+ "Luminance": {
+  "cd/m²": {
+   "nom": "candela por metro quadrado",
+   "gen": "candelas por metro quadrado",
+   "nomPl": "candelas por metro quadrado",
+   "genPl": "candelas por metro quadrado",
+   "locPl": "candelas por metro quadrado"
+  },
+  "fL": {
+   "nom": "pé-lambert",
+   "gen": "pés-lambert",
+   "nomPl": "pés-lambert",
+   "genPl": "pés-lambert",
+   "locPl": "pés-lambert"
+  },
+  "cd/ft²": {
+   "nom": "candela por pé quadrado",
+   "gen": "candelas por pé quadrado",
+   "nomPl": "candelas por pé quadrado",
+   "genPl": "candelas por pé quadrado",
+   "locPl": "candelas por pé quadrado"
+  },
+  "cd/in²": {
+   "nom": "candela por polegada quadrada",
+   "gen": "candelas por polegada quadrada",
+   "nomPl": "candelas por polegada quadrada",
+   "genPl": "candelas por polegada quadrada",
+   "locPl": "candelas por polegada quadrada"
+  },
+  "La": {
+   "nom": "lambert",
+   "gen": "lamberts",
+   "nomPl": "lamberts",
+   "genPl": "lamberts",
+   "locPl": "lamberts"
+  },
+  "sb": {
+   "nom": "stilb",
+   "gen": "stilbs",
+   "nomPl": "stilbs",
+   "genPl": "stilbs",
+   "locPl": "stilbs"
+  }
+ },
+ "Radioactivity": {
+  "dpm": {
+   "nom": "desintegração por minuto",
+   "gen": "desintegrações por minuto",
+   "nomPl": "desintegrações por minuto",
+   "genPl": "desintegrações por minuto",
+   "locPl": "desintegrações por minuto"
+  },
+  "pCi": {
+   "nom": "picocurie",
+   "gen": "picocuries",
+   "nomPl": "picocuries",
+   "genPl": "picocuries",
+   "locPl": "picocuries"
+  },
+  "Bq": {
+   "nom": "becquerel",
+   "gen": "becquerels",
+   "nomPl": "becquerels",
+   "genPl": "becquerels",
+   "locPl": "becquerels"
+  },
+  "nCi": {
+   "nom": "nanocurie",
+   "gen": "nanocuries",
+   "nomPl": "nanocuries",
+   "genPl": "nanocuries",
+   "locPl": "nanocuries"
+  },
+  "kBq": {
+   "nom": "quilobecquerel",
+   "gen": "quilobecquerels",
+   "nomPl": "quilobecquerels",
+   "genPl": "quilobecquerels",
+   "locPl": "quilobecquerels"
+  },
+  "µCi": {
+   "nom": "microcurie",
+   "gen": "microcuries",
+   "nomPl": "microcuries",
+   "genPl": "microcuries",
+   "locPl": "microcuries"
+  },
+  "MBq": {
+   "nom": "megabecquerel",
+   "gen": "megabecquerels",
+   "nomPl": "megabecquerels",
+   "genPl": "megabecquerels",
+   "locPl": "megabecquerels"
+  },
+  "mCi": {
+   "nom": "milicurie",
+   "gen": "milicuries",
+   "nomPl": "milicuries",
+   "genPl": "milicuries",
+   "locPl": "milicuries"
+  },
+  "GBq": {
+   "nom": "gigabecquerel",
+   "gen": "gigabecquerels",
+   "nomPl": "gigabecquerels",
+   "genPl": "gigabecquerels",
+   "locPl": "gigabecquerels"
+  },
+  "Ci": {
+   "nom": "curie",
+   "gen": "curies",
+   "nomPl": "curies",
+   "genPl": "curies",
+   "locPl": "curies"
+  },
+  "TBq": {
+   "nom": "terabecquerel",
+   "gen": "terabecquerels",
+   "nomPl": "terabecquerels",
+   "genPl": "terabecquerels",
+   "locPl": "terabecquerels"
+  }
+ },
+ "Absorbed Dose": {
+  "µGy": {
+   "nom": "microgray",
+   "gen": "micrograys",
+   "nomPl": "micrograys",
+   "genPl": "micrograys",
+   "locPl": "micrograys"
+  },
+  "mrad": {
+   "nom": "milirad",
+   "gen": "milirads",
+   "nomPl": "milirads",
+   "genPl": "milirads",
+   "locPl": "milirads"
+  },
+  "mGy": {
+   "nom": "miligray",
+   "gen": "miligrays",
+   "nomPl": "miligrays",
+   "genPl": "miligrays",
+   "locPl": "miligrays"
+  },
+  "cGy": {
+   "nom": "centigray",
+   "gen": "centigrays",
+   "nomPl": "centigrays",
+   "genPl": "centigrays",
+   "locPl": "centigrays"
+  },
+  "rad": {
+   "nom": "rad",
+   "gen": "rads",
+   "nomPl": "rads",
+   "genPl": "rads",
+   "locPl": "rads"
+  },
+  "Gy": {
+   "nom": "gray",
+   "gen": "grays",
+   "nomPl": "grays",
+   "genPl": "grays",
+   "locPl": "grays"
+  }
+ },
+ "Equivalent Dose": {
+  "µSv": {
+   "nom": "microsievert",
+   "gen": "microsieverts",
+   "nomPl": "microsieverts",
+   "genPl": "microsieverts",
+   "locPl": "microsieverts"
+  },
+  "mrem": {
+   "nom": "milirem",
+   "gen": "milirems",
+   "nomPl": "milirems",
+   "genPl": "milirems",
+   "locPl": "milirems"
+  },
+  "mSv": {
+   "nom": "milisievert",
+   "gen": "milisieverts",
+   "nomPl": "milisieverts",
+   "genPl": "milisieverts",
+   "locPl": "milisieverts"
+  },
+  "rem": {
+   "nom": "rem",
+   "gen": "rems",
+   "nomPl": "rems",
+   "genPl": "rems",
+   "locPl": "rems"
+  },
+  "Sv": {
+   "nom": "sievert",
+   "gen": "sieverts",
+   "nomPl": "sieverts",
+   "genPl": "sieverts",
+   "locPl": "sieverts"
+  }
+ },
+ "Radiation Exposure": {
+  "µR": {
+   "nom": "microroentgen",
+   "gen": "microroentgens",
+   "nomPl": "microroentgens",
+   "genPl": "microroentgens",
+   "locPl": "microroentgens"
+  },
+  "mR": {
+   "nom": "miliroentgen",
+   "gen": "miliroentgens",
+   "nomPl": "miliroentgens",
+   "genPl": "miliroentgens",
+   "locPl": "miliroentgens"
+  },
+  "R": {
+   "nom": "roentgen",
+   "gen": "roentgens",
+   "nomPl": "roentgens",
+   "genPl": "roentgens",
+   "locPl": "roentgens"
+  },
+  "mC/kg": {
+   "nom": "milicoulomb por quilograma",
+   "gen": "milicoulombs por quilograma",
+   "nomPl": "milicoulombs por quilograma",
+   "genPl": "milicoulombs por quilograma",
+   "locPl": "milicoulombs por quilograma"
+  },
+  "C/kg": {
+   "nom": "coulomb por quilograma",
+   "gen": "coulombs por quilograma",
+   "nomPl": "coulombs por quilograma",
+   "genPl": "coulombs por quilograma",
+   "locPl": "coulombs por quilograma"
+  }
+ },
+ "Dose Rate": {
+  "µSv/h": {
+   "nom": "microsievert por hora",
+   "gen": "microsieverts por hora",
+   "nomPl": "microsieverts por hora",
+   "genPl": "microsieverts por hora",
+   "locPl": "microsieverts por hora"
+  },
+  "mrem/h": {
+   "nom": "milirem por hora",
+   "gen": "milirems por hora",
+   "nomPl": "milirems por hora",
+   "genPl": "milirems por hora",
+   "locPl": "milirems por hora"
+  },
+  "mSv/h": {
+   "nom": "milisievert por hora",
+   "gen": "milisieverts por hora",
+   "nomPl": "milisieverts por hora",
+   "genPl": "milisieverts por hora",
+   "locPl": "milisieverts por hora"
+  },
+  "rem/h": {
+   "nom": "rem por hora",
+   "gen": "rems por hora",
+   "nomPl": "rems por hora",
+   "genPl": "rems por hora",
+   "locPl": "rems por hora"
+  },
+  "Sv/h": {
+   "nom": "sievert por hora",
+   "gen": "sieverts por hora",
+   "nomPl": "sieverts por hora",
+   "genPl": "sieverts por hora",
+   "locPl": "sieverts por hora"
+  }
+ },
+ "Amount of Substance": {
+  "nmol": {
+   "nom": "nanomol",
+   "gen": "nanomols",
+   "nomPl": "nanomols",
+   "genPl": "nanomols",
+   "locPl": "nanomols"
+  },
+  "µmol": {
+   "nom": "micromol",
+   "gen": "micromols",
+   "nomPl": "micromols",
+   "genPl": "micromols",
+   "locPl": "micromols"
+  },
+  "mmol": {
+   "nom": "milimol",
+   "gen": "milimols",
+   "nomPl": "milimols",
+   "genPl": "milimols",
+   "locPl": "milimols"
+  },
+  "mol": {
+   "nom": "mol",
+   "gen": "mols",
+   "nomPl": "mols",
+   "genPl": "mols",
+   "locPl": "mols"
+  },
+  "lb-mol": {
+   "nom": "libra-mol",
+   "gen": "libras-mol",
+   "nomPl": "libras-mol",
+   "genPl": "libras-mol",
+   "locPl": "libras-mol"
+  },
+  "kmol": {
+   "nom": "quilomol",
+   "gen": "quilomols",
+   "nomPl": "quilomols",
+   "genPl": "quilomols",
+   "locPl": "quilomols"
+  }
+ },
+ "Molar Concentration": {
+  "nmol/L": {
+   "nom": "nanomol por litro",
+   "gen": "nanomols por litro",
+   "nomPl": "nanomols por litro",
+   "genPl": "nanomols por litro",
+   "locPl": "nanomols por litro"
+  },
+  "µmol/L": {
+   "nom": "micromol por litro",
+   "gen": "micromols por litro",
+   "nomPl": "micromols por litro",
+   "genPl": "micromols por litro",
+   "locPl": "micromols por litro"
+  },
+  "mol/m³": {
+   "nom": "mol por metro cúbico",
+   "gen": "mols por metro cúbico",
+   "nomPl": "mols por metro cúbico",
+   "genPl": "mols por metro cúbico",
+   "locPl": "mols por metro cúbico"
+  },
+  "mmol/L": {
+   "nom": "milimol por litro",
+   "gen": "milimols por litro",
+   "nomPl": "milimols por litro",
+   "genPl": "milimols por litro",
+   "locPl": "milimols por litro"
+  },
+  "mol/L": {
+   "nom": "mol por litro",
+   "gen": "mols por litro",
+   "nomPl": "mols por litro",
+   "genPl": "mols por litro",
+   "locPl": "mols por litro"
+  }
+ },
+ "Mass Concentration": {
+  "ng/mL": {
+   "nom": "nanograma por mililitro",
+   "gen": "nanogramas por mililitro",
+   "nomPl": "nanogramas por mililitro",
+   "genPl": "nanogramas por mililitro",
+   "locPl": "nanogramas por mililitro"
+  },
+  "µg/L": {
+   "nom": "micrograma por litro",
+   "gen": "microgramas por litro",
+   "nomPl": "microgramas por litro",
+   "genPl": "microgramas por litro",
+   "locPl": "microgramas por litro"
+  },
+  "mg/L": {
+   "nom": "miligrama por litro",
+   "gen": "miligramas por litro",
+   "nomPl": "miligramas por litro",
+   "genPl": "miligramas por litro",
+   "locPl": "miligramas por litro"
+  },
+  "mg/dL": {
+   "nom": "miligrama por decilitro",
+   "gen": "miligramas por decilitro",
+   "nomPl": "miligramas por decilitro",
+   "genPl": "miligramas por decilitro",
+   "locPl": "miligramas por decilitro"
+  },
+  "g/L": {
+   "nom": "grama por litro",
+   "gen": "gramas por litro",
+   "nomPl": "gramas por litro",
+   "genPl": "gramas por litro",
+   "locPl": "gramas por litro"
+  },
+  "g/dL": {
+   "nom": "grama por decilitro",
+   "gen": "gramas por decilitro",
+   "nomPl": "gramas por decilitro",
+   "genPl": "gramas por decilitro",
+   "locPl": "gramas por decilitro"
+  }
+ }
+}

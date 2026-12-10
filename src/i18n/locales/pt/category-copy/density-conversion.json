@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de densidade e referência",
+  "heroTagline": "Compare kg/m³, g/cm³ e lb/ft³ para líquidos, metais e materiais de construção.",
+  "description": "A densidade é a massa por unidade de volume. Esta página relaciona as unidades do SI, de laboratório e usuais dos EUA encontradas em fichas técnicas de materiais.",
+  "intro": "Dados de laboratório costumam usar g/cm³ ou g/mL, tabelas de engenharia usam kg/m³, e referências dos EUA usam lb/ft³ ou lb/gal. Todas as unidades abaixo são convertidas por meio do quilograma por metro cúbico (kg/m³).",
+  "quickTips": [
+    "1 g/cm³ = 1 g/mL = 1 kg/L = 1 000 kg/m³: a mesma densidade escrita de quatro formas.",
+    "A água tem cerca de 1 000 kg/m³ (62,4 lb/ft³, 8,34 lb/gal) perto de 4 °C. A densidade varia com a temperatura, por isso as fichas técnicas indicam uma.",
+    "1 kg/m³ equivale a 1 g/L, a forma muito usada para gases: o ar ao nível do mar tem cerca de 1,2 kg/m³."
+  ],
+  "useCases": [
+    "Engenheiros conferindo pesos de materiais de fichas técnicas em kg/m³ com tabelas dos EUA em lb/ft³.",
+    "Equipes de laboratório convertendo leituras em g/mL para as unidades exigidas por uma especificação de processo.",
+    "Quem manuseia combustíveis e produtos químicos estimando o peso de tanques a partir de densidades em lb/gal."
+  ],
+  "seo": {
+    "title": "Conversor de densidade (kg/m³, g/cm³, lb/ft³)",
+    "description": "Converta densidade entre kg/m³, g/cm³, g/mL, kg/L, g/L, lb/ft³, lb/in³ e lb/gal, com fatores exatos e tabelas de referência."
+  },
+  "faq": [
+    {
+      "question": "g/cm³ e g/mL são a mesma coisa?",
+      "answer": "Sim. Um mililitro é exatamente um centímetro cúbico, então 1 g/cm³ = 1 g/mL. Ambos também equivalem a 1 kg/L e 1 000 kg/m³."
+    },
+    {
+      "question": "Qual é a densidade da água?",
+      "answer": "A água pura tem cerca de 1 000 kg/m³ (1 g/cm³) perto de 4 °C e cerca de 997 kg/m³ a 25 °C. Em unidades dos EUA, isso dá aproximadamente 62,4 lb/ft³ ou 8,34 lb/gal."
+    },
+    {
+      "question": "Qual galão o lb/gal usa?",
+      "answer": "O galão americano de 3,785411784 litros, o mesmo galão da categoria Volume. 1 lb/gal equivale a cerca de 119,83 kg/m³."
+    }
+  ]
+}

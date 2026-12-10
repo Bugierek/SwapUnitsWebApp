@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de mols (mol, mmol, µmol, lb-mol)",
+  "heroTagline": "Converta mols, milimols, micromols, quilomols e libras-mol.",
+  "description": "O mol conta entidades elementares (átomos, moléculas, íons): exatamente 6,022 140 76 × 10²³ delas. Esta página converte entre o mol, seus múltiplos do SI e a libra-mol da engenharia química dos EUA.",
+  "intro": "A química de laboratório trabalha em mols (mol), milimols (mmol), micromols (µmol) e nanomols (nmol); a engenharia de processos usa quilomols (kmol) e, nos EUA, libras-mol (lb-mol). Uma libra-mol equivale a 453,592 37 mol, já que a libra equivale a 453,592 37 g. Todas as unidades abaixo são convertidas por meio do mol (mol).",
+  "quickTips": [
+    "1 mol = 1 000 mmol = 1 000 000 µmol.",
+    "1 lb-mol = 453,59237 mol, e 1 kmol ≈ 2,2046 lb-mol.",
+    "Converter mols em gramas exige a massa molar da substância."
+  ],
+  "useCases": [
+    "Ajustar quantidades de reagentes entre mol, mmol e µmol.",
+    "Converter vazões de processo entre kmol e lb-mol.",
+    "Verificar o tamanho de um mol em entidades (número de Avogadro)."
+  ],
+  "seo": {
+    "title": "Conversor de mols (mol para mmol, kmol para lb-mol)",
+    "description": "Converta quantidade de substância entre mols, milimols, micromols, nanomols, quilomols e libras-mol, com 1 lb-mol = 453,59237 mol."
+  },
+  "faq": [
+    {
+      "question": "Quantos milimols há em um mol?",
+      "answer": "1 mol = 1 000 mmol, então 0,25 mol são 250 mmol, e 1 mmol = 1 000 µmol."
+    },
+    {
+      "question": "Como converto mols em gramas?",
+      "answer": "Multiplique pela massa molar da substância em g/mol: 2 mol de água (18,015 g/mol) são cerca de 36,03 g. Isso depende da substância, portanto não é uma conversão de unidades fixa."
+    }
+  ]
+}

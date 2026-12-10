@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de energia específica e referência",
+  "heroTagline": "Converta MJ/kg, BTU/lb, Wh/kg e outras unidades de energia por massa.",
+  "description": "Energia específica é energia por unidade de massa: o poder calorífico de um combustível ou quanto uma bateria armazena por quilograma. Esta página relaciona o joule por quilograma do SI com as unidades em watt-hora, BTU e quilocaloria.",
+  "intro": "O poder calorífico de combustíveis é informado em MJ/kg ou BTU/lb, o de células de bateria em Wh/kg, e a energia de rações e alimentos em kcal/kg. Todas as unidades abaixo são convertidas por meio do joule por quilograma (J/kg); o BTU é o BTU da Tabela Internacional, e a quilocaloria é a termoquímica (4 184 J).",
+  "quickTips": [
+    "1 BTU/lb = 2,326 kJ/kg exatamente, e 1 MJ/kg ≈ 429,92 BTU/lb.",
+    "1 kWh/kg = 3,6 MJ/kg; uma célula de bateria de 250 Wh/kg armazena 0,9 MJ/kg.",
+    "1 kcal/kg = 4,184 kJ/kg, o mesmo que 1 cal/g."
+  ],
+  "useCases": [
+    "Comparar o poder calorífico de combustíveis entre MJ/kg e BTU/lb.",
+    "Engenheiros de baterias que convertem a energia das células entre Wh/kg e MJ/kg.",
+    "Nutricionistas e fabricantes de rações que convertem kcal/kg para o SI."
+  ],
+  "seo": {
+    "title": "Conversor de energia específica (MJ/kg, BTU/lb, Wh/kg)",
+    "description": "Converta energia específica e poder calorífico entre J/kg, kJ/kg, MJ/kg, Wh/kg, kWh/kg, BTU/lb e kcal/kg, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Energia específica é o mesmo que densidade de energia?",
+      "answer": "Não exatamente. A energia específica é por massa (MJ/kg, Wh/kg); a densidade de energia costuma ser por volume (MJ/L, Wh/L). Fabricantes de baterias às vezes chamam as duas de densidade de energia gravimétrica e volumétrica. O conversor de densidade de energia trata das unidades por volume."
+    },
+    {
+      "question": "Quantos BTU por libra equivalem a 1 MJ/kg?",
+      "answer": "Cerca de 429,92 BTU/lb, porque 1 BTU/lb equivale exatamente a 2 326 J/kg."
+    }
+  ]
+}

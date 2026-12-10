@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de indutância e referência",
+  "heroTagline": "Converta henrys, milihenrys, microhenrys e nanohenrys.",
+  "description": "A indutância é o fluxo magnético que uma bobina concatena por ampere de corrente. Esta página converte entre o henry e os milihenrys, microhenrys e nanohenrys em que os indutores são especificados.",
+  "intro": "Indutores de potência e choques são especificados em microhenrys (µH) e milihenrys (mH), bobinas de RF e trilhas de placas de circuito impresso em nanohenrys (nH), e choques grandes em henrys (H). Um henry é um weber por ampere. Todas as unidades abaixo são convertidas por meio do henry (H).",
+  "quickTips": [
+    "1 H = 1 000 mH, 1 mH = 1 000 µH e 1 µH = 1 000 nH.",
+    "O plural é henrys: 5 henrys, 220 microhenrys.",
+    "Um H maiúsculo sozinho é o henry; um h minúsculo é a hora."
+  ],
+  "useCases": [
+    "Comparar valores de indutores em H, mH, µH e nH.",
+    "Projetar filtros e conversores chaveados.",
+    "Estimar a indutância de trilhas e bobinas de RF em nH."
+  ],
+  "seo": {
+    "title": "Conversor de indutância (H, mH, µH, nH)",
+    "description": "Converta indutância entre henrys, milihenrys, microhenrys e nanohenrys, com os fatores exatos dos prefixos do SI."
+  },
+  "faq": [
+    {
+      "question": "Quantos microhenrys há em um milihenry?",
+      "answer": "1 mH = 1 000 µH, então um choque de 0,47 mH tem 470 µH, e 1 µH = 1 000 nH."
+    },
+    {
+      "question": "O que é um henry?",
+      "answer": "É a unidade de indutância do SI: um weber de fluxo magnético por ampere (H = Wb/A). Uma corrente que varia 1 A por segundo em um indutor de 1 H induz 1 V entre seus terminais."
+    }
+  ]
+}

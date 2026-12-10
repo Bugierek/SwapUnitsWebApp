@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de porcentagem e ppm",
+  "heroTagline": "Converta porcentagem, por mil, pontos-base, ppm e ppb.",
+  "description": "Estas unidades expressam a razão entre duas grandezas do mesmo tipo. Esta página converte entre porcentagem, por mil, pontos-base e partes por milhão ou por bilhão.",
+  "intro": "O mercado financeiro expressa variações de taxas em pontos-base, a química e os limites ambientais usam ppm e ppb, e as proporções do dia a dia usam porcentagem. Todas são razões puras: 1 % é uma parte em 100, e 1 ppm, uma parte em um milhão. Todas as unidades abaixo são convertidas por meio da porcentagem (%).",
+  "quickTips": [
+    "1 % = 10 ‰ = 100 pontos-base = 10 000 ppm.",
+    "1 ppm = 1 000 ppb = 0,0001 %.",
+    "Uma alta de juros de 0,25 ponto percentual equivale a 25 pontos-base."
+  ],
+  "useCases": [
+    "Investidores e analistas que convertem variações de taxas entre pontos percentuais e pontos-base.",
+    "Químicos e engenheiros ambientais que convertem entre ppm, ppb e porcentagem.",
+    "Qualquer pessoa que confere uma concentração ou proporção escrita de outra forma."
+  ],
+  "seo": {
+    "title": "Conversor de porcentagem, ppm e pontos-base",
+    "description": "Converta razões entre porcentagem, por mil, pontos-base, partes por milhão e partes por bilhão, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "ppm é o mesmo que mg/L?",
+      "answer": "Só aproximadamente, e apenas para soluções diluídas em água, em que um litro pesa cerca de um quilograma. O ppm é uma razão pura (por exemplo, mg por kg); o mg/L é uma massa por volume. Esta página converte apenas as razões."
+    },
+    {
+      "question": "O que é um ponto-base?",
+      "answer": "Um centésimo de ponto percentual, 0,01 %. Taxas de juros e rendimentos de títulos variam em pontos-base: uma mudança de 4,00 % para 4,25 % equivale a 25 pontos-base. O SwapUnits o escreve bp, porque bps é lido como bits por segundo."
+    }
+  ]
+}

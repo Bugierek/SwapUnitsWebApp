@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de dose equivalente (sievert, rem)",
+  "heroTagline": "Converta sieverts, milisieverts, microsieverts, rems e milirems.",
+  "description": "A dose equivalente (e a efetiva) expressa o efeito biológico da radiação. Esta página converte entre o sievert do SI e seus submúltiplos e o rem usado na regulamentação dos EUA.",
+  "intro": "A proteção radiológica trabalha em milisieverts (mSv) e microsieverts (µSv) internacionalmente, e em rems e milirems (mrem) na regulamentação dos EUA. Um sievert é um joule por quilograma, ponderado conforme a radiação e o tecido; um rem é exatamente 0,01 Sv. Todas as unidades abaixo são convertidas por meio do sievert (Sv).",
+  "quickTips": [
+    "1 Sv = 100 rem, e 1 mSv = 100 mrem.",
+    "1 mrem = 10 µSv.",
+    "O símbolo rem não muda no plural: 5 rem, 50 mrem."
+  ],
+  "useCases": [
+    "Converter limites de dose e relatórios entre mSv e mrem.",
+    "Ler resultados de dosímetros em µSv.",
+    "Comparar valores de proteção radiológica dos EUA e internacionais."
+  ],
+  "seo": {
+    "title": "Conversor de sievert para rem (mSv, µSv, mrem)",
+    "description": "Converta a dose equivalente de radiação entre sieverts, milisieverts, microsieverts, rems e milirems, com 1 Sv = 100 rem exatamente."
+  },
+  "faq": [
+    {
+      "question": "Quantos milirems há em um milisievert?",
+      "answer": "Exatamente 100: o NIST lista o rem como 10⁻² Sv. Assim, 1 mSv = 100 mrem, e 1 mrem = 10 µSv."
+    },
+    {
+      "question": "O sievert é o mesmo que o gray?",
+      "answer": "Ambos são joules por quilograma, mas o sievert pondera a dose absorvida (em grays) conforme a nocividade da radiação e do tecido exposto, por isso os dois medem grandezas diferentes."
+    }
+  ]
+}

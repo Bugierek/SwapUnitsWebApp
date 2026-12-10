@@ -1,0 +1,35 @@
+{
+  "title": "Conversor de potência e referência",
+  "heroTagline": "Compare miliwatts, watts, quilowatts, horse-power e BTU por hora lado a lado.",
+  "description": "Potência é a taxa com que a energia é usada ou fornecida. Esta página reúne as unidades elétricas, mecânicas e de aquecimento que aparecem nas fichas técnicas de motores a combustão, motores elétricos e equipamentos de climatização.",
+  "intro": "Motores a combustão são especificados em horse-power ou PS, motores elétricos e carregadores em quilowatts, equipamentos de aquecimento e refrigeração em BTU por hora, e lasers e pequenos eletrônicos em miliwatts. Todas as unidades abaixo são convertidas por meio do watt, um joule por segundo.",
+  "quickTips": [
+    "1 kW equivale a cerca de 1,341 horse-power mecânico (hp), e 1 hp equivale a 745,7 W.",
+    "O cavalo-vapor métrico (PS, também escrito CV ou pk) equivale a 735,5 W, cerca de 1,4 % a menos que o hp mecânico, então 100 PS equivalem a cerca de 98,6 hp.",
+    "Multiplique BTU/h por 0,29307 para obter watts: um ar-condicionado de 12 000 BTU/h transfere calor a cerca de 3,52 kW."
+  ],
+  "useCases": [
+    "Quem vai comprar carro e compara a potência do motor informada em hp, PS e kW em diferentes mercados.",
+    "Quem compara bombas de calor e aparelhos de ar-condicionado em BTU/h com aquecedores em kW.",
+    "Engenheiros que convertem números de geradores, inversores solares e da rede elétrica entre W, kW, MW e GW.",
+    "Entusiastas de eletrônica que comparam a potência de lasers, LEDs e rádios informada em miliwatts (1 W = 1 000 mW)."
+  ],
+  "seo": {
+    "title": "Conversor de potência (W, kW, hp, PS, BTU/h)",
+    "description": "Converta potência entre miliwatts, watts, quilowatts, megawatts, horse-power, cavalo-vapor (PS) e BTU por hora, com fatores exatos e tabelas de referência rápida."
+  },
+  "faq": [
+    {
+      "question": "Qual é a diferença entre hp e PS?",
+      "answer": "O horse-power mecânico (hp) equivale a 550 pés-libra-força por segundo, cerca de 745,70 W. O cavalo-vapor métrico (PS em alemão; CV em francês, italiano e espanhol) equivale a 75 quilogramas-força metro por segundo, exatamente 735,49875 W. 1 PS equivale a cerca de 0,986 hp."
+    },
+    {
+      "question": "Quantos watts tem um horse-power?",
+      "answer": "Um horse-power mecânico equivale a 745,7 watts (0,7457 kW). Especificações de motores elétricos às vezes usam o horse-power elétrico, de exatamente 746 W; o SwapUnits usa a definição mecânica."
+    },
+    {
+      "question": "Potência é o mesmo que energia?",
+      "answer": "Não. Potência é a taxa de uso da energia. O quilowatt (kW) é potência, e o quilowatt-hora (kWh) é a energia que um quilowatt fornece em uma hora: um aquecedor de 2 kW ligado por 3 horas consome 6 kWh. As unidades de energia estão na categoria Energia."
+    }
+  ]
+}

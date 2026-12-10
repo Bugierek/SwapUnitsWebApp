@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de vazão e referência",
+  "heroTagline": "Converta L/min, m³/h, galões por minuto, CFM e barris por dia.",
+  "description": "A vazão volumétrica é o volume de fluido que passa por unidade de tempo. Esta página relaciona as unidades de vazão métricas, americanas e imperiais usadas para bombas, ventiladores, tubulações e petróleo.",
+  "intro": "Bombas e torneiras são especificadas em L/min ou galões por minuto, a ventilação em m³/h ou CFM, rios em m³/s ou pés cúbicos por segundo, e a produção de petróleo em barris por dia. Todas as unidades abaixo são convertidas por meio do metro cúbico por segundo (m³/s). Os galões são americanos, salvo quando indicados como imperiais.",
+  "quickTips": [
+    "1 gal/min americano = 3,785411784 L/min; 1 gal/min imperial = 4,54609 L/min.",
+    "1 CFM (ft³/min) = 28,316846592 L/min ≈ 1,699 m³/h.",
+    "1 m³/h ≈ 16,667 L/min, e um barril de petróleo tem 42 galões americanos (158,987 L)."
+  ],
+  "useCases": [
+    "Encanadores e instaladores de irrigação dimensionando bombas em L/min ou GPM.",
+    "Técnicos de climatização convertendo especificações de ventiladores entre CFM e m³/h.",
+    "Engenheiros e analistas trabalhando com vazões de rios ou taxas de produção de petróleo."
+  ],
+  "seo": {
+    "title": "Conversor de vazão (L/min, m³/h, GPM, CFM)",
+    "description": "Converta vazão volumétrica entre litros por minuto, metros cúbicos por hora, galões americanos e imperiais por minuto, CFM e barris por dia, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "GPM é em galões americanos ou imperiais?",
+      "answer": "Nos EUA, GPM significa galões americanos por minuto (3,785 L/min). Equipamentos britânicos mais antigos e alguns da Commonwealth usam galões imperiais (4,546 L/min), cerca de 20 % maiores. Este conversor lista os dois; os galões são americanos, salvo quando indicados como imperiais."
+    },
+    {
+      "question": "O que é CFM?",
+      "answer": "Pés cúbicos por minuto (cubic feet per minute), a unidade americana usual para a vazão de ar de ventiladores, sopradores e sistemas de climatização. 100 CFM equivalem a cerca de 169,9 m³/h ou 47,2 L/s."
+    }
+  ]
+}

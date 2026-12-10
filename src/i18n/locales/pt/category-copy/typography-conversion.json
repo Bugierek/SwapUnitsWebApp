@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de tipografia (px, pt, pc, mm)",
+  "heroTagline": "Converta pixels CSS, pontos, paicas, milímetros e polegadas para impressão e tela.",
+  "description": "A tipografia usa suas próprias unidades de comprimento para tamanhos de fonte e diagramação. Esta página converte pixels CSS, pontos e paicas em milímetros e polegadas usando as proporções fixas do padrão CSS.",
+  "intro": "Designers definem o tipo em pontos, as folhas de estilo da web usam pixels CSS, a diagramação para impressão usa paicas, milímetros ou polegadas, e a composição tipográfica japonesa usa o Q (quarto de milímetro). O CSS fixa 1 in = 96 px = 72 pt = 6 pc = 25,4 mm, e todas as unidades abaixo são convertidas por meio do milímetro (mm).",
+  "quickTips": [
+    "12 pt = 16 px = 1 pc ≈ 4,233 mm.",
+    "1 px = 0,75 pt ≈ 0,2646 mm; 1 pt ≈ 0,3528 mm.",
+    "Um pixel CSS é um comprimento de referência, não um pixel de tela: em uma tela 2×, ele cobre quatro pixels do dispositivo."
+  ],
+  "useCases": [
+    "Web designers que transformam especificações de impressão em pontos em pixels CSS.",
+    "Designers gráficos que convertem tamanhos de fonte e margens entre pontos, paicas e milímetros.",
+    "Desenvolvedores que conferem quanto mede impresso um tamanho de fonte em px."
+  ],
+  "seo": {
+    "title": "Conversor de tipografia (px para pt, pt para mm, paicas)",
+    "description": "Converta pixels CSS, pontos, paicas, Q, milímetros, centímetros e polegadas usando o padrão CSS: 1 in = 96 px = 72 pt."
+  },
+  "faq": [
+    {
+      "question": "Quantos pixels tem 12 pt?",
+      "answer": "16 px. O CSS define 1 pt como 1/72 in e 1 px como 1/96 in, então 1 pt = 4/3 px."
+    },
+    {
+      "question": "Um pixel CSS é o mesmo que um pixel de tela?",
+      "answer": "Não. Um pixel CSS é 1/96 de polegada a uma distância de visualização de referência; celulares e telas de alta densidade fazem um pixel CSS corresponder a dois ou três pixels do dispositivo em cada direção. Na impressão, 96 pixels CSS equivalem a uma polegada."
+    },
+    {
+      "question": "Este é o ponto tipográfico tradicional?",
+      "answer": "Não. Este é o ponto da editoração eletrônica, usado pelo CSS e pela maioria dos programas, de exatamente 1/72 in. O ponto tipográfico tradicional americano era um pouco menor, cerca de 0,3515 mm."
+    }
+  ]
+}

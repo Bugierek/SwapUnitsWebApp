@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidade de energia e referência",
+  "heroTagline": "Converta MJ/m³, BTU/ft³, MJ/L e BTU/gal.",
+  "description": "Aqui, densidade de energia é energia por unidade de volume: o poder calorífico de um combustível gasoso ou líquido, ou quanto uma bateria armazena por litro. Esta página relaciona o joule por metro cúbico do SI com as unidades em quilowatt-hora e BTU.",
+  "intro": "O poder calorífico do gás natural é dado em MJ/m³ ou BTU/ft³ (muitas vezes escrito BTU/scf), o dos combustíveis líquidos em MJ/L ou BTU por galão americano, e as baterias em Wh/L. Todas as unidades abaixo são convertidas por meio do joule por metro cúbico (J/m³); o BTU é o BTU da Tabela Internacional.",
+  "quickTips": [
+    "1 MJ/m³ ≈ 26,839 BTU/ft³, e 1 BTU/ft³ ≈ 0,037259 MJ/m³.",
+    "1 MJ/L ≈ 3 587,9 BTU/gal (EUA).",
+    "1 kWh/m³ = 1 Wh/L = 3,6 MJ/m³."
+  ],
+  "useCases": [
+    "Distribuidoras de gás convertendo o poder calorífico entre MJ/m³ e BTU/ft³.",
+    "Comparar combustíveis líquidos em MJ/L e BTU por galão.",
+    "Engenheiros de baterias convertendo a densidade de energia volumétrica a partir de Wh/L."
+  ],
+  "seo": {
+    "title": "Conversor de densidade de energia (MJ/m³, BTU/ft³, MJ/L, BTU/gal)",
+    "description": "Converta densidade de energia e poder calorífico de combustíveis entre J/m³, MJ/m³, kWh/m³, MJ/L, kWh/L, BTU/ft³ e BTU por galão americano."
+  },
+  "faq": [
+    {
+      "question": "Energia por volume é a mesma grandeza que pressão?",
+      "answer": "Tem a mesma unidade do SI: 1 J/m³ = 1 Pa. Mas são grandezas diferentes, por isso o SwapUnits as mantém separadas; o conversor de unidades compostas mostra um aviso quando converte uma na outra."
+    },
+    {
+      "question": "O poder calorífico de um gás depende das condições?",
+      "answer": "Sim. O volume de um gás depende da temperatura e da pressão, por isso o poder calorífico é informado em condições de referência (metros cúbicos padrão ou normais, pés cúbicos padrão). Converta valores dados nas mesmas condições."
+    }
+  ]
+}

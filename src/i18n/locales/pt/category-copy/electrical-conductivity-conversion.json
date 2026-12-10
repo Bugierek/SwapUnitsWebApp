@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de condutividade elétrica (µS/cm, mS/cm, dS/m)",
+  "heroTagline": "Converta µS/cm, mS/cm, dS/m e S/m.",
+  "description": "A condutividade elétrica indica quão bem um material conduz corrente por unidade de comprimento e de área. Qualidade da água, hidroponia e salinidade do solo usam cada uma a sua unidade; esta página converte entre elas.",
+  "intro": "Medidores de água leem em microsiemens por centímetro (µS/cm) ou milisiemens por centímetro (mS/cm), a salinidade do solo é informada em decisiemens por metro (dS/m), e a física usa o siemens por metro (S/m) do SI. 1 dS/m e 1 mS/cm têm o mesmo valor. Todas as unidades abaixo são convertidas por meio do siemens por metro (S/m).",
+  "quickTips": [
+    "1 mS/cm = 1 000 µS/cm = 1 dS/m.",
+    "1 S/m = 10 mS/cm = 10 000 µS/cm.",
+    "O µS/cm já foi escrito µmho/cm: é a mesma unidade."
+  ],
+  "useCases": [
+    "Converter leituras de água e de solução nutritiva entre µS/cm e mS/cm.",
+    "Comparar a salinidade do solo em dS/m com resultados de laboratório em mS/cm.",
+    "Passar leituras de medidores para S/m em cálculos."
+  ],
+  "seo": {
+    "title": "Conversor de condutividade (µS/cm, mS/cm, dS/m, S/m)",
+    "description": "Converta condutividade elétrica entre microsiemens por centímetro, milisiemens por centímetro, decisiemens por metro e siemens por metro."
+  },
+  "faq": [
+    {
+      "question": "Como converto µS/cm em mS/cm?",
+      "answer": "Divida por 1 000: 1 500 µS/cm são 1,5 mS/cm. Multiplique mS/cm por 1 000 para obter µS/cm."
+    },
+    {
+      "question": "dS/m é o mesmo que mS/cm?",
+      "answer": "Sim. Ambos valem 0,1 S/m, então uma leitura de solo de 4 dS/m corresponde a 4 mS/cm, ou 4 000 µS/cm."
+    }
+  ]
+}

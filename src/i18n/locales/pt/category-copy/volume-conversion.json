@@ -1,0 +1,38 @@
+{
+  "title": "Conversor de volume e referência para líquidos",
+  "heroTagline": "Meça com segurança em litros, galões, xícaras, colheres e medidas cúbicas.",
+  "description": "O volume liga a cozinha do dia a dia à produção industrial. Esta página esclarece como as unidades de volume se relacionam e dá um contexto rápido sobre os sistemas métrico e usual dos EUA.",
+  "intro": "Use a tabela de volume para acompanhar litros, galões e medidas cúbicas ao criar receitas, lotes de produtos químicos ou recipientes de armazenamento. Converter de forma consistente mantém o rendimento e os custos dentro do previsto.",
+  "quickTips": [
+    "Um litro equivale a 1,05669 quarto de galão líquido dos EUA. Confira se a receita usa unidades dos EUA ou imperiais; o galão do Reino Unido é cerca de 20 % maior.",
+    "Mililitros (mL) e centímetros cúbicos (cm³) são intercambiáveis: um centímetro cúbico de água é exatamente um mililitro.",
+    "Para tanques de transporte, metros cúbicos (m³) se convertem facilmente em litros: basta multiplicar por 1 000."
+  ],
+  "useCases": [
+    "Baristas que convertem receitas de xarope de lotes de teste métricos para cardápios de café baseados em onças.",
+    "Cervejeiros que ajustam volumes de mosturação informados em galões a equipamentos que medem em litros.",
+    "Técnicos de laboratório que dosam reagentes quando o equipamento é calibrado em centímetros cúbicos."
+  ],
+  "seo": {
+    "title": "Conversor de volume (litros, galões, mL)",
+    "description": "Converta litros em galões, mililitros, xícaras e metros cúbicos. Veja dicas práticas e tabelas de volume para cozinha, laboratório e indústria."
+  },
+  "faq": [
+    {
+      "question": "O galão dos EUA e o do Reino Unido são iguais?",
+      "answer": "Não. Um galão dos EUA tem 3,78541 litros, enquanto um galão imperial tem 4,54609 litros. Confirme sempre com qual medida você está trabalhando."
+    },
+    {
+      "question": "Como converter colheres de chá em mililitros?",
+      "answer": "No sistema dos EUA, 1 colher de chá equivale a aproximadamente 4,92892 mL. Muitas conversões de cozinha arredondam para 5 mL por praticidade."
+    },
+    {
+      "question": "O que representa um metro cúbico?",
+      "answer": "Um metro cúbico equivale a 1 000 litros. Imagine uma caixa com um metro de cada lado. É uma unidade comum em companhias de abastecimento de água, logística e concretagem na construção civil."
+    },
+    {
+      "question": "Quantos mililitros tem uma xícara?",
+      "answer": "Uma xícara usual dos EUA tem 8 onças fluidas dos EUA, ou 236,588 mL. Os rótulos nutricionais dos EUA a arredondam para 240 mL, e receitas da Austrália, do Canadá e da Nova Zelândia costumam usar uma xícara métrica de 250 mL, então confira de onde vem a receita."
+    }
+  ]
+}

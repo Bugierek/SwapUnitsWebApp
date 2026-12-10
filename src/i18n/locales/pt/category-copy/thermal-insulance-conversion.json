@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de valor R e resistência térmica",
+  "heroTagline": "Converta valores R dos EUA, RSI, tog e clo.",
+  "description": "A resistência térmica de uma camada, normalmente chamada de valor R, indica o quanto ela resiste ao fluxo de calor: a diferença de temperatura através dela por unidade de fluxo de calor. Quanto maior, melhor o isolamento.",
+  "intro": "Nos EUA, isolantes são vendidos pelo valor R em ft²·°F·h/BTU; o Canadá, a Austrália e o SI usam o RSI em m²·K/W. Edredons e sacos de dormir de bebê são classificados em tog, e roupas em clo. Todas as unidades abaixo são convertidas por meio do metro quadrado kelvin por watt (m²·K/W).",
+  "quickTips": [
+    "R-13 (EUA) ≈ RSI 2,29, e RSI 1 ≈ R-5,678.",
+    "1 tog = 0,1 m²·K/W, então um edredom de 13,5 tog equivale a 1,35 m²·K/W.",
+    "1 clo = 0,155 m²·K/W = 1,55 tog."
+  ],
+  "useCases": [
+    "Comparar isolantes com valor R dos EUA com valores RSI.",
+    "Converter a classificação em tog de edredons e sacos de dormir para clo ou SI.",
+    "Projetistas que relacionam o isolamento de roupas em clo com a resistência térmica."
+  ],
+  "seo": {
+    "title": "Conversor de valor R (R dos EUA para RSI, tog, clo)",
+    "description": "Converta resistência térmica entre valores R dos EUA (ft²·°F·h/BTU), RSI (m²·K/W), tog e clo, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Como converter um valor R dos EUA em RSI?",
+      "answer": "Multiplique por cerca de 0,17611: R-19 equivale a RSI 3,35, e R-30 a RSI 5,28. Para voltar, multiplique o RSI por cerca de 5,678."
+    },
+    {
+      "question": "O que é um tog?",
+      "answer": "Uma unidade britânica para o calor que edredons, sacos de dormir e tecidos proporcionam: 1 tog = 0,1 m²·K/W. Edredons de verão ficam em torno de 4,5 tog, e os de inverno entre 10,5 e 13,5 tog."
+    }
+  ]
+}

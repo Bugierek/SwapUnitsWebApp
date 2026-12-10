@@ -41,6 +41,14 @@ const FLAGS: Record<string, ReactNode> = {
       <rect x="0" y="5" width="30" height="10" fill="#F1BF00" />
     </>
   ),
+  // Brazil (pt is Brazilian Portuguese): the rhombus and the globe, without the stars and motto.
+  pt: (
+    <>
+      <rect x="0" y="0" width="30" height="20" fill="#009739" />
+      <polygon points="15,2.2 27.4,10 15,17.8 2.6,10" fill="#FEDD00" />
+      <circle cx="15" cy="10" r="4.6" fill="#012169" />
+    </>
+  ),
   zh: (
     <>
       <rect x="0" y="0" width="30" height="20" fill="#EE1C25" />

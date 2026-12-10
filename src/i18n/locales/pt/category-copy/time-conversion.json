@@ -1,0 +1,34 @@
+{
+  "title": "Referência de conversão de tempo",
+  "heroTagline": "Sincronize cronogramas de nanossegundos a planos de vários anos.",
+  "description": "As conversões de tempo estão por trás de tudo, de eletrônica embarcada a projetos internacionais. A tabela abaixo situa cada unidade em relação ao segundo do SI.",
+  "intro": "Os sistemas modernos dependem de temporização precisa. Seja para agendar builds, calcular latência ou resumir períodos históricos, unidades consistentes evitam mal-entendidos.",
+  "quickTips": [
+    "Milissegundos (ms) são ideais para metas de desempenho de UX; qualquer coisa abaixo de 100 ms parece instantânea para a maioria das pessoas.",
+    "Use carimbos de data e hora ISO 8601 para evitar ambiguidade ao compartilhar dados entre fusos horários.",
+    "Anos bissextos acrescentam 86 400 segundos; ao montar modelos financeiros ou científicos, confirme se o conjunto de dados os leva em conta."
+  ],
+  "useCases": [
+    "Gerentes de produto que transformam sprints de scrum em planos trimestrais fáceis de apresentar à diretoria.",
+    "Engenheiros que medem a latência de requisições em milissegundos enquanto os painéis mostram segundos.",
+    "Professores que comparam eventos históricos ao longo dos séculos com a mesma base de tempo."
+  ],
+  "seo": {
+    "title": "Conversor de tempo e tabela de unidades",
+    "description": "Converta entre segundos, minutos, horas, dias e unidades de tempo científicas, com dicas práticas sobre onde cada unidade se encaixa melhor."
+  },
+  "faq": [
+    {
+      "question": "Qual é a unidade de base do tempo?",
+      "answer": "O segundo (s) é a unidade de base do SI para o tempo. Todas as outras durações (minutos, horas, dias) são múltiplos do segundo."
+    },
+    {
+      "question": "Quantos segundos tem um ano?",
+      "answer": "Uma aproximação comum é 31 536 000 segundos (365 dias). Em anos bissextos, some 86 400 segundos a esse total."
+    },
+    {
+      "question": "Quando usar milissegundos e quando usar microssegundos?",
+      "answer": "Os milissegundos são o ponto ideal para métricas de desempenho no nível da aplicação. Os microssegundos ficam para sistemas embarcados, algoritmos de negociação ou instrumentação científica."
+    }
+  ]
+}

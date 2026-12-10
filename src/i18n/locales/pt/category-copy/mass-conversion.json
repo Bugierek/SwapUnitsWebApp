@@ -1,0 +1,38 @@
+{
+  "title": "Conversor de massa e referência",
+  "heroTagline": "Passe de gramas para quilogramas, onças e toneladas com segurança.",
+  "description": "Este guia de massa reúne em um só lugar as unidades de peso métricas e as usuais dos EUA, para que você confira receitas, anotações de laboratório e especificações de envio em segundos.",
+  "intro": "Conversões de massa aparecem em tudo, da confeitaria ao transporte de cargas. Use a referência abaixo para ver como cada unidade se relaciona com o quilograma do SI e conhecer os atalhos em que os profissionais confiam.",
+  "quickTips": [
+    "Um quilograma equivale a 2,20462 libras avoirdupois, o padrão usado na maior parte da documentação de envio nos EUA.",
+    "Miligramas e onças raramente se misturam; converta primeiro para gramas para evitar erros de arredondamento em química ou farmacologia.",
+    "A tonelada métrica (t) e a tonelada curta dos EUA diferem em cerca de 9 %; confira a unidade sempre que aparecer “ton” em um contrato."
+  ],
+  "useCases": [
+    "Cientistas de alimentos que ajustam formulações entre lotes de laboratório métricos e receitas de produção em unidades imperiais.",
+    "Equipes de frete que conciliam limites de peso de contêineres informados em quilogramas e em libras.",
+    "Atletas que acompanham a evolução da força em quilogramas enquanto as competições listam as tentativas em libras."
+  ],
+  "seo": {
+    "title": "Tabela de conversão de massa e peso",
+    "description": "Converta na hora entre gramas, quilogramas, libras, onças e toneladas. Veja dicas rápidas, exemplos de uso e tabelas de massa detalhadas."
+  },
+  "faq": [
+    {
+      "question": "Qual é a diferença entre massa e peso?",
+      "answer": "A massa mede quanta matéria um objeto contém, enquanto o peso é a força que a gravidade exerce sobre essa massa. Nas conversões do dia a dia os dois são tratados de forma parecida, mas os cálculos científicos fazem a distinção."
+    },
+    {
+      "question": "Por que a unidade de base do SI é o quilograma, e não o grama?",
+      "answer": "O Sistema Internacional de Unidades escolheu o quilograma como unidade de base para que a unidade derivada de força (o newton) tenha grandezas práticas na física e na engenharia."
+    },
+    {
+      "question": "Qual é a precisão da relação entre grama e onça?",
+      "answer": "A conversão 1 onça = 28,3495 gramas é exata o bastante para a confeitaria fina e para rótulos nutricionais. Para a precisão farmacêutica, converta para miligramas e trabalhe com balanças de massa."
+    },
+    {
+      "question": "Quantas libras tem um stone?",
+      "answer": "Um stone tem exatamente 14 libras, ou 6,35029 kg. Ainda é usado para o peso corporal no Reino Unido e na Irlanda, muitas vezes como stones mais libras (11 st 4 lb = 158 lb)."
+    }
+  ]
+}

@@ -12,7 +12,8 @@ import { getCategoryPath } from '@/lib/category-slugs';
 import type { UnitCategory } from '@/types';
 import { copyTextToClipboard } from '@/lib/copy-to-clipboard';
 import { unitData } from '@/lib/unit-data';
-import { useLocale, useNames, useNumbers, useT } from '@/i18n/hooks';
+import { useNames, useNumbers, useT } from '@/i18n/hooks';
+import { getFinderLocaleVersion, subscribeFinderLocale } from '@/lib/finder-locale';
 import {
   COMPOUND_CONVERTER_PATH,
   compoundConverterHref,
@@ -251,9 +252,10 @@ export function CompoundConverter() {
   const [submitted, setSubmitted] = React.useState<string | null>(null);
 
   const trimmed = input.trim();
-  // Read again when the language changes: the engine follows its connectors ("na") and decimal comma.
-  const { locale } = useLocale();
-  const result = React.useMemo(() => (trimmed ? convertCompoundQuery(trimmed) : null), [trimmed, locale]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Read again when the language's finder words arrive (after hydration, so a ?q= link is read
+  // before them at first): the engine follows its connectors ("para", "na") and decimal comma.
+  const finderLocaleVersion = React.useSyncExternalStore(subscribeFinderLocale, getFinderLocaleVersion, () => 0);
+  const result = React.useMemo(() => (trimmed ? convertCompoundQuery(trimmed) : null), [trimmed, finderLocaleVersion]); // eslint-disable-line react-hooks/exhaustive-deps
   // Errors wait for Enter (or a ?q= link), so half-typed text doesn't flash a warning.
   const showError = submitted !== null && submitted.trim() === trimmed;
 

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de luminância (nits, cd/m², pés-lambert)",
+  "heroTagline": "Converta nits (cd/m²), pés-lambert, candelas por pé quadrado e stilbs.",
+  "description": "Luminância é o quanto uma superfície parece brilhante: a luz que ela emite ou reflete por unidade de área em uma direção. Telas são especificadas em nits (cd/m²), telas de cinema em pés-lambert; esta página converte entre eles.",
+  "intro": "O brilho de celulares, monitores e TVs é informado em nits, o nome popular da candela por metro quadrado (cd/m²); a projeção de cinema usa pés-lambert (fL); textos de iluminação dos EUA usam candelas por pé quadrado ou por polegada quadrada; o stilb e o lambert são unidades CGS mais antigas. Todas as unidades abaixo são convertidas por meio da candela por metro quadrado (cd/m²).",
+  "quickTips": [
+    "1 nit = 1 cd/m², e 1 fL ≈ 3,426 cd/m².",
+    "Um pé-lambert é 1/π candela por pé quadrado, então 14 fL equivalem a cerca de 48 cd/m².",
+    "1 stilb = 10 000 cd/m², e 1 lambert = 10⁴/π ≈ 3 183 cd/m²."
+  ],
+  "useCases": [
+    "Comparar especificações de brilho de telas em nits.",
+    "Converter a luminância de telas de cinema entre fL e cd/m².",
+    "Ler dados fotométricos em cd/ft², cd/in² ou stilbs."
+  ],
+  "seo": {
+    "title": "Conversor de nits para pés-lambert (luminância)",
+    "description": "Converta luminância entre nits (cd/m²), pés-lambert, candelas por pé quadrado e por polegada quadrada, lamberts e stilbs."
+  },
+  "faq": [
+    {
+      "question": "O que é um nit?",
+      "answer": "É o nome popular da candela por metro quadrado (cd/m²), a unidade SI de luminância. Uma tela de 1 000 nits tem luminância de pico de 1 000 cd/m²."
+    },
+    {
+      "question": "Quantos nits tem um pé-lambert?",
+      "answer": "Cerca de 3,426 cd/m²: um pé-lambert é 1/π candela por pé quadrado, e um pé quadrado é 0,3048² m². Assim, 14 fL equivalem a cerca de 48 nits."
+    }
+  ]
+}

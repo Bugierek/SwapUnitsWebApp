@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de fluxo magnético (weber, maxwell)",
+  "heroTagline": "Converta webers, miliwebers, microwebers e maxwells.",
+  "description": "Fluxo magnético é a densidade de fluxo multiplicada pela área: o campo total que atravessa uma superfície, como uma bobina. Esta página converte entre o weber do SI e o maxwell do sistema CGS.",
+  "intro": "O projeto de transformadores e motores trabalha com webers (Wb) e miliwebers (mWb); fluxímetros e testes de ímãs, com microwebers (µWb) ou maxwells (Mx). Um weber é um volt-segundo, e um tesla é um weber por metro quadrado. Todas as unidades abaixo são convertidas por meio do weber (Wb).",
+  "quickTips": [
+    "1 Wb = 10⁸ Mx, e 1 µWb = 100 Mx.",
+    "1 Wb = 1 V·s; 1 Wb distribuído sobre 1 m² equivale a 1 T.",
+    "Mx é o maxwell; o M não é de mega."
+  ],
+  "useCases": [
+    "Converter leituras de fluxímetros entre µWb e Mx.",
+    "Trabalhar com fluxo em cálculos de transformadores e motores.",
+    "Ler literatura mais antiga de magnetismo em maxwells."
+  ],
+  "seo": {
+    "title": "Conversor de weber para maxwell (fluxo magnético)",
+    "description": "Converta fluxo magnético entre webers, miliwebers, microwebers e maxwells, com 1 Wb = 10⁸ Mx exatamente."
+  },
+  "faq": [
+    {
+      "question": "Quantos maxwells tem um weber?",
+      "answer": "Exatamente 10⁸ (100 000 000): o NIST indica 1 Mx = 10⁻⁸ Wb. Assim, 1 µWb equivale a 100 Mx."
+    },
+    {
+      "question": "Qual é a relação entre fluxo magnético e densidade de fluxo?",
+      "answer": "O fluxo é a densidade de fluxo multiplicada pela área atravessada: 1 T sobre 1 m² é 1 Wb, e 1 G sobre 1 cm² é 1 Mx."
+    }
+  ]
+}

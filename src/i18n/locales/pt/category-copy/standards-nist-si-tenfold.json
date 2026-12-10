@@ -1,0 +1,34 @@
+{
+  "title": "Referência de prefixos de unidades do SI",
+  "heroTagline": "Mude a escala de qualquer grandeza do SI com potências de dez exatas.",
+  "description": "A tabela de prefixos do SI mostra como passar, em fatores de 10, de iocto até iota. Use-a para manter corretas fichas técnicas, anotações de laboratório e especificações de hardware.",
+  "intro": "Quando você converte “micro” em “mega”, na verdade está multiplicando por 10¹². As tabelas rápidas abaixo, adaptadas da Publicação Especial 330 do NIST, ajudam a não se perder nesses saltos, para que você confira leituras de sensores ou calcule tolerâncias sem chutar.",
+  "quickTips": [
+    "Cada prefixo muda a ordem de grandeza em 10³ ou em uma subdivisão disso. Por exemplo, de mili → micro há um salto de 10³, porque −3 − (−6) = 3.",
+    "Use a mesma conta de expoentes, seja qual for a unidade. As conversões de prefixos valem para metros, gramas, bytes ou volts.",
+    "µ (micro) pode aparecer como a letra latina “u” em algumas ferramentas CAD ou em firmware, mas o expoente continua o mesmo (10⁻⁶)."
+  ],
+  "useCases": [
+    "Equipes de hardware que convertem valores de componentes a partir da notação das fichas técnicas (nF, µH, kΩ).",
+    "Cientistas que comparam medições registradas com prefixos diferentes durante experimentos.",
+    "Professores que mostram como os prefixos do SI se aplicam da mesma forma a massa, comprimento, armazenamento digital e mais."
+  ],
+  "seo": {
+    "title": "Conversor e tabela de prefixos do SI (NIST SP 330)",
+    "description": "Converta entre prefixos do SI como micro, mili, quilo e giga usando potências de dez exatas. Inclui uma tabela de referência rápida baseada na NIST SP 330."
+  },
+  "faq": [
+    {
+      "question": "Os prefixos do SI mudam a unidade em si?",
+      "answer": "Não. Os prefixos só mudam a escala. O “miliwatt” continua medindo potência em watts; ele é simplesmente 10⁻³ watt."
+    },
+    {
+      "question": "Como converter entre dois prefixos?",
+      "answer": "Subtraia os expoentes. Por exemplo, converter de mili (10⁻³) para nano (10⁻⁹) significa um salto de −3 − (−9) = 6 no expoente, então você multiplica por 10⁶, um milhão."
+    },
+    {
+      "question": "De onde vêm esses valores?",
+      "answer": "Os valores são padronizados pelo Bureau Internacional de Pesos e Medidas (BIPM) e publicados no Guia do NIST para o Uso do Sistema Internacional de Unidades (SP 330)."
+    }
+  ]
+}

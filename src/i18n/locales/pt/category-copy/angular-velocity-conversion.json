@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de velocidade angular e referência",
+  "heroTagline": "Converta rpm, rad/s, graus por segundo e rotações por segundo.",
+  "description": "A velocidade angular indica a rapidez com que algo gira. Esta página relaciona as rotações por minuto com o radiano por segundo, a unidade do SI, e com os graus por segundo.",
+  "intro": "Motores elétricos, motores a combustão e acionamentos são especificados em rpm, a física e os softwares de controle usam rad/s, e giroscópios e sensores de movimento informam graus por segundo. Todas as unidades abaixo são convertidas por meio do radiano por segundo (rad/s); uma rotação equivale a 2π rad.",
+  "quickTips": [
+    "1 rpm = 2π/60 ≈ 0,10472 rad/s, e 1 rad/s ≈ 9,5493 rpm.",
+    "1 rpm = 6 °/s, então um disco de 33⅓ rpm gira 200° a cada segundo.",
+    "1 rev/s = 60 rpm."
+  ],
+  "useCases": [
+    "Engenheiros convertendo o rpm de motores em rad/s para fórmulas de torque e potência (P = T × ω).",
+    "Construtores de drones e robôs lendo taxas de giroscópio em graus por segundo.",
+    "Estudantes passando de rpm para rad/s e vice-versa em dinâmica de rotação."
+  ],
+  "seo": {
+    "title": "Conversor de velocidade angular (rpm, rad/s, °/s)",
+    "description": "Converta velocidade angular entre rpm, radianos por segundo, graus por segundo e rotações por segundo, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Como obtenho a potência a partir do torque e do rpm?",
+      "answer": "A potência é o torque vezes a velocidade angular em rad/s: P (W) = T (N·m) × rpm × 2π/60. 200 N·m a 3 000 rpm são 200 × 314,16 rad/s ≈ 62,8 kW."
+    },
+    {
+      "question": "rpm é o mesmo que hertz?",
+      "answer": "Como ritmo de giro, 60 rpm são uma rotação por segundo, o que corresponde a 1 Hz como frequência. Em rad/s, a mesma rotação é 2π rad/s, portanto hertz e rad/s não são intercambiáveis; a categoria Frequência converte rpm em Hz."
+    }
+  ]
+}

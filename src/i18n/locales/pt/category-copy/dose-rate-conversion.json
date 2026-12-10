@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de taxa de dose de radiação (µSv/h, mrem/h)",
+  "heroTagline": "Converta microsieverts, milisieverts, rems e milirems por hora.",
+  "description": "A taxa de dose é a dose equivalente recebida por hora, o valor que um medidor de radiação ou contador Geiger exibe. Esta página converte entre sieverts e rems por hora e seus submúltiplos.",
+  "intro": "Medidores de radiação mostram a taxa de dose em microsieverts por hora (µSv/h) ou, nos EUA, em milirems por hora (mrem/h); campos mais intensos são expressos em milisieverts ou rems por hora. Um rem é exatamente 0,01 Sv, então 1 mrem/h equivale a 10 µSv/h. Todas as unidades abaixo são convertidas por meio do sievert por hora (Sv/h).",
+  "quickTips": [
+    "1 µSv/h = 0,1 mrem/h, e 1 mrem/h = 10 µSv/h.",
+    "1 mSv/h = 1 000 µSv/h.",
+    "Multiplique uma taxa pelo tempo de permanência para obter a dose: 2 µSv/h durante 5 horas dão 10 µSv."
+  ],
+  "useCases": [
+    "Converter leituras de contador Geiger entre µSv/h e mrem/h.",
+    "Comparar níveis de radiação informados em unidades do SI e dos EUA.",
+    "Calcular doses a partir de taxas e tempos de exposição."
+  ],
+  "seo": {
+    "title": "Conversor de µSv/h para mrem/h (taxa de dose de radiação)",
+    "description": "Converta a taxa de dose de radiação entre µSv/h, mSv/h, Sv/h, mrem/h e rem/h, com 1 mrem/h = 10 µSv/h exatamente."
+  },
+  "faq": [
+    {
+      "question": "Como converto µSv/h em mrem/h?",
+      "answer": "Divida por 10: 1 µSv/h = 0,1 mrem/h, porque 1 mrem = 10 µSv. Assim, 0,5 µSv/h são 0,05 mrem/h."
+    },
+    {
+      "question": "Como obtenho uma dose a partir de uma taxa de dose?",
+      "answer": "Multiplique pelo tempo: 3 µSv/h durante 4 horas dão 12 µSv."
+    }
+  ]
+}

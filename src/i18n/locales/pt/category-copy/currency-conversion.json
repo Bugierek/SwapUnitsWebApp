@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de moedas e referência de câmbio",
+  "heroTagline": "Taxas de referência diárias do BCE via Frankfurter (base EUR).",
+  "description": "Converta entre as principais moedas com as taxas de referência do Banco Central Europeu disponibilizadas pela API de código aberto Frankfurter. As taxas são atualizadas uma vez por dia útil (por volta das 16:00 CET) e as conversões passam pelo EUR para manter a consistência.",
+  "intro": "Use este conversor para conferências rápidas entre moedas sem se preocupar com chaves de API. O app solicita as taxas mais recentes disponíveis do BCE e mostra quando foram publicadas, para você saber a que dia a cotação se refere.",
+  "quickTips": [
+    "As taxas de referência do BCE são atualizadas uma vez por dia útil. Se você consultar fora do horário de mercado ou no fim de semana, será usado o último dia útil.",
+    "Conversões cruzadas (por exemplo, USD → AUD) passam pela base EUR para manter as taxas consistentes entre todos os pares.",
+    "Sempre confirme a data da taxa ao cotar preços ou planejar o orçamento de viagens: a liquidação pode diferir da referência exibida."
+  ],
+  "useCases": [
+    "Viajantes planejando gastos entre EUR, USD, GBP, AUD e outras moedas principais.",
+    "Equipes financeiras conciliando faturas que misturam preços em EUR com pagamentos em USD.",
+    "Engenheiros que precisam de uma referência de câmbio simples sem usar um terminal de negociação."
+  ],
+  "seo": {
+    "title": "Conversor de moedas (BCE/Frankfurter)",
+    "description": "Converta entre USD, EUR, GBP, AUD, CAD e outras moedas com as taxas de referência diárias do BCE via a API aberta Frankfurter. Sem chaves."
+  },
+  "faq": [
+    {
+      "question": "Com que frequência as taxas são atualizadas?",
+      "answer": "O Frankfurter replica os dados do BCE, que são atualizados uma vez por dia útil (normalmente por volta das 16:00 CET). O app busca dados novos uma vez por dia e mostra a data de publicação."
+    },
+    {
+      "question": "Qual moeda é usada como base?",
+      "answer": "As taxas são publicadas com o EUR como base. As conversões cruzadas (por exemplo, USD → AUD) são calculadas por meio do EUR para manter cada par internamente consistente."
+    },
+    {
+      "question": "Posso hospedar a API de câmbio por conta própria?",
+      "answer": "Sim. O Frankfurter oferece uma imagem Docker. Aponte a URL base de câmbio do app para a sua instância própria se precisar de controle total ou de funcionamento off-line."
+    }
+  ]
+}

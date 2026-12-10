@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidade de fluxo magnético (tesla, gauss)",
+  "heroTagline": "Converta tesla, gauss, militesla, microtesla e miligauss.",
+  "description": "A densidade de fluxo magnético (o campo B) é o que um magnetômetro, um gaussímetro ou um medidor de campos eletromagnéticos mede. Esta página converte entre o tesla do SI e o gauss do sistema CGS, com seus submúltiplos.",
+  "intro": "Aparelhos de ressonância magnética e ímãs de laboratório são especificados em tesla (T); ímãs permanentes, em gauss (G) ou quilogauss (kG); o campo da Terra, em microtesla (µT) ou nanotesla (nT); e a exposição a campos eletromagnéticos, em miligauss (mG). Um tesla equivale a exatamente 10 000 gauss. Todas as unidades abaixo são convertidas por meio do tesla (T).",
+  "quickTips": [
+    "1 T = 10 000 G, e 1 mT = 10 G.",
+    "1 µT = 10 mG: uma leitura de campo eletromagnético de 2 mG equivale a 0,2 µT.",
+    "Um G maiúsculo sozinho é o gauss, e um g minúsculo, o grama; T é o tesla, e t, a tonelada."
+  ],
+  "useCases": [
+    "Converter a intensidade de ímãs e de aparelhos de ressonância magnética entre T e G.",
+    "Ler resultados de medidores de campos eletromagnéticos em mG ou µT.",
+    "Trabalhar com dados geomagnéticos em nT."
+  ],
+  "seo": {
+    "title": "Conversor de tesla para gauss (T, G, mT, µT, mG)",
+    "description": "Converta densidade de fluxo magnético entre tesla, gauss, quilogauss, militesla, microtesla, nanotesla e miligauss, com 1 T = 10 000 G exatamente."
+  },
+  "faq": [
+    {
+      "question": "Quantos gauss tem um tesla?",
+      "answer": "Exatamente 10 000. Assim, um aparelho de ressonância magnética de 1,5 T tem 15 000 G, e um ímã de 3 000 G tem 0,3 T."
+    },
+    {
+      "question": "Como converter miligauss em microtesla?",
+      "answer": "Divida por 10: 1 mG = 0,1 µT, então 5 mG equivalem a 0,5 µT, e 1 µT a 10 mG."
+    }
+  ]
+}

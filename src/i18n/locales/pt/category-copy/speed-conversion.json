@@ -1,0 +1,34 @@
+{
+  "title": "Resumo de conversão de velocidade",
+  "heroTagline": "Passe de km/h para mph, m/s e nós sem tirar os olhos do painel.",
+  "description": "As conversões de velocidade ajudam a comparar painéis, especificações de veículos e dados meteorológicos. Este guia explica as diferenças e reúne os cálculos em um só lugar.",
+  "intro": "Cada setor prefere suas unidades de velocidade: os painéis dos carros mostram milhas ou quilômetros por hora, os pilotos usam nós e os modelos de física usam metros por segundo. Use a referência abaixo para manter tudo alinhado.",
+  "quickTips": [
+    "Multiplique metros por segundo por 3,6 para obter quilômetros por hora. Multiplique por 2,23694 para obter milhas por hora.",
+    "Nós medem milhas náuticas por hora. 1 nó equivale a 1,15078 mph ou 1,852 km/h.",
+    "Tabelas de pace de corrida invertem a velocidade; um pace de 4:00 min/km equivale a 15 km/h. Converter primeiro a velocidade facilita as contas de pace."
+  ],
+  "useCases": [
+    "Gestores de frota que conciliam dados de telemetria em km/h com estatísticas de combustível registradas em mph.",
+    "Pilotos e navegadores que convertem avisos meteorológicos para a unidade usada pelos instrumentos de bordo.",
+    "Atletas que comparam treinos na esteira (muitas vezes em mph) com corridas ao ar livre medidas por GPS (geralmente em km/h)."
+  ],
+  "seo": {
+    "title": "Conversor de velocidade (mph, km/h, m/s, nós)",
+    "description": "Converta velocidades entre milhas por hora, quilômetros por hora, metros por segundo e nós, com referências prontas para usar."
+  },
+  "faq": [
+    {
+      "question": "Por que os pilotos usam nós?",
+      "answer": "Os nós se baseiam em milhas náuticas, que estão ligadas diretamente à latitude e à longitude. Usar nós mantém os cálculos de navegação consistentes no mundo todo."
+    },
+    {
+      "question": "Como converter pace em velocidade?",
+      "answer": "Primeiro converta o pace (minutos por distância) em segundos totais, divida a distância pelo tempo para obter a velocidade e depois converta para a unidade de sua preferência (km/h ou mph)."
+    },
+    {
+      "question": "Para que se usa o metro por segundo?",
+      "answer": "O metro por segundo é a unidade SI de velocidade e aparece em problemas de física, ensaios em túnel de vento e instrumentação científica."
+    }
+  ]
+}

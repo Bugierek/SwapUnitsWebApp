@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de carga elétrica (mAh, Ah, C)",
+  "heroTagline": "Converta mAh, amperes-hora, coulombs e seus submúltiplos.",
+  "description": "A carga elétrica é a corrente multiplicada pelo tempo. Baterias são especificadas em miliamperes-hora ou amperes-hora, e a física usa o coulomb; esta página converte entre eles e os submúltiplos do coulomb no SI.",
+  "intro": "Baterias de celular e notebook são especificadas em miliamperes-hora (mAh), baterias automotivas e solares em amperes-hora (Ah), e a física e a eletrostática trabalham em coulombs (C), até nanocoulombs (nC) e picocoulombs (pC). Um ampere-hora é um ampere durante uma hora, 3 600 C. Todas as unidades abaixo são convertidas por meio do coulomb (C).",
+  "quickTips": [
+    "1 Ah = 1 000 mAh = 3 600 C exatamente.",
+    "O mAh mede carga, não energia: multiplique pela tensão para obter watts-hora (3 000 mAh a 3,7 V são 11,1 Wh).",
+    "1 mAh = 3,6 C."
+  ],
+  "useCases": [
+    "Comparar capacidades de baterias informadas em mAh e Ah.",
+    "Transformar a especificação de uma bateria em coulombs para cálculos de física.",
+    "Converter cargas eletrostáticas entre µC, nC e pC."
+  ],
+  "seo": {
+    "title": "Conversor de mAh para Ah e coulombs (carga elétrica)",
+    "description": "Converta carga elétrica entre miliamperes-hora, amperes-hora, coulombs e de milicoulombs a picocoulombs, com o valor exato 1 Ah = 3 600 C."
+  },
+  "faq": [
+    {
+      "question": "Quantos coulombs há em um ampere-hora?",
+      "answer": "Exatamente 3 600: um ampere fluindo durante 3 600 segundos. Assim, 1 mAh são 3,6 C, e uma bateria de 5 000 mAh armazena 18 000 C."
+    },
+    {
+      "question": "O mAh é uma medida de energia?",
+      "answer": "Não, ele mede carga. A energia em watts-hora é a carga em amperes-hora vezes a tensão: 3 000 mAh a 3,7 V são 3 Ah × 3,7 V = 11,1 Wh."
+    }
+  ]
+}

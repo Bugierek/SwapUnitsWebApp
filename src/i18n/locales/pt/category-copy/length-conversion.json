@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de comprimento e referência",
+  "heroTagline": "Compare distâncias de nanômetros a voos intercontinentais.",
+  "description": "A referência de comprimento reúne as medidas métricas e imperiais para que você passe de metros para pés e milhas sem precisar recorrer a um livro didático.",
+  "intro": "O comprimento é a base da engenharia, da construção, da cartografia e dos projetos de “faça você mesmo” do dia a dia. As tabelas e orientações abaixo destacam a unidade de base do SI (o metro), como as outras unidades se relacionam com ela e as conversões mais procuradas.",
+  "quickTips": [
+    "Para passar do sistema métrico para o imperial, lembre-se de que 1 metro equivale a aproximadamente 3,28084 pés e 1 polegada equivale exatamente a 25,4 milímetros.",
+    "Ao trabalhar com escalas em desenhos, confira as potências: passar de comprimento para área ou volume exige elevar o fator de conversão ao quadrado ou ao cubo.",
+    "Use quilômetros para distâncias rodoviárias, metros para plantas de construção e milímetros para tolerâncias de usinagem ou de impressão 3D."
+  ],
+  "useCases": [
+    "Arquitetos que convertem plantas de terreno entre medidas padrão métricas e imperiais.",
+    "Equipes de logística que conferem o comprimento de paletes com as dimensões de contêineres.",
+    "Viajantes que comparam percursos de corrida ou trilhas compartilhados em outro sistema de unidades."
+  ],
+  "seo": {
+    "title": "Conversor e tabela de comprimento",
+    "description": "Converta entre metros, pés, milhas, polegadas e mais, com tabelas de referência rápida e dicas de quando usar cada unidade de comprimento."
+  },
+  "faq": [
+    {
+      "question": "Qual é a unidade de base do comprimento?",
+      "answer": "O metro (m) é a unidade de base do SI. Todas as outras medidas de comprimento da tabela são convertidas de volta para metros, o que mantém os cálculos consistentes."
+    },
+    {
+      "question": "Como converter polegadas em milímetros rapidamente?",
+      "answer": "Multiplique as polegadas por 25,4 para obter milímetros. Como essa relação é exata, ela é confiável para trabalhos de engenharia e usinagem."
+    },
+    {
+      "question": "Por que os topógrafos preferem metros a pés?",
+      "answer": "O metro está ligado diretamente ao sistema de referência geodésico global, o que facilita muito integrar dados de GPS aos instrumentos de topografia."
+    }
+  ]
+}
