@@ -8,8 +8,8 @@ the same page in each language; the choice is remembered in `localStorage` only 
 dismissible banner on English pages. Nothing redirects by language. The widget takes
 `?lang=<code>` instead.
 
-Languages (`src/i18n/config.ts`): English (the source), Polski `pl`, Français `fr` and Español `es`,
-all indexed, and Português `pt` (Brazilian, not indexed yet). Planned, one at a time: Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
+Languages (`src/i18n/config.ts`): English (the source), Polski `pl`, Français `fr`,
+Español `es` and Português `pt` (Brazilian), all indexed. Planned, one at a time: Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
 the tables below.
 
 ## How translations are stored
