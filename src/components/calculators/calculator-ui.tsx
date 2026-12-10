@@ -1,7 +1,9 @@
 'use client';
 
 import * as React from 'react';
+import { RotateCcw } from 'lucide-react';
 
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLocale, useNumbers, useT } from '@/i18n/hooks';
 import { toDisplayInput, toInputValue } from '@/i18n/numbers';
@@ -192,6 +194,16 @@ export function SelectField<T extends string>({
         ))}
       </select>
     </div>
+  );
+}
+
+export function ClearButton({ onClick }: { onClick: () => void }) {
+  const t = useT();
+  return (
+    <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={onClick}>
+      <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+      {t('Clear')}
+    </Button>
   );
 }
 

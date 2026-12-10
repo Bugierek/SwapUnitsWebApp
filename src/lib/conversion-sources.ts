@@ -155,7 +155,7 @@ const sp330Table6 = (details: SourceDetails) => sp330(2, 'Table 6: coherent deri
 const sp330Table7 = (details: SourceDetails) => sp330(3, 'Table 7: SI prefixes', details);
 const sp330Table8 = (details: SourceDetails) => sp330(4, 'Table 8: non-SI units accepted for use with the SI', details);
 // For the calculators' citations (lib/calculators/sources.ts).
-export { sp330Table4 };
+export { sp330Table4, sp330Table8 };
 // The same Appendix B.8 page as NIST_SP_811_FACTORS, under its title, with an entry-specific summary.
 const sp811B8 = (details: SourceDetails): ConversionSource => ({ ...NIST_SP_811_FACTORS, appliesToUnits: undefined, ...details });
 const sp811B9 = (quantity: string, details: SourceDetails): ConversionSource => ({

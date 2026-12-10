@@ -1,15 +1,13 @@
 'use client';
 
 import * as React from 'react';
-import { RotateCcw } from 'lucide-react';
 
 import { msg } from '@/i18n/translate';
 import { useNumbers, useT } from '@/i18n/hooks';
 
-import { Button } from '@/components/ui/button';
 import { OHMS_LAW_QUANTITIES, solveOhmsLaw, type OhmsLawQuantity } from '@/lib/calculators/electrical';
 import { formatWithPrefix } from '@/lib/calculators/format';
-import { CALCULATOR_CARD_CLASS, NumberField, ResultPanel, ResultRows, useLinkedFields } from './calculator-ui';
+import { CALCULATOR_CARD_CLASS, ClearButton, NumberField, ResultPanel, ResultRows, useLinkedFields } from './calculator-ui';
 import { Formula } from './formula';
 
 const PLACEHOLDERS: Record<OhmsLawQuantity, string> = {
@@ -50,10 +48,7 @@ export function OhmsLawCalculator() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">{t('Prefixes work: 4.7k or 4k7 is 4,700, 500m is 0.5, 2.2M is 2,200,000.')}</p>
-        <Button type="button" variant="outline" size="sm" onClick={linked.clear} className="rounded-full">
-          <RotateCcw className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
-          {t('Clear')}
-        </Button>
+        <ClearButton onClick={linked.clear} />
       </div>
 
       <ResultPanel empty={result.ok ? undefined : result.message}>

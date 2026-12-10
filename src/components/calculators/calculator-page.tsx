@@ -30,6 +30,11 @@ const CALCULATORS_CRUMB = { name: msg('Calculators'), url: CALCULATORS_PATH };
 export const calculatorMetadata = (slug: CalculatorSlug, text: { title: string; description: string }) =>
   translatedMetadata(getCalculator(slug).path, text);
 
+/** A figure picked out in a worked example; text is written in the page's number format. */
+export const Strong = ({ children }: { children: React.ReactNode }) => (
+  <span className="font-semibold text-foreground">{typeof children === 'string' ? <N>{children}</N> : children}</span>
+);
+
 // `title` is a message (msg('…') where it's a literal) shown translated.
 export function PageSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (

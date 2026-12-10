@@ -1,4 +1,4 @@
-import { sp330Table4, type ConversionSource } from '@/lib/conversion-sources';
+import { sp330Table4, sp330Table8, type ConversionSource } from '@/lib/conversion-sources';
 
 // The calculators' citations. Like the converter's, each was read on the cited page (December
 // 2026) and its summary says only what that page states.
@@ -105,4 +105,35 @@ export const CDC_ANTHROPOMETRIC_2021_2023: ConversionSource = {
   url: 'https://www.cdc.gov/nchs/data/series/sr_03/sr03-050.pdf',
   summary:
     'Table 7 gives the measured height of US adults age 20 and older: for 2,690 men a mean of 175.1 cm with percentiles from 162.2 cm (5th) to 187.2 cm (95th), median 175.2 cm; for 3,307 women a mean of 161.2 cm with percentiles from 149.6 cm (5th) to 172.5 cm (95th), median 161.2 cm.',
+};
+
+// Time and date calculators.
+
+export const SP330_TIME_UNITS = sp330Table8({
+  id: 'nist-sp330-table8-minute-hour-day',
+  summary: 'Defines the minute (1 min = 60 s), the hour (1 h = 60 min = 3,600 s) and the day (1 d = 24 h = 86,400 s) as non-SI units accepted for use with the SI.',
+});
+
+export const USNO_LEAP_YEARS: ConversionSource = {
+  id: 'usno-leap-years',
+  title: 'Leap Years',
+  organization: 'U.S. Naval Observatory, Astronomical Applications Department',
+  url: 'https://aa.usno.navy.mil/faq/leap_years',
+  summary: 'Gives the Gregorian rule: years evenly divisible by 4 are leap years, except centurial years that are not evenly divisible by 400, so 1700, 1800, 1900 and 2100 are not leap years and 1600, 2000 and 2400 are. That makes 97 leap days every 400 years and an average year of 365.2425 days.',
+};
+
+export const DOL_OVERTIME: ConversionSource = {
+  id: 'dol-whd-overtime-pay',
+  title: 'Overtime Pay',
+  organization: 'U.S. Department of Labor, Wage and Hour Division',
+  url: 'https://www.dol.gov/agencies/whd/overtime',
+  summary: 'Unless exempt, employees covered by the Fair Labor Standards Act must receive overtime pay for hours worked over 40 in a workweek at a rate not less than time and one-half their regular rates of pay. A workweek is a fixed and regularly recurring period of 168 hours, seven consecutive 24-hour periods, that may begin on any day; averaging hours over two or more weeks is not permitted, and the Act does not require overtime pay for work on Saturdays, Sundays or holidays unless overtime is worked on those days.',
+};
+
+export const US_CODE_HOLIDAYS: ConversionSource = {
+  id: 'usc-5-6103-holidays',
+  title: '5 U.S. Code § 6103, Holidays',
+  organization: 'Legal Information Institute, Cornell Law School',
+  url: 'https://www.law.cornell.edu/uscode/text/5/6103',
+  summary: 'Lists the legal public holidays: New Year\'s Day, January 1; Birthday of Martin Luther King, Jr., the third Monday in January; Washington\'s Birthday, the third Monday in February; Memorial Day, the last Monday in May; Juneteenth National Independence Day, June 19; Independence Day, July 4; Labor Day, the first Monday in September; Columbus Day, the second Monday in October; Veterans Day, November 11; Thanksgiving Day, the fourth Thursday in November; and Christmas Day, December 25. Instead of a holiday on a Saturday, the Friday immediately before is a holiday for employees whose basic workweek is Monday through Friday; the notes reproduce Executive Order 11582, which excuses employees on the next workday when a holiday falls on a Sunday. Its amendment notes date Juneteenth to Pub. L. 117–17 (2021) and the Birthday of Martin Luther King, Jr. to Pub. L. 98–144 (1983), effective on the first January 1 after the two years following its enactment.',
 };
