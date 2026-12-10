@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de calor específico e referência",
+  "heroTagline": "Converta J/(kg·K), kJ/(kg·K), cal/(g·°C) e BTU/(lb·°F).",
+  "description": "Calor específico é o calor necessário para aquecer uma unidade de massa em um grau. Esta página relaciona o joule por quilograma kelvin do SI com as unidades baseadas na caloria e no BTU.",
+  "intro": "Tabelas de engenharia informam o calor específico em kJ/(kg·K), a química em J/(g·°C) ou cal/(g·°C), e as referências dos EUA em BTU/(lb·°F). Todas as unidades abaixo são convertidas por meio do joule por quilograma kelvin (J/(kg·K)); a caloria é a caloria termoquímica (4,184 J), e o BTU, o BTU da Tabela Internacional.",
+  "quickTips": [
+    "A água tem cerca de 4,18 kJ/(kg·K), ou cerca de 1 cal/(g·°C).",
+    "1 BTU/(lb·°F) = 4,1868 kJ/(kg·K) exatamente.",
+    "1 cal/(g·°C) = 4,184 kJ/(kg·K) ≈ 0,99933 BTU/(lb·°F)."
+  ],
+  "useCases": [
+    "Engenheiros que dimensionam aquecedores e trocadores de calor com dados de propriedades no SI.",
+    "Estudantes que convertem valores de livros didáticos entre cal/(g·°C) e J/(kg·K).",
+    "Comparar tabelas de propriedades dos EUA, baseadas no BTU, com as métricas."
+  ],
+  "seo": {
+    "title": "Conversor de calor específico (kJ/kg·K, BTU/lb·°F)",
+    "description": "Converta calor específico entre J/(kg·K), kJ/(kg·K), cal/(g·°C) e BTU/(lb·°F), com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Por que 1 cal/(g·°C) não é exatamente 1 BTU/(lb·°F)?",
+      "answer": "Elas vêm de calorias diferentes. O BTU da Tabela Internacional foi definido para coincidir com a caloria IT, então 1 cal_IT/(g·°C) = 1 BTU/(lb·°F) = 4 186,8 J/(kg·K). A caloria usada aqui é a termoquímica (4,184 J), que é 0,067 % menor."
+    },
+    {
+      "question": "J/(kg·K) é o mesmo que J/(kg·°C)?",
+      "answer": "Sim. O calor específico usa uma diferença de temperatura, e uma diferença de 1 K é igual a uma diferença de 1 °C."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de capacitância e referência",
+  "heroTagline": "Converta microfarads, nanofarads, picofarads e farads.",
+  "description": "A capacitância é a carga que um componente armazena por volt. Esta página converte entre o farad e os microfarads, nanofarads e picofarads com que os capacitores são marcados.",
+  "intro": "Capacitores eletrolíticos são marcados em microfarads (µF), os cerâmicos e de filme em nanofarads (nF) e picofarads (pF), e os supercapacitores em farads (F). Um farad armazena um coulomb por volt. Todas as unidades abaixo são convertidas por meio do farad (F).",
+  "quickTips": [
+    "1 µF = 1 000 nF, e 1 nF = 1 000 pF.",
+    "O código de três dígitos está em picofarads: 104 é 10 × 10⁴ pF = 100 nF = 0,1 µF.",
+    "Digite uF no lugar de µF se o seu teclado não tiver µ."
+  ],
+  "useCases": [
+    "Comparar valores de capacitores marcados em µF, nF e pF.",
+    "Ler códigos de três dígitos de capacitores cerâmicos.",
+    "Dimensionar supercapacitores em farads."
+  ],
+  "seo": {
+    "title": "Conversor de capacitância (µF, nF, pF, F)",
+    "description": "Converta capacitância entre farads, milifarads, microfarads, nanofarads e picofarads, com os fatores exatos dos prefixos do SI."
+  },
+  "faq": [
+    {
+      "question": "Quantos nanofarads há em um microfarad?",
+      "answer": "1 µF = 1 000 nF = 1 000 000 pF, então 0,1 µF são 100 nF."
+    },
+    {
+      "question": "O que significa o código 104 em um capacitor?",
+      "answer": "Os dois primeiros dígitos são o valor e o terceiro é o número de zeros, em picofarads: 104 é 10 seguido de quatro zeros, 100 000 pF = 100 nF = 0,1 µF."
+    }
+  ]
+}

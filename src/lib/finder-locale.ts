@@ -50,10 +50,19 @@ export const getFinderLocale = (): FinderLocale | null => active;
 /** Changes whenever the language changes; caches built from the locale key on it. */
 export const getFinderLocaleVersion = (): number => version;
 
+const listeners = new Set<() => void>();
+
+/** Calls `listener` whenever the language changes (for useSyncExternalStore); returns the unsubscribe. */
+export function subscribeFinderLocale(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 /** Sets the finder's language: buildFinderLocale(bundle) from finder-locale-build.ts, or null for English. */
 export function setFinderLocale(locale: FinderLocale | null): void {
   active = locale;
   version += 1;
+  listeners.forEach((listener) => listener());
 }
 
 export const unitKey = (category: string, symbol: string) => `${category}\u0000${symbol}`;

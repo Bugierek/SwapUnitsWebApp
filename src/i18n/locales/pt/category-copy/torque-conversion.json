@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de torque e referência",
+  "heroTagline": "Alterne entre newton-metros, libras-força pé e quilogramas-força metro para qualquer ficha técnica.",
+  "description": "Torque é uma força de giro: uma força aplicada a uma certa distância de um eixo. Esta página reúne as unidades de torque métricas e imperiais usadas em motores a combustão, parafusos e motores elétricos.",
+  "intro": "Os catálogos de carros informam o torque em N·m ou lb-ft, especificações japonesas e coreanas mais antigas usam kgf·m, e pequenos motores e servos usam N·cm, kgf·cm ou oz-in. Todas as unidades abaixo são convertidas por meio do newton-metro (N·m).",
+  "quickTips": [
+    "1 lbf·ft (libra-força pé) equivale a 1,35582 N·m, e 1 N·m equivale a 0,737562 lbf·ft.",
+    "A libra-força polegada é 12 vezes menor que a libra-força pé: 120 lbf·in = 10 lbf·ft.",
+    "Multiplique kgf·m por 9,80665 para obter N·m, então 25 kgf·m equivalem a cerca de 245 N·m."
+  ],
+  "useCases": [
+    "Mecânicos que ajustam um torquímetro para uma especificação impressa no outro sistema de unidades.",
+    "Quem vai comprar um carro a combustão ou elétrico e compara o torque do motor em catálogos dos EUA, da Europa e da Ásia.",
+    "Entusiastas de robótica que comparam especificações de servos em kgf·cm ou oz-in com cálculos em N·m."
+  ],
+  "seo": {
+    "title": "Conversor de torque (N·m, lb-ft, kgf·m, in-lb)",
+    "description": "Converta torque entre newton-metros, libras-força pé, libras-força polegada, quilogramas-força metro e onças-força polegada, com fatores exatos e dicas para torquímetros."
+  },
+  "faq": [
+    {
+      "question": "lb-ft é o mesmo que ft-lb?",
+      "answer": "Para torque, sim: os dois significam uma libra-força atuando a um pé do eixo, 1,35582 N·m. Engenheiros costumam escrever lbf·ft para torque e ft·lbf para trabalho ou energia, mas o número é o mesmo."
+    },
+    {
+      "question": "Por que o torque não é medido em joules?",
+      "answer": "Torque e energia têm a mesma dimensão, newton vezes metro, mas o torque é um efeito de giro, não trabalho realizado. A Brochura do SI indica o newton-metro como unidade de torque e observa que o joule não é usado para ele."
+    },
+    {
+      "question": "O que é kgf·m?",
+      "answer": "O quilograma-força metro é o torque de um quilograma-força (9,80665 N) atuando a um metro do eixo, então 1 kgf·m = 9,80665 N·m. Aparece em especificações mais antigas de carros japoneses e coreanos, muitas vezes escrito “kgm”."
+    }
+  ]
+}

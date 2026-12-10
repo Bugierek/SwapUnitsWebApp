@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de viscosidade dinâmica e referência",
+  "heroTagline": "Converta centipoises, pascals-segundo, poises e mPa·s.",
+  "description": "A viscosidade dinâmica (absoluta) mede a resistência de um fluido ao escoamento sob cisalhamento. Esta página relaciona o pascal-segundo do SI, o poise e o centipoise do sistema CGS e as unidades baseadas na libra usadas na engenharia dos EUA.",
+  "intro": "Fichas técnicas de laboratório e de óleos informam a viscosidade em centipoises (cP) ou milipascals-segundo (mPa·s), que têm o mesmo tamanho; as fórmulas de engenharia usam o pascal-segundo (Pa·s), e os textos de lubrificação dos EUA usam o reyn (1 lbf·s/in²). Todas as unidades abaixo são convertidas por meio do pascal-segundo (Pa·s).",
+  "quickTips": [
+    "1 cP = 1 mPa·s = 0,001 Pa·s, e 1 P = 100 cP.",
+    "A água a 20 °C tem cerca de 1 cP; o mel chega a milhares de cP.",
+    "1 reyn = 6 894,757 Pa·s, por isso as viscosidades de lubrificantes costumam ser dadas em microreyns."
+  ],
+  "useCases": [
+    "Formuladores lendo resultados de viscosímetro em cP ou mPa·s.",
+    "Engenheiros passando viscosidades para Pa·s em fórmulas de escoamento e perda de carga.",
+    "Projetistas de mancais convertendo reyns de livros didáticos dos EUA para o SI."
+  ],
+  "seo": {
+    "title": "Conversor de viscosidade dinâmica (cP, Pa·s, P, mPa·s)",
+    "description": "Converta viscosidade dinâmica entre centipoises, pascals-segundo, poises, milipascals-segundo, lb/(ft·s) e reyn, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "O centipoise é o mesmo que o milipascal-segundo?",
+      "answer": "Sim. 1 cP = 1 mPa·s = 0,001 Pa·s exatamente, então os dois são intercambiáveis. O centipoise vem do antigo sistema CGS, e o milipascal-segundo, do SI."
+    },
+    {
+      "question": "Qual é a diferença entre viscosidade dinâmica e viscosidade cinemática?",
+      "answer": "A viscosidade dinâmica (cP, Pa·s) é a resistência ao cisalhamento; a viscosidade cinemática (cSt, mm²/s) é a viscosidade dinâmica dividida pela densidade. Para um fluido com densidade de 0,85 g/cm³, 10 cP são cerca de 11,8 cSt. Use o conversor de viscosidade cinemática para cSt e mm²/s."
+    }
+  ]
+}

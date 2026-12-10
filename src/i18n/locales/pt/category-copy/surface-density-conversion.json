@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de densidade superficial (g/m², oz/yd², kg/m²)",
+  "heroTagline": "Converta g/m² (GSM), oz/yd², oz/ft², kg/m² e lb/ft².",
+  "description": "Densidade superficial (ou areal) é massa por unidade de área. É assim que se informa a gramatura de tecidos e papéis, e como se expressam cargas e revestimentos distribuídos sobre uma superfície.",
+  "intro": "A gramatura de papéis e tecidos é informada em gramas por metro quadrado (g/m², em inglês GSM) na maior parte do mundo e em onças por jarda quadrada nos EUA; coberturas, galvanoplastia e cargas de piso usam kg/m² ou lb/ft². Todas as unidades abaixo são convertidas por meio do quilograma por metro quadrado (kg/m²).",
+  "quickTips": [
+    "1 oz/yd² ≈ 33,906 g/m², e 100 g/m² ≈ 2,949 oz/yd².",
+    "O papel sulfite tem 80 g/m² (cerca de 2,36 oz/yd²); o jeans de 12 oz tem cerca de 407 g/m².",
+    "1 lb/ft² ≈ 4,8824 kg/m²."
+  ],
+  "useCases": [
+    "Compradores de tecidos que convertem a gramatura entre g/m² e oz/yd².",
+    "Gráficas que comparam a gramatura de papéis.",
+    "Engenheiros que convertem cargas superficiais e massas de revestimento entre kg/m² e lb/ft²."
+  ],
+  "seo": {
+    "title": "Conversor de g/m² para oz/yd² (gramatura de tecido e papel)",
+    "description": "Converta densidade superficial entre g/m² (GSM), oz/yd², oz/ft², kg/m² e lb/ft²: gramatura de tecidos, papéis e revestimentos."
+  },
+  "faq": [
+    {
+      "question": "Como converter g/m² (GSM) em onças por jarda quadrada?",
+      "answer": "Divida por cerca de 33,906: 200 g/m² equivalem a cerca de 5,9 oz/yd², e 340 g/m² a cerca de 10 oz/yd². Multiplique oz/yd² por 33,906 para obter g/m²."
+    },
+    {
+      "question": "GSM é o mesmo que g/m²?",
+      "answer": "Sim. GSM é a sigla em inglês de gramas por metro quadrado (grams per square meter), a gramatura do papel e do tecido."
+    }
+  ]
+}

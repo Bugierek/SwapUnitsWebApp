@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de concentração molar (mol/L, mmol/L, µmol/L)",
+  "heroTagline": "Converta mol/L, mmol/L, µmol/L, nmol/L e mol/m³.",
+  "description": "Concentração molar (molaridade) é a quantidade de uma substância dissolvida por volume de solução. Esta página converte entre mols por litro, seus submúltiplos e o mol por metro cúbico do SI.",
+  "intro": "A química expressa a molaridade em mols por litro (mol/L); laboratórios clínicos informam muitos resultados em milimols (mmol/L), micromols (µmol/L) ou nanomols por litro (nmol/L); a unidade SI é o mol por metro cúbico (mol/m³), do mesmo tamanho que o mmol/L. Todas as unidades abaixo são convertidas por meio do mol por metro cúbico (mol/m³).",
+  "quickTips": [
+    "1 mol/L = 1 000 mmol/L = 1 000 mol/m³.",
+    "1 mmol/L = 1 mol/m³ = 1 000 µmol/L.",
+    "Passar de mmol/L para mg/dL exige a massa molar da substância: é outra grandeza."
+  ],
+  "useCases": [
+    "Converter resultados de exames entre mmol/L, µmol/L e nmol/L.",
+    "Preparar soluções a partir de molaridades em mol/L.",
+    "Expressar concentrações em unidades SI (mol/m³)."
+  ],
+  "seo": {
+    "title": "Conversor de concentração molar (mol/L, mmol/L, µmol/L)",
+    "description": "Converta concentração molar entre mol/L, mmol/L, µmol/L, nmol/L e mol/m³."
+  },
+  "faq": [
+    {
+      "question": "Como converter mmol/L em µmol/L?",
+      "answer": "Multiplique por 1 000: 0,8 mmol/L equivale a 800 µmol/L. Divida µmol/L por 1 000 para obter mmol/L."
+    },
+    {
+      "question": "Posso converter mmol/L em mg/dL aqui?",
+      "answer": "Não como uma simples conversão de unidades: é preciso a massa molar da substância. Para a glicose (180,16 g/mol), 1 mmol/L equivale a cerca de 18,0 mg/dL; para outras substâncias, o fator é diferente."
+    }
+  ]
+}

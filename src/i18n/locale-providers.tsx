@@ -22,12 +22,14 @@ const LOCALE_PROVIDERS: Partial<Record<Locale, ProviderComponent>> = {
   pl: React.lazy(() => import('@/i18n/locales/pl/provider')),
   fr: React.lazy(() => import('@/i18n/locales/fr/provider')),
   es: React.lazy(() => import('@/i18n/locales/es/provider')),
+  pt: React.lazy(() => import('@/i18n/locales/pt/provider')),
 };
 
 const LOCALE_PRELOADS: Partial<Record<Locale, React.ComponentType>> = {
   pl: dynamic(() => import('@/i18n/locales/pl/provider').then((module) => module.Preload)),
   fr: dynamic(() => import('@/i18n/locales/fr/provider').then((module) => module.Preload)),
   es: dynamic(() => import('@/i18n/locales/es/provider').then((module) => module.Preload)),
+  pt: dynamic(() => import('@/i18n/locales/pt/provider').then((module) => module.Preload)),
 };
 
 export function PageLocaleProvider({ locale, children }: { locale: Locale; children: React.ReactNode }) {

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de aceleração e referência",
+  "heroTagline": "Converta m/s², g, ft/s² e os ganhos de velocidade por segundo usados para carros.",
+  "description": "A aceleração é a taxa com que a velocidade varia. Esta página relaciona a unidade do SI, a gravidade padrão e as unidades usuais dos EUA e de veículos.",
+  "intro": "A física e a engenharia usam metros por segundo ao quadrado (m/s²), testes de colisão e a aviação citam g, referências dos EUA usam ft/s², e o desempenho de carros fica mais fácil de entender em km/h ou mph ganhos por segundo. Todas as unidades abaixo são convertidas por meio de m/s²; a gravidade padrão g₀ é exatamente 9,80665 m/s².",
+  "quickTips": [
+    "1 g₀ = 9,80665 m/s² ≈ 32,174 ft/s², um valor fixo, e não a gravidade local.",
+    "De 0 a 100 km/h em 5 s dá uma média de 20 km/h/s, cerca de 5,56 m/s² ou 0,57 g₀.",
+    "1 cm/s² (o gal da geofísica) = 0,01 m/s²."
+  ],
+  "useCases": [
+    "Entusiastas de carros transformando tempos de 0–100 km/h ou 0–60 mph em g.",
+    "Engenheiros convertendo especificações de vibração e choque entre m/s² e g.",
+    "Estudantes conferindo respostas de física em unidades do SI e dos EUA."
+  ],
+  "seo": {
+    "title": "Conversor de aceleração (m/s², g, ft/s², km/h/s)",
+    "description": "Converta aceleração entre m/s², gravidade padrão (g), ft/s², cm/s² e km/h ou mph por segundo, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "A g₀ é a mesma gravidade do lugar onde estou?",
+      "answer": "Não. A gravidade padrão é um valor fixo, 9,80665 m/s², adotado em 1901 para definir unidades como o quilograma-força. A gravidade real varia de cerca de 9,78 m/s² no equador a cerca de 9,83 m/s² nos polos."
+    },
+    {
+      "question": "Como transformo um tempo de 0–60 mph em g?",
+      "answer": "Divida 60 mph pelo tempo para obter mph por segundo e depois converta: 60 mph em 4 s são 15 mph/s, o que equivale a 6,7056 m/s², ou cerca de 0,68 g₀."
+    }
+  ]
+}

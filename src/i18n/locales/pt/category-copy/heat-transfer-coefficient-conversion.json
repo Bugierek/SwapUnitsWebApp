@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de valor U e coeficiente de transferência de calor",
+  "heroTagline": "Converta valores U entre W/(m²·K) e BTU/(h·ft²·°F).",
+  "description": "O coeficiente de transferência de calor é o fluxo de calor por unidade de área e por grau de diferença de temperatura. Para paredes, telhados e janelas, ele se chama valor U (transmitância térmica); quanto menor, melhor o isolamento.",
+  "intro": "As normas de construção europeias dão os valores U em W/(m²·K); as etiquetas de janelas dos EUA dão o fator U em BTU/(h·ft²·°F). As mesmas unidades descrevem coeficientes de convecção e de ebulição. Todas as unidades abaixo são convertidas por meio do watt por metro quadrado kelvin (W/(m²·K)); o valor U é o inverso do valor R.",
+  "quickTips": [
+    "1 BTU/(h·ft²·°F) ≈ 5,6783 W/(m²·K), e 1 W/(m²·K) ≈ 0,1761 BTU/(h·ft²·°F).",
+    "Um fator U de janela americano de 0,30 equivale a cerca de 1,70 W/(m²·K).",
+    "U = 1 ÷ R: um RSI de 4 m²·K/W corresponde a um valor U de 0,25 W/(m²·K)."
+  ],
+  "useCases": [
+    "Comparar fatores U de janelas dos EUA com especificações europeias em W/(m²·K).",
+    "Verificar os valores U de paredes e telhados em relação às normas de construção.",
+    "Engenheiros convertendo coeficientes de convecção para o projeto de trocadores de calor."
+  ],
+  "seo": {
+    "title": "Conversor de valor U (W/m²K para BTU/hr·ft²·°F)",
+    "description": "Converta valores U e coeficientes de transferência de calor entre W/(m²·K), BTU/(h·ft²·°F), kcal/(h·m²·°C) e cal/(s·cm²·°C)."
+  },
+  "faq": [
+    {
+      "question": "O fator U é o mesmo que o valor U?",
+      "answer": "Sim, ambos são a transmitância térmica. As etiquetas de janelas dos EUA dizem U-factor e usam BTU/(h·ft²·°F); as normas europeias dizem U-value e usam W/(m²·K). Multiplique um fator U por cerca de 5,678 para obter W/(m²·K)."
+    },
+    {
+      "question": "Como os valores U se relacionam com os valores R?",
+      "answer": "Um é o inverso do outro: U = 1/R em unidades correspondentes. Um valor R de 20 ft²·°F·h/BTU corresponde a um fator U de 0,05 BTU/(h·ft²·°F), cerca de 0,284 W/(m²·K). O conversor de valor R (isolamento) trata dos valores R."
+    }
+  ]
+}

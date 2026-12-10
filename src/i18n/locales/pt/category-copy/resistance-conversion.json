@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de resistência elétrica e referência",
+  "heroTagline": "Converta ohms, quilo-ohms, megaohms e miliohms.",
+  "description": "A resistência elétrica se opõe à passagem da corrente. Esta página converte entre o ohm e seus múltiplos decimais, dos miliohms de contatos e células de bateria aos gigaohms de isolamento.",
+  "intro": "Resistores são marcados em ohms (Ω), quilo-ohms (kΩ) e megaohms (MΩ); testes de isolamento medem em megaohms ou gigaohms (GΩ); e fiação, contatos e células de bateria, em miliohms (mΩ). Um ohm deixa passar um ampere sob um volt. Todas as unidades abaixo são convertidas por meio do ohm (Ω).",
+  "quickTips": [
+    "1 kΩ = 1 000 Ω, e 1 MΩ = 1 000 kΩ.",
+    "mΩ é um miliohm e MΩ um megaohm, um fator de 10⁹ entre eles.",
+    "Os códigos de resistores põem o prefixo no lugar da vírgula decimal: 4k7 é 4,7 kΩ."
+  ],
+  "useCases": [
+    "Ler valores e códigos de cores de resistores em Ω, kΩ e MΩ.",
+    "Registrar testes de resistência de isolamento em MΩ ou GΩ.",
+    "Verificar a resistência de contatos, fios e células de bateria em mΩ."
+  ],
+  "seo": {
+    "title": "Conversor de resistência (Ω, kΩ, MΩ, mΩ)",
+    "description": "Converta resistência elétrica entre ohms, quilo-ohms, megaohms, gigaohms, miliohms e micro-ohms, com os fatores exatos dos prefixos SI."
+  },
+  "faq": [
+    {
+      "question": "Quantos ohms tem um quilo-ohm?",
+      "answer": "1 kΩ = 1 000 Ω, então um resistor de 4,7 kΩ tem 4 700 Ω, e 1 MΩ = 1 000 kΩ = 1 000 000 Ω."
+    },
+    {
+      "question": "O que é um ohm?",
+      "answer": "É a unidade SI de resistência: um volt por ampere (Ω = V/A). Uma resistência de 1 Ω conduz 1 A quando submetida a 1 V."
+    }
+  ]
+}

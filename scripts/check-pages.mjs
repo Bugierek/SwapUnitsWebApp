@@ -51,7 +51,7 @@ const ENGLISH_TITLES = ['Guide for the Use of the International System of Units'
 
 // English that never belongs in a translated page's own text.
 const ENGLISH_WORDS =
-  /\b(January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|the|and|with|from|your|which|every|between|currencies|converts?|units)\b/i;
+  /(?<![\p{L}\p{N}])(January|February|March|April|June|July|August|September|October|November|December|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday|the|and|with|from|your|which|every|between|currencies|converts?|units)(?![\p{L}\p{N}])/iu;
 
 const problems = [];
 const problem = (where, what) => problems.push(`${where}: ${what}`);

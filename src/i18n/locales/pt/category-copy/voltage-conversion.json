@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de tensão elétrica e referência",
+  "heroTagline": "Converta volts, quilovolts, milivolts e microvolts.",
+  "description": "A tensão elétrica (diferença de potencial) é o que impulsiona a corrente em um circuito. Esta página converte entre o volt e seus múltiplos decimais, de sinais de microvolts a linhas de transmissão e raios na casa dos megavolts.",
+  "intro": "A eletrônica trabalha com volts (V) e milivolts (mV), sensores e biossinais com microvolts (µV), e as redes elétricas com quilovolts (kV). O volt é um watt por ampere. Todas as unidades abaixo são convertidas por meio do volt (V).",
+  "quickTips": [
+    "1 kV = 1 000 V, e 1 V = 1 000 mV.",
+    "mV é um milivolt e MV um megavolt: a caixa do m faz diferença.",
+    "Potência é tensão vezes corrente: 230 V com 10 A dão 2 300 W."
+  ],
+  "useCases": [
+    "Converter especificações de linhas de energia e subestações entre kV e V.",
+    "Ler a saída de sensores e termopares em mV ou µV.",
+    "Comparar tensões de baterias e fontes de alimentação."
+  ],
+  "seo": {
+    "title": "Conversor de tensão (V, kV, mV, µV, MV)",
+    "description": "Converta tensão elétrica entre volts, quilovolts, milivolts, microvolts e megavolts, com os fatores exatos dos prefixos SI."
+  },
+  "faq": [
+    {
+      "question": "Quantos volts tem um quilovolt?",
+      "answer": "1 kV = 1 000 V, então uma linha de distribuição de 11 kV opera a 11 000 V."
+    },
+    {
+      "question": "O que é um volt?",
+      "answer": "É a unidade SI de diferença de potencial elétrico: um watt por ampere (V = W/A). Uma diferença de potencial de 1 V faz passar 1 A por uma resistência de 1 Ω."
+    }
+  ]
+}

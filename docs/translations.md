@@ -9,7 +9,7 @@ dismissible banner on English pages. Nothing redirects by language. The widget t
 `?lang=<code>` instead.
 
 Languages (`src/i18n/config.ts`): English (the source), Polski `pl`, Français `fr` and Español `es`,
-all indexed. Planned, one at a time: Português, Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
+all indexed, and Português `pt` (Brazilian, not indexed yet). Planned, one at a time: Deutsch `de`, Italiano `it`, 中文 `zh`. Their style is set in
 the tables below.
 
 ## How translations are stored
@@ -194,26 +194,27 @@ npx vitest run src/lib/__tests__/i18n-catalog.test.ts src/lib/__tests__/i18n-fin
 | de | informal du (Gib … ein) | `1 234,5` (no-break space from 4 digits) | „…“ | in | (US) / (UK) |
 | fr | vous (Saisissez) | `1 234,5` (narrow no-break space U+202F from 4 digits; also before ; : ! ? and inside « ») | « … » | en | (US) / (UK) |
 | es | informal tú (Escribe) | `1234,5`, `12 345,6` (no-break space from 5 digits) | «…» | a | (EE. UU.) with a no-break space after EE. / (RU) |
+| pt | você (Digite), Brazilian | `1 234,5` (no-break space from 4 digits) | “…” | para | (EUA) / (RU) |
 | it | informal tu (Inserisci) | `1234,5`, `12 345,6` (no-break space from 5 digits) | «…» | in | (USA) / (UK) |
 | zh | neutral (请输入, or no pronoun) | `1,234.5` (as English) | “…” | 到 | (美制) / (英制) |
 
 ### Terms
 
-| English | pl | de | fr | es | it | zh |
-|---|---|---|---|---|---|---|
-| converter | przelicznik | Umrechner | convertisseur | conversor | convertitore | 换算器 |
-| conversion | przeliczenie | Umrechnung | conversion | conversión | conversione | 换算 |
-| unit | jednostka | Einheit | unité | unidad | unità | 单位 |
-| base unit | jednostka podstawowa | Basiseinheit | unité de base | unidad base | unità di base | 基本单位 |
-| conversion factor | współczynnik | Umrechnungsfaktor | facteur de conversion | factor de conversión | fattore di conversione | 换算系数 |
-| approximately | około | etwa | environ | aproximadamente | circa | 约 |
-| conversion table | tabela przeliczeń | Umrechnungstabelle | table de conversion | tabla de conversión | tabella di conversione | 换算表 |
-| favorites | ulubione | Favoriten | favoris | favoritos | preferiti | 收藏 |
-| history | historia | Verlauf | historique | historial | cronologia | 历史记录 |
-| calculator | kalkulator | Rechner | calculateur | calculadora | calcolatore | 计算器 |
-| compound unit converter | przelicznik jednostek złożonych | Umrechner für zusammengesetzte Einheiten | convertisseur d'unités composées | conversor de unidades compuestas | convertitore di unità composte | 复合单位换算器 |
-| SI prefix | przedrostek SI | SI-Präfix | préfixe SI | prefijo SI | prefisso SI | SI 词头 |
-| exchange rate (ECB) | kurs (EBC) | Wechselkurs (EZB) | taux de change (BCE) | tipo de cambio (BCE) | tasso di cambio (BCE) | 汇率（欧洲央行） |
+| English | pl | de | fr | es | it | zh | pt |
+|---|---|---|---|---|---|---|---|
+| converter | przelicznik | Umrechner | convertisseur | conversor | convertitore | 换算器 | conversor |
+| conversion | przeliczenie | Umrechnung | conversion | conversión | conversione | 换算 | conversão |
+| unit | jednostka | Einheit | unité | unidad | unità | 单位 | unidade |
+| base unit | jednostka podstawowa | Basiseinheit | unité de base | unidad base | unità di base | 基本单位 | unidade de base |
+| conversion factor | współczynnik | Umrechnungsfaktor | facteur de conversion | factor de conversión | fattore di conversione | 换算系数 | fator de conversão |
+| approximately | około | etwa | environ | aproximadamente | circa | 约 | aproximadamente |
+| conversion table | tabela przeliczeń | Umrechnungstabelle | table de conversion | tabla de conversión | tabella di conversione | 换算表 | tabela de conversão |
+| favorites | ulubione | Favoriten | favoris | favoritos | preferiti | 收藏 | favoritos |
+| history | historia | Verlauf | historique | historial | cronologia | 历史记录 | histórico |
+| calculator | kalkulator | Rechner | calculateur | calculadora | calcolatore | 计算器 | calculadora |
+| compound unit converter | przelicznik jednostek złożonych | Umrechner für zusammengesetzte Einheiten | convertisseur d'unités composées | conversor de unidades compuestas | convertitore di unità composte | 复合单位换算器 | conversor de unidades compostas |
+| SI prefix | przedrostek SI | SI-Präfix | préfixe SI | prefijo SI | prefisso SI | SI 词头 | prefixo SI |
+| exchange rate (ECB) | kurs (EBC) | Wechselkurs (EZB) | taux de change (BCE) | tipo de cambio (BCE) | tasso di cambio (BCE) | 汇率（欧洲央行） | taxa de câmbio (BCE) |
 
 ### Unit names (`units.json`)
 

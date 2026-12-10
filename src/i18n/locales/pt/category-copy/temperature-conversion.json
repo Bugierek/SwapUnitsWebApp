@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de temperatura e guia",
+  "heroTagline": "Converta Celsius, Fahrenheit e Kelvin sem ficar em dúvida sobre os deslocamentos de escala.",
+  "description": "Converter temperaturas exige ajustar tanto a escala quanto o ponto zero. Esta página explica as fórmulas e traz pontos de referência práticos para o dia a dia e para o laboratório.",
+  "intro": "Ao contrário de distância ou massa, as escalas de temperatura não são simples múltiplos umas das outras. Celsius e Fahrenheit têm zeros deslocados, enquanto o Kelvin começa no zero absoluto. Use as orientações abaixo para não confundir as fórmulas e evitar erros caros.",
+  "quickTips": [
+    "Fahrenheit para Celsius: subtraia 32 e depois multiplique por 5/9. Celsius para Fahrenheit: multiplique por 9/5 e depois some 32.",
+    "Kelvin e Celsius têm graus do mesmo tamanho; some ou subtraia 273,15 para passar de um para o outro.",
+    "Receitas em Fahrenheit costumam arredondar para múltiplos de 5 graus; converta e arredonde de novo para bater com os botões do forno."
+  ],
+  "useCases": [
+    "Técnicos de climatização que alinham configurações de termostatos entre interfaces em Celsius e em Fahrenheit.",
+    "Pesquisadores que registram dados ambientais em Kelvin para simulações enquanto os equipamentos de campo medem em Celsius.",
+    "Cozinheiros amadores que convertem receitas estrangeiras para a temperatura do forno de casa."
+  ],
+  "seo": {
+    "title": "Conversor de temperatura (°C ⇄ °F ⇄ K)",
+    "description": "Converta Celsius para Fahrenheit e Kelvin, e vice-versa, com fórmulas claras, tabelas de referência e dicas práticas sobre temperatura."
+  },
+  "faq": [
+    {
+      "question": "Por que a conversão de temperatura precisa de um deslocamento?",
+      "answer": "Celsius e Fahrenheit definem o zero a partir de fenômenos físicos diferentes (a água congelando e uma salmoura). Por causa desse deslocamento, é preciso ajustar os 32° antes de mudar a escala do valor em Fahrenheit."
+    },
+    {
+      "question": "Quando usar Kelvin em vez de Celsius?",
+      "answer": "O Kelvin é essencial em cálculos científicos que envolvem as leis dos gases, a termodinâmica ou diferenças de temperatura absoluta. Ele elimina os valores negativos e se encaixa diretamente nas equações de energia."
+    },
+    {
+      "question": "0 °C é o mesmo que 273 K?",
+      "answer": "0 °C equivale a 273,15 K. O Kelvin é deslocado 273,15 graus em relação ao Celsius, então inclua sempre a parte decimal se o seu trabalho exigir precisão."
+    }
+  ]
+}

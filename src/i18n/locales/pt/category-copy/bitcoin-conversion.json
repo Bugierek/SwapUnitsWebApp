@@ -1,0 +1,34 @@
+{
+  "title": "Guia de conversão de bitcoin e satoshis",
+  "heroTagline": "Mantenha alinhadas as comparações entre BTC, satoshis e moedas fiduciárias.",
+  "description": "As denominações do bitcoin vão de moedas inteiras, nas discussões de tesouraria, até satoshis, nos micropagamentos. Esta referência mantém as contas certas e mostra usos do dia a dia.",
+  "intro": "Um bitcoin contém 100 000 000 satoshis, e as faturas da Lightning Network costumam usar essas unidades menores. Use as tabelas abaixo para entender as subdivisões do BTC e compará-las com valores em moedas tradicionais.",
+  "quickTips": [
+    "1 BTC = 100 000 000 sat (satoshis). Para converter BTC em sat, multiplique por 1e8.",
+    "O miliBTC (mBTC) equivale a 0,001 BTC. O microBTC (µBTC) equivale a 0,000001 BTC. São práticos para exibir valores na interface de carteiras.",
+    "Ao cotar preços, defina de antemão se vai usar BTC, sat ou moeda fiduciária, para evitar confusão em uma negociação."
+  ],
+  "useCases": [
+    "Tesoureiros de cripto conciliando saldos em BTC com faturas da Lightning emitidas em satoshis.",
+    "Desenvolvedores precificando chamadas de API em sat para viabilizar microtransações.",
+    "Analistas convertendo o volume on-chain em moeda fiduciária para relatórios."
+  ],
+  "seo": {
+    "title": "Conversor de unidades de bitcoin (BTC ⇄ sat)",
+    "description": "Converta entre bitcoin, satoshis e subunidades como o mBTC. Veja dicas práticas para preços, relatórios e pagamentos na Lightning Network."
+  },
+  "faq": [
+    {
+      "question": "Quantos satoshis formam um bitcoin?",
+      "answer": "Um bitcoin equivale a exatamente 100 000 000 satoshis. O satoshi é a menor unidade que pode ser transacionada hoje na rede Bitcoin."
+    },
+    {
+      "question": "Quais são as subdivisões comuns do bitcoin?",
+      "answer": "O mBTC representa um milésimo de bitcoin (0,001 BTC). O µBTC, ou “bits”, representa um milionésimo (0,000001 BTC). As faturas da Lightning costumam usar satoshis diretamente."
+    },
+    {
+      "question": "Por que algumas carteiras mostram BTC e outras mostram sat?",
+      "answer": "Exibir em BTC mantém os saldos compactos quando as quantias são grandes. Exibir em satoshis é mais prático para pagamentos pequenos. Muitas carteiras permitem alternar a unidade de exibição preferida."
+    }
+  ]
+}

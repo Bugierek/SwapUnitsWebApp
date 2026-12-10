@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de diferença de temperatura e referência",
+  "heroTagline": "Converta uma variação de temperatura entre °C, °F, K e °R.",
+  "description": "Uma diferença de temperatura é o tamanho de uma variação ou do intervalo entre duas temperaturas, não uma leitura. Para convertê-la, usa-se apenas o tamanho do grau, sem os deslocamentos das escalas de temperatura.",
+  "intro": "Um aumento de 10 °C é um aumento de 18 °F, embora uma leitura de 10 °C corresponda a 50 °F: as diferenças ignoram o deslocamento de 32 graus. Os graus Kelvin e Celsius têm o mesmo tamanho, assim como os graus Fahrenheit e Rankine. Todas as unidades abaixo são convertidas por meio do kelvin (ΔK); para leituras, use o conversor de temperatura.",
+  "quickTips": [
+    "Uma variação de 1 °C = uma variação de 1 K = uma variação de 1,8 °F.",
+    "Uma variação de 1 °F = 5/9 °C ≈ 0,5556 °C.",
+    "Uma oscilação de 20 °F equivale a cerca de 11,1 °C; um aumento de 5 K equivale a 9 °F."
+  ],
+  "useCases": [
+    "Engenheiros de climatização que convertem diferenças de temperatura de projeto entre °F e K.",
+    "Ler dados climáticos, como um aquecimento de 1,5 °C, que equivale a 2,7 °F.",
+    "Trabalhos de laboratório que informam taxas de aquecimento e tolerâncias em qualquer uma das escalas."
+  ],
+  "seo": {
+    "title": "Conversor de diferença de temperatura (Δ°C, Δ°F, K)",
+    "description": "Converta uma variação ou um intervalo de temperatura entre graus Celsius, Fahrenheit, kelvin e Rankine: um aumento de 10 °C é um aumento de 18 °F."
+  },
+  "faq": [
+    {
+      "question": "Por que um aumento de 10 °C é 18 °F e não 50 °F?",
+      "answer": "Converter uma leitura soma o deslocamento de 32 graus: 10 °C são 50 °F. Uma diferença não tem deslocamento, só o tamanho do grau: um grau Celsius equivale a 1,8 grau Fahrenheit, então um aumento de 10 °C é um aumento de 18 °F."
+    },
+    {
+      "question": "As diferenças em kelvin e em Celsius são iguais?",
+      "answer": "Sim. O kelvin e o grau Celsius têm o mesmo tamanho, então uma variação de 1 K é uma variação de 1 °C. Só os pontos zero são diferentes (0 °C = 273,15 K), e as diferenças não os usam."
+    }
+  ]
+}

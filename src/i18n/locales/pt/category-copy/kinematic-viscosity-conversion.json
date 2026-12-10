@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de viscosidade cinemática e referência",
+  "heroTagline": "Converta centistokes, mm²/s, stokes e m²/s.",
+  "description": "A viscosidade cinemática é a viscosidade dinâmica de um fluido dividida pela sua densidade: indica com que rapidez ele escoa sob o próprio peso. Esta página relaciona o metro quadrado por segundo do SI, o stokes e o centistokes do sistema CGS e as unidades baseadas no pé e na polegada.",
+  "intro": "As especificações de óleos e combustíveis dão a viscosidade cinemática em centistokes (cSt) ou milímetros quadrados por segundo (mm²/s), que têm o mesmo tamanho; os graus de viscosidade ISO recebem o nome do valor em cSt a 40 °C. Todas as unidades abaixo são convertidas por meio do metro quadrado por segundo (m²/s).",
+  "quickTips": [
+    "1 cSt = 1 mm²/s = 10⁻⁶ m²/s, e 1 St = 1 cm²/s = 100 cSt.",
+    "O óleo hidráulico ISO VG 46 tem cerca de 46 cSt a 40 °C.",
+    "1 ft²/s = 92 903,04 cSt exatamente."
+  ],
+  "useCases": [
+    "Equipes de manutenção escolhendo lubrificantes pelo grau de viscosidade ISO.",
+    "Engenheiros convertendo viscosidades de combustíveis e óleos entre cSt e m²/s.",
+    "Estudantes relacionando dados americanos em ft²/s com o SI."
+  ],
+  "seo": {
+    "title": "Conversor de viscosidade cinemática (cSt, mm²/s, St, m²/s)",
+    "description": "Converta viscosidade cinemática entre centistokes, milímetros quadrados por segundo, stokes, m²/s, ft²/s e in²/s, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "O centistokes é o mesmo que mm²/s?",
+      "answer": "Sim. 1 cSt = 1 mm²/s = 10⁻⁶ m²/s exatamente. Centistokes é o nome do sistema CGS; mm²/s é como o SI escreve a mesma unidade."
+    },
+    {
+      "question": "Como converto centipoise em centistokes?",
+      "answer": "Divida pela densidade em g/cm³: cSt = cP ÷ densidade. A água a 20 °C (cerca de 1,0 cP e 0,998 g/cm³) tem cerca de 1,0 cSt. A densidade depende do fluido e da sua temperatura, por isso esta página converte apenas unidades cinemáticas."
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de condutividade térmica e referência",
+  "heroTagline": "Converta W/(m·K), BTU/(h·ft·°F) e valores k de isolantes.",
+  "description": "A condutividade térmica (k ou λ) indica quão bem um material conduz calor: o fluxo de calor através de uma espessura unitária por unidade de área e de diferença de temperatura. Esta página relaciona o watt por metro kelvin do SI com as unidades baseadas no BTU e na caloria.",
+  "intro": "Os isolantes europeus trazem um valor lambda em W/(m·K) ou mW/(m·K); as fichas técnicas dos EUA informam um valor k em BTU·in/(h·ft²·°F), a condutividade de uma camada de 1 polegada. Todas as unidades abaixo são convertidas por meio do watt por metro kelvin (W/(m·K)); aqui, °F e °C são diferenças de temperatura.",
+  "quickTips": [
+    "1 W/(m·K) ≈ 6,9335 BTU·in/(h·ft²·°F) ≈ 0,5779 BTU/(h·ft·°F).",
+    "A lã mineral com 0,035 W/(m·K) (35 mW/(m·K)) tem um valor k de cerca de 0,24.",
+    "O valor R por polegada é 1 ÷ valor k: k = 0,24 dá cerca de R-4,2 por polegada."
+  ],
+  "useCases": [
+    "Construtores que comparam valores lambda europeus com valores k dos EUA.",
+    "Engenheiros que passam dados de materiais para W/(m·K) em cálculos de perda de calor.",
+    "Estudantes que convertem valores de manuais entre unidades BTU e SI."
+  ],
+  "seo": {
+    "title": "Conversor de condutividade térmica (W/mK, BTU/hr·ft·°F)",
+    "description": "Converta condutividade térmica entre W/(m·K), mW/(m·K), BTU/(h·ft·°F), BTU·in/(h·ft²·°F), kcal/(h·m·°C) e cal/(s·cm·°C)."
+  },
+  "faq": [
+    {
+      "question": "Por que o °F nessas unidades é uma diferença?",
+      "answer": "A condutividade térmica relaciona o fluxo de calor a uma diferença de temperatura através de um material, então °F e °C representam tamanhos de grau: uma diferença de 1 °C é 1 K, e uma diferença de 1 °F é 5/9 K. Não há deslocamento envolvido."
+    },
+    {
+      "question": "Qual é a diferença entre BTU/(h·ft·°F) e BTU·in/(h·ft²·°F)?",
+      "answer": "As duas são de condutividade térmica. A primeira usa a espessura em pés, a segunda em polegadas, então 1 BTU/(h·ft·°F) = 12 BTU·in/(h·ft²·°F). Os valores k de isolantes nos EUA usam a forma em polegadas."
+    }
+  ]
+}

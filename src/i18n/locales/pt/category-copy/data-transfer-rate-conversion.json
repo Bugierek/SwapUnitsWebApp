@@ -1,0 +1,34 @@
+{
+  "title": "Conversor de taxa de transferência de dados",
+  "heroTagline": "Compare a largura de banda de bits por segundo a gigabytes por segundo.",
+  "description": "Redes, barramentos de armazenamento e codecs escolhem cada um as suas unidades de taxa de dados. Este guia as coloca lado a lado e mostra como comparar a vazão de forma justa.",
+  "intro": "Bits por segundo predominam nas redes, enquanto bytes por segundo são comuns em armazenamento e utilitários do sistema operacional. Acompanhe os dois para não superestimar tempos de download nem subdimensionar links.",
+  "quickTips": [
+    "Divida Mbps por 8 para estimar MB/s. Multiplique MB/s por 8 para voltar a bits por segundo.",
+    "As velocidades de banda larga anunciadas estão em megabits. Os utilitários de transferência de arquivos costumam exibir megabytes por segundo.",
+    "Latência (ms) e vazão (Mbps) são independentes; uma banda alta não garante um tempo de resposta rápido."
+  ],
+  "useCases": [
+    "Engenheiros de rede comparando contratos de WAN expressos em Mbps com requisitos de aplicações escritos em MB/s.",
+    "Equipes de conteúdo estimando o tempo de upload de arquivos de mídia grandes.",
+    "Departamentos de TI verificando se as janelas de backup cabem na largura de banda disponível."
+  ],
+  "seo": {
+    "title": "Conversor de taxa de transferência de dados (bps, Mbps, MB/s, Gbps)",
+    "description": "Converta taxas de dados entre bits e bytes por segundo, de Kbps a Gbps. Entenda como a velocidade anunciada se compara à vazão real."
+  },
+  "faq": [
+    {
+      "question": "Por que os downloads são mais lentos do que o meu plano de internet?",
+      "answer": "Os planos anunciam megabits por segundo. Os downloads costumam aparecer em megabytes por segundo. Divida a velocidade do plano por 8 para estimar a velocidade máxima de download antes da sobrecarga dos protocolos."
+    },
+    {
+      "question": "Qual é a diferença prática entre Mbps e MB/s?",
+      "answer": "Megabits por segundo (Mbps) contam bits. Megabytes por segundo (MB/s) contam bytes. Como um byte tem oito bits, o valor em MB/s é numericamente menor, mas mede a movimentação real do tamanho dos arquivos."
+    },
+    {
+      "question": "Quando devo acompanhar Gbps em vez de Mbps?",
+      "answer": "Use Gbps para troncos de data center, armazenamento de alto desempenho ou links de backbone. Mbps continua sendo a norma em redes locais de escritório e conexões domésticas."
+    }
+  ]
+}

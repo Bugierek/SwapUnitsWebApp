@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de iluminância e referência",
+  "heroTagline": "Converta lux, quilolux e pés-vela para projetos de iluminação.",
+  "description": "A iluminância indica quanta luz incide sobre uma superfície. Esta página relaciona o lux, a unidade do SI, com o pé-vela usado na iluminação dos EUA.",
+  "intro": "As normas internacionais de iluminação usam o lux (lúmens por metro quadrado), e a iluminação e a fotografia nos EUA costumam usar pés-vela (lúmens por pé quadrado). Todas as unidades abaixo são convertidas por meio do lux (lx).",
+  "quickTips": [
+    "1 fc ≈ 10,7639 lx, e 1 lx ≈ 0,0929 fc.",
+    "Escritórios costumam ser iluminados com cerca de 300–500 lx, aproximadamente 30–50 fc.",
+    "A luz solar direta é da ordem de 100 000 lx, ou 100 klx."
+  ],
+  "useCases": [
+    "Projetistas de iluminação convertendo normas entre lux e pés-vela.",
+    "Fotógrafos e cultivadores lendo fotômetros em qualquer uma das unidades.",
+    "Gestores de instalações verificando os níveis de iluminação nos locais de trabalho."
+  ],
+  "seo": {
+    "title": "Conversor de iluminância (lux, pés-vela)",
+    "description": "Converta iluminância entre lux, quilolux e pés-vela, com fatores exatos a partir do lúmen por metro quadrado e por pé quadrado."
+  },
+  "faq": [
+    {
+      "question": "Qual é a diferença entre lux e lúmens?",
+      "answer": "Os lúmens medem a luz total que uma fonte emite; o lux mede quanto dela chega a cada metro quadrado. 1 000 lúmens distribuídos uniformemente sobre 10 m² dão 100 lx."
+    },
+    {
+      "question": "Por que um pé-vela equivale a cerca de 10,76 lux?",
+      "answer": "Um pé-vela é um lúmen por pé quadrado, e um metro quadrado tem cerca de 10,7639 pés quadrados, então um lúmen sobre um pé quadrado é 10,7639 vezes mais concentrado do que sobre um metro quadrado."
+    }
+  ]
+}

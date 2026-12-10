@@ -1,0 +1,34 @@
+{
+  "title": "Guia de conversão de energia",
+  "heroTagline": "Acompanhe joules, calorias, BTU e kWh no mesmo painel.",
+  "description": "Unidades de energia aparecem em monitores de atividade física, contas de luz e aquecimento industrial. Este guia deixa as relações claras para você conciliar relatórios em qualquer sistema.",
+  "intro": "Como a energia abrange tanto o trabalho mecânico quanto o calor, unidades antigas e modernas convivem. Use a tabela para relacionar todas elas ao joule e depois confira as conversões mais comuns da sua área.",
+  "quickTips": [
+    "1 quilowatt-hora equivale a 3,6 milhões de joules (3,6 MJ). Lembre-se disso ao comparar o consumo de eletricidade com o de gás natural ou óleo combustível.",
+    "As calorias impressas nos rótulos de alimentos são, na verdade, quilocalorias. Multiplique o valor em “Calorias” da tabela nutricional por 4,184 para converter em quilojoules.",
+    "O BTU (unidade térmica britânica) ainda é usado no dimensionamento de climatização: 12 000 BTU por hora equivalem a uma tonelada de refrigeração."
+  ],
+  "useCases": [
+    "Analistas de sustentabilidade convertendo contas de energia em uma métrica unificada de pegada de carbono.",
+    "Atletas comparando os mostradores de aparelhos de academia (geralmente em calorias) com metas científicas em joules.",
+    "Engenheiros mecânicos conciliando especificações de aquecedores dadas em BTU com sistemas elétricos projetados em kWh."
+  ],
+  "seo": {
+    "title": "Conversor de energia (joules, calorias, BTU, kWh)",
+    "description": "Converta energia entre joules, calorias, BTU e quilowatts-hora. Entenda quando cada unidade se aplica e como compará-las."
+  },
+  "faq": [
+    {
+      "question": "Por que alguns rótulos nutricionais escrevem Calorias com C maiúsculo?",
+      "answer": "Uma “Caloria” nutricional é uma quilocaloria: a energia necessária para elevar em 1 °C a temperatura de 1 quilograma de água. Os cientistas costumam escrever kcal, enquanto as embalagens simplificam para Caloria."
+    },
+    {
+      "question": "Quantos BTU há em um quilowatt-hora?",
+      "answer": "Um quilowatt-hora equivale a aproximadamente 3 412 BTU. Projetistas de climatização usam essa conversão ao comparar a eficiência do aquecimento elétrico e a gás."
+    },
+    {
+      "question": "Um joule é o mesmo que um newton-metro?",
+      "answer": "Sim. Um joule equivale ao trabalho realizado por uma força de um newton ao longo de um metro. É a unidade de energia do SI."
+    }
+  ]
+}

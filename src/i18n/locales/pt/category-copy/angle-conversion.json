@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de ângulos e referência",
+  "heroTagline": "Converta graus, radianos, grados, minutos de arco e milésimos para matemática, mapas e usinagem.",
+  "description": "Um ângulo mede a rotação entre duas direções. Esta página relaciona o grau, o radiano (a unidade do SI) e as outras unidades de ângulo usadas em topografia, astronomia e óptica.",
+  "intro": "Calculadoras e código trabalham em radianos, desenhos e mapas em graus, minutos e segundos, topógrafos em grados e a óptica militar em milésimos. Todas as unidades abaixo são convertidas por meio do radiano (rad); uma volta completa é 2π rad = 360° = 400 gon = 6 400 milésimos.",
+  "quickTips": [
+    "1 rad = 180/π ≈ 57,2958°, e 1° ≈ 0,0174533 rad.",
+    "1° = 60 minutos de arco = 3 600 segundos de arco, então 0,5° são 30 minutos de arco.",
+    "Um milésimo da OTAN é 1/6 400 de volta (0,05625°); um milésimo abrange cerca de 1 m a 1 000 m de distância."
+  ],
+  "useCases": [
+    "Programadores convertendo graus em radianos para funções trigonométricas.",
+    "Topógrafos e engenheiros trabalhando com grados ou com graus, minutos e segundos.",
+    "Atiradores e observadores lendo lunetas marcadas em milirradianos ou milésimos."
+  ],
+  "seo": {
+    "title": "Conversor de ângulos (graus, radianos, grados, milésimos)",
+    "description": "Converta ângulos entre graus, radianos, grados, minutos de arco, segundos de arco, voltas e milésimos, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Por que as calculadoras usam radianos?",
+      "answer": "Um radiano é o ângulo cujo arco tem o mesmo comprimento do raio, o que mantém o cálculo simples: a derivada de sen x é cos x somente quando x está em radianos. A maioria das linguagens de programação espera radianos em suas funções trigonométricas."
+    },
+    {
+      "question": "Qual é a diferença entre um milésimo e um milirradiano?",
+      "answer": "Um milirradiano é exatamente 0,001 rad, cerca de 6 283 por volta. O milésimo da OTAN arredonda isso para 6 400 por volta, então 1 milésimo = 2π/6 400 rad ≈ 0,98175 mrad. Lunetas de rifle marcadas MIL ou MRAD usam milirradianos."
+    }
+  ]
+}

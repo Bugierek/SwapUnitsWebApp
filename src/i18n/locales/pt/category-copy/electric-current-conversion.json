@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de corrente elétrica e referência",
+  "heroTagline": "Converta amperes, miliamperes, microamperes e quiloamperes.",
+  "description": "A corrente elétrica é a taxa com que a carga flui. Esta página converte entre o ampere do SI e seus múltiplos decimais, dos nanoamperes em sensores aos quiloamperes em sistemas de potência.",
+  "intro": "As especificações de aparelhos dão a corrente em miliamperes (mA), a fiação e os disjuntores em amperes (A), as correntes de fuga e de sensores em microamperes (µA) ou nanoamperes (nA), e as correntes de curto-circuito em quiloamperes (kA). Todas as unidades abaixo são convertidas por meio do ampere (A).",
+  "quickTips": [
+    "1 A = 1 000 mA, e 1 mA = 1 000 µA.",
+    "Um m minúsculo é mili e um M maiúsculo é mega: mA é um miliampere.",
+    "Corrente vezes tensão é potência: 2 A a 5 V são 10 W."
+  ],
+  "useCases": [
+    "Ler a corrente nominal de carregadores e portas USB em mA ou A.",
+    "Comparar o consumo de um circuito com a especificação de um fusível ou disjuntor.",
+    "Converter correntes de sensores e de fuga entre µA e nA."
+  ],
+  "seo": {
+    "title": "Conversor de corrente elétrica (A, mA, µA, kA)",
+    "description": "Converta corrente elétrica entre amperes, miliamperes, microamperes, nanoamperes e quiloamperes, com os fatores exatos dos prefixos do SI."
+  },
+  "faq": [
+    {
+      "question": "Quantos miliamperes há em um ampere?",
+      "answer": "1 A = 1 000 mA, então 0,5 A são 500 mA e 2 400 mA são 2,4 A."
+    },
+    {
+      "question": "O que é um ampere?",
+      "answer": "É a unidade de base do SI para a corrente elétrica. Desde 2019 é definido por meio da carga elementar, 1,602 176 634 × 10⁻¹⁹ C exatamente: um ampere é o fluxo de cerca de 6,241 509 × 10¹⁸ cargas elementares por segundo."
+    }
+  ]
+}

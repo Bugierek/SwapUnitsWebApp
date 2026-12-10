@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import fr from '@/i18n/locales/fr';
 import pl from '@/i18n/locales/pl';
+import pt from '@/i18n/locales/pt';
 import { localizeNumberText, toDisplayInput, toInputValue } from '@/i18n/numbers';
 import { foldDiacritics, setFinderLocale } from '@/lib/finder-locale';
 import { buildFinderLocale } from '@/lib/finder-locale-build';
@@ -126,6 +127,38 @@ describe('the finder in French', () => {
     expect(firstRow('5 kilogrammes en livres')).toBe('Mass:kg:lb');
     expect(firstRow('100 livres sterling en euros')).toBe('Currency:GBP:EUR');
     expect(firstRow('100 watts en chevaux')).toBe('Power:W:PS');
+  });
+});
+
+describe('the finder in Portuguese', () => {
+  beforeEach(() => setFinderLocale(buildFinderLocale(pt)));
+  afterEach(() => setFinderLocale(null));
+
+  it.each([
+    ['5 kg para lb', '5 kg -> lb [Mass]'],
+    ['5 kg em lb', '5 kg -> lb [Mass]'],
+    ['5 quilos para libras', '5 kg -> lb [Mass]'],
+    ['converter 10 polegadas para cm', '10 in -> cm [Length]'],
+    ['quanto é 5 pés em metros', '5 ft -> m [Length]'],
+    ['de kg para lb', '1 kg -> lb [Mass]'],
+    ['30 milhas por galão para km/l', '30 MPG (US) -> km/L [Fuel Economy]'],
+    ['5 graus Celsius para Fahrenheit', '5 °C -> °F [Temperature]'],
+    ['100 cv para kW', '100 PS -> kW [Power]'],
+    ['5 calorias para kJ', '5 kcal -> kJ [Energy]'],
+    ['1 aceleração da gravidade para m/s²', '1 g₀ -> m/s² [Acceleration]'],
+    ['5 libras esterlinas para reais', '5 GBP -> BRL [Currency]'],
+    ['2 xícaras para ml', '2 cup -> mL [Volume]'],
+    ['3 anos para dias', '3 a -> d [Time]'],
+    ['5 pés 7 polegadas', '5.583333333333333 ft -> m [Length]'],
+    ['comprimento', 'category Length'],
+    ['5 kg to lb', '5 kg -> lb [Mass]'],
+  ])('reads %s', (query, expected) => {
+    expect(read(query)).toBe(expected);
+  });
+
+  it('reads a decimal comma and space-grouped thousands', () => {
+    expect(read('1,5 m para pés')).toBe('1.5 m -> ft [Length]');
+    expect(read('1 234,5 g para kg')).toBe('1234.5 g -> kg [Mass]');
   });
 });
 

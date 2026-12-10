@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de frequência e referência",
+  "heroTagline": "Converta hertz, quilohertz, megahertz, gigahertz e rpm.",
+  "description": "A frequência é o número de ciclos por segundo. Esta página relaciona o hertz, seus múltiplos decimais e as rotações por minuto.",
+  "intro": "O áudio é expresso em Hz e kHz, o rádio em kHz e MHz, processadores e Wi-Fi em GHz, e máquinas rotativas em rpm. Todas as unidades abaixo são convertidas por meio do hertz (Hz), um ciclo por segundo.",
+  "quickTips": [
+    "1 kHz = 1 000 Hz, 1 MHz = 1 000 kHz, 1 GHz = 1 000 MHz.",
+    "Divida rpm por 60 para obter Hz: 3 000 rpm são 50 Hz.",
+    "As rádios FM transmitem entre cerca de 88 e 108 MHz; o Wi-Fi usa faixas próximas de 2,4 GHz e 5 GHz."
+  ],
+  "useCases": [
+    "Músicos e engenheiros de áudio convertendo entre Hz e kHz.",
+    "Radioamadores lendo frequências em kHz, MHz ou GHz.",
+    "Técnicos relacionando o rpm de motores com a frequência da rede elétrica (50 ou 60 Hz)."
+  ],
+  "seo": {
+    "title": "Conversor de frequência (Hz, kHz, MHz, GHz, rpm)",
+    "description": "Converta frequência entre hertz, quilohertz, megahertz, gigahertz, terahertz e rpm, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Como converto rpm em Hz?",
+      "answer": "Divida por 60: uma rotação por minuto é 1/60 de ciclo por segundo. 1 500 rpm são 25 Hz, e 50 Hz são 3 000 rpm."
+    },
+    {
+      "question": "Qual é a diferença entre frequência e velocidade angular?",
+      "answer": "A frequência conta ciclos por segundo (Hz). A velocidade angular mede o ângulo percorrido por segundo (rad/s); um ciclo é 2π rad, então 1 Hz corresponde a 2π rad/s."
+    }
+  ]
+}

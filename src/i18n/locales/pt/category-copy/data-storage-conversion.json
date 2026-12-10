@@ -1,0 +1,34 @@
+{
+  "title": "Biblioteca de conversão de armazenamento de dados",
+  "heroTagline": "Converta bytes, quilobytes, megabytes e terabytes com precisão, em decimal ou binário.",
+  "description": "Fabricantes de armazenamento e sistemas operacionais alternam entre unidades decimais (potências de 10) e binárias (potências de 2). Esta referência explica os dois sistemas para que os relatórios de capacidade parem de divergir.",
+  "intro": "Discos rígidos, SSDs, módulos de memória e sistemas de arquivos seguem convenções diferentes. A tabela mostra as unidades decimais (kB, MB, GB) ao lado das versões binárias (KiB, MiB, GiB), para você saber quanto espaço realmente tem.",
+  "quickTips": [
+    "Os fabricantes anunciam gigabytes decimais (1 GB = 1 000 000 000 bytes). Os sistemas operacionais costumam informar gibibytes binários (1 GiB = 1 073 741 824 bytes).",
+    "Ao dimensionar a RAM, use unidades binárias (MiB, GiB), que correspondem à forma como as CPUs endereçam a memória.",
+    "Divida por 1 024 (e não por 1 000) ao passar de uma unidade com prefixo binário para outra."
+  ],
+  "useCases": [
+    "Equipes de TI conciliando a capacidade de armazenamento anunciada com o uso de disco informado pelo sistema operacional.",
+    "Desenvolvedores dimensionando caches, logs e uploads em unidades consistentes entre serviços.",
+    "Consumidores comparando planos de armazenamento em nuvem que misturam terabytes e gibibytes."
+  ],
+  "seo": {
+    "title": "Conversor de armazenamento de dados (KB, MB, GB, TB, GiB)",
+    "description": "Converta tamanhos de armazenamento digital com segurança. Entenda a diferença entre unidades decimais e binárias e use sempre o fator certo."
+  },
+  "faq": [
+    {
+      "question": "Por que meu computador mostra menos espaço do que o anunciado?",
+      "answer": "Os fabricantes usam unidades decimais, então um disco de 1 TB tem 1 000 000 000 000 bytes. Os sistemas operacionais costumam dividir por 1 073 741 824 para informar gibibytes (GiB), o que resulta em um número menor."
+    },
+    {
+      "question": "Qual é a diferença entre MB e MiB?",
+      "answer": "Um MB (megabyte) equivale a 1 000 000 bytes. Um MiB (mebibyte) equivale a 1 048 576 bytes. Desenvolvedores de software preferem o MiB para evitar ambiguidade nos cálculos de tamanho de memória."
+    },
+    {
+      "question": "Quantos gigabytes há em um terabyte?",
+      "answer": "Em termos decimais, 1 TB equivale a 1 000 GB. Em termos binários, 1 TiB equivale a 1 024 GiB. Verifique qual prefixo a sua ferramenta exibe antes de converter."
+    }
+  ]
+}

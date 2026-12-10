@@ -1,0 +1,38 @@
+{
+  "title": "Guia rápido de conversão de pressão",
+  "heroTagline": "Converta quilopascals, bar, psi, milibares e polegadas de mercúrio sem refazer as contas do zero.",
+  "description": "As unidades de pressão vão da engenharia mecânica à meteorologia e ao mergulho. Esta página mostra como elas se relacionam e quando cada uma aparece na prática.",
+  "intro": "Como a pressão é força dividida por área, os sistemas de unidades variam bastante. Use a tabela para comparar leituras de manômetros, boletins meteorológicos ou equipamentos hidráulicos.",
+  "quickTips": [
+    "1 atmosfera (atm) equivale a 101,325 quilopascals (kPa) e a 14,6959 psi, números úteis para conferências rápidas de cabeça.",
+    "No mergulho, a pressão aumenta cerca de 1 atm a cada 10 metros (33 pés) de água do mar.",
+    "Fique atento se uma especificação usa pressão manométrica (relativa à ambiente) ou pressão absoluta."
+  ],
+  "useCases": [
+    "Engenheiros mecânicos que conferem especificações de sistemas pneumáticos que misturam psi e bar.",
+    "Meteorologistas que convertem boletins em hectopascals para polegadas de mercúrio em transmissões ao público.",
+    "Instrutores de mergulho que ensinam como a pressão do gás respirado muda com a profundidade."
+  ],
+  "seo": {
+    "title": "Conversor de pressão (kPa, bar, psi, mmHg, inHg)",
+    "description": "Compare unidades de pressão com conversões rápidas, tabelas e orientações sobre quando usar kPa, bar, atm, psi, hPa, mmHg ou inHg."
+  },
+  "faq": [
+    {
+      "question": "Por que os calibradores de pneus usam psi em alguns países e kPa em outros?",
+      "answer": "O psi é comum nos EUA, enquanto o Canadá, a Europa e muitos países da Ásia-Pacífico usam quilopascals. Todo pneu moderno traz as duas unidades na lateral, então sempre dá para conferir."
+    },
+    {
+      "question": "Como comparar pressão manométrica com pressão absoluta?",
+      "answer": "A pressão absoluta é igual à pressão manométrica mais a pressão atmosférica. Some cerca de 101,3 kPa (ou 14,7 psi) para converter leituras manométricas em valores absolutos ao nível do mar."
+    },
+    {
+      "question": "Para que serve o bar?",
+      "answer": "O bar é prático na hidráulica industrial porque fica próximo dos valores da pressão atmosférica. Muitas bombas, compressores e instrumentos de mergulho europeus informam bar junto com psi ou kPa."
+    },
+    {
+      "question": "hPa e mbar são a mesma coisa? E mmHg e Torr?",
+      "answer": "Um hectopascal é exatamente um milibar (100 Pa); os mapas meteorológicos usam qualquer um dos dois. O torr é exatamente 1/760 de uma atmosfera padrão, enquanto o milímetro de mercúrio convencional equivale a 133,322387415 Pa, então os dois diferem em cerca de uma parte em sete milhões. A pressão padrão ao nível do mar é 1 013,25 hPa, 29,92 inHg ou 760 mmHg."
+    }
+  ]
+}

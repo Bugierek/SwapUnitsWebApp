@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de fluxo de calor e referência",
+  "heroTagline": "Converta W/m², kW/m², BTU/(h·ft²) e outras unidades de fluxo de calor.",
+  "description": "O fluxo de calor é a taxa de transferência de calor através de uma unidade de área, e a irradiância é a mesma grandeza para a luz e a radiação solar. Esta página relaciona os watts por metro quadrado com as unidades baseadas no BTU e na caloria.",
+  "intro": "Valores de energia solar e de segurança contra incêndio usam W/m² e kW/m², as cargas de aquecimento e refrigeração nos EUA usam BTU por hora por pé quadrado, e a literatura europeia mais antiga usa kcal/(h·m²). Todas as unidades abaixo são convertidas por meio do watt por metro quadrado (W/m²); o BTU é o BTU da Tabela Internacional, e a caloria, a termoquímica (4,184 J).",
+  "quickTips": [
+    "1 BTU/(h·ft²) ≈ 3,1546 W/m², e 1 W/m² ≈ 0,3170 BTU/(h·ft²).",
+    "Os painéis solares são especificados para uma irradiância de 1 000 W/m², cerca de 317 BTU/(h·ft²).",
+    "1 kcal/(h·m²) ≈ 1,1622 W/m²."
+  ],
+  "useCases": [
+    "Projetistas de energia solar convertendo a irradiância entre W/m² e BTU/(h·ft²).",
+    "Engenheiros de segurança contra incêndio lendo limites de calor radiante em kW/m².",
+    "Engenheiros de climatização comparando cargas térmicas por área de piso."
+  ],
+  "seo": {
+    "title": "Conversor de fluxo de calor (W/m², BTU/(h·ft²), kW/m²)",
+    "description": "Converta fluxo de calor e irradiância entre W/m², kW/m², W/cm², BTU por hora pé quadrado, kcal/(h·m²) e cal/(s·cm²)."
+  },
+  "faq": [
+    {
+      "question": "Irradiância é o mesmo que fluxo de calor?",
+      "answer": "As duas têm a mesma unidade, potência por área. Irradiância é o termo usado para a luz e a radiação solar que chegam a uma superfície; fluxo de calor abrange a transferência de calor por qualquer meio. Ambas são convertidas da mesma forma."
+    },
+    {
+      "question": "Quantos W/m² equivalem a 1 BTU por hora por pé quadrado?",
+      "answer": "Cerca de 3,1546 W/m²: um BTU da Tabela Internacional (1 055,05585262 J) por hora (3 600 s) através de um pé quadrado (0,09290304 m²)."
+    }
+  ]
+}

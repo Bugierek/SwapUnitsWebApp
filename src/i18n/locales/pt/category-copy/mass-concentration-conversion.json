@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de concentração mássica (mg/dL, mg/L, g/L)",
+  "heroTagline": "Converta mg/dL, mg/L, g/dL, g/L, µg/L e ng/mL.",
+  "description": "Concentração mássica é a massa de uma substância dissolvida por volume de solução. Laudos de laboratório, análises de água e níveis de medicamentos usam cada um suas próprias unidades; esta página converte entre elas.",
+  "intro": "Laudos de laboratório dos EUA informam muitos resultados em miligramas por decilitro (mg/dL) ou gramas por decilitro (g/dL); boa parte do mundo usa g/L ou mg/L; análises de água usam mg/L e µg/L; níveis de medicamentos e hormônios usam ng/mL. 1 ng/mL é o mesmo que 1 µg/L. Todas as unidades abaixo são convertidas por meio do grama por litro (g/L).",
+  "quickTips": [
+    "1 g/dL = 10 g/L, e 1 mg/dL = 10 mg/L.",
+    "1 g/L = 1 000 mg/L, e 1 ng/mL = 1 µg/L.",
+    "Passar de mg/dL para mmol/L exige a massa molar: mmol/L é uma concentração molar."
+  ],
+  "useCases": [
+    "Converter resultados de exames entre as unidades dos EUA (mg/dL, g/dL) e as do padrão SI (mg/L, g/L).",
+    "Ler limites de qualidade da água em mg/L e µg/L.",
+    "Converter níveis de medicamentos e hormônios em ng/mL."
+  ],
+  "seo": {
+    "title": "Conversor de mg/dL para mg/L (concentração mássica)",
+    "description": "Converta concentração mássica entre mg/dL, mg/L, g/dL, g/L, µg/L e ng/mL."
+  },
+  "faq": [
+    {
+      "question": "Como converter mg/dL em mg/L?",
+      "answer": "Multiplique por 10, porque um decilitro é 0,1 L: 90 mg/dL equivalem a 900 mg/L. Divida mg/L por 10 para obter mg/dL."
+    },
+    {
+      "question": "Qual é a diferença entre concentração mássica e densidade?",
+      "answer": "As duas são massa por volume (kg/m³), mas a densidade é a massa do próprio material, enquanto a concentração mássica é a massa de uma substância dissolvida nele."
+    }
+  ]
+}

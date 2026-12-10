@@ -1,0 +1,30 @@
+{
+  "title": "Conversor de vazão mássica e referência",
+  "heroTagline": "Converta kg/h, kg/s, lb/h, toneladas por hora e gramas por segundo.",
+  "description": "Vazão mássica é a massa de material que passa por unidade de tempo. Esta página relaciona as unidades métricas e as baseadas na libra usadas para vapor, combustível, ar e materiais a granel.",
+  "intro": "Plantas industriais especificam vapor e combustível em kg/h ou lb/h; correias transportadoras e britadores, em toneladas por hora; e os sensores de fluxo de ar dos motores, em gramas por segundo. Todas as unidades abaixo são convertidas por meio do quilograma por segundo (kg/s); 1 lb equivale exatamente a 0,45359237 kg.",
+  "quickTips": [
+    "1 kg/h ≈ 2,20462 lb/h, e 1 lb/h = 0,45359237 kg/h.",
+    "1 t/h = 1 000 kg/h ≈ 0,2778 kg/s.",
+    "O sensor de massa de ar (MAF) de um carro mede em g/s: 20 g/s equivalem a 72 kg/h."
+  ],
+  "useCases": [
+    "Engenheiros de processo que convertem a capacidade de vapor de caldeiras entre kg/h e lb/h.",
+    "Operadores de planta que leem a produção de correias transportadoras em toneladas por hora.",
+    "Mecânicos que interpretam leituras do sensor de massa de ar em gramas por segundo."
+  ],
+  "seo": {
+    "title": "Conversor de vazão mássica (kg/h, lb/h, t/h, g/s)",
+    "description": "Converta vazão mássica entre quilogramas por hora, quilogramas por segundo, libras por hora, toneladas por hora e gramas por segundo, com fatores exatos."
+  },
+  "faq": [
+    {
+      "question": "Qual é a diferença entre vazão mássica e vazão volumétrica?",
+      "answer": "A vazão mássica conta quilogramas por unidade de tempo; a vazão volumétrica conta metros cúbicos ou litros. Converter uma na outra exige a densidade do fluido, que muda com a temperatura e a pressão, por isso esta página converte apenas unidades de vazão mássica."
+    },
+    {
+      "question": "O que é uma tonelada por hora?",
+      "answer": "Uma tonelada métrica (1 000 kg) por hora, cerca de 0,2778 kg/s ou 2 204,6 lb/h. É a unidade usual para correias transportadoras, britadores e movimentação de materiais a granel."
+    }
+  ]
+}
