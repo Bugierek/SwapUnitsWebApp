@@ -6,9 +6,9 @@ import { isPositive } from './format';
 // three-phase circuit carries √3 times that for its line-to-line voltage (MSU Tech Note 226).
 
 // What a calculator shows when it can't give an answer.
-export type Refusal = { ok: false; message: string };
-// The message is a msg() literal: the calculators show it translated.
-export const refuse = (message: string): Refusal => ({ ok: false, message });
+export type Refusal = { ok: false; message: string; vars?: Record<string, string> };
+// The message is a msg() literal: the calculators show it translated, with its vars filled in.
+export const refuse = (message: string, vars?: Record<string, string>): Refusal => ({ ok: false, message, vars });
 
 // For inputs known to be valid (the pages' worked examples, tests): the answer, or a thrown error.
 export const expectAnswer = <T extends { ok: true }>(result: T | Refusal): T => {

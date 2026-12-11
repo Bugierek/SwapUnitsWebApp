@@ -30,6 +30,9 @@ export const formatPlain = (value: number, significantDigits = 4): string => {
   return formatter.format(value);
 };
 
+/** An amount of money with two decimals, "1,250.00" (no currency sign). */
+export const formatMoney = (value: number): string => value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 // "4.7 kΩ". `prefixes` (smallest first) limits which ones are used, resistors aren't written in
 // nΩ; a value outside them keeps the nearest one ("0.47 Ω" when milli isn't allowed).
 export const formatWithPrefix = (

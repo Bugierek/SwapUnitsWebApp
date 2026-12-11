@@ -18,7 +18,8 @@ import {
 import { useLocale } from "@/i18n/locale-provider"
 import { capitalize } from "@/i18n/unit-names"
 
-export type CalendarProps = DayPickerProps
+// fromYear/toYear bound the year menu: by default 1999 (the first ECB rates) to this year.
+export type CalendarProps = DayPickerProps & { fromYear?: number; toYear?: number }
 
 interface CustomCaptionProps extends CaptionProps {
   fromYear: number
@@ -116,10 +117,10 @@ function Calendar({
   className,
   classNames,
   showOutsideDays = true,
+  fromYear = 1999,
+  toYear = new Date().getFullYear(),
   ...props
 }: CalendarProps) {
-  const fromYear = 1999
-  const toYear = new Date().getFullYear()
   const { bundle, t } = useLocale()
   
   return (

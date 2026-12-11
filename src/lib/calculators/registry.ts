@@ -10,6 +10,7 @@ export const CALCULATORS_PATH = '/calculators';
 // The groups the index page and the homepage list them under, in this order.
 export const CALCULATOR_GROUPS = [
   { key: 'everyday', name: msg('Everyday') },
+  { key: 'time', name: msg('Time and date') },
   { key: 'home', name: msg('Home and building') },
   { key: 'electrical', name: msg('Electrical') },
 ] as const;
@@ -23,6 +24,42 @@ const DETAILS = {
     summary: msg('Feet and inches to centimeters and back, with how the height compares with US adults.'),
     categories: ['Length'],
     group: 'everyday',
+  },
+  time: {
+    title: msg('Time calculator'),
+    summary: msg('Add and subtract hours, minutes and seconds, find the time between two clock times, or add time to a clock time.'),
+    categories: ['Time'],
+    group: 'time',
+  },
+  hours: {
+    title: msg('Hours calculator (time card)'),
+    summary: msg('Hours worked from clock-in and clock-out times for each day of a week, less breaks, with overtime past 40 hours and pay.'),
+    categories: ['Time'],
+    group: 'time',
+  },
+  date: {
+    title: msg('Date calculator'),
+    summary: msg('Add or subtract days, weeks, months and years from a date, and see the weekday it lands on.'),
+    categories: ['Time'],
+    group: 'time',
+  },
+  'days-between-dates': {
+    title: msg('Days between dates'),
+    summary: msg('The number of days, weeks, months and years from one date to another.'),
+    categories: ['Time'],
+    group: 'time',
+  },
+  age: {
+    title: msg('Age calculator'),
+    summary: msg('Age in years, months and days on any date, with the total in months, weeks and days and the next birthday.'),
+    categories: ['Time'],
+    group: 'time',
+  },
+  'business-days': {
+    title: msg('Business days calculator'),
+    summary: msg('Working days between two dates, or the date a number of business days away, skipping weekends and the public holidays of the country you choose.'),
+    categories: ['Time'],
+    group: 'time',
   },
   concrete: {
     title: msg('Concrete calculator'),

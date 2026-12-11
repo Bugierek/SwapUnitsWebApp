@@ -3,7 +3,7 @@ import Link from '@/i18n/link';
 
 import { N, T } from '@/i18n/components';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { LINK_CLASS } from '@/components/calculators/calculator-page';
+import { LINK_CLASS, Strong } from '@/components/calculators/calculator-page';
 import { msg } from '@/i18n/translate';
 import { formatPlain } from '@/lib/calculators/format';
 import {
@@ -21,12 +21,6 @@ import {
 
 // Pieces the height converter's pages share: the working, how a height compares with US adults,
 // tables of heights that link to their pages and the FAQ answers.
-
-export const Strong = ({ children }: { children: string }) => (
-  <span className="font-semibold text-foreground">
-    <N>{children}</N>
-  </span>
-);
 
 // Feet and inches to centimetres, step by step.
 export function FeetWorking({ feet, inches }: { feet: number; inches: number }) {

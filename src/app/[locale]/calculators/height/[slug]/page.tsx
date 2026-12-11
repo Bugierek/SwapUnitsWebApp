@@ -6,7 +6,7 @@ import { N, T } from '@/i18n/components';
 import { pageMetadata } from '@/i18n/metadata';
 import { getI18n, localeParam } from '@/i18n/server';
 import { msg } from '@/i18n/translate';
-import { CalculatorPage, CalculatorSection, PageSection } from '@/components/calculators/calculator-page';
+import { CalculatorPage, CalculatorSection, PageSection, Strong } from '@/components/calculators/calculator-page';
 import { HeightCalculator } from '@/components/calculators/height-calculator';
 import {
   AverageHeights,
@@ -16,7 +16,6 @@ import {
   FeetWorking,
   HeightComparison,
   HeightTable,
-  Strong,
   cmRow,
   feetRow,
 } from '@/components/calculators/height-sections';

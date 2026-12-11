@@ -39,6 +39,9 @@ export const LOCALE_INFO: Record<Locale, LocaleInfo> = {
   pt: { name: 'Português', intlLocale: 'pt-BR', decimalComma: true, ogLocale: 'pt_BR', indexed: true, suggestion: { text: 'Esta página está disponível em português.', action: 'Abrir', dismiss: 'Fechar' } },
 };
 
+/** The country of a language's number and date formats (en-US: US, pt-BR: BR): its flag and its holidays. */
+export const localeCountry = (locale: Locale): string => LOCALE_INFO[locale].intlLocale.split('-')[1];
+
 export const isLocale = (value: unknown): value is Locale =>
   typeof value === 'string' && (LOCALES as readonly string[]).includes(value);
 
