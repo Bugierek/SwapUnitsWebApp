@@ -57,7 +57,7 @@ const DETAILS = {
   },
   'business-days': {
     title: msg('Business days calculator'),
-    summary: msg('Working days between two dates, or the date a number of business days away, skipping weekends and US federal holidays.'),
+    summary: msg('Working days between two dates, or the date a number of business days away, skipping weekends and the public holidays of the country you choose.'),
     categories: ['Time'],
     group: 'time',
   },

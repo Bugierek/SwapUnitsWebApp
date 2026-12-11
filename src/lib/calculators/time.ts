@@ -1,52 +1,26 @@
 import { msg } from '@/i18n/translate';
+import { addDays, daysInMonth, MS_PER_DAY, toDayNumber, weekdayOf, type CalendarDate, type Weekday } from './calendar';
 import { refuse, type Refusal } from './electrical';
 
-// Dates and clock times for the time and date calculators. Dates are calendar dates in the
-// Gregorian calendar, counted as whole days (day numbers from 1 January 1970, as Date.UTC counts
-// them), so no time zone or daylight saving change moves them. Clock times are seconds since
+export { fromDayNumber, isLeapYear, toDayNumber, weekdayOf, type CalendarDate, type Weekday } from './calendar';
+
+// Dates and clock times for the time and date calculators. Dates are calendar dates (calendar.ts:
+// whole days, so no time zone or daylight saving change moves them). Clock times are seconds since
 // midnight. A minute is 60 s, an hour 3,600 s and a day 86,400 s (SI Brochure, Table 8); a week
-// is 7 days. The leap-year rule is the US Naval Observatory's; the overtime rule the US Department
-// of Labor's (FLSA: over 40 hours in a workweek, at not less than one and a half times the
-// rate); the holidays 5 U.S.C. 6103, with Executive Order 11582's Sunday rule.
+// is 7 days. The overtime rule is the US Department of Labor's (FLSA: over 40 hours in a workweek,
+// at not less than one and a half times the rate). Business days are in business-days.ts.
 
 export const SECONDS_PER_MINUTE = 60;
 export const SECONDS_PER_HOUR = 3600;
 export const SECONDS_PER_DAY = 86_400;
-const DAYS_PER_WEEK = 7;
-const MS_PER_DAY = SECONDS_PER_DAY * 1000;
+export const DAYS_PER_WEEK = 7;
 
 const MIN_YEAR = 1;
 const MAX_YEAR = 9999;
 
-export type CalendarDate = { year: number; month: number; day: number };
-/** 0 is Sunday, 6 Saturday (as Date.getUTCDay). */
-export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
 // ——— The calendar ———
 
-/** Divisible by 4, except century years not divisible by 400: 1900 and 2100 aren't leap years, 2000 is. */
-export const isLeapYear = (year: number): boolean => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-
-const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-const daysInMonth = (year: number, month: number): number => (month === 2 && isLeapYear(year) ? 29 : MONTH_DAYS[month - 1]);
-
-/** Days since 1 January 1970 (negative before it). */
-export const toDayNumber = ({ year, month, day }: CalendarDate): number => {
-  const date = new Date(0);
-  date.setUTCFullYear(year, month - 1, day);
-  return Math.round(date.getTime() / MS_PER_DAY);
-};
-
-export const fromDayNumber = (dayNumber: number): CalendarDate => {
-  const date = new Date(dayNumber * MS_PER_DAY);
-  return { year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() };
-};
-
-// Day 0, 1 January 1970, was a Thursday.
-const weekdayOfDay = (dayNumber: number): Weekday => ((((dayNumber + 4) % 7) + 7) % 7) as Weekday;
-export const weekdayOf = (date: CalendarDate): Weekday => weekdayOfDay(toDayNumber(date));
-
-const inRange = (date: CalendarDate) => date.year >= MIN_YEAR && date.year <= MAX_YEAR;
+export const inRange = (date: CalendarDate) => date.year >= MIN_YEAR && date.year <= MAX_YEAR;
 
 /** "2026-12-10", as a date field gives it; null for anything else or a day the month doesn't have. */
 export const parseIsoDate = (text: string): CalendarDate | null => {
@@ -75,8 +49,6 @@ export const addMonths = (date: CalendarDate, months: number): { date: CalendarD
   const lastDay = daysInMonth(year, month);
   return { date: { year, month, day: Math.min(date.day, lastDay) }, clamped: date.day > lastDay };
 };
-
-const addDays = (date: CalendarDate, days: number): CalendarDate => fromDayNumber(toDayNumber(date) + days);
 
 /** Whole years, months and days from `start` to a later `end`, counting months as addMonths does. */
 const calendarDifference = (start: CalendarDate, end: CalendarDate): { years: number; months: number; days: number; totalMonths: number } => {
@@ -182,182 +154,6 @@ export function age(birth: CalendarDate | null, on: CalendarDate | null): AgeRes
     daysToBirthday: toDayNumber(nextBirthday) - toDayNumber(on),
     nextAge,
   };
-}
-
-// ——— Business days ———
-
-/** The legal public holidays apply from 1986, when the Birthday of Martin Luther King, Jr. took effect. */
-const HOLIDAYS_FROM_YEAR = 1986;
-/** Juneteenth National Independence Day was added on 17 June 2021 (Pub. L. 117–17). */
-const JUNETEENTH_FROM_YEAR = 2021;
-
-export type HolidayKey =
-  | 'new-year'
-  | 'mlk'
-  | 'washington'
-  | 'memorial'
-  | 'juneteenth'
-  | 'independence'
-  | 'labor'
-  | 'columbus'
-  | 'veterans'
-  | 'thanksgiving'
-  | 'christmas';
-
-export const HOLIDAY_NAMES: Record<HolidayKey, string> = {
-  'new-year': msg("New Year's Day"),
-  mlk: msg('Birthday of Martin Luther King, Jr.'),
-  washington: msg("Washington's Birthday"),
-  memorial: msg('Memorial Day'),
-  juneteenth: msg('Juneteenth National Independence Day'),
-  independence: msg('Independence Day'),
-  labor: msg('Labor Day'),
-  columbus: msg('Columbus Day'),
-  veterans: msg('Veterans Day'),
-  thanksgiving: msg('Thanksgiving Day'),
-  christmas: msg('Christmas Day'),
-};
-
-/** The `n`th `weekday` of a month (n = -1: the last). */
-const nthWeekday = (year: number, month: number, weekday: Weekday, n: number): CalendarDate => {
-  if (n > 0) {
-    const first = weekdayOf({ year, month, day: 1 });
-    return { year, month, day: 1 + ((weekday - first + 7) % 7) + (n - 1) * 7 };
-  }
-  const lastDay = daysInMonth(year, month);
-  const last = weekdayOf({ year, month, day: lastDay });
-  return { year, month, day: lastDay - ((last - weekday + 7) % 7) };
-};
-
-export type Holiday = { key: HolidayKey; date: CalendarDate; observed: CalendarDate };
-
-/**
- * The legal public holidays of 5 U.S.C. 6103 in `year`, each with the day it's observed: a holiday
- * on a Saturday on the Friday before, one on a Sunday on the Monday after. Empty before 1986.
- */
-export function usFederalHolidays(year: number): Holiday[] {
-  if (year < HOLIDAYS_FROM_YEAR) return [];
-  const MONDAY = 1;
-  const THURSDAY = 4;
-  const dates: Array<[HolidayKey, CalendarDate]> = [
-    ['new-year', { year, month: 1, day: 1 }],
-    ['mlk', nthWeekday(year, 1, MONDAY, 3)],
-    ['washington', nthWeekday(year, 2, MONDAY, 3)],
-    ['memorial', nthWeekday(year, 5, MONDAY, -1)],
-    ...(year >= JUNETEENTH_FROM_YEAR ? ([['juneteenth', { year, month: 6, day: 19 }]] as Array<[HolidayKey, CalendarDate]>) : []),
-    ['independence', { year, month: 7, day: 4 }],
-    ['labor', nthWeekday(year, 9, MONDAY, 1)],
-    ['columbus', nthWeekday(year, 10, MONDAY, 2)],
-    ['veterans', { year, month: 11, day: 11 }],
-    ['thanksgiving', nthWeekday(year, 11, THURSDAY, 4)],
-    ['christmas', { year, month: 12, day: 25 }],
-  ];
-  return dates.map(([key, date]) => {
-    const weekday = weekdayOf(date);
-    const observed = weekday === 6 ? addDays(date, -1) : weekday === 0 ? addDays(date, 1) : date;
-    return { key, date, observed };
-  });
-}
-
-/** Observed holidays (all on weekdays) by day number, for the years around a range. */
-const holidaysByDay = (fromYear: number, toYear: number): Map<number, Holiday> => {
-  const map = new Map<number, Holiday>();
-  for (let year = fromYear - 1; year <= toYear + 1; year += 1) {
-    usFederalHolidays(year).forEach((holiday) => map.set(toDayNumber(holiday.observed), holiday));
-  }
-  return map;
-};
-
-const isWeekend = (dayNumber: number) => {
-  const weekday = weekdayOfDay(dayNumber);
-  return weekday === 0 || weekday === 6;
-};
-
-/** Monday to Friday among the days numbered first..last (inclusive). */
-const weekdaysBetween = (first: number, last: number): number => {
-  if (last < first) return 0;
-  const total = last - first + 1;
-  let count = Math.floor(total / DAYS_PER_WEEK) * 5;
-  for (let day = first + Math.floor(total / DAYS_PER_WEEK) * DAYS_PER_WEEK; day <= last; day += 1) {
-    if (!isWeekend(day)) count += 1;
-  }
-  return count;
-};
-
-const holidayRefusal = (from: CalendarDate, to: CalendarDate, skipHolidays: boolean): Refusal | null =>
-  skipHolidays && (from.year < HOLIDAYS_FROM_YEAR || to.year < HOLIDAYS_FROM_YEAR)
-    ? refuse(msg('US federal holidays are counted from 1986. Turn them off for earlier dates.'))
-    : null;
-
-export type BusinessDaysResult = {
-  ok: true;
-  reversed: boolean;
-  businessDays: number;
-  calendarDays: number;
-  weekendDays: number;
-  /** The observed holidays that fell on weekdays in the range, in date order. */
-  holidays: Holiday[];
-};
-
-/**
- * Monday-to-Friday days from `start` to `end`: the days after the start up to and including the
- * end, or from the start itself with `countStartDay`, leaving out observed federal holidays with
- * `skipHolidays`.
- */
-export function businessDaysBetween(
-  start: CalendarDate | null,
-  end: CalendarDate | null,
-  options: { countStartDay?: boolean; skipHolidays?: boolean } = {},
-): BusinessDaysResult | Refusal {
-  if (!start || !end) return refuse(msg('Enter both dates.'));
-  const reversed = toDayNumber(end) < toDayNumber(start);
-  const [from, to] = reversed ? [end, start] : [start, end];
-  const refusal = holidayRefusal(from, to, Boolean(options.skipHolidays));
-  if (refusal) return refusal;
-  const first = toDayNumber(from) + (options.countStartDay ? 0 : 1);
-  const last = toDayNumber(to);
-  const weekdays = weekdaysBetween(first, last);
-  const holidays = options.skipHolidays
-    ? [...holidaysByDay(from.year, to.year).entries()]
-        .filter(([day]) => day >= first && day <= last)
-        .sort(([a], [b]) => a - b)
-        .map(([, holiday]) => holiday)
-    : [];
-  const calendarDays = Math.max(last - first + 1, 0);
-  return {
-    ok: true,
-    reversed,
-    businessDays: weekdays - holidays.length,
-    calendarDays,
-    weekendDays: calendarDays - weekdays,
-    holidays,
-  };
-}
-
-const MAX_BUSINESS_DAYS = 100_000;
-
-/** The date `count` business days after `start` (before it, for a negative count). */
-export function addBusinessDays(start: CalendarDate | null, count: number | null, options: { skipHolidays?: boolean } = {}): DateResult | Refusal {
-  if (!start) return refuse(msg('Enter a date.'));
-  if (count === null || !Number.isInteger(count)) return refuse(msg('Enter a whole number of business days.'));
-  if (Math.abs(count) > MAX_BUSINESS_DAYS) return refuse(msg('Enter at most 100,000 business days.'));
-  const step = count < 0 ? -1 : 1;
-  // Five business days a week, so the result is within count × 7/5 days plus the holidays.
-  const reach = Math.ceil((Math.abs(count) * DAYS_PER_WEEK) / 5) + 30;
-  const edge = fromDayNumber(toDayNumber(start) + step * reach);
-  const [low, high] = step > 0 ? [start, edge] : [edge, start];
-  const refusal = holidayRefusal(low, high, Boolean(options.skipHolidays));
-  if (refusal) return refusal;
-  const holidays = options.skipHolidays ? holidaysByDay(low.year, high.year) : new Map<number, Holiday>();
-  let day = toDayNumber(start);
-  let left = Math.abs(count);
-  while (left > 0) {
-    day += step;
-    if (!isWeekend(day) && !holidays.has(day)) left -= 1;
-  }
-  const date = fromDayNumber(day);
-  if (!inRange(date)) return refuse(msg('The result is outside the years 1 to 9999.'));
-  return { ok: true, date, clamped: false, dayCount: day - toDayNumber(start) };
 }
 
 // ——— Clock times and durations ———

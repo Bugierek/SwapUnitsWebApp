@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useLocale, useNumbers, useT } from '@/i18n/hooks';
 import { toDisplayInput, toInputValue } from '@/i18n/numbers';
+import type { Refusal } from '@/lib/calculators/electrical';
 import { parseCalculatorNumber } from '@/lib/calculators/format';
 import { editLinkedField, linkedInputs, readLinkedField, type LinkedFields } from '@/lib/calculators/linked-fields';
 import { cn } from '@/lib/utils';
@@ -208,12 +209,14 @@ export function ClearButton({ onClick }: { onClick: () => void }) {
 }
 
 // The answer, or why there isn't one, read out to screen readers as it changes.
-export function ResultPanel({ children, empty }: { children?: React.ReactNode; empty?: string }) {
+/** `empty`: the message shown without an answer, a msg() literal or a refusal with its vars. */
+export function ResultPanel({ children, empty }: { children?: React.ReactNode; empty?: string | Refusal }) {
   const t = useT();
+  const message = typeof empty === 'string' ? t(empty) : empty && t(empty.message, empty.vars);
   return (
     <div aria-live="polite" className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-4">
       {/* Callers pass `result.ok && (...)`, so no answer arrives as false. */}
-      {children || <p className="text-sm text-muted-foreground">{empty === undefined ? undefined : t(empty)}</p>}
+      {children || <p className="text-sm text-muted-foreground">{message}</p>}
     </div>
   );
 }

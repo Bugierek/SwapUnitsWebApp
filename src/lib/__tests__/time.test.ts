@@ -1,13 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
 import { expectAnswer } from '@/lib/calculators/electrical';
+import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import {
-  addBusinessDays,
   addMonths,
   addToClock,
   addToDate,
   age,
-  businessDaysBetween,
   daysBetween,
   formatClockTime,
   formatDurationClock,
@@ -20,14 +19,15 @@ import {
   timeCard,
   toDayNumber,
   toIsoDate,
-  usFederalHolidays,
   weekdayOf,
   type CalendarDate,
 } from '@/lib/calculators/time';
+import { publicHolidays } from '@/lib/calculators/holidays';
 
 // The time and date calculators against hand-worked values.
 
 const d = (text: string): CalendarDate => parseIsoDate(text)!;
+const usFederalHolidays = (year: number) => publicHolidays(year, 'US');
 const iso = (date: CalendarDate) => toIsoDate(date);
 const hm = (text: string) => parseClockTime(text)!;
 

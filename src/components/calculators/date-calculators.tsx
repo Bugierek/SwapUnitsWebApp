@@ -6,11 +6,8 @@ import { useNumbers, useT } from '@/i18n/hooks';
 import { msg } from '@/i18n/translate';
 import { formatPlain } from '@/lib/calculators/format';
 import {
-  HOLIDAY_NAMES,
-  addBusinessDays,
   addToDate,
   age,
-  businessDaysBetween,
   daysBetween,
   toIsoDate,
   type CalendarDate,
@@ -20,12 +17,12 @@ import { CALCULATOR_CARD_CLASS, NumberField, ResultHeadline, ResultPanel, Result
 import { CheckField, DIRECTIONS, DateField, joinCounts, useCountWords, useDateText, useDateWords } from './time-ui';
 
 // The date calculators: a date plus or minus a span, the days between two dates, an age and
-// business days. Fields that start on today fill in once the page runs in the browser.
+// business days (business-days-calculator.tsx). Fields that start on today fill in once the page runs in the browser.
 
-const nextNewYear = (today: CalendarDate) => toIsoDate({ year: today.year + 1, month: 1, day: 1 });
+export const nextNewYear = (today: CalendarDate) => toIsoDate({ year: today.year + 1, month: 1, day: 1 });
 
 /** The date a span lands on, with its weekday and how far it is in days. */
-function LandingDate({ result }: { result: DateResult }) {
+export function LandingDate({ result }: { result: DateResult }) {
   const t = useT();
   const dates = useDateWords();
   const words = useCountWords();
@@ -155,84 +152,6 @@ export function AgeCalculator() {
           </>
         )}
       </ResultPanel>
-    </div>
-  );
-}
-
-type BusinessMode = 'between' | 'add';
-const BUSINESS_MODES = [
-  { key: 'between', label: msg('Business days between dates') },
-  { key: 'add', label: msg('Add business days to a date') },
-] as const;
-
-export function BusinessDaysCalculator() {
-  const t = useT();
-  const words = useCountWords();
-  const dates = useDateWords();
-  const [mode, setMode] = React.useState<BusinessMode>('between');
-  const start = useDateText();
-  const end = useDateText(nextNewYear);
-  const [countStartDay, setCountStartDay] = React.useState(false);
-  const [skipHolidays, setSkipHolidays] = React.useState(true);
-  const [direction, setDirection] = React.useState<1 | -1>(1);
-  const count = useNumberField('10');
-
-  // Only the mode on show is worked out: a long count or a far end date walks many days.
-  const between = mode === 'between' ? businessDaysBetween(start.date, end.date, { countStartDay, skipHolidays }) : null;
-  const added = mode === 'add' ? addBusinessDays(start.date, count.value === null ? null : direction * count.value, { skipHolidays }) : null;
-  const holidayToggle = <CheckField id="business-holidays" label={msg('Skip US federal holidays (observed days)')} checked={skipHolidays} onChange={setSkipHolidays} />;
-
-  return (
-    <div className={CALCULATOR_CARD_CLASS}>
-      <Toggle label={msg('Calculate')} options={BUSINESS_MODES} value={mode} onChange={setMode} />
-      {between ? (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <DateField id="business-start" label={msg('Start date')} value={start.text} onChange={start.setText} />
-            <DateField id="business-end" label={msg('End date')} value={end.text} onChange={end.setText} />
-          </div>
-          <div className="space-y-2">
-            <CheckField id="business-count-start" label={msg('Count the start date too')} checked={countStartDay} onChange={setCountStartDay} />
-            {holidayToggle}
-          </div>
-          <ResultPanel empty={between.ok ? undefined : between.message}>
-            {between.ok && (
-              <>
-                <ResultHeadline label={msg('Business days')} value={words.businessDays(between.businessDays)} />
-                <ResultRows
-                  rows={[
-                    { label: msg('Calendar days'), value: words.days(between.calendarDays) },
-                    { label: msg('Weekend days'), value: words.days(between.weekendDays) },
-                    skipHolidays && { label: msg('Holidays on weekdays'), value: words.days(between.holidays.length) },
-                  ]}
-                />
-                {between.holidays.length > 0 && (
-                  <ul className="space-y-0.5 text-xs text-muted-foreground">
-                    {between.holidays.map((holiday) => (
-                      <li key={`${holiday.key}-${holiday.observed.year}-${holiday.observed.month}-${holiday.observed.day}`}>
-                        {t('{holiday}: {date}', { holiday: t(HOLIDAY_NAMES[holiday.key]), date: dates.longDate(holiday.observed) })}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {between.reversed && <p className="text-xs text-muted-foreground">{t('The end date is before the start date, so these are the days back to it.')}</p>}
-              </>
-            )}
-          </ResultPanel>
-        </>
-      ) : (
-        added && (
-          <>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <DateField id="business-from" label={msg('Start date')} value={start.text} onChange={start.setText} />
-              <Toggle label={msg('Then')} options={DIRECTIONS} value={direction} onChange={setDirection} />
-            </div>
-            <NumberField id="business-count" label={msg('Business days')} field={count} />
-            {holidayToggle}
-            <ResultPanel empty={added.ok ? undefined : added.message}>{added.ok && <LandingDate result={added} />}</ResultPanel>
-          </>
-        )
-      )}
     </div>
   );
 }
