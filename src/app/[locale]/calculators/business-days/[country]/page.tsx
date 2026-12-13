@@ -124,6 +124,9 @@ export default async function WorkingDaysPage({ params }: PageProps) {
   const regions = countryRegions(country);
   const region = regions?.[0];
   const { most, fewest } = busiestAndQuietestMonths(summary);
+  // "March, April and June": every month of a tie, in the page's language.
+  const monthList = (numbers: number[]) =>
+    new Intl.ListFormat(LOCALE_INFO[locale].intlLocale, { type: 'conjunction' }).format(numbers.map((month) => months[month - 1]));
   const saturdayHolidays = summary.holidays.filter((holiday) => weekdayOf(holiday.observed) === SATURDAY);
   // The month the working time example uses: the first with a Saturday holiday, else January.
   const exampleMonth = saturdayHolidays[0]?.observed.month ?? 1;
@@ -158,13 +161,13 @@ export default async function WorkingDaysPage({ params }: PageProps) {
         <p>
           <T
             vars={{
-              most: capitalize(months[most - 1]),
-              mostDays: days(summary.months[most - 1].workingDays),
-              fewest: months[fewest - 1],
-              fewestDays: days(summary.months[fewest - 1].workingDays),
+              most: monthList(most),
+              mostDays: days(summary.months[most[0] - 1].workingDays),
+              fewest: monthList(fewest),
+              fewestDays: days(summary.months[fewest[0] - 1].workingDays),
             }}
           >
-            {'{most}, with {mostDays}. The fewest are in {fewest}: {fewestDays}.'}
+            {'Most working days: {most} ({mostDays}). Fewest: {fewest} ({fewestDays}).'}
           </T>
         </p>
       ),
@@ -266,7 +269,12 @@ export default async function WorkingDaysPage({ params }: PageProps) {
           </p>
           {region && (
             <p className="text-sm">
-              <T vars={{ region: <T text={region.label} /> }}>{'With the holidays of {region}; the other regions are compared below.'}</T>
+              {/* Germany's first region is the holidays every state shares, not a place. */}
+              {region.key === 'de-all' ? (
+                <T>With the holidays every state shares; each state is compared below.</T>
+              ) : (
+                <T vars={{ region: <T text={region.label} /> }}>{'With the holidays of {region}; the other regions are compared below.'}</T>
+              )}
             </p>
           )}
         </>

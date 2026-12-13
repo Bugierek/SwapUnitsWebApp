@@ -88,7 +88,7 @@ export const COUNTRY_RULES: Record<CountryCode, { holidays: string; weekend?: st
     weekend: msg('Ten holidays move to the following Monday when they don\'t fall on one, weekends included. The holiday table shows the Monday, with the holiday\'s own date under it.'),
   },
   BR: {
-    holidays: msg('The national holidays of federal law, Good Friday included. Carnival is an optional day (ponto facultativo), not a holiday; state and municipal holidays aren\'t included.'),
+    holidays: msg('The national holidays the federal government lists, Good Friday among them. Carnival is an optional day (ponto facultativo), not a holiday; state and municipal holidays aren\'t included.'),
   },
   PT: {
     holidays: msg('The mandatory holidays of the Labour Code (art. 234). Municipal holidays aren\'t included.'),
@@ -217,8 +217,9 @@ export const workingDaysInRegion = (year: number, country: CountryCode, region: 
   expectAnswer(businessDaysBetween({ year, month: 1, day: 1 }, { year, month: 12, day: 31 }, { skipHolidays: true, country, region, countStartDay: true }))
     .businessDays;
 
-/** The months with the most and the fewest working days (the first of each when tied), 1 to 12. */
-export function busiestAndQuietestMonths(summary: WorkingDaysYearSummary): { most: number; fewest: number } {
+/** The months with the most and the fewest working days, 1 to 12, every month of a tie. */
+export function busiestAndQuietestMonths(summary: WorkingDaysYearSummary): { most: number[]; fewest: number[] } {
   const counts = summary.months.map((month) => month.workingDays);
-  return { most: counts.indexOf(Math.max(...counts)) + 1, fewest: counts.indexOf(Math.min(...counts)) + 1 };
+  const monthsWith = (count: number) => counts.flatMap((each, index) => (each === count ? [index + 1] : []));
+  return { most: monthsWith(Math.max(...counts)), fewest: monthsWith(Math.min(...counts)) };
 }
