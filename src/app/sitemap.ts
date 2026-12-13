@@ -48,7 +48,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...CALCULATORS.map((calculator) => ({ url: `${baseUrl}${calculator.path}` })),
     // The height converter's pages (/calculators/height/5-feet-6-inches-in-cm, …/180-cm-in-feet).
     ...HEIGHT_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
-    // Working days by country (/calculators/business-days/2027/poland).
+    // Working days by country (/calculators/business-days/poland).
     ...WORKING_DAYS_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
   ];
 

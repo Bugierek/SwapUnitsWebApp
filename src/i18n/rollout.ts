@@ -8,7 +8,7 @@
 // as indexed in Search Console, rather than publishing thousands of pages at once.
 //
 // Apart from the launch set, a page may be indexed in one language of its own (LOCALE_PATHS): a
-// working days page (/calculators/business-days/2027/poland) in its country's language, Poland in
+// working days page (/calculators/business-days/poland) in its country's language, Poland in
 // Polish, not in French.
 
 import { DEFAULT_LOCALE, LOCALES, localizePath, LOCALE_INFO, type Locale } from '@/i18n/config';

@@ -3,9 +3,11 @@
 import * as React from 'react';
 
 import { useLocale, useT } from '@/i18n/hooks';
+import { useLocaleRouter } from '@/i18n/link';
 import { msg } from '@/i18n/translate';
 import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import { HOLIDAY_NAMES, countryRegions, localeHolidayCountry, type CountryCode, type RegionCode } from '@/lib/calculators/holidays';
+import { workingDaysPath } from '@/lib/calculators/working-days';
 import { CALCULATOR_CARD_CLASS, NumberField, ResultHeadline, ResultPanel, ResultRows, SelectField, Toggle, useNumberField } from './calculator-ui';
 import { CountryPicker } from './country-picker';
 import { LandingDate, nextNewYear } from './date-calculators';
@@ -21,7 +23,7 @@ const BUSINESS_MODES = [
   { key: 'add', label: msg('Add business days to a date') },
 ] as const;
 
-/** A working days page's year: its first and last day, both counted, in its country. */
+/** A country page's year: its first and last day, both counted, in its country. */
 type BusinessDaysPreset = { start: string; end: string; country: CountryCode };
 
 export function BusinessDaysCalculator({ preset }: { preset?: BusinessDaysPreset }) {
@@ -34,6 +36,7 @@ export function BusinessDaysCalculator({ preset }: { preset?: BusinessDaysPreset
   const [countStartDay, setCountStartDay] = React.useState(Boolean(preset));
   const [skipHolidays, setSkipHolidays] = React.useState(true);
   const { locale } = useLocale();
+  const router = useLocaleRouter();
   const [country, setCountry] = React.useState<CountryCode>(() => preset?.country ?? localeHolidayCountry(locale));
   const regions = countryRegions(country);
   const [region, setRegion] = React.useState<RegionCode | undefined>(() => countryRegions(country)?.[0].key);
@@ -50,9 +53,12 @@ export function BusinessDaysCalculator({ preset }: { preset?: BusinessDaysPreset
         <CountryPicker
           id="business-country"
           value={country}
+          // Another country opens its page, with its year, holidays and sources; the calculator
+          // shows it at once while the page loads.
           onChange={(next) => {
             setCountry(next);
             setRegion(countryRegions(next)?.[0].key);
+            if (next !== preset?.country) router.push(workingDaysPath(next), { scroll: false });
           }}
         />
         {/* Place names, some the same in every language (Schleswig-Holstein). */}

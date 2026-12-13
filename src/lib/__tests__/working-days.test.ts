@@ -71,26 +71,27 @@ describe('working days in a year', () => {
 });
 
 describe('working days pages', () => {
-  it('has one page per country and year, with unique paths that resolve', () => {
+  it('has one page per country, with unique paths that resolve', () => {
     expect(WORKING_DAYS_PAGES).toHaveLength(COUNTRY_CODES.length);
     expect(new Set(WORKING_DAYS_PAGES.map((page) => page.path)).size).toBe(WORKING_DAYS_PAGES.length);
     for (const page of WORKING_DAYS_PAGES) {
-      expect(page.path).toMatch(/^\/calculators\/business-days\/\d{4}\/[a-z-]+$/);
-      expect(getWorkingDaysPage(String(page.year), page.slug)).toBe(page);
+      expect(page.path).toMatch(/^\/calculators\/business-days\/[a-z-]+$/);
+      expect(getWorkingDaysPage(page.slug)).toBe(page);
     }
-    expect(getWorkingDaysPage('2026', 'poland')).toBeUndefined();
+    expect(workingDaysPath('PL')).toBe('/calculators/business-days/poland');
+    expect(getWorkingDaysPage('polska')).toBeUndefined();
   });
 
   it('indexes a page in English and its country language only', () => {
-    const poland = workingDaysPath(2027, 'PL');
+    const poland = workingDaysPath('PL');
     expect(isIndexable('en', poland)).toBe(true);
     expect(isIndexable('pl', poland)).toBe(true);
     expect(isIndexable('fr', poland)).toBe(false);
     expect(languageAlternates(poland)).toEqual({ en: poland, pl: `/pl${poland}`, 'x-default': poland });
-    expect(isIndexable('es', workingDaysPath(2027, 'MX'))).toBe(true);
-    expect(isIndexable('pt', workingDaysPath(2027, 'BR'))).toBe(true);
-    expect(isIndexable('pl', workingDaysPath(2027, 'DE'))).toBe(false);
-    expect(languageAlternates(workingDaysPath(2027, 'US'))).toBeNull();
+    expect(isIndexable('es', workingDaysPath('MX'))).toBe(true);
+    expect(isIndexable('pt', workingDaysPath('BR'))).toBe(true);
+    expect(isIndexable('pl', workingDaysPath('DE'))).toBe(false);
+    expect(languageAlternates(workingDaysPath('US'))).toBeNull();
     expect(LOCALE_PATHS.size).toBe(8);
   });
 

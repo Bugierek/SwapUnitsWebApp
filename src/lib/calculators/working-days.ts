@@ -4,11 +4,12 @@ import { daysInMonth, toDayNumber, weekdayOf, type CalendarDate, type Weekday } 
 import { expectAnswer } from './electrical';
 import { COUNTRY_CODES, countryRegions, publicHolidays, type CountryCode, type Holiday, type RegionCode } from './holidays';
 
-// The working days pages (/calculators/business-days/2027/poland): a year's working days in one
-// country, Monday to Friday less its public holidays (holidays.ts), by month and quarter, and for
+// The working days pages, one per country (/calculators/business-days/poland): a year's working
+// days in the country, Monday to Friday less its public holidays (holidays.ts), by month and quarter, and for
 // Poland the full-time working time of the Labour Code, art. 130.
 
-export const WORKING_DAYS_YEARS: readonly number[] = [2027];
+/** The year the country pages show, the one being planned for. The URL has no year, so moving it on keeps the pages. */
+export const WORKING_DAYS_YEAR = 2027;
 
 /** URL slugs (English, as all slugs). */
 const COUNTRY_SLUGS: Record<CountryCode, string> = {
@@ -50,16 +51,13 @@ export const IN_COUNTRY: Record<CountryCode, string> = {
   BE: msg('in Belgium'),
 };
 
-export const workingDaysPath = (year: number, country: CountryCode) => `/calculators/business-days/${year}/${COUNTRY_SLUGS[country]}`;
+export const workingDaysPath = (country: CountryCode) => `/calculators/business-days/${COUNTRY_SLUGS[country]}`;
 
-export type WorkingDaysPage = { year: number; country: CountryCode; slug: string; path: string };
+export type WorkingDaysPage = { country: CountryCode; slug: string; path: string };
 
-export const WORKING_DAYS_PAGES: WorkingDaysPage[] = WORKING_DAYS_YEARS.flatMap((year) =>
-  COUNTRY_CODES.map((country) => ({ year, country, slug: COUNTRY_SLUGS[country], path: workingDaysPath(year, country) })),
-);
+export const WORKING_DAYS_PAGES: WorkingDaysPage[] = COUNTRY_CODES.map((country) => ({ country, slug: COUNTRY_SLUGS[country], path: workingDaysPath(country) }));
 
-export const getWorkingDaysPage = (year: string, slug: string): WorkingDaysPage | undefined =>
-  WORKING_DAYS_PAGES.find((page) => String(page.year) === year && page.slug === slug);
+export const getWorkingDaysPage = (slug: string): WorkingDaysPage | undefined => WORKING_DAYS_PAGES.find((page) => page.slug === slug);
 
 // Poland's full-time working time (Kodeks pracy art. 129 § 1): 8 hours a day.
 const HOURS_PER_DAY = 8;

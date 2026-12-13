@@ -4,15 +4,15 @@ import { T } from '@/i18n/components';
 import { localeParam } from '@/i18n/server';
 import { msg } from '@/i18n/translate';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { CalculatorPage, CalculatorSection, Strong, TABLE_CELL_CLASS, calculatorMetadata } from '@/components/calculators/calculator-page';
+import { CalculatorPage, CalculatorSection, PageSection, Strong, TABLE_CELL_CLASS, calculatorMetadata } from '@/components/calculators/calculator-page';
 import { BusinessDaysCalculator } from '@/components/calculators/business-days-calculator';
 import { Count, HolidayDate, LongDate } from '@/components/calculators/time-ui';
 import { WorkingDaysCountryLinks } from '@/components/calculators/working-days-links';
 import { expectAnswer } from '@/lib/calculators/electrical';
 import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import { COUNTRIES, HOLIDAY_NAMES, countryRegions, localeHolidayCountry, publicHolidays, type CountryCode, type HolidayKey, type RegionCode } from '@/lib/calculators/holidays';
-import { HOLIDAY_SOURCES } from '@/lib/calculators/sources';
-import { WORKING_DAYS_YEARS } from '@/lib/calculators/working-days';
+import { COUNTRY_HOLIDAY_SOURCES } from '@/lib/calculators/sources';
+import { WORKING_DAYS_YEAR } from '@/lib/calculators/working-days';
 
 export const generateMetadata = calculatorMetadata('business-days', {
   title: msg('Business Days Calculator: Workdays Between Dates, with Public Holidays'),
@@ -53,6 +53,9 @@ export default async function BusinessDaysPage({ params }: { params: Promise<{ l
   const region = countryRegions(country)?.[0];
   const rows = holidayRows(country, region?.key);
   const countryName = <T text={COUNTRIES[country].label} />;
+  // The sources of the holidays shown here (the page language's country) and of the worked
+  // examples (US); each country's page lists its own.
+  const sources = [...new Set([...COUNTRY_HOLIDAY_SOURCES[country], ...COUNTRY_HOLIDAY_SOURCES.US])];
 
   return (
     <CalculatorPage
@@ -158,16 +161,14 @@ export default async function BusinessDaysPage({ params }: { params: Promise<{ l
           ),
         },
       ]}
-      sources={HOLIDAY_SOURCES}
+      sources={sources}
     >
-      {WORKING_DAYS_YEARS.map((year) => (
-        <CalculatorSection key={year} id={`business-days-${year}`} title={msg('Working days in {year} by country')} titleVars={{ year: String(year) }}>
-          <p>
-            <T vars={{ year: String(year) }}>{'Each month\'s working days in {year}, the holidays with their weekdays, and in Poland the working hours.'}</T>
-          </p>
-          <WorkingDaysCountryLinks year={year} />
-        </CalculatorSection>
-      ))}
+      <PageSection id="business-days-countries" title={msg('Working days in {year} by country')} titleVars={{ year: String(WORKING_DAYS_YEAR) }}>
+        <p className="text-sm text-muted-foreground">
+          <T vars={{ year: String(WORKING_DAYS_YEAR) }}>{'Each month\'s working days in {year}, the holidays with their weekdays, and in Poland the working hours.'}</T>
+        </p>
+        <WorkingDaysCountryLinks />
+      </PageSection>
 
       <CalculatorSection id="business-days-examples" title={msg('Worked examples')}>
         <p>

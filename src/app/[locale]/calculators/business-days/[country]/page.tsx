@@ -20,6 +20,7 @@ import { COUNTRY_HOLIDAY_SOURCES, PL_LABOUR_CODE_WORKING_TIME } from '@/lib/calc
 import {
   IN_COUNTRY,
   WORKING_DAYS_PAGES,
+  WORKING_DAYS_YEAR,
   busiestAndQuietestMonths,
   getWorkingDaysPage,
   workingDaysInRegion,
@@ -27,17 +28,19 @@ import {
   type WorkingDaysSpan,
 } from '@/lib/calculators/working-days';
 
-// One page per country and year (/calculators/business-days/2027/poland): working days by month
-// and quarter, the holidays with their weekdays, for Poland the working time, and the calculator
-// set to the whole year. Built in every language; indexed in English and the country's language.
+// The business days calculator for one country (/calculators/business-days/poland), everything
+// about it on one page: the calculator set to the whole year, working days by month and quarter,
+// for Poland the working time, the holidays with their weekdays and only the country's sources.
+// Picking another country in the calculator opens its page. Built in every language; indexed in
+// English and the country's language.
 export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 export function generateStaticParams({ params }: { params: { locale: string } }) {
-  return WORKING_DAYS_PAGES.map(({ year, slug }) => ({ locale: params.locale, year: String(year), country: slug }));
+  return WORKING_DAYS_PAGES.map(({ slug }) => ({ locale: params.locale, country: slug }));
 }
 
-type PageProps = { params: Promise<{ locale: string; year: string; country: string }> };
+type PageProps = { params: Promise<{ locale: string; country: string }> };
 
 const SATURDAY = 6;
 
@@ -50,12 +53,12 @@ const monthNames = (locale: Locale) => {
 const plain = (count: number) => formatPlain(count, 12);
 
 async function describe(params: PageProps['params']) {
-  const { year, country: slug } = await params;
+  const { country: slug } = await params;
   const locale = await localeParam(params);
-  const page = getWorkingDaysPage(year, slug);
+  const page = getWorkingDaysPage(slug);
   if (!page) return null;
   const { t, numbers } = await getI18n(locale);
-  const summary = workingDaysInYear(page.year, page.country);
+  const summary = workingDaysInYear(WORKING_DAYS_YEAR, page.country);
   return { locale, page, summary, t, numbers, inCountry: t(IN_COUNTRY[page.country]) };
 }
 
@@ -65,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { locale, page, summary, t, numbers, inCountry } = facts;
   // Counts in the page's number format; the year is never grouped ("2027", not "2 027").
   const vars = {
-    year: String(page.year),
+    year: String(WORKING_DAYS_YEAR),
     inCountry,
     days: numbers(plain(summary.total.workingDays)),
     hours: numbers(plain(summary.total.hours ?? 0)),
@@ -110,7 +113,8 @@ export default async function WorkingDaysPage({ params }: PageProps) {
   const facts = await describe(params);
   if (!facts) notFound();
   const { locale, page, summary, inCountry } = facts;
-  const { year, country } = page;
+  const { country } = page;
+  const year = WORKING_DAYS_YEAR;
   const months = monthNames(locale);
   // Poland only: the Labour Code's working time.
   const totalHours = summary.total.hours;
@@ -380,7 +384,7 @@ export default async function WorkingDaysPage({ params }: PageProps) {
       )}
 
       <PageSection id="working-days-countries" title={msg('Other countries')}>
-        <WorkingDaysCountryLinks year={year} except={country} />
+        <WorkingDaysCountryLinks except={country} />
       </PageSection>
     </CalculatorPage>
   );
