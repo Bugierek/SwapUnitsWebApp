@@ -6,6 +6,7 @@ import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
 import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";
 import { CALCULATORS, CALCULATORS_PATH } from "@/lib/calculators/registry";
 import { HEIGHT_PAGES } from "@/lib/calculators/height";
+import { WORKING_DAYS_PAGES } from "@/lib/calculators/working-days";
 import { localizePath } from "@/i18n/config";
 import { indexedTranslations, languageAlternates } from "@/i18n/rollout";
 
@@ -14,7 +15,8 @@ const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://swapunits.com";
 const absolute = (path: string) => `${baseUrl}${path}`;
 
 // One entry per indexable URL. English pages are all listed; a translated page only where
-// src/i18n/rollout.ts allows it (its language is indexed and the page is in the launch set). Each
+// src/i18n/rollout.ts allows it (its language is indexed and the page is in the launch set, or a
+// working days page in its country's language). Each
 // page with translations lists every version as an xhtml:link alternate, English as x-default,
 // the same set as its hreflang tags.
 function withTranslations(entries: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
@@ -46,6 +48,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...CALCULATORS.map((calculator) => ({ url: `${baseUrl}${calculator.path}` })),
     // The height converter's pages (/calculators/height/5-feet-6-inches-in-cm, …/180-cm-in-feet).
     ...HEIGHT_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
+    // Working days by country (/calculators/business-days/poland).
+    ...WORKING_DAYS_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
   ];
 
   categoryDisplayOrder.forEach((category) => {

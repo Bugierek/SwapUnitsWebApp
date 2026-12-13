@@ -21,6 +21,8 @@ import { unitData } from '@/lib/unit-data';
 // calculator itself is a client component.
 
 export const LINK_CLASS = 'font-semibold text-primary-text transition hover:text-primary-text/80';
+/** Table cells narrower than the default, so three or four columns fit a phone. */
+export const TABLE_CELL_CLASS = 'px-2 py-3 first:pl-0';
 
 // Breadcrumb names are messages, shown and put into the structured data in the page's language.
 const HOME_CRUMB = { name: msg('Home'), url: '/' };
@@ -35,12 +37,14 @@ export const Strong = ({ children }: { children: React.ReactNode }) => (
   <span className="font-semibold text-foreground">{typeof children === 'string' ? <N>{children}</N> : children}</span>
 );
 
-// `title` is a message (msg('…') where it's a literal) shown translated.
-export function PageSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+// `title` is a message (msg('…') where it's a literal) shown translated, with `titleVars` filled in.
+type SectionProps = { id: string; title: string; titleVars?: Record<string, string>; children: React.ReactNode };
+
+export function PageSection({ id, title, titleVars, children }: SectionProps) {
   return (
     <section aria-labelledby={id} className="space-y-3">
       <h2 id={id} className="text-xl font-semibold text-foreground">
-        <T text={title} />
+        <T text={title} vars={titleVars} />
       </h2>
       {children}
     </section>
@@ -69,9 +73,9 @@ export function FormulaList({ items }: { items: ReadonlyArray<{ label?: string; 
 }
 
 // A section whose content sits on a card.
-export function CalculatorSection({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+export function CalculatorSection({ id, title, titleVars, children }: SectionProps) {
   return (
-    <PageSection id={id} title={title}>
+    <PageSection id={id} title={title} titleVars={titleVars}>
       <div className="space-y-3 rounded-2xl border border-border/60 bg-card px-4 py-4 text-sm text-muted-foreground sm:px-5">
         {children}
       </div>

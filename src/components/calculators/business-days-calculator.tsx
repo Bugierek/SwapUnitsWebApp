@@ -3,9 +3,11 @@
 import * as React from 'react';
 
 import { useLocale, useT } from '@/i18n/hooks';
+import { useLocaleRouter } from '@/i18n/link';
 import { msg } from '@/i18n/translate';
 import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import { HOLIDAY_NAMES, countryRegions, localeHolidayCountry, type CountryCode, type RegionCode } from '@/lib/calculators/holidays';
+import { workingDaysPath } from '@/lib/calculators/working-days';
 import { CALCULATOR_CARD_CLASS, NumberField, ResultHeadline, ResultPanel, ResultRows, SelectField, Toggle, useNumberField } from './calculator-ui';
 import { CountryPicker } from './country-picker';
 import { LandingDate, nextNewYear } from './date-calculators';
@@ -21,17 +23,21 @@ const BUSINESS_MODES = [
   { key: 'add', label: msg('Add business days to a date') },
 ] as const;
 
-export function BusinessDaysCalculator() {
+/** A country page's year: its first and last day, both counted, in its country. */
+type BusinessDaysPreset = { start: string; end: string; country: CountryCode };
+
+export function BusinessDaysCalculator({ preset }: { preset?: BusinessDaysPreset }) {
   const t = useT();
   const words = useCountWords();
   const dates = useDateWords();
   const [mode, setMode] = React.useState<BusinessMode>('between');
-  const start = useDateText();
-  const end = useDateText(nextNewYear);
-  const [countStartDay, setCountStartDay] = React.useState(false);
+  const start = useDateText(preset?.start);
+  const end = useDateText(preset?.end ?? nextNewYear);
+  const [countStartDay, setCountStartDay] = React.useState(Boolean(preset));
   const [skipHolidays, setSkipHolidays] = React.useState(true);
   const { locale } = useLocale();
-  const [country, setCountry] = React.useState<CountryCode>(() => localeHolidayCountry(locale));
+  const router = useLocaleRouter();
+  const [country, setCountry] = React.useState<CountryCode>(() => preset?.country ?? localeHolidayCountry(locale));
   const regions = countryRegions(country);
   const [region, setRegion] = React.useState<RegionCode | undefined>(() => countryRegions(country)?.[0].key);
   const holidays = { skipHolidays, country, region };
@@ -47,12 +53,20 @@ export function BusinessDaysCalculator() {
         <CountryPicker
           id="business-country"
           value={country}
+          // Another country opens its page, with its year, holidays and sources; the calculator
+          // shows it at once while the page loads.
           onChange={(next) => {
             setCountry(next);
             setRegion(countryRegions(next)?.[0].key);
+            if (next !== preset?.country) router.push(workingDaysPath(next), { scroll: false });
           }}
         />
-        {regions && <SelectField id="business-region" label={msg('Region')} value={region!} onChange={setRegion} options={regions} />}
+        {/* Place names, some the same in every language (Schleswig-Holstein). */}
+        {regions && (
+          <div translate="no">
+            <SelectField id="business-region" label={msg('Region')} value={region!} onChange={setRegion} options={regions} />
+          </div>
+        )}
       </div>
       <CheckField id="business-holidays" label={msg('Skip public holidays')} checked={skipHolidays} onChange={setSkipHolidays} />
     </div>

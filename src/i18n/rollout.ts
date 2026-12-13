@@ -6,6 +6,10 @@
 // The launch set is the pages most worth translating first: the homepage, the hubs (all units,
 // calculators), every category page and the homepage's popular pairs. Widen it once these show up
 // as indexed in Search Console, rather than publishing thousands of pages at once.
+//
+// Apart from the launch set, a page may be indexed in one language of its own (LOCALE_PATHS): a
+// working days page (/calculators/business-days/poland) in its country's language, Poland in
+// Polish, not in French.
 
 import { DEFAULT_LOCALE, LOCALES, localizePath, LOCALE_INFO, type Locale } from '@/i18n/config';
 import { categoryDisplayOrder } from '@/lib/unit-data';
@@ -14,6 +18,8 @@ import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
 import { CALCULATORS, CALCULATORS_PATH } from '@/lib/calculators/registry';
 import { UNITS_PATH } from '@/lib/unit-pages';
+import { WORKING_DAYS_PAGES } from '@/lib/calculators/working-days';
+import type { CountryCode } from '@/lib/calculators/holidays';
 
 /** English paths of the pages indexable in translated languages. */
 export const LAUNCH_PATHS: ReadonlySet<string> = new Set([
@@ -25,9 +31,21 @@ export const LAUNCH_PATHS: ReadonlySet<string> = new Set([
   ...HOME_POPULAR_PAIRS.map(({ category, from, to }) => buildConversionPairUrl(category, from, to)),
 ]);
 
+/** Each country's own language, where the site has it. */
+const COUNTRY_LOCALE: Partial<Record<CountryCode, Locale>> = { PL: 'pl', FR: 'fr', BE: 'fr', ES: 'es', MX: 'es', CO: 'es', BR: 'pt', PT: 'pt' };
+
+/** English paths outside the launch set that are indexed in one translated language. */
+export const LOCALE_PATHS: ReadonlyMap<string, Locale> = new Map(
+  WORKING_DAYS_PAGES.flatMap(({ path, country }) => {
+    const locale = COUNTRY_LOCALE[country];
+    return locale ? [[path, locale] as const] : [];
+  }),
+);
+
 /** Whether the page at English path `path` may be indexed in `locale`. */
 export const isIndexable = (locale: Locale, path: string): boolean =>
-  locale === DEFAULT_LOCALE || (LOCALE_INFO[locale].indexed && LAUNCH_PATHS.has(path));
+  locale === DEFAULT_LOCALE ||
+  (LOCALE_INFO[locale].indexed && (LAUNCH_PATHS.has(path) || LOCALE_PATHS.get(path) === locale));
 
 /** The translated languages in which the page at `path` is indexable. */
 export const indexedTranslations = (path: string): Locale[] =>
