@@ -66,7 +66,8 @@ describe('working days in a year', () => {
   });
 
   it('finds the busiest and quietest months', () => {
-    expect(busiestAndQuietestMonths(poland)).toEqual({ most: 3, fewest: 1 });
+    // Seven months tie at 22 days and two at 19: every one is named.
+    expect(busiestAndQuietestMonths(poland)).toEqual({ most: [3, 4, 6, 7, 8, 9, 12], fewest: [1, 5] });
   });
 });
 
