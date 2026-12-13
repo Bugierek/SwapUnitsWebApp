@@ -51,6 +51,86 @@ export const IN_COUNTRY: Record<CountryCode, string> = {
   BE: msg('in Belgium'),
 };
 
+/**
+ * Each country's rules for its page's FAQ, from its sources (sources.ts): which holidays the
+ * calculator counts, and what a holiday on a weekend does (none: the law gives no other day).
+ */
+export const COUNTRY_RULES: Record<CountryCode, { holidays: string; weekend?: string }> = {
+  US: {
+    holidays: msg('The eleven federal holidays (5 U.S. Code § 6103). State holidays aren\'t included.'),
+    weekend: msg('A holiday on a Saturday is observed on the Friday before and one on a Sunday on the Monday after, as for federal employees.'),
+  },
+  GB: {
+    holidays: msg(
+      'The bank holidays of England and Wales, which this page counts; Scotland and Northern Ireland are in the regions table and the calculator. Bank holidays declared for one year only aren\'t included.',
+    ),
+    weekend: msg('A substitute weekday becomes a bank holiday, normally the following Monday.'),
+  },
+  PL: {
+    holidays: msg('The days free from work of the Act of 18 January 1951. Easter Sunday and Pentecost Sunday always fall on a Sunday, so they never take a working day.'),
+  },
+  FR: {
+    holidays: msg('The eleven public holidays of the Labour Code (art. L3133-1). The extra days of Alsace-Moselle (Good Friday and 26 December) and of the overseas departments aren\'t included.'),
+    weekend: msg('A holiday on a day not usually worked, such as a Sunday, gives no extra day off.'),
+  },
+  ES: {
+    holidays: msg(
+      'The national holidays no region can replace, and Epiphany (6 January): a region may replace it, but every region kept it in 2026 and 2027. Regional and local holidays aren\'t included.',
+    ),
+    weekend: msg('The rest for a national holiday on a Sunday moves to the Monday unless the region adds a holiday of its own instead, so the calculator counts only the national days.'),
+  },
+  MX: {
+    holidays: msg('The mandatory rest days of the Federal Labour Law (art. 74), with 1 October every six years for the transfer of the Federal Executive Power. Election days aren\'t included.'),
+    weekend: msg('Three holidays are always on a Monday, in February, March and November. For the others the law gives no other day, so one on a weekend doesn\'t change the count.'),
+  },
+  CO: {
+    holidays: msg('The holidays of Ley 51 de 1983, the Ley Emiliani.'),
+    weekend: msg('Ten holidays move to the following Monday when they don\'t fall on one, weekends included. The holiday table shows the Monday, with the holiday\'s own date under it.'),
+  },
+  BR: {
+    holidays: msg('The national holidays of federal law, Good Friday included. Carnival is an optional day (ponto facultativo), not a holiday; state and municipal holidays aren\'t included.'),
+  },
+  PT: {
+    holidays: msg('The mandatory holidays of the Labour Code (art. 234). Municipal holidays aren\'t included.'),
+  },
+  CA: {
+    holidays: msg('The ten general holidays of the Canada Labour Code, for federally regulated workplaces. Provincial holidays aren\'t included.'),
+    weekend: msg(
+      'Canada Day on a Sunday is kept on 2 July. For six holidays on a Saturday or Sunday that isn\'t a working day, the Labour Code gives the working day immediately before or after without saying which, so the calculator doesn\'t add one.',
+    ),
+  },
+  AU: {
+    holidays: msg(
+      'The holidays of Victoria, which this page counts, and Tasmania, in the regions table and the calculator; the other states aren\'t included. Days the government proclaims or gazettes, Victoria\'s Friday before the AFL Grand Final and Tasmania\'s local holidays are left out.',
+    ),
+    weekend: msg('When New Year\'s Day, Australia Day, Christmas Day or Boxing Day falls on a weekend, the Monday or Tuesday after is a holiday. Anzac Day and the Easter weekend don\'t move.'),
+  },
+  IN: {
+    holidays: msg('Only the three national holidays, Republic Day, Independence Day and Gandhi Jayanti. Central government offices choose their other holidays state by state.'),
+  },
+  DE: {
+    holidays: msg(
+      'The holidays a state\'s law sets for the whole state. This page counts the holidays every state shares; each state is in the regions table and the calculator. Holidays kept only in some towns, such as Bavaria\'s Assumption Day, aren\'t included.',
+    ),
+  },
+  IT: {
+    holidays: msg('The national holidays, without each town\'s patron saint\'s day.'),
+  },
+  NL: {
+    holidays: msg('The holidays of the general time limits act. No law makes them days off; whether Liberation Day (5 May) is one depends on the collective agreement or employment contract.'),
+    weekend: msg('King\'s Day moves to 26 April when 27 April is a Sunday. For the other holidays the law gives no other day.'),
+  },
+  BE: {
+    holidays: msg('The ten public holidays, without the community holidays.'),
+    weekend: msg(
+      'A holiday on a Sunday or a usual day off is replaced by a usual working day, one the sector\'s joint committee sets or else the first one after the holiday in the company. That depends on the sector and the company, so the calculator counts only the holiday itself.',
+    ),
+  },
+};
+
+/** The weekend answer for a country whose law gives no other day. */
+export const NO_WEEKEND_RULE = msg('The law gives no other day, so a holiday on a weekend doesn\'t change the count.');
+
 export const workingDaysPath = (country: CountryCode) => `/calculators/business-days/${COUNTRY_SLUGS[country]}`;
 
 export type WorkingDaysPage = { country: CountryCode; slug: string; path: string };

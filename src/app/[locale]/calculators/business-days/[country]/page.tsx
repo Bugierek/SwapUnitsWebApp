@@ -18,7 +18,9 @@ import { HOLIDAY_NAMES, countryRegions } from '@/lib/calculators/holidays';
 import { isWeekendDay, toDayNumber, weekdayOf } from '@/lib/calculators/calendar';
 import { COUNTRY_HOLIDAY_SOURCES, PL_LABOUR_CODE_WORKING_TIME } from '@/lib/calculators/sources';
 import {
+  COUNTRY_RULES,
   IN_COUNTRY,
+  NO_WEEKEND_RULE,
   WORKING_DAYS_PAGES,
   WORKING_DAYS_YEAR,
   busiestAndQuietestMonths,
@@ -167,6 +169,27 @@ export default async function WorkingDaysPage({ params }: PageProps) {
         </p>
       ),
     },
+    {
+      question: <T>Which holidays are counted?</T>,
+      answer: (
+        <p>
+          <T text={COUNTRY_RULES[country].holidays} />
+        </p>
+      ),
+    },
+    // Poland answers this for Saturdays below, with the working time.
+    ...(hasHours
+      ? []
+      : [
+          {
+            question: <T>What happens when a holiday falls on a weekend?</T>,
+            answer: (
+              <p>
+                <T text={COUNTRY_RULES[country].weekend ?? NO_WEEKEND_RULE} />
+              </p>
+            ),
+          },
+        ]),
     ...(hasHours
       ? [
           {
