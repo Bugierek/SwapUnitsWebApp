@@ -4,14 +4,15 @@ import { T } from '@/i18n/components';
 import { localeParam } from '@/i18n/server';
 import { msg } from '@/i18n/translate';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { CalculatorPage, CalculatorSection, Strong, calculatorMetadata } from '@/components/calculators/calculator-page';
+import { CalculatorPage, CalculatorSection, Strong, TABLE_CELL_CLASS, calculatorMetadata } from '@/components/calculators/calculator-page';
 import { BusinessDaysCalculator } from '@/components/calculators/business-days-calculator';
-import { Count, LongDate } from '@/components/calculators/time-ui';
+import { Count, HolidayDate, LongDate } from '@/components/calculators/time-ui';
+import { WorkingDaysCountryLinks } from '@/components/calculators/working-days-links';
 import { expectAnswer } from '@/lib/calculators/electrical';
 import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import { COUNTRIES, HOLIDAY_NAMES, countryRegions, localeHolidayCountry, publicHolidays, type CountryCode, type HolidayKey, type RegionCode } from '@/lib/calculators/holidays';
 import { HOLIDAY_SOURCES } from '@/lib/calculators/sources';
-import { toDayNumber } from '@/lib/calculators/time';
+import { WORKING_DAYS_YEARS } from '@/lib/calculators/working-days';
 
 export const generateMetadata = calculatorMetadata('business-days', {
   title: msg('Business Days Calculator: Workdays Between Dates, with Public Holidays'),
@@ -45,8 +46,6 @@ function holidayRows(country: CountryCode, region?: RegionCode) {
   return keys.sort((a, b) => order(a) - order(b)).map((key) => ({ key, years: years.map((list) => list.find((holiday) => holiday.key === key)) }));
 }
 
-// The table's padding is narrower than the default, so three columns fit a phone.
-const CELL_CLASS = 'px-2 py-3 first:pl-0';
 
 export default async function BusinessDaysPage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = await localeParam(params);
@@ -161,6 +160,15 @@ export default async function BusinessDaysPage({ params }: { params: Promise<{ l
       ]}
       sources={HOLIDAY_SOURCES}
     >
+      {WORKING_DAYS_YEARS.map((year) => (
+        <CalculatorSection key={year} id={`business-days-${year}`} title={msg('Working days in {year} by country')} titleVars={{ year: String(year) }}>
+          <p>
+            <T vars={{ year: String(year) }}>{'Each month\'s working days in {year}, the holidays with their weekdays, and in Poland the working hours.'}</T>
+          </p>
+          <WorkingDaysCountryLinks year={year} />
+        </CalculatorSection>
+      ))}
+
       <CalculatorSection id="business-days-examples" title={msg('Worked examples')}>
         <p>
           <T>With US federal holidays:</T>
@@ -200,11 +208,11 @@ export default async function BusinessDaysPage({ params }: { params: Promise<{ l
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className={CELL_CLASS}>
+              <TableHead className={TABLE_CELL_CLASS}>
                 <T>Holiday</T>
               </TableHead>
               {HOLIDAY_YEARS.map((year) => (
-                <TableHead key={year} className={CELL_CLASS}>
+                <TableHead key={year} className={TABLE_CELL_CLASS}>
                   {year}
                 </TableHead>
               ))}
@@ -213,25 +221,12 @@ export default async function BusinessDaysPage({ params }: { params: Promise<{ l
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.key}>
-                <TableCell className={`${CELL_CLASS} font-medium text-foreground`}>
+                <TableCell className={`${TABLE_CELL_CLASS} font-medium text-foreground`}>
                   <T text={HOLIDAY_NAMES[row.key]} />
                 </TableCell>
                 {row.years.map((holiday, index) => (
-                  <TableCell key={HOLIDAY_YEARS[index]} className={CELL_CLASS}>
-                    {holiday ? (
-                      <>
-                        <span className="whitespace-nowrap">
-                          <LongDate date={holiday.observed} short />
-                        </span>
-                        {toDayNumber(holiday.observed) !== toDayNumber(holiday.date) && (
-                          <span className="block text-xs">
-                            <T vars={{ date: <LongDate date={holiday.date} short /> }}>{'observed, for {date}'}</T>
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      '–'
-                    )}
+                  <TableCell key={HOLIDAY_YEARS[index]} className={TABLE_CELL_CLASS}>
+                    {holiday ? <HolidayDate holiday={holiday} short /> : '–'}
                   </TableCell>
                 ))}
               </TableRow>

@@ -5,10 +5,12 @@ import * as React from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DatePicker } from '@/components/ui/date-picker';
 import { Input } from '@/components/ui/input';
+import { T } from '@/i18n/components';
 import { useLocale, useNumbers, useT } from '@/i18n/hooks';
 import { msg } from '@/i18n/translate';
 import { formatPlain } from '@/lib/calculators/format';
-import { formatClockTime, parseIsoDate, toIsoDate, toUtcDate, type CalendarDate, type Weekday } from '@/lib/calculators/time';
+import type { Holiday } from '@/lib/calculators/holidays';
+import { formatClockTime, parseIsoDate, toDayNumber, toIsoDate, toUtcDate, type CalendarDate, type Weekday } from '@/lib/calculators/time';
 
 // Controls and wording shared by the time and date calculators: the site's date picker (the FX
 // rates' one, in the page's language), the browser's own time field, today's date, dates written
@@ -24,11 +26,14 @@ export function useToday(): CalendarDate | null {
   return today;
 }
 
-/** A field's text, filled with `initial(today)` once today is known unless something was typed. */
-export function useDateText(initial: (today: CalendarDate) => string = toIsoDate) {
+/**
+ * A field's text, filled with `initial(today)` once today is known unless something was typed; a
+ * fixed date (a string) is there from the start, in the static HTML too.
+ */
+export function useDateText(initial: ((today: CalendarDate) => string) | string = toIsoDate) {
   const today = useToday();
-  const [text, setText] = React.useState<string | null>(null);
-  const shown = text ?? (today ? initial(today) : '');
+  const [text, setText] = React.useState<string | null>(typeof initial === 'string' ? initial : null);
+  const shown = text ?? (today && typeof initial !== 'string' ? initial(today) : '');
   return { text: shown, setText, date: parseIsoDate(shown) };
 }
 
@@ -151,6 +156,7 @@ export function useCountWords() {
       minutes: (count: number) => numbers.text(t.plural(count, '{count} minute', '{count} minutes', vars(count))),
       seconds: (count: number) => numbers.text(t.plural(count, '{count} second', '{count} seconds', vars(count))),
       businessDays: (count: number) => numbers.text(t.plural(count, '{count} business day', '{count} business days', vars(count))),
+      workingDays: (count: number) => numbers.text(t.plural(count, '{count} working day', '{count} working days', vars(count))),
     };
   }, [t, numbers]);
 }
@@ -178,6 +184,26 @@ export function Counts({ parts }: { parts: ReadonlyArray<[CountUnit, number]> })
 export function LongDate({ date, short = false }: { date: CalendarDate; short?: boolean }) {
   const words = useDateWords();
   return <>{short ? words.dayAndMonth(date) : words.longDate(date)}</>;
+}
+
+/**
+ * A holiday's day off, with the holiday's own date under it when a weekend rule moved it (that date
+ * in full when it's in another year: New Year's Day 2028 observed on 31 December 2027).
+ */
+export function HolidayDate({ holiday, short = false }: { holiday: Holiday; short?: boolean }) {
+  const moved = toDayNumber(holiday.observed) !== toDayNumber(holiday.date);
+  return (
+    <>
+      <span className={short ? 'whitespace-nowrap' : undefined}>
+        <LongDate date={holiday.observed} short={short} />
+      </span>
+      {moved && (
+        <span className="block text-xs">
+          <T vars={{ date: <LongDate date={holiday.date} short={holiday.date.year === holiday.observed.year} /> }}>{'observed, for {date}'}</T>
+        </span>
+      )}
+    </>
+  );
 }
 
 export function ClockTime({ seconds }: { seconds: number }) {

@@ -21,17 +21,20 @@ const BUSINESS_MODES = [
   { key: 'add', label: msg('Add business days to a date') },
 ] as const;
 
-export function BusinessDaysCalculator() {
+/** A working days page's year: its first and last day, both counted, in its country. */
+type BusinessDaysPreset = { start: string; end: string; country: CountryCode };
+
+export function BusinessDaysCalculator({ preset }: { preset?: BusinessDaysPreset }) {
   const t = useT();
   const words = useCountWords();
   const dates = useDateWords();
   const [mode, setMode] = React.useState<BusinessMode>('between');
-  const start = useDateText();
-  const end = useDateText(nextNewYear);
-  const [countStartDay, setCountStartDay] = React.useState(false);
+  const start = useDateText(preset?.start);
+  const end = useDateText(preset?.end ?? nextNewYear);
+  const [countStartDay, setCountStartDay] = React.useState(Boolean(preset));
   const [skipHolidays, setSkipHolidays] = React.useState(true);
   const { locale } = useLocale();
-  const [country, setCountry] = React.useState<CountryCode>(() => localeHolidayCountry(locale));
+  const [country, setCountry] = React.useState<CountryCode>(() => preset?.country ?? localeHolidayCountry(locale));
   const regions = countryRegions(country);
   const [region, setRegion] = React.useState<RegionCode | undefined>(() => countryRegions(country)?.[0].key);
   const holidays = { skipHolidays, country, region };
@@ -52,7 +55,12 @@ export function BusinessDaysCalculator() {
             setRegion(countryRegions(next)?.[0].key);
           }}
         />
-        {regions && <SelectField id="business-region" label={msg('Region')} value={region!} onChange={setRegion} options={regions} />}
+        {/* Place names, some the same in every language (Schleswig-Holstein). */}
+        {regions && (
+          <div translate="no">
+            <SelectField id="business-region" label={msg('Region')} value={region!} onChange={setRegion} options={regions} />
+          </div>
+        )}
       </div>
       <CheckField id="business-holidays" label={msg('Skip public holidays')} checked={skipHolidays} onChange={setSkipHolidays} />
     </div>

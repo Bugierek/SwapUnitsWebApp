@@ -28,7 +28,7 @@ const holidaysByDay = (fromYear: number, toYear: number, options: HolidayOptions
 };
 
 /** Monday to Friday among the days numbered first..last (inclusive). */
-const weekdaysBetween = (first: number, last: number): number => {
+export const weekdaysBetween = (first: number, last: number): number => {
   if (last < first) return 0;
   const total = last - first + 1;
   let count = Math.floor(total / DAYS_PER_WEEK) * 5;

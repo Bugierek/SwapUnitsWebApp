@@ -1,4 +1,5 @@
 import { sp330Table4, sp330Table8, type ConversionSource } from '@/lib/conversion-sources';
+import type { CountryCode } from './holidays';
 
 // The calculators' citations. Like the converter's, each was read on the cited page (December
 // 2026) and its summary says only what that page states.
@@ -488,46 +489,34 @@ export const BE_JOURS_FERIES: ConversionSource = {
   summary: 'Lists the ten public holidays: 1 January, Easter Monday, 1 May, Ascension, Whit Monday, 21 July, 15 August, 1 November, 11 November and 25 December, under the Act of 4 January 1974 and the Royal Decree of 18 April 1974. A holiday on a Sunday or a usual day of inactivity is replaced: joint committees may set the replacement days, and failing that it is the first usual working day after the holiday in the company.',
 };
 
-/** The business days calculator's sources: every country's holiday rules (holidays.ts). */
-export const HOLIDAY_SOURCES: ConversionSource[] = [
-  US_CODE_HOLIDAYS,
-  GOV_UK_BANK_HOLIDAYS,
-  UK_BANKING_ACT_1971,
-  PL_ACT_DAYS_FREE_FROM_WORK,
-  FR_SERVICE_PUBLIC_HOLIDAYS,
-  ES_ESTATUTO_TRABAJADORES_37,
-  ES_RD_2001_1983_45,
-  ES_BOE_HOLIDAYS_2026,
-  ES_BOE_HOLIDAYS_2027,
-  MX_PROFEDET_ART_74,
-  MX_DOF_2006_ART_74,
-  MX_DOF_2024_ART_74,
-  CO_LEY_51_1983,
-  BR_LEI_662,
-  BR_LEI_6802,
-  BR_LEI_9093,
-  BR_LEI_14759,
-  BR_MGI_HOLIDAYS_2026,
-  PT_LEI_8_2016,
-  CA_LABOUR_CODE_166,
-  CA_LABOUR_CODE_193,
-  CA_HOLIDAYS_ACT,
-  CA_INTERPRETATION_ACT_35,
-  CA_LAC_HOLIDAY_CLOSURES,
-  CA_CRA_HOLIDAYS_2026,
-  AU_VIC_PUBLIC_HOLIDAYS_ACT,
-  AU_TAS_STATUTORY_HOLIDAYS_ACT,
-  IN_DOPT_HOLIDAYS_2027,
-  DE_EINIGUNGSVERTRAG_2,
-  ...DE_STATE_HOLIDAY_LAWS,
-  IT_LEGGE_260_1949,
-  IT_LEGGE_54_1977,
-  IT_DPR_792_1985,
-  IT_LEGGE_336_2000,
-  IT_LEGGE_151_2025,
-  NL_ALGEMENE_TERMIJNENWET_3,
-  NL_KONINGSDAG_BESLUIT,
-  NL_VLAGINSTRUCTIE,
-  NL_OFFICIELE_FEESTDAGEN,
-  BE_JOURS_FERIES,
-];
+/** Each country's holiday rules (holidays.ts), for its working days pages. */
+export const COUNTRY_HOLIDAY_SOURCES: Record<CountryCode, ConversionSource[]> = {
+  US: [US_CODE_HOLIDAYS],
+  GB: [GOV_UK_BANK_HOLIDAYS, UK_BANKING_ACT_1971],
+  PL: [PL_ACT_DAYS_FREE_FROM_WORK],
+  FR: [FR_SERVICE_PUBLIC_HOLIDAYS],
+  ES: [ES_ESTATUTO_TRABAJADORES_37, ES_RD_2001_1983_45, ES_BOE_HOLIDAYS_2026, ES_BOE_HOLIDAYS_2027],
+  MX: [MX_PROFEDET_ART_74, MX_DOF_2006_ART_74, MX_DOF_2024_ART_74],
+  CO: [CO_LEY_51_1983],
+  BR: [BR_LEI_662, BR_LEI_6802, BR_LEI_9093, BR_LEI_14759, BR_MGI_HOLIDAYS_2026],
+  PT: [PT_LEI_8_2016],
+  CA: [CA_LABOUR_CODE_166, CA_LABOUR_CODE_193, CA_HOLIDAYS_ACT, CA_INTERPRETATION_ACT_35, CA_LAC_HOLIDAY_CLOSURES, CA_CRA_HOLIDAYS_2026],
+  AU: [AU_VIC_PUBLIC_HOLIDAYS_ACT, AU_TAS_STATUTORY_HOLIDAYS_ACT],
+  IN: [IN_DOPT_HOLIDAYS_2027],
+  DE: [DE_EINIGUNGSVERTRAG_2, ...DE_STATE_HOLIDAY_LAWS],
+  IT: [IT_LEGGE_260_1949, IT_LEGGE_54_1977, IT_DPR_792_1985, IT_LEGGE_336_2000, IT_LEGGE_151_2025],
+  NL: [NL_ALGEMENE_TERMIJNENWET_3, NL_KONINGSDAG_BESLUIT, NL_VLAGINSTRUCTIE, NL_OFFICIELE_FEESTDAGEN],
+  BE: [BE_JOURS_FERIES],
+};
+
+/** The business days calculator's sources: every country's holiday rules. */
+export const HOLIDAY_SOURCES: ConversionSource[] = Object.values(COUNTRY_HOLIDAY_SOURCES).flat();
+
+export const PL_LABOUR_CODE_WORKING_TIME: ConversionSource = {
+  id: 'pl-kodeks-pracy-art-129-130',
+  title: 'Ustawa z dnia 26 czerwca 1974 r. Kodeks pracy, art. 129 and 130 (Labour Code, working time)',
+  organization: 'Sejm of the Republic of Poland, consolidated text Dz.U. 2026 poz. 1245',
+  url: 'https://api.sejm.gov.pl/eli/acts/DU/2026/1245/text.pdf',
+  summary:
+    'Article 129 § 1: working time may not exceed 8 hours a day and on average 40 hours in an average five-day working week. Article 130 § 1: the working time in a settlement period is 40 hours times the number of weeks in it, plus 8 hours times the remaining days up to its end that fall Monday to Friday. Article 130 § 2: every holiday in the period that falls on a day other than Sunday lowers the working time by 8 hours.',
+};
