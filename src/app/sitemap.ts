@@ -40,7 +40,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // timestamp and may start ignoring the field entirely.
   const entries: MetadataRoute.Sitemap = [
     { url: `${baseUrl}/` },
-    { url: `${baseUrl}/widget` },
     { url: `${baseUrl}/widget-builder` },
     { url: `${baseUrl}/unit-notations` },
     { url: `${baseUrl}${COMPOUND_CONVERTER_PATH}` },

@@ -16,6 +16,8 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: '/widget' },
+  // Every embed is its own ?categories=&width=&height= URL; none is a page to find in search.
+  robots: { index: false, follow: true },
   openGraph: {
     title: `${title} | SwapUnits`,
     description,
