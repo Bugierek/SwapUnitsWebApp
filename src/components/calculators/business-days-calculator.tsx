@@ -7,7 +7,7 @@ import { useLocaleRouter } from '@/i18n/link';
 import { msg } from '@/i18n/translate';
 import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import { HOLIDAY_NAMES, countryRegions, localeHolidayCountry, type CountryCode, type RegionCode } from '@/lib/calculators/holidays';
-import { workingDaysPath } from '@/lib/calculators/working-days';
+import { workingDaysPath } from '@/lib/calculators/country-pages';
 import { CALCULATOR_CARD_CLASS, NumberField, ResultHeadline, ResultPanel, ResultRows, SelectField, Toggle, useNumberField } from './calculator-ui';
 import { CountryPicker } from './country-picker';
 import { LandingDate, nextNewYear } from './date-calculators';

@@ -8,8 +8,8 @@
 // as indexed in Search Console, rather than publishing thousands of pages at once.
 //
 // Apart from the launch set, a page may be indexed in one language of its own (LOCALE_PATHS): a
-// working days page (/calculators/business-days/poland) in its country's language, Poland in
-// Polish, not in French.
+// country's working days and public holidays pages (/calculators/business-days/poland,
+// /holidays/poland) in its language, Poland in Polish, not in French.
 
 import { DEFAULT_LOCALE, LOCALES, localizePath, LOCALE_INFO, type Locale } from '@/i18n/config';
 import { categoryDisplayOrder } from '@/lib/unit-data';
@@ -18,7 +18,7 @@ import { buildConversionPairUrl } from '@/lib/conversion-pairs';
 import { HOME_POPULAR_PAIRS } from '@/lib/popular-pairs';
 import { CALCULATORS, CALCULATORS_PATH } from '@/lib/calculators/registry';
 import { UNITS_PATH } from '@/lib/unit-pages';
-import { WORKING_DAYS_PAGES } from '@/lib/calculators/working-days';
+import { HOLIDAY_PAGES, WORKING_DAYS_PAGES } from '@/lib/calculators/country-pages';
 import type { CountryCode } from '@/lib/calculators/holidays';
 
 /** English paths of the pages indexable in translated languages. */
@@ -36,7 +36,7 @@ const COUNTRY_LOCALE: Partial<Record<CountryCode, Locale>> = { PL: 'pl', FR: 'fr
 
 /** English paths outside the launch set that are indexed in one translated language. */
 export const LOCALE_PATHS: ReadonlyMap<string, Locale> = new Map(
-  WORKING_DAYS_PAGES.flatMap(({ path, country }) => {
+  [...WORKING_DAYS_PAGES, ...HOLIDAY_PAGES].flatMap(({ path, country }) => {
     const locale = COUNTRY_LOCALE[country];
     return locale ? [[path, locale] as const] : [];
   }),

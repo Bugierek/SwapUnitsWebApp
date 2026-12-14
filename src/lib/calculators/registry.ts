@@ -6,6 +6,8 @@ import type { UnitCategory } from '@/types';
 // each slug is also the folder of its page under app/calculators (a test checks).
 
 export const CALCULATORS_PATH = '/calculators';
+/** The public holidays pages' hub; here so the footer links it without loading the holiday rules. */
+export const HOLIDAYS_PATH = '/holidays';
 
 // The groups the index page and the homepage list them under, in this order.
 export const CALCULATOR_GROUPS = [

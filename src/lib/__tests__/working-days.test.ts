@@ -3,13 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { COUNTRY_CODES } from '@/lib/calculators/holidays';
 import { COUNTRY_HOLIDAY_SOURCES, HOLIDAY_SOURCES } from '@/lib/calculators/sources';
 import {
-  WORKING_DAYS_PAGES,
   busiestAndQuietestMonths,
-  getWorkingDaysPage,
   polishWorkingHours,
   workingDaysInYear,
-  workingDaysPath,
 } from '@/lib/calculators/working-days';
+import { WORKING_DAYS_PAGES, findCountryPage, workingDaysPath } from '@/lib/calculators/country-pages';
 import { LOCALE_PATHS, isIndexable, languageAlternates } from '@/i18n/rollout';
 
 describe('working days in a year', () => {
@@ -77,10 +75,10 @@ describe('working days pages', () => {
     expect(new Set(WORKING_DAYS_PAGES.map((page) => page.path)).size).toBe(WORKING_DAYS_PAGES.length);
     for (const page of WORKING_DAYS_PAGES) {
       expect(page.path).toMatch(/^\/calculators\/business-days\/[a-z-]+$/);
-      expect(getWorkingDaysPage(page.slug)).toBe(page);
+      expect(findCountryPage(WORKING_DAYS_PAGES, page.slug)).toBe(page);
     }
     expect(workingDaysPath('PL')).toBe('/calculators/business-days/poland');
-    expect(getWorkingDaysPage('polska')).toBeUndefined();
+    expect(findCountryPage(WORKING_DAYS_PAGES, 'polska')).toBeUndefined();
   });
 
   it('indexes a page in English and its country language only', () => {
@@ -93,7 +91,8 @@ describe('working days pages', () => {
     expect(isIndexable('pt', workingDaysPath('BR'))).toBe(true);
     expect(isIndexable('pl', workingDaysPath('DE'))).toBe(false);
     expect(languageAlternates(workingDaysPath('US'))).toBeNull();
-    expect(LOCALE_PATHS.size).toBe(8);
+    // Eight countries have a language of their own, each with a working days and a holidays page.
+    expect(LOCALE_PATHS.size).toBe(16);
   });
 
   it('cites every country and keeps the calculator sources whole', () => {

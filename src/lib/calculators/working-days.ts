@@ -2,7 +2,8 @@ import { msg } from '@/i18n/translate';
 import { businessDaysBetween, weekdaysBetween } from './business-days';
 import { daysInMonth, toDayNumber, weekdayOf, type CalendarDate, type Weekday } from './calendar';
 import { expectAnswer } from './electrical';
-import { COUNTRY_CODES, countryRegions, publicHolidays, type CountryCode, type Holiday, type RegionCode } from './holidays';
+import { WORKING_TIME_SOURCES } from './sources';
+import { countryRegions, observedHolidays, publicHolidays, type CountryCode, type Holiday, type RegionCode } from './holidays';
 
 // The working days pages, one per country (/calculators/business-days/poland): a year's working
 // days in the country, Monday to Friday less its public holidays (holidays.ts), by month and quarter, and for
@@ -10,26 +11,6 @@ import { COUNTRY_CODES, countryRegions, publicHolidays, type CountryCode, type H
 
 /** The year the country pages show, the one being planned for. The URL has no year, so moving it on keeps the pages. */
 export const WORKING_DAYS_YEAR = 2027;
-
-/** URL slugs (English, as all slugs). */
-const COUNTRY_SLUGS: Record<CountryCode, string> = {
-  US: 'united-states',
-  GB: 'united-kingdom',
-  PL: 'poland',
-  FR: 'france',
-  ES: 'spain',
-  MX: 'mexico',
-  CO: 'colombia',
-  BR: 'brazil',
-  PT: 'portugal',
-  CA: 'canada',
-  AU: 'australia',
-  IN: 'india',
-  DE: 'germany',
-  IT: 'italy',
-  NL: 'netherlands',
-  BE: 'belgium',
-};
 
 /** "in Poland": the country in the page titles, so each language can inflect it. */
 export const IN_COUNTRY: Record<CountryCode, string> = {
@@ -68,6 +49,8 @@ export const COUNTRY_RULES: Record<CountryCode, { holidays: string; weekend?: st
   },
   PL: {
     holidays: msg('The days free from work of the Act of 18 January 1951. Easter Sunday and Pentecost Sunday always fall on a Sunday, so they never take a working day.'),
+    // The working days page answers this with the working time instead.
+    weekend: msg('A holiday on a Sunday changes nothing. One on a Saturday doesn\'t take a working day, but it lowers the working time by 8 hours (Labour Code, art. 130 § 2).'),
   },
   FR: {
     holidays: msg('The eleven public holidays of the Labour Code (art. L3133-1). The extra days of Alsace-Moselle (Good Friday and 26 December) and of the overseas departments aren\'t included.'),
@@ -131,13 +114,8 @@ export const COUNTRY_RULES: Record<CountryCode, { holidays: string; weekend?: st
 /** The weekend answer for a country whose law gives no other day. */
 export const NO_WEEKEND_RULE = msg('The law gives no other day, so a holiday on a weekend doesn\'t change the count.');
 
-export const workingDaysPath = (country: CountryCode) => `/calculators/business-days/${COUNTRY_SLUGS[country]}`;
-
-export type WorkingDaysPage = { country: CountryCode; slug: string; path: string };
-
-export const WORKING_DAYS_PAGES: WorkingDaysPage[] = COUNTRY_CODES.map((country) => ({ country, slug: COUNTRY_SLUGS[country], path: workingDaysPath(country) }));
-
-export const getWorkingDaysPage = (slug: string): WorkingDaysPage | undefined => WORKING_DAYS_PAGES.find((page) => page.slug === slug);
+/** Whether a country's pages show a statutory working time in hours (Poland's Labour Code). */
+export const hasWorkingTime = (country: CountryCode): boolean => country in WORKING_TIME_SOURCES;
 
 // Poland's full-time working time (Kodeks pracy art. 129 § 1): 8 hours a day.
 const HOURS_PER_DAY = 8;
@@ -181,7 +159,7 @@ const span = (from: CalendarDate, to: CalendarDate, country: CountryCode, region
   return {
     workingDays: result.businessDays,
     holidaysOnWeekdays: result.holidays.length,
-    ...(country === 'PL' ? { hours: polishWorkingHours(from, to, holidays) } : {}),
+    ...(hasWorkingTime(country) ? { hours: polishWorkingHours(from, to, holidays) } : {}),
   };
 };
 
@@ -195,10 +173,7 @@ const sum = (spans: WorkingDaysSpan[]): WorkingDaysSpan => ({
 export function workingDaysInYear(year: number, country: CountryCode, region?: RegionCode): WorkingDaysYearSummary {
   const chosenRegion = region ?? countryRegions(country)?.[0].key;
   const holidays = publicHolidays(year, country, chosenRegion);
-  const observed = [year - 1, year, year + 1]
-    .flatMap((each) => publicHolidays(each, country, chosenRegion))
-    .filter((holiday) => holiday.observed.year === year)
-    .sort((a, b) => toDayNumber(a.observed) - toDayNumber(b.observed));
+  const observed = observedHolidays(year, country, chosenRegion);
   const months = Array.from({ length: 12 }, (_, index) =>
     span({ year, month: index + 1, day: 1 }, { year, month: index + 1, day: daysInMonth(year, index + 1) }, country, chosenRegion, holidays),
   );

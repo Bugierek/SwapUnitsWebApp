@@ -6,7 +6,8 @@ import { COMPOUND_CONVERTER_PATH } from "@/lib/compound-units";
 import { UNITS_PATH, listUnitPages } from "@/lib/unit-pages";
 import { CALCULATORS, CALCULATORS_PATH } from "@/lib/calculators/registry";
 import { HEIGHT_PAGES } from "@/lib/calculators/height";
-import { WORKING_DAYS_PAGES } from "@/lib/calculators/working-days";
+import { HOLIDAY_PAGES, WORKING_DAYS_PAGES } from "@/lib/calculators/country-pages";
+import { HOLIDAYS_PATH } from "@/lib/calculators/registry";
 import { localizePath } from "@/i18n/config";
 import { indexedTranslations, languageAlternates } from "@/i18n/rollout";
 
@@ -50,6 +51,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...HEIGHT_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
     // Working days by country (/calculators/business-days/poland).
     ...WORKING_DAYS_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
+    // Public holidays: the hub and one page per country (/holidays/germany).
+    { url: `${baseUrl}${HOLIDAYS_PATH}` },
+    ...HOLIDAY_PAGES.map(({ path }) => ({ url: `${baseUrl}${path}` })),
   ];
 
   categoryDisplayOrder.forEach((category) => {
