@@ -20,6 +20,7 @@ import { useT, useNames, useLocale } from "@/i18n/hooks";
 import { LOCALES, LOCALE_INFO, DEFAULT_LOCALE, localizePath, type Locale, type TranslatedLocale } from "@/i18n/config";
 import { createTranslator, englishTranslator, msg, type Catalog } from "@/i18n/translate";
 import { loadLocaleBundle } from "@/i18n/locale-bundle";
+import { SITE_URL } from "@/lib/site-url";
 
 // The line under the iframe in the embed code. A link inside the iframe counts for the iframe's own
 // page, so this one, on the embedding page, is the widget's only link to SwapUnits. Brand anchor only:
@@ -189,7 +190,7 @@ export default function WidgetBuilderPage() {
     return params.toString();
   }, [chosenCategories, effectiveUnits, width, height, fxHistoryEnabled, fxChartEnabled, fxSparklineEnabled, fxChartPosition, fxSparklinePosition, embedLang]);
 
-  const embedBaseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com').replace(/\/$/, '');
+  const embedBaseUrl = SITE_URL;
   const iframeSrc = `${embedBaseUrl}/widget?${query}`;
 
   // The credit line is written in the widget's language, which may not be the page's.

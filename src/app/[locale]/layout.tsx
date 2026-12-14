@@ -13,6 +13,7 @@ import { LanguageSuggestion } from "@/components/language-suggestion";
 import { getI18n } from "@/i18n/server";
 import { msg } from "@/i18n/translate";
 import { buildWebsiteJsonLd, buildOrganizationJsonLd } from "@/lib/structured-data";
+import { SITE_URL as siteUrl } from "@/lib/site-url";
 
 // Use Inter font - known for readability
 const inter = Inter({
@@ -21,11 +22,6 @@ const inter = Inter({
   display: 'swap', // Use font-display: swap for better performance
   preload: true, // Preload the font
 });
-
-// Determine site URL - uses env var from apphosting.yaml or falls back to localhost
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 
-  (typeof window !== 'undefined' && window.location.origin) || 
-  'http://localhost:9002';
 
 const englishKeywords = "unit converter, measurement converter, convert units, online converter, free converter, length, mass, temperature, time, pressure, area, volume, energy, speed, fuel economy, data storage, data transfer, metric, imperial, calculator, bitcoin, satoshi, Pa, psi, atm, kg, lb";
 

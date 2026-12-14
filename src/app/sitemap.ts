@@ -11,7 +11,7 @@ import { HOLIDAYS_PATH } from "@/lib/calculators/registry";
 import { localizePath } from "@/i18n/config";
 import { indexedTranslations, languageAlternates } from "@/i18n/rollout";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://swapunits.com";
+import { SITE_URL as baseUrl } from "@/lib/site-url";
 
 const absolute = (path: string) => `${baseUrl}${path}`;
 

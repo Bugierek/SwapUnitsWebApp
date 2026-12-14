@@ -1,6 +1,5 @@
 import { DEFAULT_LOCALE, localizePath, type Locale } from '@/i18n/config';
-
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com';
+import { SITE_URL } from '@/lib/site-url';
 
 const absolute = (path: string) => (path.startsWith('http') ? path : `${SITE_URL}${path === '/' ? '' : path}`);
 
