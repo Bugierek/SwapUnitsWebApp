@@ -548,7 +548,10 @@ export const UnitConverter = React.memo(forwardRef<UnitConverterHandle, UnitConv
       trimmedValue === '-' ||
       trimmedValue === '.' ||
       trimmedValue === '-.' ||
-      !Number.isFinite(Number(trimmedValue))
+      !Number.isFinite(Number(trimmedValue)) ||
+      // The pair page already starts at 1 (Fuel Economy at a value of its own), so ?value=1 would
+      // only be a duplicate URL of it for crawlers to find in the server HTML.
+      (Number(trimmedValue) === 1 && rhfCategory !== 'Fuel Economy' && !pairNeedsRates)
     ) {
       return baseUrl;
     }
