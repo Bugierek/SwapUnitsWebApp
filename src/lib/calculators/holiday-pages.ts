@@ -1,5 +1,5 @@
 import { fromDayNumber, isWeekendDay, toDayNumber, type CalendarDate } from './calendar';
-import { countryRegions, observedHolidays, publicHolidays, type CountryCode, type Holiday, type RegionCode } from './holidays';
+import { countryRegions, holidaysByObservedDay, observedHolidays, type CountryCode, type Holiday, type RegionCode } from './holidays';
 
 // The public holidays pages (/holidays/germany; paths in country-pages.ts): the year's holidays from
 // holidays.ts, which regions keep which days, and the long weekends they make.
@@ -56,13 +56,7 @@ export type BridgeDay = { day: CalendarDate; days: number };
  * count, with that year's holidays.
  */
 export function longWeekends(year: number, country: CountryCode, region?: RegionCode): { weekends: DaysOff[]; bridges: BridgeDay[] } {
-  // Each holiday once, whichever year it's observed in: only the days around the year are looked at.
-  const holidays = [year - 1, year, year + 1].flatMap((each) => publicHolidays(each, country, region));
-  const onDay = new Map<number, Holiday[]>();
-  for (const holiday of holidays) {
-    const day = toDayNumber(holiday.observed);
-    onDay.set(day, [...(onDay.get(day) ?? []), holiday]);
-  }
+  const onDay = holidaysByObservedDay(year, country, region);
   const isOff = (day: number) => isWeekendDay(day) || onDay.has(day);
   const inYear = (day: number) => fromDayNumber(day).year === year;
 

@@ -654,6 +654,19 @@ export function publicHolidays(year: number, country: CountryCode = 'US', region
   return calendar.substitute ? substitutes(holidays, new Set(calendar.rules.filter((rule) => rule.stays).map((rule) => rule.key))) : holidays;
 }
 
+/**
+ * Each public holiday of the years around `year` (the one before to the one after), once, keyed by
+ * the day it's observed: for scanning the days around a year whichever year a holiday belongs to.
+ */
+export function holidaysByObservedDay(year: number, country: CountryCode, region?: RegionCode): Map<number, Holiday[]> {
+  const byDay = new Map<number, Holiday[]>();
+  for (const holiday of [year - 1, year, year + 1].flatMap((each) => publicHolidays(each, country, region))) {
+    const day = toDayNumber(holiday.observed);
+    byDay.set(day, [...(byDay.get(day) ?? []), holiday]);
+  }
+  return byDay;
+}
+
 /** The public holidays observed in a year, by observed date: one of the next year's observed early
  * (New Year's Day 2028 on 31 December 2027 in the US) included, one of this year's observed in the
  * next left out. */

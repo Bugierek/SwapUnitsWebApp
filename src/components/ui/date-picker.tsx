@@ -36,6 +36,8 @@ export interface DatePickerProps {
   toYear?: number
   /** The "Today" button; by default it clears the date (the FX pickers' live rates). */
   onToday?: () => void
+  /** The month the calendar opens on while no date is picked (this month when not given). */
+  defaultMonth?: Date
 }
 
 export function DatePicker({
@@ -50,6 +52,7 @@ export function DatePicker({
   fromYear,
   toYear,
   onToday,
+  defaultMonth,
 }: DatePickerProps) {
   const [open, setOpen] = React.useState(false)
   const isMobile = useIsMobile()
@@ -105,7 +108,7 @@ export function DatePicker({
           if (maxDate && day > maxDate) return true
           return false
         }}
-        defaultMonth={date}
+        defaultMonth={date ?? defaultMonth}
         fromYear={fromYear}
         toYear={toYear}
         initialFocus

@@ -57,8 +57,25 @@ const toPickerDate = ({ year, month, day }: CalendarDate) => {
 };
 const fromPickedDate = (date: Date): CalendarDate => ({ year: date.getUTCFullYear(), month: date.getUTCMonth() + 1, day: date.getUTCDate() });
 
-/** A date field holding "2026-12-10" (empty until picked); "Today" in the picker picks today. */
-export function DateField({ id, label, value, onChange, hint }: { id: string; label: string; value: string; onChange: (value: string) => void; hint?: string }) {
+/**
+ * A date field holding "2026-12-10" (empty until picked); "Today" in the picker picks today. An
+ * empty field's calendar opens on `month` when given.
+ */
+export function DateField({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+  month,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  hint?: string;
+  month?: CalendarDate;
+}) {
   const t = useT();
   const today = useToday();
   const date = parseIsoDate(value);
@@ -72,6 +89,7 @@ export function DateField({ id, label, value, onChange, hint }: { id: string; la
         date={date ? toPickerDate(date) : undefined}
         onDateChange={(picked) => onChange(picked ? toIsoDate(fromPickedDate(picked)) : '')}
         onToday={() => today && onChange(toIsoDate(today))}
+        defaultMonth={month && toPickerDate(month)}
         fromYear={FIRST_PICKER_YEAR}
         toYear={(today?.year ?? new Date().getFullYear()) + PICKER_YEARS_AHEAD}
         placeholder={t('Pick date')}
@@ -124,19 +142,27 @@ export function useDateWords() {
 function buildDateWords(intlLocale: string, hour12: boolean) {
   const full = new Intl.DateTimeFormat(intlLocale, { dateStyle: 'full', timeZone: 'UTC' });
   const dayAndMonth = new Intl.DateTimeFormat(intlLocale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const monthDay = new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const monthName = new Intl.DateTimeFormat(intlLocale, { month: 'long', timeZone: 'UTC' });
   // 4 January 1970 was a Sunday, the day numbered 0.
-  const names = (style: 'long' | 'short') => {
+  const names = (style: 'long' | 'short' | 'narrow') => {
     const format = new Intl.DateTimeFormat(intlLocale, { weekday: style, timeZone: 'UTC' });
     return Array.from({ length: 7 }, (_, index) => format.format(new Date(Date.UTC(1970, 0, 4 + index))));
   };
   const weekdayNames = names('long');
   const shortWeekdayNames = names('short');
+  const narrowWeekdayNames = names('narrow');
   return {
     longDate: (date: CalendarDate) => full.format(toUtcDate(date)),
     /** "Fri, Jan 1": for lists under a year's heading. */
     dayAndMonth: (date: CalendarDate) => dayAndMonth.format(toUtcDate(date)),
+    /** "Dec 24 – Dec 27": a run of days, without the year. (Not formatRange: its spaces differ
+     * between Node and browsers, which breaks hydration.) */
+    dayRange: (start: CalendarDate, end: CalendarDate) => `${monthDay.format(toUtcDate(start))} – ${monthDay.format(toUtcDate(end))}`,
+    month: (month: number) => monthName.format(new Date(Date.UTC(2000, month - 1, 1))),
     weekday: (day: Weekday) => weekdayNames[day],
     shortWeekday: (day: Weekday) => shortWeekdayNames[day],
+    narrowWeekday: (day: Weekday) => narrowWeekdayNames[day],
     clock: (secondsOfDay: number) => formatClockTime(secondsOfDay, hour12),
   };
 }
@@ -159,6 +185,8 @@ export function useCountWords() {
       workingDays: (count: number) => numbers.text(t.plural(count, '{count} working day', '{count} working days', vars(count))),
       publicHolidays: (count: number) => numbers.text(t.plural(count, '{count} public holiday', '{count} public holidays', vars(count))),
       longWeekends: (count: number) => numbers.text(t.plural(count, '{count} long weekend', '{count} long weekends', vars(count))),
+      leaveDays: (count: number) => numbers.text(t.plural(count, '{count} leave day', '{count} leave days', vars(count))),
+      breaks: (count: number) => numbers.text(t.plural(count, '{count} break', '{count} breaks', vars(count))),
     };
   }, [t, numbers]);
 }

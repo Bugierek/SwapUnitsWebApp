@@ -63,6 +63,12 @@ const DETAILS = {
     categories: ['Time'],
     group: 'time',
   },
+  'vacation-planner': {
+    title: msg('Vacation planner'),
+    summary: msg('Which days to take off around the public holidays and weekends of the year for the most days off in a row, with your own days off added.'),
+    categories: ['Time'],
+    group: 'time',
+  },
   concrete: {
     title: msg('Concrete calculator'),
     summary: msg('Cubic yards or cubic meters of concrete for a slab, footing or post holes, with the extra to order and the number of bags.'),
