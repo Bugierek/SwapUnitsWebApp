@@ -2073,5 +2073,7 @@
  "“My 2 TB drive only shows 1.82 TB”": "« Mon disque de 2 TB n’affiche que 1,82 TB »",
  "Dates": "Dates",
  "Take off": "À poser",
- "Around": "Autour de"
+ "Around": "Autour de",
+ "Unit converter by {brand}": "Convertisseur d’unités par {brand}",
+ "The code ends with a line that links to SwapUnits. Restyle or reword it to fit your page, but please keep the link.": "Le code se termine par une ligne avec un lien vers SwapUnits. Adaptez son style ou sa formulation à votre page, mais merci de garder le lien."
 }
