@@ -8,6 +8,7 @@ export const MS_PER_DAY = 86_400_000;
 export type CalendarDate = { year: number; month: number; day: number };
 /** 0 is Sunday, 6 Saturday (as Date.getUTCDay). */
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+export const SATURDAY: Weekday = 6;
 
 /** Divisible by 4, except century years not divisible by 400: 1900 and 2100 aren't leap years, 2000 is. */
 export const isLeapYear = (year: number): boolean => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;

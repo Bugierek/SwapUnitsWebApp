@@ -8,7 +8,7 @@ import { CryptoTipDialog } from '@/components/crypto-tip-dialog';
 import { FeatureRequestDialog } from '@/components/feature-request-dialog';
 import { BrowserExtensionDialog } from '@/components/browser-extension-dialog';
 import { categoryDisplayOrder } from '@/lib/unit-data';
-import { CALCULATORS_PATH } from '@/lib/calculators/registry';
+import { CALCULATORS_PATH, HOLIDAYS_PATH } from '@/lib/calculators/registry';
 import { useNumbers, useT } from '@/i18n/hooks';
 
 const FOOTER_PILL_CLASS =
@@ -102,6 +102,14 @@ export function Footer() {
               >
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 {t('Calculators')}
+              </Link>
+              <Link
+                href={HOLIDAYS_PATH}
+                prefetch={false}
+                className={FOOTER_PILL_CLASS}
+              >
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                {t('Public holidays')}
               </Link>
               <a
                 href="https://github.com/Bugierek/SwapUnitsWebApp"

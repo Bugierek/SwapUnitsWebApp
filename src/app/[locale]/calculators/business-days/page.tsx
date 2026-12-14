@@ -7,7 +7,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { CalculatorPage, CalculatorSection, PageSection, Strong, TABLE_CELL_CLASS, calculatorMetadata } from '@/components/calculators/calculator-page';
 import { BusinessDaysCalculator } from '@/components/calculators/business-days-calculator';
 import { Count, HolidayDate, LongDate } from '@/components/calculators/time-ui';
-import { WorkingDaysCountryLinks } from '@/components/calculators/working-days-links';
+import { CountryLinks } from '@/components/calculators/country-links';
+import { workingDaysPath } from '@/lib/calculators/country-pages';
 import { expectAnswer } from '@/lib/calculators/electrical';
 import { addBusinessDays, businessDaysBetween } from '@/lib/calculators/business-days';
 import { COUNTRIES, HOLIDAY_NAMES, countryRegions, localeHolidayCountry, publicHolidays, type CountryCode, type HolidayKey, type RegionCode } from '@/lib/calculators/holidays';
@@ -167,7 +168,7 @@ export default async function BusinessDaysPage({ params }: { params: Promise<{ l
         <p className="text-sm text-muted-foreground">
           <T vars={{ year: String(WORKING_DAYS_YEAR) }}>{'Each month\'s working days in {year}, the holidays with their weekdays, and in Poland the working hours.'}</T>
         </p>
-        <WorkingDaysCountryLinks />
+        <CountryLinks href={workingDaysPath} />
       </PageSection>
 
       <CalculatorSection id="business-days-examples" title={msg('Worked examples')}>

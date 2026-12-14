@@ -548,7 +548,8 @@ const BELGIUM: HolidayCalendar = {
   ],
 };
 
-type Region = { key: RegionCode; label: string; calendar: HolidayCalendar };
+// `common`: not a place but the holidays every region shares (Germany's default).
+type Region = { key: RegionCode; label: string; calendar: HolidayCalendar; common?: boolean };
 /** A country's calendar, or its regions' (the first is the default). */
 type Country = { label: string } & ({ calendar: HolidayCalendar } | { regions: readonly [Region, ...Region[]] });
 
@@ -581,7 +582,7 @@ export const COUNTRIES: Record<CountryCode, Country> = {
   DE: {
     label: msg('Germany'),
     regions: [
-      { key: 'de-all', label: msg('Holidays in every state'), calendar: germanCalendar([]) },
+      { key: 'de-all', label: msg('Holidays in every state'), calendar: germanCalendar([]), common: true },
       ...(Object.entries(GERMAN_STATES) as Array<[GermanState, (typeof GERMAN_STATES)[GermanState]]>).map(([key, state]) => ({
         key,
         label: state.label,
@@ -651,4 +652,14 @@ export function publicHolidays(year: number, country: CountryCode = 'US', region
     })
     .sort((a, b) => toDayNumber(a.date) - toDayNumber(b.date));
   return calendar.substitute ? substitutes(holidays, new Set(calendar.rules.filter((rule) => rule.stays).map((rule) => rule.key))) : holidays;
+}
+
+/** The public holidays observed in a year, by observed date: one of the next year's observed early
+ * (New Year's Day 2028 on 31 December 2027 in the US) included, one of this year's observed in the
+ * next left out. */
+export function observedHolidays(year: number, country: CountryCode, region?: RegionCode): Holiday[] {
+  return [year - 1, year, year + 1]
+    .flatMap((each) => publicHolidays(each, country, region))
+    .filter((holiday) => holiday.observed.year === year)
+    .sort((a, b) => toDayNumber(a.observed) - toDayNumber(b.observed));
 }

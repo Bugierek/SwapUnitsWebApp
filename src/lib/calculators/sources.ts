@@ -520,3 +520,12 @@ export const PL_LABOUR_CODE_WORKING_TIME: ConversionSource = {
   summary:
     'Article 129 § 1: working time may not exceed 8 hours a day and on average 40 hours in an average five-day working week. Article 130 § 1: the working time in a settlement period is 40 hours times the number of weeks in it, plus 8 hours times the remaining days up to its end that fall Monday to Friday. Article 130 § 2: every holiday in the period that falls on a day other than Sunday lowers the working time by 8 hours.',
 };
+
+/** The working time law of each country whose pages show working hours: Poland only. */
+export const WORKING_TIME_SOURCES: Partial<Record<CountryCode, ConversionSource>> = { PL: PL_LABOUR_CODE_WORKING_TIME };
+
+/** A country's sources on its business days and public holidays pages: its working time law, then its holiday laws. */
+export const countrySources = (country: CountryCode): ConversionSource[] => [
+  ...(WORKING_TIME_SOURCES[country] ? [WORKING_TIME_SOURCES[country]] : []),
+  ...COUNTRY_HOLIDAY_SOURCES[country],
+];

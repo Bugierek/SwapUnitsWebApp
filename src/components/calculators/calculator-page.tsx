@@ -25,7 +25,7 @@ export const LINK_CLASS = 'font-semibold text-primary-text transition hover:text
 export const TABLE_CELL_CLASS = 'px-2 py-3 first:pl-0';
 
 // Breadcrumb names are messages, shown and put into the structured data in the page's language.
-const HOME_CRUMB = { name: msg('Home'), url: '/' };
+export const HOME_CRUMB = { name: msg('Home'), url: '/' };
 const CALCULATORS_CRUMB = { name: msg('Calculators'), url: CALCULATORS_PATH };
 
 /** A calculator page's generateMetadata; `text` holds msg('…') literals. */
@@ -83,9 +83,9 @@ export function CalculatorSection({ id, title, titleVars, children }: SectionPro
   );
 }
 
-// Breadcrumb, badge, heading and intro, then the page's content and the footer: the index page
-// and every calculator page.
-function CalculatorShell({
+// Breadcrumb, badge, heading and intro, then the page's content and the footer: the index page,
+// every calculator page and the public holidays pages.
+export function CalculatorShell({
   badge,
   title,
   titleVars,
@@ -129,6 +129,50 @@ export function CalculatorsIndexShell({ title, intro, children }: { title: strin
   );
 }
 
+export type FaqItem = { question: React.ReactNode; answer: React.ReactNode };
+
+/** The questions, each opening to its answer (shown on the page, without FAQ structured data). */
+export function FaqSection({ faq }: { faq: FaqItem[] }) {
+  return (
+    <PageSection id="calculator-faq" title={msg('Frequently asked questions')}>
+      <div className="space-y-3">
+        {faq.map((item, index) => (
+          <details key={index} className="group rounded-2xl border border-border/60 bg-card px-4 py-3">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground">
+              <span>{item.question}</span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-90" aria-hidden="true" />
+            </summary>
+            <div className="mt-3 space-y-2 text-sm text-muted-foreground">{item.answer}</div>
+          </details>
+        ))}
+      </div>
+    </PageSection>
+  );
+}
+
+/** The citations, in English as their sources are. */
+export function SourcesSection({ sources }: { sources: ConversionSource[] }) {
+  return (
+    <CalculatorSection id="calculator-sources" title={msg('Sources')}>
+      <ul className="space-y-3">
+        {sources.map((source) => (
+          <li key={source.id} className="leading-relaxed">
+            <p lang="en" className="font-semibold text-foreground">{source.title}</p>
+            <p className="mt-1">
+              <span lang="en">
+                <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
+              </span>{' '}
+              <a href={source.url} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
+                <T>View source</T>
+              </a>
+            </p>
+          </li>
+        ))}
+      </ul>
+    </CalculatorSection>
+  );
+}
+
 export function CalculatorPage({
   slug,
   intro,
@@ -144,7 +188,7 @@ export function CalculatorPage({
   subpage?: { title: string; vars: Record<string, string>; path: string };
   intro: React.ReactNode;
   calculator: React.ReactNode;
-  faq: Array<{ question: React.ReactNode; answer: React.ReactNode }>;
+  faq: FaqItem[];
   sources: ConversionSource[];
   // The explanation sections between the calculator and the FAQ.
   children?: React.ReactNode;
@@ -171,37 +215,9 @@ export function CalculatorPage({
 
       {children}
 
-      <PageSection id="calculator-faq" title={msg('Frequently asked questions')}>
-        <div className="space-y-3">
-          {faq.map((item, index) => (
-            <details key={index} className="group rounded-2xl border border-border/60 bg-card px-4 py-3">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground">
-                <span>{item.question}</span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-90" aria-hidden="true" />
-              </summary>
-              <div className="mt-3 space-y-2 text-sm text-muted-foreground">{item.answer}</div>
-            </details>
-          ))}
-        </div>
-      </PageSection>
+      <FaqSection faq={faq} />
 
-      <CalculatorSection id="calculator-sources" title={msg('Sources')}>
-        <ul className="space-y-3">
-          {sources.map((source) => (
-            <li key={source.id} className="leading-relaxed">
-              <p lang="en" className="font-semibold text-foreground">{source.title}</p>
-              <p className="mt-1">
-                <span lang="en">
-                  <span className="font-medium text-foreground">{source.organization}</span>. {source.summary}
-                </span>{' '}
-                <a href={source.url} target="_blank" rel="noreferrer noopener" className={LINK_CLASS}>
-                  <T>View source</T>
-                </a>
-              </p>
-            </li>
-          ))}
-        </ul>
-      </CalculatorSection>
+      <SourcesSection sources={sources} />
 
       <PageSection id="calculator-related" title={msg('Related')}>
         {others.length > 0 && (

@@ -157,6 +157,8 @@ export function useCountWords() {
       seconds: (count: number) => numbers.text(t.plural(count, '{count} second', '{count} seconds', vars(count))),
       businessDays: (count: number) => numbers.text(t.plural(count, '{count} business day', '{count} business days', vars(count))),
       workingDays: (count: number) => numbers.text(t.plural(count, '{count} working day', '{count} working days', vars(count))),
+      publicHolidays: (count: number) => numbers.text(t.plural(count, '{count} public holiday', '{count} public holidays', vars(count))),
+      longWeekends: (count: number) => numbers.text(t.plural(count, '{count} long weekend', '{count} long weekends', vars(count))),
     };
   }, [t, numbers]);
 }

@@ -9,22 +9,23 @@ import { getI18n, localeParam } from '@/i18n/server';
 import { capitalize } from '@/i18n/unit-names';
 import { msg } from '@/i18n/translate';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { CalculatorPage, CalculatorSection, PageSection, Strong, TABLE_CELL_CLASS } from '@/components/calculators/calculator-page';
+import { CalculatorPage, CalculatorSection, LINK_CLASS, PageSection, Strong, TABLE_CELL_CLASS } from '@/components/calculators/calculator-page';
 import { BusinessDaysCalculator } from '@/components/calculators/business-days-calculator';
-import { Count, HolidayDate, LongDate } from '@/components/calculators/time-ui';
-import { WorkingDaysCountryLinks } from '@/components/calculators/working-days-links';
+import { Count, LongDate } from '@/components/calculators/time-ui';
+import { CountryLinks } from '@/components/calculators/country-links';
+import { HolidayTable } from '@/components/calculators/holiday-table';
+import Link from '@/i18n/link';
+import { WORKING_DAYS_PAGES, findCountryPage, holidaysPath, workingDaysPath } from '@/lib/calculators/country-pages';
 import { formatPlain } from '@/lib/calculators/format';
-import { HOLIDAY_NAMES, countryRegions } from '@/lib/calculators/holidays';
-import { isWeekendDay, toDayNumber, weekdayOf } from '@/lib/calculators/calendar';
-import { COUNTRY_HOLIDAY_SOURCES, PL_LABOUR_CODE_WORKING_TIME } from '@/lib/calculators/sources';
+import { countryRegions } from '@/lib/calculators/holidays';
+import { SATURDAY, weekdayOf } from '@/lib/calculators/calendar';
+import { countrySources } from '@/lib/calculators/sources';
 import {
   COUNTRY_RULES,
   IN_COUNTRY,
   NO_WEEKEND_RULE,
-  WORKING_DAYS_PAGES,
   WORKING_DAYS_YEAR,
   busiestAndQuietestMonths,
-  getWorkingDaysPage,
   workingDaysInRegion,
   workingDaysInYear,
   type WorkingDaysSpan,
@@ -44,7 +45,6 @@ export function generateStaticParams({ params }: { params: { locale: string } })
 
 type PageProps = { params: Promise<{ locale: string; country: string }> };
 
-const SATURDAY = 6;
 
 /** Month names in the page's language, January first, as a table heading would write them. */
 const monthNames = (locale: Locale) => {
@@ -57,7 +57,7 @@ const plain = (count: number) => formatPlain(count, 12);
 async function describe(params: PageProps['params']) {
   const { country: slug } = await params;
   const locale = await localeParam(params);
-  const page = getWorkingDaysPage(slug);
+  const page = findCountryPage(WORKING_DAYS_PAGES, slug);
   if (!page) return null;
   const { t, numbers } = await getI18n(locale);
   const summary = workingDaysInYear(WORKING_DAYS_YEAR, page.country);
@@ -132,7 +132,7 @@ export default async function WorkingDaysPage({ params }: PageProps) {
   const exampleMonth = saturdayHolidays[0]?.observed.month ?? 1;
   const example = summary.months[exampleMonth - 1];
   const yearText = String(year);
-  const sources = [...(hasHours ? [PL_LABOUR_CODE_WORKING_TIME] : []), ...COUNTRY_HOLIDAY_SOURCES[country]];
+  const sources = countrySources(country);
 
   const days = (count: number) => <Count unit="workingDays" count={count} />;
   const hours = (count: number) => <Count unit="hours" count={count} />;
@@ -270,7 +270,7 @@ export default async function WorkingDaysPage({ params }: PageProps) {
           {region && (
             <p className="text-sm">
               {/* Germany's first region is the holidays every state shares, not a place. */}
-              {region.key === 'de-all' ? (
+              {region.common ? (
                 <T>With the holidays every state shares; each state is compared below.</T>
               ) : (
                 <T vars={{ region: <T text={region.label} /> }}>{'With the holidays of {region}; the other regions are compared below.'}</T>
@@ -348,40 +348,20 @@ export default async function WorkingDaysPage({ params }: PageProps) {
       )}
 
       <CalculatorSection id="working-days-holidays" title={msg('Public holidays')}>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className={TABLE_CELL_CLASS}>
-                <T>Holiday</T>
-              </TableHead>
-              <TableHead className={TABLE_CELL_CLASS}>
-                <T>Date</T>
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {summary.holidays.map((holiday) => (
-              <TableRow key={`${holiday.key}-${holiday.date.year}`}>
-                {/* Names, some the same as in English (Corpus Christi): not machine-translated again. */}
-                <TableCell translate="no" className={`${TABLE_CELL_CLASS} font-medium text-foreground`}>
-                  <T text={HOLIDAY_NAMES[holiday.key]} />
-                </TableCell>
-                <TableCell className={TABLE_CELL_CLASS}>
-                  <HolidayDate holiday={holiday} />
-                  {isWeekendDay(toDayNumber(holiday.observed)) && (
-                    <span className="block text-xs">
-                      {hasHours && weekdayOf(holiday.observed) === SATURDAY ? (
-                        <T>On a Saturday: not a working day, but it lowers the working time by 8 hours.</T>
-                      ) : (
-                        <T>On a weekend: no working day is lost.</T>
-                      )}
-                    </span>
-                  )}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <HolidayTable rows={summary.holidays.map((holiday) => ({ holiday }))} hasHours={hasHours} />
+        <p>
+          <T
+            vars={{
+              link: (
+                <Link href={holidaysPath(country)} className={LINK_CLASS}>
+                  <T text={msg('Public holidays {year} {inCountry}')} vars={{ year: yearText, inCountry }} />
+                </Link>
+              ),
+            }}
+          >
+            {'{link}: long weekends, bridge days and regional holidays.'}
+          </T>
+        </p>
       </CalculatorSection>
 
       {regions && (
@@ -415,7 +395,7 @@ export default async function WorkingDaysPage({ params }: PageProps) {
       )}
 
       <PageSection id="working-days-countries" title={msg('Other countries')}>
-        <WorkingDaysCountryLinks except={country} />
+        <CountryLinks href={workingDaysPath} except={country} />
       </PageSection>
     </CalculatorPage>
   );
