@@ -6,7 +6,7 @@ import { pageMetadata } from '@/i18n/metadata';
 import { msg } from '@/i18n/translate';
 import { unitData } from '@/lib/unit-data';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com';
+import { SITE_URL as siteUrl } from '@/lib/site-url';
 
 type PageProps = { params: Promise<{ locale: string }> };
 

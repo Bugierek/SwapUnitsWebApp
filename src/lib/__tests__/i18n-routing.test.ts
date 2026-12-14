@@ -8,8 +8,9 @@ import { categoryDisplayOrder } from '@/lib/unit-data';
 import { getCategoryPath } from '@/lib/category-slugs';
 import { CALCULATORS } from '@/lib/calculators/registry';
 import sitemap from '@/app/sitemap';
+import { SITE_URL } from '@/lib/site-url';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com';
+const baseUrl = SITE_URL;
 
 describe('locale paths', () => {
   it('prefixes internal paths in a translated language and leaves the rest alone', () => {

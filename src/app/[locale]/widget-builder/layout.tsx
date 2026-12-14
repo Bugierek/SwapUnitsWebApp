@@ -8,7 +8,7 @@ import { localeParam } from '@/i18n/server';
 // page.tsx is a client component, so the route's metadata lives here. (The old head.tsx was
 // ignored by the App Router, so this page used to inherit the homepage's title and canonical,
 // and its SoftwareApplication JSON-LD never rendered.)
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com';
+import { SITE_URL as siteUrl } from '@/lib/site-url';
 
 export const generateMetadata = translatedMetadata('/widget-builder', {
   title: msg('Build a Custom Unit Converter Widget'),
