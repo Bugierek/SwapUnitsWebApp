@@ -17,7 +17,14 @@ import { UnitIcon } from "@/components/unit-icon";
 import { Separator } from "@/components/ui/separator";
 import { renderTemplate } from "@/i18n/render-template";
 import { useT, useNames, useLocale } from "@/i18n/hooks";
-import { LOCALES, LOCALE_INFO, DEFAULT_LOCALE, type Locale } from "@/i18n/config";
+import { LOCALES, LOCALE_INFO, DEFAULT_LOCALE, localizePath, type Locale, type TranslatedLocale } from "@/i18n/config";
+import { createTranslator, englishTranslator, msg, type Catalog } from "@/i18n/translate";
+import { loadLocaleBundle } from "@/i18n/locale-bundle";
+
+// The line under the iframe in the embed code. A link inside the iframe counts for the iframe's own
+// page, so this one, on the embedding page, is the widget's only link to SwapUnits. Brand anchor only:
+// keyword-rich links in distributed widgets are what search engines treat as link spam.
+const CREDIT_LINE = msg("Unit converter by {brand}");
 
 export default function WidgetBuilderPage() {
   const router = useLocaleRouter();
@@ -185,6 +192,29 @@ export default function WidgetBuilderPage() {
   const embedBaseUrl = (process.env.NEXT_PUBLIC_SITE_URL || 'https://swapunits.com').replace(/\/$/, '');
   const iframeSrc = `${embedBaseUrl}/widget?${query}`;
 
+  // The credit line is written in the widget's language, which may not be the page's.
+  const [embedCatalog, setEmbedCatalog] = React.useState<{ lang: Locale; ui: Catalog } | null>(null);
+  React.useEffect(() => {
+    if (embedLang === DEFAULT_LOCALE || embedLang === locale) return;
+    let active = true;
+    loadLocaleBundle(embedLang as TranslatedLocale)
+      .then((bundle) => {
+        if (active) setEmbedCatalog({ lang: embedLang, ui: bundle.ui });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [embedLang, locale]);
+  const embedT =
+    embedLang === locale
+      ? t
+      : embedCatalog?.lang === embedLang
+        ? createTranslator(embedLang, embedCatalog.ui)
+        : englishTranslator;
+  const homeUrl = `${embedBaseUrl}${localizePath("/", embedLang)}`;
+  const creditLine = embedT(CREDIT_LINE, { brand: `<a href="${homeUrl}">SwapUnits</a>` });
+
   const normalizeDimension = (val: string) => {
     if (!val) return undefined;
     return val.trim();
@@ -199,7 +229,8 @@ export default function WidgetBuilderPage() {
 
   const [copyState, setCopyState] = React.useState<"idle" | "success">("idle");
 
-  const iframeCode = `<iframe src="${iframeSrc}" width="${normalizedWidth}" height="${normalizedHeight}" style="border:0; border-radius:16px;" loading="lazy" title="SwapUnits widget"></iframe>`;
+  const iframeCode = `<iframe src="${iframeSrc}" width="${normalizedWidth}" height="${normalizedHeight}" style="border:0; border-radius:16px;" loading="lazy" title="SwapUnits widget"></iframe>
+<p style="margin:4px 0 0; font-size:12px;">${creditLine}</p>`;
   const [previewSrc, setPreviewSrc] = React.useState<string>(() => `/widget?${query}`);
 
   React.useEffect(() => {
@@ -492,7 +523,9 @@ export default function WidgetBuilderPage() {
             </CardHeader>
             <CardContent className="space-y-3">
               <Textarea value={iframeCode} readOnly className="h-48 md:h-64 text-xs font-mono break-all" />
-              <p className="text-xs text-muted-foreground">{t("Powered by SwapUnits")}</p>
+              <p className="text-xs text-muted-foreground">
+                {t("The code ends with a line that links to SwapUnits. Restyle or reword it to fit your page, but please keep the link.")}
+              </p>
             </CardContent>
           </Card>
 
@@ -532,6 +565,15 @@ export default function WidgetBuilderPage() {
                           margin: "0 auto",
                         }}
                       />
+                      <p className="mt-1 text-xs text-foreground" lang={embedLang}>
+                        {renderTemplate(embedT.template(CREDIT_LINE), {
+                          brand: (
+                            <a href={homeUrl} className="text-primary underline underline-offset-2">
+                              SwapUnits
+                            </a>
+                          ),
+                        })}
+                      </p>
                     </div>
                   </div>
                 );
