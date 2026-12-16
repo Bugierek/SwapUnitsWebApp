@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget in the website's light theme (src/app/globals.css): card, background, foreground, muted text, primary, border. -->
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_row_bg">#F1F3F8</color>
+    <color name="widget_fg">#171D31</color>
+    <color name="widget_muted">#566281</color>
+    <color name="widget_primary">#4536E2</color>
+    <color name="widget_border">#D4D9E3</color>
+</resources>

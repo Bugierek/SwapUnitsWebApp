@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Suas conversões favoritas, com câmbio ao vivo</string>
+    <string name="widget_empty">Abra o SwapUnits para carregar suas conversões</string>
+    <string name="widget_refresh">Atualizar o câmbio</string>
+    <string name="widget_open_app">Abrir o SwapUnits</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Ulubione przeliczenia z bieżącymi kursami walut</string>
+    <string name="widget_empty">Otwórz SwapUnits, aby wczytać przeliczenia</string>
+    <string name="widget_refresh">Odśwież kursy walut</string>
+    <string name="widget_open_app">Otwórz SwapUnits</string>
+</resources>

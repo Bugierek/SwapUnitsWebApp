@@ -1,0 +1,13 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SwapUnits</string>
+    <string name="title_activity_main">SwapUnits</string>
+    <string name="package_name">com.swapunits.app</string>
+    <string name="custom_url_scheme">com.swapunits.app</string>
+    <!-- The home screen widget -->
+    <string name="widget_name">SwapUnits</string>
+    <string name="widget_description">Your favorite conversions, with live exchange rates</string>
+    <string name="widget_empty">Open SwapUnits to load your conversions</string>
+    <string name="widget_refresh">Refresh exchange rates</string>
+    <string name="widget_open_app">Open SwapUnits</string>
+</resources>

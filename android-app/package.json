@@ -1,0 +1,28 @@
+{
+  "name": "swapunits-android",
+  "private": true,
+  "version": "0.1.0-beta",
+  "type": "module",
+  "description": "SwapUnits as an Android app: the converter and calculators from ../src, bundled with Vite and wrapped with Capacitor.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "sync": "vite build && cap sync android",
+    "apk": "vite build && cap sync android && cd android && ./gradlew assembleDebug",
+    "apk:release": "vite build && cap sync android && cd android && ./gradlew bundleRelease",
+    "open": "cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/core": "^9.2.0",
+    "@fontsource-variable/inter": "^5.2.8"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.4"
+  }
+}

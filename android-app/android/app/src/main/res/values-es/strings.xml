@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">Tus conversiones favoritas, con tipos de cambio en directo</string>
+    <string name="widget_empty">Abre SwapUnits para cargar tus conversiones</string>
+    <string name="widget_refresh">Actualizar los tipos de cambio</string>
+    <string name="widget_open_app">Abrir SwapUnits</string>
+</resources>

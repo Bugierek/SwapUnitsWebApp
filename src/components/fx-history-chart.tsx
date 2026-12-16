@@ -17,6 +17,9 @@ const TIMEFRAMES = [
   { label: msg('All'), days: 365 * 8 }, // fallback when date is older than 5y
 ];
 
+/** How far left of the point the tooltip starts: centred, or aligned to it near the chart's ends. */
+const tooltipShiftX = (fraction: number): string => (fraction > 0.75 ? '-100%' : fraction < 0.25 ? '0%' : '-50%');
+
 const formatDate = (dateStr: string, days: number, intlLocale: string): string => {
   const date = new Date(dateStr + 'T00:00:00Z');
   if (days <= 7) {
@@ -248,8 +251,9 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
     }
   }, [data.length, highlightDate, points, lastHighlightKey, hoverIndex, highlightIdx]);
 
+  // data-fx-chart and data-fx-plot let the Android app draw the chart edge to edge (android-app/src/app.css).
   return (
-    <div className={cn('space-y-3 rounded-2xl border border-border/60 bg-card/70 p-4', className)}>
+    <div data-fx-chart className={cn('space-y-3 rounded-2xl border border-border/60 bg-card/70 p-4', className)}>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         {TIMEFRAMES.map((tf) => (
           <button
@@ -281,7 +285,7 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
       {error && <div className="text-sm text-destructive">{locale === 'en' ? error : t('Couldn’t load the rate history.')}</div>}
 
       {!loading && !error && data.length > 1 && (
-        <div className="overflow-hidden rounded-xl border border-border/50 bg-zinc-50 dark:bg-black shadow-sm">
+        <div data-fx-plot className="overflow-hidden rounded-xl border border-border/50 bg-zinc-50 dark:bg-black shadow-sm">
           <div className="relative">
             {/* Y-axis price labels overlay */}
             {Array.from({ length: 5 }).map((_, idx) => {
@@ -572,11 +576,13 @@ export function FxHistoryChart({ from, to, className, highlightDate, onDateSelec
             })()}
             {activePoint && hoverIndex !== null && (
               <div
-                className="absolute flex flex-col items-center gap-0.5 rounded-md border border-border bg-popover px-2 py-1 text-popover-foreground shadow-lg backdrop-blur-sm"
+                className="absolute flex flex-col items-center gap-0.5 whitespace-nowrap rounded-md border border-border bg-popover px-2 py-1 text-popover-foreground shadow-lg backdrop-blur-sm"
                 style={{
                   left: `${(activePoint.x / width) * 100}%`,
                   top: `${(activePoint.y / height) * 100}%`,
-                  transform: activePoint.y < height / 2 ? 'translate(-50%, 10px)' : 'translate(-50%, -100%)',
+                  // Centred on the point, but kept inside the chart near its ends (the last point is
+                  // the default, and on a phone a centred box ran off the right edge).
+                  transform: `translate(${tooltipShiftX(activePoint.x / width)}, ${activePoint.y < height / 2 ? '10px' : '-100%'})`,
                   pointerEvents: 'none',
                   zIndex: 50,
                 }}

@@ -6,12 +6,9 @@ import {
   resolveConversionPairPage,
   type ResolvedConversionPairPage,
 } from '@/lib/conversion-pairs';
-import { getUnitsForCategory, getPresetsForCategory, isCurrencyCode, pairUsesLiveRates } from '@/lib/unit-data';
+import { pairUsesLiveRates } from '@/lib/unit-data';
 import { getCategoryInfo } from '@/lib/category-info';
-import { convertNumericValue } from '@/lib/conversion-math';
-import { type CurrencyCode, type FxRatesResponse } from '@/lib/fx';
 import { getServerRatesForCategory } from '@/lib/server-fx';
-import { getConversionRelation, type FxContext } from '@/lib/conversion-formula';
 import {
   buildCurrencyRateMessages,
   buildFormulaInsightMessages,
@@ -28,10 +25,9 @@ import { getCategoryCopy, getI18n, type ServerI18n } from '@/i18n/server';
 import { pageMetadata } from '@/i18n/metadata';
 import { CategoryCopyProvider } from '@/i18n/components';
 import { msg } from '@/i18n/translate';
-import type { UnitCategory } from '@/types';
 import { ConversionPairPageContent } from '@/components/conversion-pair-page-content';
 import { buildBreadcrumbJsonLd } from '@/lib/structured-data';
-import { getFuelEconomyDefaultValue } from '@/lib/ev-models';
+import { buildPairCopy, buildPairPageData } from '@/lib/pair-page-data';
 
 // A conversion pair page (/conversions/<category>/<pair>) in any language. English is served by
 // src/app/[locale]/conversions/[categorySlug]/[pairSlug] (every pair prebuilt), the other
@@ -44,73 +40,11 @@ export type PairPageParams = {
   pairSlug: string;
 };
 
-const sampleMultipliers: number[] = [0.25, 0.5, 1, 2, 5, 10, 25, 100];
-const temperatureSampleSet: number[] = [-40, -10, 0, 32, 68, 100];
-const currencySampleSet: number[] = [1, 5, 10, 20, 50, 100, 500, 1000];
-// Amounts people hold or pay: fractions of a bitcoin, satoshis from a tip to a whole coin.
-const bitcoinSampleSets: Record<string, number[]> = {
-  BTC: [0.0001, 0.001, 0.01, 0.1, 0.5, 1, 5, 10],
-  sat: [100, 1000, 10_000, 50_000, 100_000, 1_000_000, 10_000_000, 100_000_000],
-};
-
-// Realistic values per Fuel Economy unit (EVs from about 20 to 50 kWh/100mi, gasoline cars from
-// about 15 to 50 MPG), so quick-table rows describe real vehicles rather than 2, 4, 6...
-const fuelEconomySampleSets: Record<string, number[]> = {
-  'km/L': [8, 10, 12, 15, 18, 20, 25],
-  'L/100km': [4, 5, 6, 7, 8, 10, 12],
-  'L/100mi': [8, 10, 12, 14, 16, 18, 20],
-  'MPG (US)': [15, 20, 25, 30, 35, 40, 50],
-  'MPG (UK)': [20, 25, 30, 35, 40, 50, 60],
-  MPGe: [60, 70, 80, 90, 100, 110, 120, 130, 140],
-  'km/kWh': [3, 4, 5, 6, 7, 8],
-  'mi/kWh': [2, 2.5, 3, 3.5, 4, 4.5, 5],
-  'kWh/100km': [12, 15, 18, 21, 24, 27, 30],
-  'kWh/100mi': [20, 25, 30, 35, 40, 45, 50],
-  'Wh/km': [120, 150, 180, 210, 240, 270, 300],
-  'Wh/mi': [200, 250, 300, 350, 400, 450, 500],
-};
-const fuelEconomyFallbackSampleSet: number[] = [2, 4, 6, 8, 10, 15, 20];
-
-// Sample inputs for a quick table whose input column is in `unitSymbol`.
-const buildSampleValues = (category: UnitCategory, unitSymbol: string): number[] => {
-  if (category === 'Temperature') {
-    return temperatureSampleSet;
-  }
-  if (category === 'Fuel Economy') {
-    return fuelEconomySampleSets[unitSymbol] ?? fuelEconomyFallbackSampleSet;
-  }
-  if (category === 'Currency' || (category === 'Bitcoin' && isCurrencyCode(unitSymbol))) {
-    return currencySampleSet;
-  }
-  if (category === 'Bitcoin') {
-    return bitcoinSampleSets[unitSymbol] ?? sampleMultipliers;
-  }
-  return sampleMultipliers;
-};
-
-const buildPairCopyInput = async (resolved: ResolvedConversionPairPage): Promise<{
-  copy: PairCopyInput;
-  fxRates: FxRatesResponse | null;
-}> => {
+const buildPairCopyInput = async (resolved: ResolvedConversionPairPage) => {
   const { category, fromUnit, toUnit } = resolved;
   // Currency pages and Bitcoin's pairs with a currency (ECB rates and the BTC price); BTC to sat needs none.
   const fxRates = pairUsesLiveRates(category, fromUnit.symbol, toUnit.symbol) ? await getServerRatesForCategory(category) : null;
-  const fxContext: FxContext | null = fxRates
-    ? { base: fxRates.base as CurrencyCode, rates: fxRates.rates }
-    : null;
-  return {
-    fxRates,
-    copy: {
-      category,
-      from: { symbol: fromUnit.symbol, name: fromUnit.name },
-      to: { symbol: toUnit.symbol, name: toUnit.name },
-      relation: getConversionRelation(category, fromUnit.symbol, toUnit.symbol, fxContext),
-      reverseRelation: getConversionRelation(category, toUnit.symbol, fromUnit.symbol, fxContext),
-      fxContext,
-      fxDate: fxRates?.date ?? null,
-      fxBtc: fxRates?.btc ?? null,
-    },
-  };
+  return { fxRates, copy: buildPairCopy(resolved, fxRates) };
 };
 
 /** Every canonical pair page, as route params without the locale. */
@@ -196,29 +130,7 @@ export async function PairPage({ locale, categorySlug, pairSlug }: { locale: Loc
   // Use the canonical symbols from our data so calculations resolve (e.g., µ-prefixed units).
   const resolvedFromSymbol = fromUnitDetails.symbol;
   const resolvedToSymbol = toUnitDetails.symbol;
-  const fxContext = copy.fxContext ?? undefined;
-
-  const buildRows = (from: string, to: string) =>
-    buildSampleValues(category, from)
-      .map((sample) => {
-        const converted = convertNumericValue(category, from, to, sample, fxContext);
-        if (converted === null) return null;
-        return {
-          input: sample,
-          output: converted,
-        };
-      })
-      .filter((row): row is { input: number; output: number } => row !== null)
-      .slice(0, 10);
-
-  const exampleRows = buildRows(resolvedFromSymbol, resolvedToSymbol);
-  const reverseExampleRows = buildRows(resolvedToSymbol, resolvedFromSymbol);
-
-  const otherUnits = getUnitsForCategory(category).filter(
-    (unit) => unit.symbol !== resolvedFromSymbol && unit.symbol !== resolvedToSymbol,
-  );
-
-  const navbarPresets = getPresetsForCategory(category).slice(0, 12);
+  const { exampleRows, reverseExampleRows, otherUnits, navbarPresets, initialValue } = buildPairPageData(resolved, copy);
 
   const i18n = await getI18n(locale);
   const categoryCopy = await getCategoryCopy(locale, categoryInfo.slug);
@@ -239,11 +151,6 @@ export async function PairPage({ locale, categorySlug, pairSlug }: { locale: Loc
   // refetches rates when the page is older than the 1-hour revalidate window.
   const initialFxRatesRenderedAt = initialFxRates ? Date.now() : null;
 
-  // Fuel Economy pages open on a realistic value (a 25 kWh/100mi EV or a 30 MPG car, converted
-  // into the "from" unit) instead of 1 kWh/100mi = 100 mi/kWh. Other categories start at 1.
-  const initialValue =
-    category === 'Fuel Economy' ? getFuelEconomyDefaultValue(resolvedFromSymbol) ?? undefined : undefined;
-
   return (
     <CategoryCopyProvider copies={{ [categoryInfo.slug]: categoryCopy }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
@@ -258,7 +165,7 @@ export async function PairPage({ locale, categorySlug, pairSlug }: { locale: Loc
         rateSummary={fxRates ? buildCurrencyRateMessages(copy) : null}
         exampleRows={exampleRows}
         reverseExampleRows={reverseExampleRows}
-        otherUnits={otherUnits.map((unit) => ({ symbol: unit.symbol, name: unit.name }))}
+        otherUnits={otherUnits}
         navbarPresets={navbarPresets}
         initialFxRates={initialFxRates}
         initialFxRatesRenderedAt={initialFxRatesRenderedAt}

@@ -1,0 +1,81 @@
+/* The website's styles (Tailwind, the shadcn theme variables, light and dark), unchanged. */
+@import '../../src/app/globals.css';
+
+/* Inter, bundled (the website loads it through next/font as --font-inter). */
+:root {
+  --font-inter: 'Inter Variable', 'Inter';
+  /* Android 15+ draws the app edge to edge: the bars sit over the page, so the shell pads by these. */
+  --app-inset-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --app-inset-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --app-tabbar-height: 4rem;
+}
+
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Text in the app chrome isn't selectable (a long press on a tab shouldn't select its label). */
+.app-chrome {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* The website's pair page in the app (screens/reference.tsx): the converter and its rate chart
+   aren't cards, so the chart gets the phone's full width. The page itself pads by 1rem (px-4). */
+.app-reference #converter {
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.app-reference [data-fx-chart-slot] {
+  margin-inline: -1rem;
+}
+.app-reference [data-fx-chart] {
+  padding-inline: 0;
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.app-reference [data-fx-chart] > :first-child {
+  padding-inline: 1rem;
+}
+.app-reference [data-fx-plot] {
+  border-inline-width: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* No breadcrumb (the header has a back arrow) and less space above the converter. */
+.app-reference main > div {
+  padding-top: 1rem;
+}
+.app-reference main > div > nav:first-child {
+  display: none;
+}
+
+/* No cards in the app. The website frames its sections as cards (rounded, bordered, often shadowed
+   panels); on a phone those frames and their padding only take space, so here they become plain
+   areas and the content gets the screen's width. Tinted highlight panels (the finder, a result) keep
+   their tint without the frame. Input rows, floating panels (shadow-xl and up) and anything inside
+   a menu or dialog (rendered outside <main>) keep theirs. */
+main :is([class*="rounded-2xl"], [class*="rounded-3xl"])[class*="border"]:is([class*="bg-card"], [class*="bg-background"], [class*="bg-transparent"]):not(a, button, label, [class*="shadow-xl"], [class*="shadow-2xl"]) {
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding-inline: 0;
+}
+main [class*="rounded-"][class*="border"][class*="bg-primary/5"]:not(a, button, label) {
+  border-width: 0;
+  box-shadow: none;
+}
+/* Empty states ("Nothing here yet") drawn as dashed boxes. */
+main [class*="border-dashed"]:not([class*="bg-primary"], a, button, label) {
+  border-width: 0;
+  background: transparent;
+}

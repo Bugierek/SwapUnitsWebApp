@@ -23,5 +23,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next-smoke/types/**/*.ts"],
-  "exclude": ["node_modules", ".next-smoke"]
+  "exclude": ["node_modules", ".next-smoke", "android-app"]
 }
