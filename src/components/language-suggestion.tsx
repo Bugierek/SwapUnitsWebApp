@@ -7,6 +7,8 @@ import { X } from 'lucide-react';
 import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, LOCALE_STORAGE_KEY, isEnglishOnlyPath, isLocale, pathInLocale, stripLocale, type Locale } from '@/i18n/config';
 import { useLocale } from '@/i18n/locale-provider';
 import { rememberLocale } from '@/components/language-switcher';
+import { useAnalyticsConsent } from '@/components/analytics-consent';
+import { BOTTOM_NOTICE_CLASS, NOTICE_PRIMARY_BUTTON_CLASS } from '@/components/bottom-notice';
 
 const DISMISSED_KEY = 'swapunits-locale-suggestion-dismissed';
 
@@ -33,13 +35,15 @@ export function LanguageSuggestion() {
   const { locale } = useLocale();
   const pathname = usePathname() ?? '/';
   const [suggestion, setSuggestion] = React.useState<Locale | null>(null);
+  // The cookie banner sits in the same corner: the suggestion waits until it's answered.
+  const { open: consentOpen } = useAnalyticsConsent();
 
   React.useEffect(() => {
     if (locale !== DEFAULT_LOCALE || isEnglishOnlyPath(stripLocale(pathname))) return;
     setSuggestion(suggestedLocale());
   }, [locale, pathname]);
 
-  if (!suggestion) return null;
+  if (!suggestion || consentOpen) return null;
   const { suggestion: text, name } = LOCALE_INFO[suggestion];
   const dismiss = () => {
     try {
@@ -55,14 +59,14 @@ export function LanguageSuggestion() {
       lang={suggestion}
       role="region"
       aria-label={name}
-      className="fixed inset-x-3 bottom-3 z-[70] mx-auto flex max-w-md items-center gap-3 rounded-2xl border border-border/70 bg-card px-4 py-3 text-sm text-foreground shadow-lg sm:inset-x-auto sm:right-4"
+      className={`${BOTTOM_NOTICE_CLASS} flex items-center gap-3`}
     >
       <p className="min-w-0 flex-1">{text.text}</p>
       <a
         href={pathInLocale(pathname, suggestion)}
         hrefLang={suggestion}
         onClick={() => rememberLocale(suggestion)}
-        className="inline-flex h-9 shrink-0 items-center rounded-full bg-primary px-4 font-semibold text-primary-foreground transition hover:bg-primary/90"
+        className={NOTICE_PRIMARY_BUTTON_CLASS}
       >
         {text.action}
       </a>

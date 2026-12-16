@@ -7,6 +7,7 @@ import { Github, ArrowUpRight } from 'lucide-react';
 import { CryptoTipDialog } from '@/components/crypto-tip-dialog';
 import { FeatureRequestDialog } from '@/components/feature-request-dialog';
 import { BrowserExtensionDialog } from '@/components/browser-extension-dialog';
+import { PRIVACY_POLICY_PATH, openCookieSettings } from '@/components/analytics-consent';
 import { categoryDisplayOrder } from '@/lib/unit-data';
 import { CALCULATORS_PATH, HOLIDAYS_PATH } from '@/lib/calculators/registry';
 import { useNumbers, useT } from '@/i18n/hooks';
@@ -123,6 +124,14 @@ export function Footer() {
             </div>
             <p>
               {t('Your history, favorites, and formatting preferences stay local to your device so you can focus on results—not settings.')}
+            </p>
+            <p className="flex flex-wrap gap-x-4 gap-y-1">
+              <a href={PRIVACY_POLICY_PATH} className="underline-offset-2 hover:text-foreground hover:underline">
+                {t('Privacy policy')}
+              </a>
+              <button type="button" onClick={openCookieSettings} className="underline-offset-2 hover:text-foreground hover:underline">
+                {t('Cookie settings')}
+              </button>
             </p>
             <div className="flex flex-wrap gap-2 text-xs font-semibold uppercase tracking-[0.3em] text-muted-foreground">
               <span className="rounded-full bg-[hsl(var(--control-background))]/70 px-3 py-1 text-foreground">{t('No sign-up')}</span>

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" data-theme-preference="system">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <title>SwapUnits</title>
+    <link rel="icon" href="/swapunits-logo.svg" type="image/svg+xml" />
+    <style>
+      html { background-color: #f8fafc; color: #020617; }
+      body { background-color: inherit; color: inherit; }
+      html.dark { background-color: #050714; color: #e2e8f0; }
+    </style>
+    <script>
+      // The website's themeInitScript ([locale]/layout.tsx): the saved theme, else the system's,
+      // applied before the first paint so a dark phone never flashes white.
+      (function () {
+        try {
+          var preference = window.localStorage.getItem('swapunits-theme') || 'system';
+          var isDark = preference === 'dark' || (preference !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.dataset.themePreference = preference;
+          document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        } catch (error) {}
+      })();
+    </script>
+  </head>
+  <body class="antialiased font-sans min-h-screen bg-background">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

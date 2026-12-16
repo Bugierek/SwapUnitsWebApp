@@ -1478,9 +1478,13 @@ const categoryOptions = React.useMemo<MeasurementCategoryOption[]>(() => {
     const targetDateKey = selectedFxDate ? selectedFxDate.toISOString().split('T')[0] : null;
     const currentDateKey = fxRates?.date ?? null;
     const needsFetch = !fxRates || (targetDateKey && currentDateKey !== targetDateKey);
-    if (needsFetch && !isFetchingFx) {
-      fetchFxRates(selectedFxDate, true);
-    }
+    if (!needsFetch || isFetchingFx) return;
+    // After a failed fetch (offline, the API down) the next one waits out the cooldown; retrying at
+    // once made every failure re-run this effect, dozens of requests a second.
+    const sinceLastAttempt = fxLastAttemptRef.current ? Date.now() - fxLastAttemptRef.current : Infinity;
+    const delay = fxErrorRef.current ? Math.max(0, FX_RETRY_COOLDOWN_MS - sinceLastAttempt) : 0;
+    const timer = window.setTimeout(() => fetchFxRates(selectedFxDate, true), delay);
+    return () => window.clearTimeout(timer);
   }, [pairNeedsRates, selectedFxDate, fxRates, isFetchingFx, fetchFxRates]);
 
   // Safety net: if we have FX rates and the current currency conversion has no result yet, recompute once.

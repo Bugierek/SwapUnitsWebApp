@@ -40,6 +40,9 @@ function watchErrors(page: Page): string[] {
   return errors;
 }
 
+const CONSENT_KEY = 'swapunits-analytics-consent';
+const consentBanner = (page: Page) => page.getByRole('region', { name: 'Cookie consent' });
+
 async function open(page: Page, url: string) {
   const response = await page.goto(url, { waitUntil: 'load' });
   expect(response?.status(), url).toBe(200);
@@ -69,6 +72,10 @@ test.describe('every page hydrates without console errors', () => {
 });
 
 test.describe('interactions', () => {
+  // A choice made, so the cookie banner doesn't cover what the tests click.
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript((key) => localStorage.setItem(key, 'denied'), CONSENT_KEY);
+  });
   for (const locale of LOCALES) {
     test(`${locale}: finder answers "1 btc" with every currency`, async ({ page }) => {
       const errors = watchErrors(page);
@@ -140,5 +147,46 @@ test.describe('interactions', () => {
     await expect(page).toHaveURL(new RegExp(`${localized(locale, '/units/mass/kg')}$`));
     expect(await page.evaluate(() => document.documentElement.lang)).toBe(locale);
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe('cookie consent where the law asks for it', () => {
+  test.use({ timezoneId: 'Europe/Warsaw' });
+
+  test('banner asks first, remembers the answer and reopens from the footer', async ({ page }) => {
+    const errors = watchErrors(page);
+    await open(page, '/');
+    const banner = consentBanner(page);
+    await expect(banner).toBeVisible();
+    await banner.getByRole('button', { name: 'Reject' }).click();
+    await expect(banner).toBeHidden();
+    expect(await page.evaluate((key) => localStorage.getItem(key), CONSENT_KEY)).toBe('denied');
+    await page.reload({ waitUntil: 'load' });
+    await expect(banner).toBeHidden();
+    await page.getByRole('button', { name: 'Cookie settings' }).click();
+    await expect(banner).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test('the embeddable widget never shows the banner', async ({ page }) => {
+    await open(page, '/widget');
+    await expect(consentBanner(page)).toHaveCount(0);
+  });
+});
+
+test.describe('cookie consent elsewhere', () => {
+  test.use({ timezoneId: 'America/New_York' });
+
+  test('no banner, but Cookie settings still offers the choice', async ({ page }) => {
+    await open(page, '/');
+    await expect(consentBanner(page)).toHaveCount(0);
+    // "No banner" holds before hydration too, so the footer may not be live yet: click until it opens.
+    const banner = consentBanner(page);
+    await expect(async () => {
+      await page.getByRole('button', { name: 'Cookie settings' }).click();
+      await expect(banner).toBeVisible({ timeout: 1_000 });
+    }).toPass();
+    await banner.getByRole('button', { name: 'Reject' }).click();
+    expect(await page.evaluate((key) => localStorage.getItem(key), CONSENT_KEY)).toBe('denied');
   });
 });

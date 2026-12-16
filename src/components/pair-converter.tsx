@@ -552,7 +552,7 @@ export const PairConverter = React.forwardRef<PairConverterHandle, PairConverter
 
       {/* Chart: Mobile-only at top for currency */}
       {usesRates && (
-        <div className="sm:hidden -mx-6 scroll-mt-20">
+        <div data-fx-chart-slot className="sm:hidden -mx-6 scroll-mt-20">
           <FxHistoryChart
             from={activeFrom.symbol}
             to={activeTo.symbol}

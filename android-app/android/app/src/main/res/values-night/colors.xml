@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The website's dark background ([locale]/layout.tsx DARK_BG). -->
+    <color name="splashBackground">#050714</color>
+</resources>

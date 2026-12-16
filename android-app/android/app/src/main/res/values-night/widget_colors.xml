@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The widget in the website's dark theme (.dark in src/app/globals.css). -->
+    <color name="widget_bg">#161B2D</color>
+    <color name="widget_row_bg">#111522</color>
+    <color name="widget_fg">#E6E9F0</color>
+    <color name="widget_muted">#A7AFBE</color>
+    <color name="widget_primary">#938BEE</color>
+    <color name="widget_border">#353C50</color>
+</resources>

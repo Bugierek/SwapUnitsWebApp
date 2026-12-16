@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The website's theme (src/app/globals.css): primary hsl(245 75% 55%), light background. -->
+    <color name="colorPrimary">#4536E2</color>
+    <color name="colorPrimaryDark">#4536E2</color>
+    <color name="colorAccent">#4536E2</color>
+    <color name="splashBackground">#F8FAFC</color>
+</resources>
