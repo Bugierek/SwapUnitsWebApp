@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google"; // Using Inter font
 import "../globals.css";
 import { cn } from "@/lib/utils"; // Import cn utility
-import { GoogleAnalytics } from "@/components/google-analytics"; // Import GoogleAnalytics
+import { AnalyticsConsent } from "@/components/analytics-consent";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { notFound } from "next/navigation";
@@ -165,9 +165,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       <head>
         {/* Preconnect to external origins for faster resource loading */}
         <link rel="preconnect" href="https://api.frankfurter.dev" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://www.googletagmanager.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://api.frankfurter.dev" />
-        <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
         
         <style id="swapunits-theme-base" dangerouslySetInnerHTML={{ __html: backgroundStyle }} />
         <script
@@ -186,7 +184,7 @@ export default async function RootLayout({ children, params }: LayoutProps) {
       >
         <ThemeProvider>
           <PageLocaleProvider locale={locale}>
-            <GoogleAnalytics />
+            <AnalyticsConsent />
             <Toaster />
             {children}
             <LanguageSuggestion />
